@@ -14,7 +14,14 @@ import 'video_grid_widget.dart';
 
 /// Widget principal para explorar videos con filtros y miniaturas
 class VideoExplorerPage extends StatefulWidget {
-  final Function(Ad video, List<Ad> playlist, int startIndex)? onVideoSelected;
+  final Function(
+    Ad video,
+    List<Ad> playlist,
+    int startIndex, {
+    int? categoryId,
+    String? categoryName,
+  })?
+  onVideoSelected;
   final VoidCallback? onClose;
 
   const VideoExplorerPage({super.key, this.onVideoSelected, this.onClose});
@@ -102,7 +109,6 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
   }
 
   void _onVideoTap(Ad video, int index) {
-    HapticFeedback.mediumImpact();
     AppLogger.videoInfo(
       '🎬 Video seleccionado desde explorador: ${video.title} (ID: ${video.id})',
     );
@@ -116,18 +122,41 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
       );
       final useIndex = correctIndex >= 0 ? correctIndex : index;
 
+      // Obtener información de categoría seleccionada
       AppLogger.videoInfo(
-        '📊 Índice en grid: $index, Índice correcto en lista: $useIndex',
+        '📊 Índice en grid: $index, Índice correcto en lista: $useIndex, Categoría: ${currentState.selectedCategory?.name ?? "Todos"} (ID: ${currentState.selectedCategory?.id ?? "null"})',
       );
 
+      // Enviar evento al bloc
       context.read<VideoExplorerBloc>().add(
-        SelectVideoEvent(videoId: video.id, startIndex: useIndex),
+        SelectVideoEvent(
+          videoId: video.id,
+          startIndex: useIndex,
+          categoryId: currentState.selectedCategory?.id,
+          categoryName: currentState.selectedCategory?.name,
+        ),
       );
+
+      // Llamar al callback si existe
+      if (widget.onVideoSelected != null) {
+        widget.onVideoSelected!(
+          video,
+          currentState.videos,
+          useIndex,
+          categoryId: currentState.selectedCategory?.id,
+          categoryName: currentState.selectedCategory?.name,
+        );
+      }
     } else {
       // Si no tenemos el estado cargado, usar el índice original
       context.read<VideoExplorerBloc>().add(
         SelectVideoEvent(videoId: video.id, startIndex: index),
       );
+
+      // Llamar al callback si existe (sin categoría)
+      if (widget.onVideoSelected != null) {
+        widget.onVideoSelected!(video, [video], index);
+      }
     }
   }
 

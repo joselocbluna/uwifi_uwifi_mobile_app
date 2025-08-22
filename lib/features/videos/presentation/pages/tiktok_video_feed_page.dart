@@ -618,13 +618,22 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
                           // Widget de Exploración de Videos
                           VideoExplorerButton(
-                            onVideoSelected: (video, playlist, startIndex) {
-                              _handleVideoSelection(
-                                video,
-                                playlist,
-                                startIndex,
-                              );
-                            },
+                            onVideoSelected:
+                                (
+                                  video,
+                                  playlist,
+                                  startIndex, {
+                                  int? categoryId,
+                                  String? categoryName,
+                                }) {
+                                  _handleVideoSelection(
+                                    video,
+                                    playlist,
+                                    startIndex,
+                                    categoryId: categoryId,
+                                    categoryName: categoryName,
+                                  );
+                                },
                             onExplorerOpened: () {
                               _pauseCurrentVideo();
                             },
@@ -712,6 +721,15 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           ),
                           // Espacio adicional al final de la columna de botones
                           const SizedBox(height: 16),
+                          // Texto de categoría actual
+                          Text(
+                            _categoryNames[_currentCategoryIndex],
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -813,12 +831,56 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
   }
 
   // Handle manual video selection
-  void _handleVideoSelection(Ad video, List<Ad> playlist, int startIndex) {
+  void _handleVideoSelection(
+    Ad video,
+    List<Ad> playlist,
+    int startIndex, {
+    int? categoryId,
+    String? categoryName,
+  }) {
     _manualSelectionActive = true;
 
     AppLogger.videoInfo(
-      '🎬 Iniciando selección de video: ${video.title} (ID: ${video.id})',
+      '🎬 Iniciando selección de video: ${video.title} (ID: ${video.id}, Categoría: ${categoryName ?? "Todos"}, CatID: ${categoryId ?? 0})',
     );
+
+    // Si se especificó una categoría, actualizar el índice de categoría actual y cargar videos de esa categoría
+    if (categoryId != null && categoryName != null) {
+      // Buscar el índice de la categoría en la lista de categorías
+      final categoryIdStr = categoryId.toString();
+      final categoryIndex = _categoryIds.indexOf(categoryIdStr);
+
+      if (categoryIndex >= 0) {
+        _currentCategoryIndex = categoryIndex;
+        AppLogger.videoInfo(
+          '🔄 Actualizando categoría actual a: $categoryName (índice: $_currentCategoryIndex, ID: $categoryId)',
+        );
+
+        // Cargar videos de esta categoría específica
+        AppLogger.videoInfo(
+          '📋 Cargando videos filtrados por categoría ID: $categoryId antes de mostrar video seleccionado',
+        );
+
+        // Usar el mismo modo de carga que en _changeCategory
+        if (_isRandomMode) {
+          context.read<VideosBloc>().add(
+            LoadRandomVideosEvent(categoryId: categoryId, limit: 20),
+          );
+        } else {
+          context.read<VideosBloc>().add(
+            LoadVideosPaginatedEvent(categoryId: categoryId),
+          );
+        }
+      } else {
+        AppLogger.videoError(
+          '❌ No se encontró la categoría con ID: $categoryId en la lista de categorías disponibles',
+        );
+      }
+    } else {
+      AppLogger.videoInfo(
+        '⚠️ No se especificó categoría, usando la categoría actual: $_currentCategoryIndex',
+      );
+    }
 
     // Paso 1: Pausar y limpiar el video actual
     if (_currentVideoController != null) {
@@ -871,13 +933,27 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           null; // Limpiar referencia al controlador anterior
     });
 
-    // Paso 7: Navegar al video seleccionado
+    // Paso 7: Navegar al video seleccionado con un delay para permitir que se cargue la categoría
     AppLogger.videoInfo(
       '▶️ Navegando al video seleccionado (índice: $verifiedIndex)',
     );
-    Future.delayed(const Duration(milliseconds: 100), () {
+
+    // Aumentar el delay para dar tiempo a que se carguen los videos de la categoría
+    // si se especificó una categoría
+    final delayMs = (categoryId != null) ? 1000 : 800;
+
+    AppLogger.videoInfo(
+      '⏳ Esperando $delayMs ms antes de navegar al video seleccionado',
+    );
+
+    Future.delayed(Duration(milliseconds: delayMs), () {
       if (mounted) {
         _videoManager.goToVideo(verifiedIndex);
+
+        // Log adicional para depuración
+        AppLogger.videoInfo(
+          '🔔 Navegación completada al video ${video.title} (ID: ${video.id}) en categoría ${categoryName ?? "Todos"} (ID: ${categoryId ?? 0})',
+        );
       }
     });
 
@@ -936,9 +1012,22 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       builder: (context) => BlocProvider(
         create: (context) => di.getIt<VideoExplorerBloc>(),
         child: VideoExplorerPage(
-          onVideoSelected: (video, playlist, startIndex) {
-            _handleVideoSelection(video, playlist, startIndex);
-          },
+          onVideoSelected:
+              (
+                video,
+                playlist,
+                startIndex, {
+                int? categoryId,
+                String? categoryName,
+              }) {
+                _handleVideoSelection(
+                  video,
+                  playlist,
+                  startIndex,
+                  categoryId: categoryId,
+                  categoryName: categoryName,
+                );
+              },
           onClose: () => Navigator.of(context).pop(),
         ),
       ),

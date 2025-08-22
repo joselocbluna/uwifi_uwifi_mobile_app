@@ -52,11 +52,18 @@ class RefreshVideosEvent extends VideoExplorerEvent {
 class SelectVideoEvent extends VideoExplorerEvent {
   final String videoId;
   final int startIndex;
+  final int? categoryId;
+  final String? categoryName;
 
-  const SelectVideoEvent({required this.videoId, required this.startIndex});
+  const SelectVideoEvent({
+    required this.videoId, 
+    required this.startIndex,
+    this.categoryId,
+    this.categoryName,
+  });
 
   @override
-  List<Object?> get props => [videoId, startIndex];
+  List<Object?> get props => [videoId, startIndex, categoryId, categoryName];
 }
 
 /// Limpiar filtros

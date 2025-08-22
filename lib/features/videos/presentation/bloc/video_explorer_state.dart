@@ -101,13 +101,17 @@ class VideoSelectedForPlayback extends VideoExplorerState {
   final Ad selectedVideo;
   final List<Ad> playlist;
   final int startIndex;
+  final int? categoryId;
+  final String? categoryName;
 
   const VideoSelectedForPlayback({
     required this.selectedVideo,
     required this.playlist,
     required this.startIndex,
+    this.categoryId,
+    this.categoryName,
   });
 
   @override
-  List<Object?> get props => [selectedVideo, playlist, startIndex];
+  List<Object?> get props => [selectedVideo, playlist, startIndex, categoryId, categoryName];
 }

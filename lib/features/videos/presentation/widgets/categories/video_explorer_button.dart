@@ -9,7 +9,7 @@ import '../../../../../injection_container.dart' as di;
 
 /// Botón moderno para abrir el explorador de videos
 class VideoExplorerButton extends StatefulWidget {
-  final Function(Ad video, List<Ad> playlist, int startIndex)? onVideoSelected;
+  final Function(Ad video, List<Ad> playlist, int startIndex, {int? categoryId, String? categoryName})? onVideoSelected;
   final VoidCallback? onExplorerOpened;
   final VoidCallback? onExplorerClosed;
   final bool isActive;
@@ -76,7 +76,11 @@ class _VideoExplorerButtonState extends State<VideoExplorerButton>
       builder: (context) => BlocProvider(
         create: (context) => di.getIt<VideoExplorerBloc>(),
         child: VideoExplorerPage(
-          onVideoSelected: widget.onVideoSelected,
+          onVideoSelected: (video, playlist, startIndex, {categoryId, categoryName}) {
+            if (widget.onVideoSelected != null) {
+              widget.onVideoSelected!(video, playlist, startIndex, categoryId: categoryId, categoryName: categoryName);
+            }
+          },
           onClose: () => Navigator.of(context).pop(),
         ),
       ),

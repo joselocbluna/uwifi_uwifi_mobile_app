@@ -390,13 +390,19 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
         (video) => video.id == event.videoId,
       );
 
-      AppLogger.videoInfo('🎬 Video seleccionado: ${selectedVideo.title}');
+      // Usar la categoría pasada en el evento o la del estado actual
+      final categoryId = event.categoryId ?? currentState.selectedCategory?.id;
+      final categoryName = event.categoryName ?? currentState.selectedCategory?.name;
+      
+      AppLogger.videoInfo('🎬 Video seleccionado: ${selectedVideo.title} (Categoría: ${categoryName ?? "Todos"}, ID: ${categoryId ?? "null"})');
 
       emit(
         VideoSelectedForPlayback(
           selectedVideo: selectedVideo,
           playlist: currentState.filteredVideos,
           startIndex: event.startIndex,
+          categoryId: categoryId,
+          categoryName: categoryName,
         ),
       );
     } catch (e) {
