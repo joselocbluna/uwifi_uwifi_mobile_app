@@ -940,7 +940,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
     // Aumentar el delay para dar tiempo a que se carguen los videos de la categoría
     // si se especificó una categoría
-    final delayMs = (categoryId != null) ? 1000 : 800;
+    final delayMs = (categoryId != null) ? 500 : 300;
 
     AppLogger.videoInfo(
       '⏳ Esperando $delayMs ms antes de navegar al video seleccionado',
