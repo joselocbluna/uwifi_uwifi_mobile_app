@@ -723,7 +723,8 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           const SizedBox(height: 16),
                           // Texto de categoría actual
                           Text(
-                            _categoryNames[_currentCategoryIndex],
+                            _categoryNames[_currentCategoryIndex] ??
+                                'Loading...',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

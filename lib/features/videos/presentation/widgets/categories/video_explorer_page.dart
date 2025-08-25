@@ -132,8 +132,8 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         SelectVideoEvent(
           videoId: video.id,
           startIndex: useIndex,
-          categoryId: currentState.selectedCategory?.id,
-          categoryName: currentState.selectedCategory?.name,
+          categoryId: currentState.selectedCategory?.id ?? 0,
+          categoryName: currentState.selectedCategory?.name ?? 'Todos',
         ),
       );
 
@@ -143,8 +143,8 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           video,
           currentState.videos,
           useIndex,
-          categoryId: currentState.selectedCategory?.id,
-          categoryName: currentState.selectedCategory?.name,
+          categoryId: currentState.selectedCategory?.id ?? 0,
+          categoryName: currentState.selectedCategory?.name ?? 'Todos',
         );
       }
     } else {
