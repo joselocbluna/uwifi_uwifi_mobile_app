@@ -116,36 +116,82 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
     // Buscar el índice correcto del video en la lista filtrada actual
     final currentState = context.read<VideoExplorerBloc>().state;
     if (currentState is VideoExplorerLoaded) {
-      // Encontrar el índice exacto del video por ID en la lista filtrada
-      final correctIndex = currentState.filteredVideos.indexWhere(
-        (v) => v.id == video.id,
-      );
-      final useIndex = correctIndex >= 0 ? correctIndex : index;
-
-      // Obtener información de categoría seleccionada
-      AppLogger.videoInfo(
-        '📊 Índice en grid: $index, Índice correcto en lista: $useIndex, Categoría: ${currentState.selectedCategory?.name ?? "Todos"} (ID: ${currentState.selectedCategory?.id ?? "null"})',
-      );
-
-      // Enviar evento al bloc
-      context.read<VideoExplorerBloc>().add(
-        SelectVideoEvent(
-          videoId: video.id,
-          startIndex: useIndex,
-          categoryId: currentState.selectedCategory?.id ?? 0,
-          categoryName: currentState.selectedCategory?.name ?? 'Todos',
-        ),
-      );
-
-      // Llamar al callback si existe
-      if (widget.onVideoSelected != null) {
-        widget.onVideoSelected!(
-          video,
-          currentState.videos,
-          useIndex,
-          categoryId: currentState.selectedCategory?.id ?? 0,
-          categoryName: currentState.selectedCategory?.name ?? 'Todos',
+      if (currentState.searchQuery.isNotEmpty) {
+        AppLogger.videoInfo(
+          '🎬 Video seleccionado desde búsqueda: ${currentState.searchQuery} (ID: ${video.id})',
         );
+
+        AppLogger.videoInfo(
+          '🎬 Tamaño de lista de videos no filtrados: ${currentState.videos.length}',
+        );
+        // Recuperar videos con la misma categoría que la búsqueda
+        final videosCategory = currentState.videos
+            .where((v) => v.categoryId == video.categoryId)
+            .toList();
+        // Encontrar el índice exacto del video por ID en la lista filtrada
+        final correctIndex = videosCategory.indexWhere((v) => v.id == video.id);
+        final useIndex = correctIndex >= 0 ? correctIndex : index;
+
+        // Obtener información de categoría seleccionada
+        AppLogger.videoInfo(
+          '📊 Índice en grid: $index, Índice correcto en lista: $useIndex, Categoría: ${video.categoryName ?? "Todos"} (ID: ${video.categoryId ?? "null"})',
+        );
+
+        // Enviar evento al bloc
+        context.read<VideoExplorerBloc>().add(
+          SelectVideoEvent(
+            videoId: video.id,
+            startIndex: useIndex,
+            categoryId: video.categoryId ?? 0,
+            categoryName: video.categoryName ?? 'Todos',
+          ),
+        );
+
+        // Llamar al callback si existe
+        if (widget.onVideoSelected != null) {
+          widget.onVideoSelected!(
+            video,
+            videosCategory,
+            useIndex,
+            categoryId: video.categoryId ?? 0,
+            categoryName: video.categoryName ?? 'Todos',
+          );
+        }
+      } else {
+        AppLogger.videoInfo(
+          '🎬 Video seleccionado desde filtro: ${currentState.selectedCategory?.name} (ID: ${currentState.selectedCategory?.id})',
+        );
+        // Encontrar el índice exacto del video por ID en la lista filtrada
+        final correctIndex = currentState.filteredVideos.indexWhere(
+          (v) => v.id == video.id,
+        );
+        final useIndex = correctIndex >= 0 ? correctIndex : index;
+
+        // Obtener información de categoría seleccionada
+        AppLogger.videoInfo(
+          '📊 Índice en grid: $index, Índice correcto en lista: $useIndex, Categoría: ${currentState.selectedCategory?.name ?? "Todos"} (ID: ${currentState.selectedCategory?.id ?? "null"})',
+        );
+
+        // Enviar evento al bloc
+        context.read<VideoExplorerBloc>().add(
+          SelectVideoEvent(
+            videoId: video.id,
+            startIndex: useIndex,
+            categoryId: currentState.selectedCategory?.id ?? 0,
+            categoryName: currentState.selectedCategory?.name ?? 'Todos',
+          ),
+        );
+
+        // Llamar al callback si existe
+        if (widget.onVideoSelected != null) {
+          widget.onVideoSelected!(
+            video,
+            currentState.videos,
+            useIndex,
+            categoryId: currentState.selectedCategory?.id ?? 0,
+            categoryName: currentState.selectedCategory?.name ?? 'Todos',
+          );
+        }
       }
     } else {
       // Si no tenemos el estado cargado, usar el índice original
