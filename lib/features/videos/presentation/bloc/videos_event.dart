@@ -20,7 +20,7 @@ class LoadVideosPaginatedEvent extends VideosEvent {
 
   const LoadVideosPaginatedEvent({
     this.page = 1,
-    this.limit = 10,
+    this.limit = 1000,
     this.categoryId,
   });
 
@@ -105,10 +105,7 @@ class LoadRandomVideosEvent extends VideosEvent {
   final int limit;
   final int? categoryId;
 
-  const LoadRandomVideosEvent({
-    this.limit = 10,
-    this.categoryId,
-  });
+  const LoadRandomVideosEvent({this.limit = 10, this.categoryId});
 
   @override
   List<Object?> get props => [limit, categoryId];

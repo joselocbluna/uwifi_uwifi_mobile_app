@@ -133,10 +133,6 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           '📊 Índice en grid: $index, Índice correcto en lista: $useIndex, Categoría: ${video.categoryName ?? "Todos"} (ID: ${video.categoryId ?? "null"})',
         );
 
-        AppLogger.videoInfo(
-          '🎬 Videos seleccionados: ${videosCategory.map((element) => {element.title, element.id}).join(", ")}',
-        );
-
         // Enviar evento al bloc
         context.read<VideoExplorerBloc>().add(
           SelectVideoEvent(
@@ -186,7 +182,7 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         if (widget.onVideoSelected != null) {
           widget.onVideoSelected!(
             video,
-            currentState.videos,
+            currentState.filteredVideos,
             useIndex,
             categoryId: currentState.selectedCategory?.id ?? 0,
             categoryName: currentState.selectedCategory?.name ?? 'Todos',

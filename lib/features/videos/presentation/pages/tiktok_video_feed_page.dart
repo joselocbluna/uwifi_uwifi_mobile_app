@@ -948,6 +948,8 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       '⏳ Esperando $delayMs ms antes de navegar al video seleccionado',
     );
 
+    AppLogger.videoInfo('🎬 Playlist: ${playlist.length} videos');
+
     Future.delayed(Duration(milliseconds: delayMs), () {
       if (mounted) {
         _videoManager.goToVideo(verifiedIndex);
