@@ -120,14 +120,10 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         AppLogger.videoInfo(
           '🎬 Video seleccionado desde búsqueda: ${currentState.searchQuery} (ID: ${video.id})',
         );
-
-        AppLogger.videoInfo(
-          '🎬 Tamaño de lista de videos no filtrados: ${currentState.videos.length}',
-        );
         // Recuperar videos con la misma categoría que la búsqueda
-        final videosCategory = currentState.videos
-            .where((v) => v.categoryId == video.categoryId)
-            .toList();
+        final videosCategory = currentState.categories
+            .firstWhere((c) => c.id == video.categoryId)
+            .videos;
         // Encontrar el índice exacto del video por ID en la lista filtrada
         final correctIndex = videosCategory.indexWhere((v) => v.id == video.id);
         final useIndex = correctIndex >= 0 ? correctIndex : index;
@@ -137,13 +133,17 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           '📊 Índice en grid: $index, Índice correcto en lista: $useIndex, Categoría: ${video.categoryName ?? "Todos"} (ID: ${video.categoryId ?? "null"})',
         );
 
+        AppLogger.videoInfo(
+          '🎬 Videos seleccionados: ${videosCategory.map((element) => {element.title, element.id}).join(", ")}',
+        );
+
         // Enviar evento al bloc
         context.read<VideoExplorerBloc>().add(
           SelectVideoEvent(
             videoId: video.id,
             startIndex: useIndex,
-            categoryId: video.categoryId ?? 0,
-            categoryName: video.categoryName ?? 'Todos',
+            categoryId: video.categoryId,
+            categoryName: video.categoryName,
           ),
         );
 
@@ -153,8 +153,8 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
             video,
             videosCategory,
             useIndex,
-            categoryId: video.categoryId ?? 0,
-            categoryName: video.categoryName ?? 'Todos',
+            categoryId: video.categoryId,
+            categoryName: video.categoryName,
           );
         }
       } else {

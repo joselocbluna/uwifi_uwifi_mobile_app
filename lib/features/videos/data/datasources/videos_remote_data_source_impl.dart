@@ -174,7 +174,8 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
         return await _mediaLibraryClient
             .from('vw_media_files_with_posters')
             .select()
-            .eq('media_type', 'video');
+            .eq('media_type', 'video')
+            .order('media_created_at', ascending: false);
       }, functionName: 'getVideosByGenre.getVideos');
 
       final videos = videosResponse as List;
