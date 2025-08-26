@@ -120,10 +120,13 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         AppLogger.videoInfo(
           '🎬 Video seleccionado desde búsqueda: ${currentState.searchQuery} (ID: ${video.id})',
         );
-        // Recuperar videos con la misma categoría que la búsqueda
-        final videosCategory = currentState.categories
-            .firstWhere((c) => c.id == video.categoryId)
-            .videos;
+
+        // Usar la lista completa de videos disponible en el estado
+        final videosCategory = currentState.videos;
+        AppLogger.videoInfo(
+          '💾 Usando lista completa de videos (${videosCategory.length}) para selección desde búsqueda',
+        );
+
         // Encontrar el índice exacto del video por ID en la lista filtrada
         final correctIndex = videosCategory.indexWhere((v) => v.id == video.id);
         final useIndex = correctIndex >= 0 ? correctIndex : index;
@@ -138,29 +141,37 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           SelectVideoEvent(
             videoId: video.id,
             startIndex: useIndex,
-            categoryId: video.categoryId,
-            categoryName: video.categoryName,
+            categoryId: 0,
+            categoryName: 'Todos',
           ),
         );
 
         // Llamar al callback si existe
-        if (widget.onVideoSelected != null) {
-          widget.onVideoSelected!(
-            video,
-            videosCategory,
-            useIndex,
-            categoryId: video.categoryId,
-            categoryName: video.categoryName,
-          );
-        }
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (widget.onVideoSelected != null) {
+            widget.onVideoSelected!(
+              video,
+              currentState.videos,
+              useIndex,
+              categoryId: 0,
+              categoryName: 'Todos',
+            );
+          }
+        });
       } else {
+        // Seleccionar video desde vista de categoría
         AppLogger.videoInfo(
-          '🎬 Video seleccionado desde filtro: ${currentState.selectedCategory?.name} (ID: ${currentState.selectedCategory?.id})',
+          '🎬 Video seleccionado desde categoría: ${currentState.selectedCategory?.name ?? "Todos"} (ID: ${currentState.selectedCategory?.id ?? "null"})',
         );
+
+        // Usar la lista completa de videos filtrados por categoría
+        final videosCategory = currentState.filteredVideos;
+        AppLogger.videoInfo(
+          '💾 Usando lista de videos filtrados (${videosCategory.length}) para selección desde categoría',
+        );
+
         // Encontrar el índice exacto del video por ID en la lista filtrada
-        final correctIndex = currentState.filteredVideos.indexWhere(
-          (v) => v.id == video.id,
-        );
+        final correctIndex = videosCategory.indexWhere((v) => v.id == video.id);
         final useIndex = correctIndex >= 0 ? correctIndex : index;
 
         // Obtener información de categoría seleccionada
@@ -182,7 +193,7 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         if (widget.onVideoSelected != null) {
           widget.onVideoSelected!(
             video,
-            currentState.filteredVideos,
+            videosCategory, // Usar la lista de videos filtrados por categoría
             useIndex,
             categoryId: currentState.selectedCategory?.id ?? 0,
             categoryName: currentState.selectedCategory?.name ?? 'Todos',

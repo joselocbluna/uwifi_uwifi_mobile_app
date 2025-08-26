@@ -81,11 +81,15 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
         (categories) {
           _categoriesCache = categories;
           AppLogger.videoInfo('✅ Categorías cargadas: ${categories.length}');
+          
+          // Extraer todos los videos de todas las categorías
+          final allVideos = categories.expand((category) => category.videos).toList();
+          AppLogger.videoInfo('🎥 Total de videos extraídos de categorías: ${allVideos.length}');
 
           emit(
             VideoExplorerLoaded(
               categories: categories,
-              videos: const [],
+              videos: allVideos,  // Guardar todos los videos aquí
               filteredVideos: const [],
             ),
           );
@@ -221,8 +225,13 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
             '✅ Videos filtrados exitosamente para ${event.categoryName}',
           );
 
+          // Mantener la lista completa de videos en el estado
+          // Extraer todos los videos de todas las categorías para asegurar que videos siempre esté completo
+          final allVideos = currentState.categories.expand((category) => category.videos).toList();
+          
           emit(
             currentState.copyWith(
+              videos: allVideos,  // Mantener la lista completa de videos
               filteredVideos: videos,
               selectedCategory: selectedCategory,
               searchQuery: '',
@@ -253,10 +262,14 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
 
       // Si la consulta está vacía, mostrar todos los videos
       if (event.query.isEmpty) {
+        // Asegurar que tenemos la lista completa de videos
+        final allVideos = currentState.categories.expand((category) => category.videos).toList();
+        
         emit(
           currentState.copyWith(
+            videos: allVideos,  // Mantener la lista completa de videos
             searchQuery: '',
-            filteredVideos: currentState.videos,
+            filteredVideos: allVideos,  // Mostrar todos los videos
             isRefreshing: false,
           ),
         );
