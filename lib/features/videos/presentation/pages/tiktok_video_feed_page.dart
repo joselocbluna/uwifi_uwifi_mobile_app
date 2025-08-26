@@ -36,6 +36,11 @@ import 'video_completion_handler.dart';
 class TikTokVideoFeedPage extends StatefulWidget {
   const TikTokVideoFeedPage({super.key});
 
+  // Método estático para acceder al estado actual
+  static _TikTokVideoFeedPageState? of(BuildContext context) {
+    return context.findAncestorStateOfType<_TikTokVideoFeedPageState>();
+  }
+
   @override
   State<TikTokVideoFeedPage> createState() => _TikTokVideoFeedPageState();
 }
@@ -61,6 +66,18 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
   // Índice de la categoría actual (0 = Todos, 1 = primera categoría, etc.)
   int _currentCategoryIndex = 0;
+  
+  // Método para obtener el nombre de la categoría actual
+  String getCurrentCategoryName() {
+    if (_categoryNames.isEmpty) return 'Free U';
+    
+    final categoryName = _currentCategoryIndex < _categoryNames.length
+        ? _categoryNames[_currentCategoryIndex]
+        : 'Free U';
+        
+    // Si es "Todos", mostrar "All"
+    return categoryName == 'Todos' ? 'All' : categoryName;
+  }
 
   // Animación para el cambio de categoría
   bool _isAnimatingCategoryChange = false;
@@ -221,6 +238,21 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
     }
 
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        title: Text(
+          _currentCategoryIndex < _categoryNames.length
+              ? _categoryNames[_currentCategoryIndex] == 'Todos'
+                    ? 'All'
+                    : _categoryNames[_currentCategoryIndex]
+              : 'Loading...',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
       backgroundColor: Colors.black,
       body: BlocProvider<VideoLikesBloc>(
         create: (context) => di.getIt<VideoLikesBloc>(),
@@ -721,17 +753,6 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           ),
                           // Espacio adicional al final de la columna de botones
                           const SizedBox(height: 16),
-                          // Texto de categoría actual
-                          Text(
-                            _currentCategoryIndex < _categoryNames.length
-                                ? _categoryNames[_currentCategoryIndex]
-                                : 'Loading...',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
                         ],
                       ),
                     ),

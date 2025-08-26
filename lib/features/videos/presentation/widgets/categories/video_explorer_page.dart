@@ -149,7 +149,7 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         );
 
         // Llamar al callback si existe
-        Future.delayed(const Duration(milliseconds: 500), () {
+        Future.delayed(const Duration(milliseconds: 800), () {
           if (widget.onVideoSelected != null) {
             widget.onVideoSelected!(
               video,

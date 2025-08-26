@@ -32,7 +32,7 @@ class _HomePageState extends State<HomePage> {
   BannerAd? _bannerAd;
   bool _isAdLoaded = false;
 
-  final List<String> _titles = ['Videos', 'Home', 'Invite', 'Profile'];
+  final List<String> _titles = ['Free U', 'Home', 'Invite', 'Profile'];
 
   @override
   void initState() {
