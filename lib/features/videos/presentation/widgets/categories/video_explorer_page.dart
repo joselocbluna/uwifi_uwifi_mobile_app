@@ -122,9 +122,11 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         );
 
         // Usar la lista completa de videos disponible en el estado
-        final videosCategory = currentState.videos;
+        final videosCategory = currentState.categories
+            .firstWhere((category) => category.id == video.categoryId)
+            .videos;
         AppLogger.videoInfo(
-          '💾 Usando lista completa de videos (${videosCategory.length}) para selección desde búsqueda',
+          '💾 Usando lista completa de videos de categoría (${videosCategory.length}) para selección desde búsqueda',
         );
 
         // Encontrar el índice exacto del video por ID en la lista filtrada
@@ -141,8 +143,8 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           SelectVideoEvent(
             videoId: video.id,
             startIndex: useIndex,
-            categoryId: 0,
-            categoryName: 'Todos',
+            categoryId: video.categoryId,
+            categoryName: video.categoryName,
           ),
         );
 
@@ -151,10 +153,10 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           if (widget.onVideoSelected != null) {
             widget.onVideoSelected!(
               video,
-              currentState.videos,
+              videosCategory,
               useIndex,
-              categoryId: 0,
-              categoryName: 'Todos',
+              categoryId: video.categoryId,
+              categoryName: video.categoryName,
             );
           }
         });

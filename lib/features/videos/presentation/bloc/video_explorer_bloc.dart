@@ -1,6 +1,7 @@
 import 'dart:async';
-import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/usecases/usecase.dart';
@@ -81,15 +82,19 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
         (categories) {
           _categoriesCache = categories;
           AppLogger.videoInfo('✅ Categorías cargadas: ${categories.length}');
-          
+
           // Extraer todos los videos de todas las categorías
-          final allVideos = categories.expand((category) => category.videos).toList();
-          AppLogger.videoInfo('🎥 Total de videos extraídos de categorías: ${allVideos.length}');
+          final allVideos = categories
+              .expand((category) => category.videos)
+              .toList();
+          AppLogger.videoInfo(
+            '🎥 Total de videos extraídos de categorías: ${allVideos.length}',
+          );
 
           emit(
             VideoExplorerLoaded(
               categories: categories,
-              videos: allVideos,  // Guardar todos los videos aquí
+              videos: allVideos, // Guardar todos los videos aquí
               filteredVideos: const [],
             ),
           );
@@ -134,11 +139,13 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
 
         // Encontrar categoría seleccionada
         GenreWithVideos? selectedCategory;
-        
+
         // Si es la categoría "All", establecer explícitamente a null
         if (event.categoryName == 'All' || event.categoryId == null) {
           selectedCategory = null;
-          AppLogger.videoInfo('📍 BLOC CACHE - Categoría "All" seleccionada, estableciendo selectedCategory a null');
+          AppLogger.videoInfo(
+            '📍 BLOC CACHE - Categoría "All" seleccionada, estableciendo selectedCategory a null',
+          );
         } else {
           // Para otras categorías, buscar por ID
           selectedCategory = currentState.categories.firstWhere(
@@ -146,8 +153,10 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
             orElse: () => currentState.categories.first,
           );
         }
-        
-        AppLogger.videoInfo('📍 BLOC CACHE - Emitiendo estado con selectedCategory: ${selectedCategory?.name ?? "null"}');
+
+        AppLogger.videoInfo(
+          '📍 BLOC CACHE - Emitiendo estado con selectedCategory: ${selectedCategory?.name ?? "null"}',
+        );
 
         emit(
           currentState.copyWith(
@@ -167,9 +176,7 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
 
       if (event.categoryId == null) {
         // Cargar todos los videos
-        result = await getAdsWithParamsUseCase(
-          const GetAdsParams(),
-        );
+        result = await getAdsWithParamsUseCase(const GetAdsParams());
       } else {
         // Cargar videos por categoría
         result = await getAdsWithParamsUseCase(
@@ -196,11 +203,13 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
 
           // Encontrar categoría seleccionada
           GenreWithVideos? selectedCategory;
-          
+
           // Si es la categoría "All", establecer explícitamente a null
           if (event.categoryName == 'All' || event.categoryId == null) {
             selectedCategory = null;
-            AppLogger.videoInfo('📍 BLOC - Categoría "All" seleccionada, estableciendo selectedCategory a null');
+            AppLogger.videoInfo(
+              '📍 BLOC - Categoría "All" seleccionada, estableciendo selectedCategory a null',
+            );
           } else {
             // Para otras categorías, buscar por ID
             selectedCategory = currentState.categories.firstWhere(
@@ -208,7 +217,7 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
               orElse: () => currentState.categories.first,
             );
           }
-          
+
           // Log para depurar el estado de selectedCategory
           AppLogger.videoInfo(
             '📍 BLOC - Estableciendo selectedCategory: ${selectedCategory?.name ?? "null"} para evento con categoryName: ${event.categoryName}',
@@ -218,20 +227,20 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
           AppLogger.videoInfo(
             '📊 Resultado del filtrado - Categoría: ${event.categoryName} (ID: ${event.categoryId})',
           );
-          AppLogger.videoInfo(
-            '📂 Total videos encontrados: ${videos.length}',
-          );
+          AppLogger.videoInfo('📂 Total videos encontrados: ${videos.length}');
           AppLogger.videoInfo(
             '✅ Videos filtrados exitosamente para ${event.categoryName}',
           );
 
           // Mantener la lista completa de videos en el estado
           // Extraer todos los videos de todas las categorías para asegurar que videos siempre esté completo
-          final allVideos = currentState.categories.expand((category) => category.videos).toList();
-          
+          final allVideos = currentState.categories
+              .expand((category) => category.videos)
+              .toList();
+
           emit(
             currentState.copyWith(
-              videos: allVideos,  // Mantener la lista completa de videos
+              videos: allVideos, // Mantener la lista completa de videos
               filteredVideos: videos,
               selectedCategory: selectedCategory,
               searchQuery: '',
@@ -263,13 +272,19 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
       // Si la consulta está vacía, mostrar todos los videos
       if (event.query.isEmpty) {
         // Asegurar que tenemos la lista completa de videos
-        final allVideos = currentState.categories.expand((category) => category.videos).toList();
-        
+        final allVideos = currentState.categories
+            .expand((category) => category.videos)
+            .toList();
+
+        // Ordena los videos por fecha de creación
+        final sortedVideos = allVideos
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
         emit(
           currentState.copyWith(
-            videos: allVideos,  // Mantener la lista completa de videos
+            videos: sortedVideos, // Mantener la lista completa de videos
             searchQuery: '',
-            filteredVideos: allVideos,  // Mostrar todos los videos
+            filteredVideos: allVideos, // Mostrar todos los videos
             isRefreshing: false,
           ),
         );
@@ -405,9 +420,12 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
 
       // Usar la categoría pasada en el evento o la del estado actual
       final categoryId = event.categoryId ?? currentState.selectedCategory?.id;
-      final categoryName = event.categoryName ?? currentState.selectedCategory?.name;
-      
-      AppLogger.videoInfo('🎬 Video seleccionado: ${selectedVideo.title} (Categoría: ${categoryName ?? "Todos"}, ID: ${categoryId ?? "null"})');
+      final categoryName =
+          event.categoryName ?? currentState.selectedCategory?.name;
+
+      AppLogger.videoInfo(
+        '🎬 Video seleccionado: ${selectedVideo.title} (Categoría: ${categoryName ?? "Todos"}, ID: ${categoryId ?? "null"})',
+      );
 
       emit(
         VideoSelectedForPlayback(
