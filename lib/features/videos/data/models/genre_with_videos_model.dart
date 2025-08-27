@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:uwifiapp/core/constants/app_constants.dart';
 
 import '../../domain/entities/ad.dart';
 import '../../domain/entities/genre_with_videos.dart';
@@ -86,7 +87,7 @@ class GenreWithVideosModel extends GenreWithVideos {
       posterImg:
           json['poster_img'] ??
           json['category_image_url'] ??
-          'https://u-supabase.virtalus.cbluna-dev.com/storage/v1/object/public/assets/placeholder_no_image.jpg',
+          '${AppConstants.supabaseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
       totalVideos: videos.length,
       videos: videos,
     );

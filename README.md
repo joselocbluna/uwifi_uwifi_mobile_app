@@ -21,7 +21,7 @@ Quiero que me apoyes en aplicar arquitectura clean en este proyecto que tiene la
 
 ### Credecenciales de supabase
 
-https://u-supabase.virtalus.cbluna-dev.com/
+https://db.u-wifi.com/
 
 user: supabase
 password: uwifi202405091721

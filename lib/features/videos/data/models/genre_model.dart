@@ -1,3 +1,5 @@
+import 'package:uwifiapp/core/constants/app_constants.dart';
+
 import '../../domain/entities/genre.dart';
 
 /// Modelo de datos para la tabla media_categories de Supabase
@@ -22,8 +24,8 @@ class GenreModel extends Genre {
       mediaFileFK: json['media_file_fk'],
       createdBy: json['created_by'],
       // Usamos una imagen por defecto para mantener compatibilidad con la UI
-      posterImg: 'https://u-supabase.virtalus.cbluna-dev.com/storage/v1/object/public/assets/placeholder_no_image.jpg',
-      visible: true, // Mantenemos visible por defecto para compatibilidad
+      posterImg:
+          '${AppConstants.supabaseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : DateTime.now(),

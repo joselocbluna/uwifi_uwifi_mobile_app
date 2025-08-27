@@ -1,7 +1,6 @@
 class AppConstants {
   // Supabase Configuration - Actualiza estos valores con tu configuración real
-  static const String supabaseUrl =
-      'https://u-supabase.virtalus.cbluna-dev.com';
+  static const String supabaseUrl = 'https://db.u-wifi.com';
   static const String supabaseAnonKey =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogImFub24iLAogICJpc3MiOiAic3VwYWJhc2UiLAogICJpYXQiOiAxNzE1MjM4MDAwLAogICJleHAiOiAxODczMDA0NDAwCn0.qKqYn2vjtHqKqyt1FAghuIjvNsyr9b1ElpVfvJg6zJ4';
 

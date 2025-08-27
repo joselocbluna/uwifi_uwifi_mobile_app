@@ -1,14 +1,11 @@
 class ApiEndpoints {
   // Base URL
-  static const String baseUrl = 'https://u-n8n.virtalus.cbluna-dev.com/webhook';
-  static const String supabaseBaseUrl =
-      'https://u-supabase.virtalus.cbluna-dev.com/rest/v1/rpc';
+  static const String baseUrl = 'https://n8nb.u-wifi.com/webhook';
+  static const String supabaseBaseUrl = 'https://db.u-wifi.com/rest/v1/rpc';
   static const String zequenceBaseUrl =
       'https://control-dev.zequenze.com/api/v1';
-  static const String airflowBaseUrl =
-      'https://u-airflow.virtalus.cbluna-dev.com/uapi';
-  static const String inviteBaseUrl =
-      'https://u-wifi.virtalus.cbluna-dev.com/invite';
+  static const String airflowBaseUrl = 'https://db.u-wifi.com/uapi';
+  static const String inviteBaseUrl = 'https://db.u-wifi.com/invite';
 
   // Auth endpoints
   static const String resetPassword = '$baseUrl/uwifi_customer_reset_password';
@@ -37,10 +34,12 @@ class ApiEndpoints {
   static const String deleteCreditCard = '$airflowBaseUrl/delete-credit-card';
   static const String registerNewCreditCard =
       '$airflowBaseUrl/register-new-creditcard';
-      
+
   // Support endpoints
-  static const String ticketCategories = '$supabaseBaseUrl/get_support_ticket_categories';
-  static const String createSupportTicket = '$baseUrl/uwifi_create_support_ticket';
+  static const String ticketCategories =
+      '$supabaseBaseUrl/get_support_ticket_categories';
+  static const String createSupportTicket =
+      '$baseUrl/uwifi_create_support_ticket';
   static const String customerTickets = '$supabaseBaseUrl/get_customer_tickets';
   static const String uploadTicketFiles = '$baseUrl/uwifi_upload_ticket_files';
 

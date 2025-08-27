@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/constants/app_constants.dart';
 
 import '../../../../core/errors/exceptions.dart';
 import '../models/ad_model.dart';
@@ -207,7 +208,7 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
             'name': genreName,
             'description': null,
             'poster_img':
-                'https://u-supabase.virtalus.cbluna-dev.com/storage/v1/object/public/assets/placeholder_no_image.jpg',
+                '${AppConstants.supabaseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
           },
         );
 
