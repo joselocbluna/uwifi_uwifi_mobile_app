@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/utils/app_logger.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../home/presentation/pages/home_page.dart';
 import '../../data/services/customer_order_service.dart';
 import '../../domain/repositories/customer_order_repository.dart';
 import '../bloc/customer_order_bloc.dart';
@@ -171,7 +173,7 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 32.0),
                         child: ElevatedButton(
                           onPressed: () {
-                            // Aquí se implementará el popup
+                            _showReceivedGatewayDialog();
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,
@@ -197,7 +199,7 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                       Center(
                         child: TextButton(
                           onPressed: () {
-                            // Aquí se implementará el popup
+                            _showNotReceivedGatewayDialog();
                           },
                           child: const Text(
                             'I have not received my gateway yet',
@@ -392,5 +394,114 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
   // Método para realizar el logout
   void _logout() {
     context.read<AuthBloc>().add(LogoutRequested());
+  }
+
+  // Método para mostrar el diálogo de confirmación de recepción del gateway
+  void _showReceivedGatewayDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Did You Receive Your Gateway?'),
+          content: const Text(
+            'Please confirm if you have received your package so we can complete the delivery process and grant you access to the app.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _handleGatewayReceived();
+              },
+              style: TextButton.styleFrom(foregroundColor: Colors.blue),
+              child: const Text('Confirm'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Método para manejar la confirmación de recepción del gateway
+  void _handleGatewayReceived() {
+    // Verificar si el estado actual es "Delivered"
+    final state = _customerOrderBloc.state;
+    if (state is CustomerOrderLoaded &&
+        state.order.orderStatus.lastStatus == 'Delivered') {
+      // Redirigir al usuario a la página principal
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
+    } else {
+      // Mostrar mensaje de que aún no está entregado
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Your gateway is not marked as delivered yet. Please wait for delivery confirmation.',
+          ),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    }
+  }
+
+  // Método para mostrar el diálogo cuando el usuario no ha recibido el gateway
+  void _showNotReceivedGatewayDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('We\'re Sorry to Hear That'),
+          content: const Text(
+            'We\'re sorry your package hasn\'t arrived yet. By clicking "Confirm," you\'ll be connected directly to our support team by phone. We\'re here to help and will do our best to resolve the issue as quickly as possible.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _callSupportTeam();
+              },
+              style: TextButton.styleFrom(foregroundColor: Colors.blue),
+              child: const Text('Confirm'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Método para llamar al equipo de soporte
+  void _callSupportTeam() async {
+    const String supportPhoneNumber =
+        '+1-800-123-4567'; // Número de teléfono de prueba
+    // Eliminar cualquier carácter no numérico del número de teléfono
+    final cleanedNumber = supportPhoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
+
+    // Crear la URI para abrir la aplicación de llamadas sin iniciar la llamada
+    final Uri launchUri = Uri.parse('tel:$cleanedNumber');
+    try {
+      // Abrir la aplicación de llamadas
+      await launchUrl(launchUri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      AppLogger.navError('Error launching phone call: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Error launching phone call. Please contact support manually.',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 }
