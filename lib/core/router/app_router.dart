@@ -15,6 +15,7 @@ import '../../features/profile/presentation/widgets/mywallet/wallet_page.dart';
 import '../../features/profile/presentation/widgets/uwifistore/product_details_page.dart';
 import '../../features/profile/presentation/widgets/uwifistore/shopping_cart_page.dart';
 import '../../features/profile/presentation/widgets/uwifistore/uwifi_store_page.dart';
+import '../../features/delivery/presentation/pages/modem_delivery_progress_page.dart';
 
 class AppRouter {
   static const String root = '/';
@@ -28,6 +29,7 @@ class AppRouter {
   static const String productDetails = '/productdetails';
   static const String shoppingCart = '/shoppingcart';
   static const String myUwifiPlan = '/myuwifiplan';
+  static const String modemDeliveryProgress = '/modem-delivery-progress';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -68,6 +70,8 @@ class AppRouter {
         );
       case shoppingCart:
         return MaterialPageRoute(builder: (_) => const ShoppingCartPage());
+      case modemDeliveryProgress:
+        return MaterialPageRoute(builder: (_) => const ModemDeliveryProgressPage());
       case myUwifiPlan:
         return MaterialPageRoute(builder: (_) => const MyUwifiPlanPage());
       default:

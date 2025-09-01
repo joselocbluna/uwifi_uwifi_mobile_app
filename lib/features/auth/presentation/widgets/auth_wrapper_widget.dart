@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/app_logger.dart';
+import '../../../../injection_container.dart' as di;
+import '../../../delivery/presentation/pages/modem_delivery_progress_page.dart';
+import '../../../home/domain/repositories/customer_bundle_repository.dart';
 import '../../../home/presentation/pages/home_page.dart';
 import '../../../onboarding/presentation/pages/onboarding_page.dart';
 import '../../data/services/auth_service.dart';
+import '../../domain/entities/user.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -33,10 +37,62 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
   }
 
   void _refreshOnboardingStatus() {
-    AppLogger.navInfo('Onboarding completed - refreshing status');
+    AppLogger.navInfo('Refreshing onboarding status');
     setState(() {
-      _refreshKey++;
+      _refreshKey = DateTime.now().millisecondsSinceEpoch;
     });
+  }
+
+  // Verifica si el usuario tiene bundles (módem) y devuelve la página correspondiente
+  Future<Widget> _checkBundlesAndGetPage(User user) async {
+    AppLogger.navInfo('Verificando bundles para el usuario: ${user.email}');
+
+    try {
+      // Obtener el repositorio de bundles
+      final customerBundleRepository = di.getIt<CustomerBundleRepository>();
+
+      // Consultar los bundles del cliente
+      final bundleResult = await customerBundleRepository.getCustomerBundle(
+        user.customerId!,
+      );
+
+      return bundleResult.fold(
+        (failure) {
+          // En caso de error, mostrar la página principal por defecto
+          AppLogger.navError('Error al consultar bundles: $failure');
+          return HomePage(
+            key: ValueKey(
+              'home_error_${DateTime.now().millisecondsSinceEpoch}',
+            ),
+          );
+        },
+        (bundles) {
+          // Si no hay bundles, mostrar la pantalla de progreso de entrega
+          if (bundles.isEmpty) {
+            AppLogger.navInfo(
+              'No se encontraron bundles para el cliente, mostrando pantalla de progreso de entrega',
+            );
+            return const ModemDeliveryProgressPage();
+          }
+
+          // Si hay bundles, mostrar la página principal
+          AppLogger.navInfo(
+            'Se encontraron ${bundles.length} bundles para el cliente, mostrando página principal',
+          );
+          return HomePage(
+            key: ValueKey('home_${DateTime.now().millisecondsSinceEpoch}'),
+          );
+        },
+      );
+    } catch (e) {
+      // En caso de excepción, mostrar la página principal por defecto
+      AppLogger.navError('Excepción al verificar bundles: $e');
+      return HomePage(
+        key: ValueKey(
+          'home_exception_${DateTime.now().millisecondsSinceEpoch}',
+        ),
+      );
+    }
   }
 
   Future<void> _handleAuthentication(AuthAuthenticated state) async {
@@ -182,8 +238,32 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
           );
         }
 
-        AppLogger.navInfo('Showing home page for authenticated user');
-        return HomePage(key: ValueKey('home_${state.loginTimestamp ?? 0}'));
+        AppLogger.navInfo('Checking bundles before showing home page');
+
+        // Verificar si el usuario tiene bundles antes de mostrar la página principal
+        return FutureBuilder<Widget>(
+          future: _checkBundlesAndGetPage(state.user),
+          builder: (context, pageSnapshot) {
+            if (pageSnapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(),
+                      SizedBox(height: 16),
+                      Text('Verificando configuración...'),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            // Si hay error o no hay resultado, mostrar la página principal por defecto
+            return pageSnapshot.data ??
+                HomePage(key: ValueKey('home_${state.loginTimestamp ?? 0}'));
+          },
+        );
       },
     );
   }

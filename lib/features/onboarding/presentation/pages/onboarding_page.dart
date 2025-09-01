@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_logger.dart';
 import '../../../auth/domain/entities/user.dart';
+import '../../../delivery/data/services/modem_delivery_service.dart';
 import '../../data/datasources/onboarding_service.dart';
 import '../widgets/onboarding_content.dart';
 
@@ -117,13 +118,30 @@ class _OnboardingPageState extends State<OnboardingPage> {
       await _onboardingService.setOnboardingCompleted();
       AppLogger.onboardingInfo('Onboarding marked as completed');
 
-      // Notificar al AuthWrapper que el onboarding se completó
+      // Verificar si el usuario tiene bundles (módem)
+      if (widget.user != null) {
+        AppLogger.onboardingInfo('Checking bundles for user: ${widget.user!.id}');
+        final modemDeliveryService = ModemDeliveryService();
+        
+        // Verificar bundles y redirigir según corresponda
+        await modemDeliveryService.checkBundlesAndRedirect(
+          context, 
+          widget.user!,
+        );
+        return; // La redirección ya se hizo en el servicio
+      }
+
+      // Si no hay usuario o hay algún problema, usar el callback normal
       if (widget.onCompleted != null) {
-        AppLogger.onboardingInfo('Calling onCompleted callback');
+        AppLogger.onboardingInfo('Calling onCompleted callback (fallback)');
         widget.onCompleted!();
       }
     } catch (e) {
       AppLogger.onboardingError('Error completing onboarding: $e');
+      // En caso de error, usar el callback normal
+      if (widget.onCompleted != null) {
+        widget.onCompleted!();
+      }
     }
   }
 
