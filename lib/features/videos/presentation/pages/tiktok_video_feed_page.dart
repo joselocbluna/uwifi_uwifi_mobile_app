@@ -66,15 +66,15 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
   // Índice de la categoría actual (0 = Todos, 1 = primera categoría, etc.)
   int _currentCategoryIndex = 0;
-  
+
   // Método para obtener el nombre de la categoría actual
   String getCurrentCategoryName() {
     if (_categoryNames.isEmpty) return 'Free U';
-    
+
     final categoryName = _currentCategoryIndex < _categoryNames.length
         ? _categoryNames[_currentCategoryIndex]
         : 'Free U';
-        
+
     // Si es "Todos", mostrar "All"
     return categoryName == 'Todos' ? 'All' : categoryName;
   }
@@ -238,8 +238,11 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
     }
 
     return Scaffold(
+      // Eliminamos el AppBar tradicional para usar uno personalizado superpuesto
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.black.withValues(alpha: 0.25),
+        elevation: 0, // Sin sombra
         title: Text(
           _currentCategoryIndex < _categoryNames.length
               ? _categoryNames[_currentCategoryIndex] == 'Todos'
@@ -253,7 +256,6 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           ),
         ),
       ),
-      backgroundColor: Colors.black,
       body: BlocProvider<VideoLikesBloc>(
         create: (context) => di.getIt<VideoLikesBloc>(),
         child: GestureDetector(
@@ -759,7 +761,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
                     // Indicador de progreso
                     Positioned(
-                      top: 40,
+                      top: 80,
                       right: 16,
                       child:
                           _currentVideoController != null &&
