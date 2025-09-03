@@ -5,6 +5,7 @@ import '../../../../core/utils/app_logger.dart';
 import '../../../../injection_container.dart' as di;
 import '../../../delivery/presentation/pages/modem_delivery_progress_page.dart';
 import '../../../home/domain/repositories/customer_bundle_repository.dart';
+import '../../../home/presentation/bloc/connection_bloc.dart';
 import '../../../home/presentation/pages/home_page.dart';
 import '../../../onboarding/presentation/pages/onboarding_page.dart';
 import '../../data/services/auth_service.dart';
@@ -60,9 +61,13 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
         (failure) {
           // En caso de error, mostrar la página principal por defecto
           AppLogger.navError('Error al consultar bundles: $failure');
-          return HomePage(
-            key: ValueKey(
-              'home_error_${DateTime.now().millisecondsSinceEpoch}',
+          // Proporcionar ConnectionBloc a HomePage
+          return BlocProvider<ConnectionBloc>(
+            create: (_) => di.getIt<ConnectionBloc>(),
+            child: HomePage(
+              key: ValueKey(
+                'home_error_${DateTime.now().millisecondsSinceEpoch}',
+              ),
             ),
           );
         },
@@ -79,17 +84,25 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
           AppLogger.navInfo(
             'Se encontraron ${bundles.length} bundles para el cliente, mostrando página principal',
           );
-          return HomePage(
-            key: ValueKey('home_${DateTime.now().millisecondsSinceEpoch}'),
+          // Proporcionar ConnectionBloc a HomePage
+          return BlocProvider<ConnectionBloc>(
+            create: (_) => di.getIt<ConnectionBloc>(),
+            child: HomePage(
+              key: ValueKey('home_${DateTime.now().millisecondsSinceEpoch}'),
+            ),
           );
         },
       );
     } catch (e) {
-      // En caso de excepción, mostrar la página principal por defecto
+      // En caso de error, mostrar la página principal por defecto
       AppLogger.navError('Excepción al verificar bundles: $e');
-      return HomePage(
-        key: ValueKey(
-          'home_exception_${DateTime.now().millisecondsSinceEpoch}',
+      // Proporcionar ConnectionBloc a HomePage
+      return BlocProvider<ConnectionBloc>(
+        create: (_) => di.getIt<ConnectionBloc>(),
+        child: HomePage(
+          key: ValueKey(
+            'home_exception_${DateTime.now().millisecondsSinceEpoch}',
+          ),
         ),
       );
     }
@@ -261,7 +274,10 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
 
             // Si hay error o no hay resultado, mostrar la página principal por defecto
             return pageSnapshot.data ??
-                HomePage(key: ValueKey('home_${state.loginTimestamp ?? 0}'));
+                BlocProvider<ConnectionBloc>(
+                  create: (_) => di.getIt<ConnectionBloc>(),
+                  child: HomePage(key: ValueKey('home_${state.loginTimestamp ?? 0}')),
+                );
           },
         );
       },
