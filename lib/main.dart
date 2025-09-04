@@ -29,12 +29,9 @@ import 'features/videos/presentation/bloc/videos_bloc.dart';
 import 'injection_container.dart' as di;
 
 void main() async {
-  // Inicializar la aplicación usando el bootstrapper
-  await AppBootstrapper.initialize();
-
-  // Inicializar el SDK de Google Mobile Ads
-  await AdManager.initialize();
-
+  // Inicializar lo mínimo necesario para mostrar la UI
+  WidgetsFlutterBinding.ensureInitialized();
+  
   // Configurar el modo inmersivo para ocultar la barra de navegación del sistema
   SystemChrome.setEnabledSystemUIMode(
     SystemUiMode.edgeToEdge,
@@ -46,6 +43,16 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+  
+  // Inicializar servicios críticos antes de mostrar cualquier UI que los necesite
+  // Esto es necesario para evitar errores de dependencias no registradas
+  await AppBootstrapper.initialize();
+  
+  // Iniciar la app con los servicios críticos ya inicializados
+  runApp(const MyApp());
+  
+  // Inicializar servicios no críticos en segundo plano
+  _initializeNonCriticalServicesAsync();
 
   // Configurar el color de la barra de estado
   SystemChrome.setSystemUIOverlayStyle(
@@ -59,6 +66,22 @@ void main() async {
   );
 
   runApp(const MyApp());
+}
+
+/// Inicializa los servicios no críticos en segundo plano sin bloquear la UI
+Future<void> _initializeNonCriticalServicesAsync() async {
+  try {
+    AppLogger.navInfo('Iniciando inicialización de servicios no críticos en segundo plano...');
+    
+    // Inicializar el SDK de Google Mobile Ads (no crítico para la funcionalidad principal)
+    await AdManager.initialize();
+    AppLogger.navInfo('Google Mobile Ads SDK inicializado correctamente');
+    
+    AppLogger.navInfo('Todos los servicios no críticos inicializados correctamente en segundo plano');
+  } catch (e) {
+    AppLogger.navError('Error al inicializar servicios no críticos en segundo plano: $e');
+    // Los errores en servicios no críticos no deberían afectar la funcionalidad principal de la app
+  }
 }
 
 class MyApp extends StatelessWidget {

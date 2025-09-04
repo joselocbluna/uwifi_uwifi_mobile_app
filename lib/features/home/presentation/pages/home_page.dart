@@ -10,7 +10,6 @@ import '../../../../core/utils/app_logger.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
-import '../bloc/connection_event.dart';
 import '../../../invite/presentation/pages/invite_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 // ignore: unused_import
@@ -18,6 +17,7 @@ import '../../../videos/presentation/bloc/videos_bloc.dart'; // Necesario para f
 import '../../../videos/presentation/pages/tiktok_video_feed_page.dart';
 import '../../data/services/router_location_service.dart';
 import '../bloc/connection_bloc.dart';
+import '../bloc/connection_event.dart';
 import '../bloc/connection_state.dart';
 import '../widgets/home_content.dart';
 import '../widgets/navigation/floating_nav_bar.dart';
@@ -37,7 +37,7 @@ class _HomePageState extends State<HomePage> {
   // Variables para el manejo de anuncios
   BannerAd? _bannerAd;
   bool _isAdLoaded = false;
-  
+
   // Contador para limitar los reintentos
   int _connectionCheckRetries = 0;
   static const int _maxRetries = 5;
@@ -48,10 +48,10 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     AppLogger.navInfo('HomePage initialized');
-    
+
     // Inicializar controladores
     _pageController = PageController(initialPage: _currentIndex);
-    
+
     // Inicializar las páginas
     _pages = [
       // ✅ Nueva página de videos ultra optimizada y modular
@@ -60,100 +60,170 @@ class _HomePageState extends State<HomePage> {
       const InvitePage(),
       const ProfilePage(),
     ];
-    
+
     // Cargar el anuncio banner
     _loadBannerAd();
-    
+
     // Programar la verificación de conexión para después de que el widget esté completamente construido
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      AppLogger.navInfo('HomePage - Widget construido, verificando disponibilidad de blocs');
+      AppLogger.navInfo(
+        'HomePage - Widget construido, verificando disponibilidad de blocs',
+      );
       _checkRouterConnection();
     });
   }
 
-
-
-
-  
   /// Verifica si el usuario está conectado a su gateway y actualiza la ubicación
   Future<void> _checkRouterConnection() async {
     try {
-      AppLogger.navInfo('_checkRouterConnection - Iniciando verificación de conexión del router');
-      AppLogger.navInfo('_checkRouterConnection - Contexto actual: ${context.toString()}');
-      AppLogger.navInfo('_checkRouterConnection - Ruta actual: ${ModalRoute.of(context)?.settings.name ?? "desconocida"}');
-      
+      AppLogger.navInfo(
+        '_checkRouterConnection - Iniciando verificación de conexión del router',
+      );
+      AppLogger.navInfo(
+        '_checkRouterConnection - Contexto actual: ${context.toString()}',
+      );
+      AppLogger.navInfo(
+        '_checkRouterConnection - Ruta actual: ${ModalRoute.of(context)?.settings.name ?? "desconocida"}',
+      );
+
       // Verificar si el ConnectionBloc está disponible en el contexto
       if (!_isConnectionBlocAvailable()) {
         // Programar una verificación posterior cuando el bloc esté disponible
-        AppLogger.navInfo('ConnectionBloc no disponible aún, programando verificación posterior');
+        AppLogger.navInfo(
+          'ConnectionBloc no disponible aún, programando verificación posterior',
+        );
         _scheduleConnectionCheck();
         return;
       }
-      
-      AppLogger.navInfo('_checkRouterConnection - ConnectionBloc encontrado correctamente');
-      
+
+      AppLogger.navInfo(
+        '_checkRouterConnection - ConnectionBloc encontrado correctamente',
+      );
+
       // Obtener el estado actual del bloc de conexión
-      final connectionState = context.read<ConnectionBloc>().state;
+      final connectionBloc = context.read<ConnectionBloc>();
+      final connectionState = connectionBloc.state;
+      AppLogger.navInfo(
+        '_checkRouterConnection - Estado actual del ConnectionBloc: ${connectionState.runtimeType}',
+      );
       
-      // Solo proceder si tenemos información del gateway
-      if (connectionState is ConnectionLoaded) {
-        // Obtener el ID del producto de inventario (necesario para la actualización)
-        final authState = context.read<AuthBloc>().state;
-        if (authState is AuthAuthenticated) {
-          // Obtener el customerId del usuario autenticado
-          final customerId = authState.user.customerId;
-          
-          if (customerId != null) {
-            // Obtener el ConnectionBloc para acceder al método getCustomerBundle
-            final connectionBloc = context.read<ConnectionBloc>();
-            
-            // Disparar un evento para obtener la información de conexión
-            // Esto asegura que tengamos la información más reciente
-            connectionBloc.add(GetConnectionInfoEvent(customerId));
-            
-            // Esperar un momento para que se procese el evento
-            await Future.delayed(const Duration(milliseconds: 500));
-            
-            // Verificar el estado actualizado
-            final updatedState = connectionBloc.state;
-            
-            if (updatedState is ConnectionLoaded && 
-                connectionState.gatewayInfo.serialNumber != null) {
-              
-              // Crear el servicio de ubicación del router
-              final routerLocationService = RouterLocationService(
-                supabaseClient: Supabase.instance.client,
-              );
-              
-              // Verificar y actualizar la ubicación si es necesario
-              final updated = await routerLocationService.checkAndUpdateRouterLocation(
-                gatewayInfo: updatedState.gatewayInfo,
-                inventoryProductId: customerId, // Usamos customerId como inventoryProductId
-              );
-              
-              if (updated) {
-                AppLogger.navInfo('Ubicación del router actualizada correctamente');
-              }
-            }
-          }
+      // Obtener el AuthBloc para acceder al customerId
+      final authState = context.read<AuthBloc>().state;
+      if (authState is! AuthAuthenticated) {
+        AppLogger.navError('_checkRouterConnection - Usuario no autenticado');
+        return;
+      }
+      
+      // Obtener el customerId del usuario autenticado
+      final customerId = authState.user.customerId;
+      if (customerId == null) {
+        AppLogger.navError('_checkRouterConnection - CustomerId es nulo');
+        return;
+      }
+      
+      // Si el estado no es ConnectionLoaded, forzar la carga de datos
+      if (connectionState is! ConnectionLoaded) {
+        AppLogger.navInfo(
+          '_checkRouterConnection - Estado no es ConnectionLoaded, disparando GetConnectionInfoEvent',
+        );
+        connectionBloc.add(GetConnectionInfoEvent(customerId));
+        
+        // Esperar un momento para que se procese el evento
+        AppLogger.navInfo(
+          '_checkRouterConnection - Esperando 1000ms para que se procese el evento',
+        );
+        await Future.delayed(const Duration(milliseconds: 1000));
+        
+        // Verificar el estado actualizado
+        final updatedState = connectionBloc.state;
+        AppLogger.navInfo(
+          '_checkRouterConnection - Estado actualizado: ${updatedState.runtimeType}',
+        );
+        
+        // Si todavía no es ConnectionLoaded, programar otra verificación
+        if (updatedState is! ConnectionLoaded) {
+          AppLogger.navInfo(
+            '_checkRouterConnection - Estado sigue sin ser ConnectionLoaded, programando verificación posterior',
+          );
+          _scheduleConnectionCheck();
+          return;
+        }
+        
+        // Continuar con el estado actualizado
+        if (updatedState is ConnectionLoaded && updatedState.gatewayInfo.serialNumber != null) {
+          _updateRouterLocation(updatedState.gatewayInfo.serialNumber!, customerId);
+        } else {
+          AppLogger.navError('_checkRouterConnection - Serial number es nulo en el estado actualizado');
+        }
+      } else {
+        // Ya tenemos un estado ConnectionLoaded, proceder directamente
+        if (connectionState is ConnectionLoaded && connectionState.gatewayInfo.serialNumber != null) {
+          _updateRouterLocation(connectionState.gatewayInfo.serialNumber!, customerId);
+        } else {
+          AppLogger.navError('_checkRouterConnection - Serial number es nulo en el estado actual');
         }
       }
     } catch (e) {
-      AppLogger.navError('Error al verificar la conexión del router: $e');
-      // Programar una verificación posterior en caso de error
+      AppLogger.navError('_checkRouterConnection - Error: ${e.toString()}');
       _scheduleConnectionCheck();
     }
   }
   
+  /// Actualiza la ubicación del router usando el servicio RouterLocationService
+  Future<void> _updateRouterLocation(String serialNumber, int customerId) async {
+    try {
+      AppLogger.navInfo(
+        '_updateRouterLocation - Serial number válido: $serialNumber, creando RouterLocationService',
+      );
+
+      // Crear el servicio de ubicación del router
+      final routerLocationService = RouterLocationService(
+        supabaseClient: Supabase.instance.client,
+      );
+      
+      // Obtener el ConnectionBloc para acceder a la información del gateway
+      final connectionBloc = context.read<ConnectionBloc>();
+      final connectionState = connectionBloc.state;
+      
+      if (connectionState is! ConnectionLoaded) {
+        AppLogger.navError(
+          '_updateRouterLocation - Estado no es ConnectionLoaded: ${connectionState.runtimeType}',
+        );
+        return;
+      }
+      
+      // Ya verificamos que connectionState es ConnectionLoaded
+      final gatewayInfo = connectionState.gatewayInfo;
+      
+      AppLogger.navInfo(
+        '_updateRouterLocation - Llamando a checkAndUpdateRouterLocation con serialNumber: $serialNumber',
+      );
+      
+      // Usar el serialNumber y gatewayInfo para la actualización
+      await routerLocationService.checkAndUpdateRouterLocation(
+        serialNumber: serialNumber,
+        gatewayInfo: gatewayInfo,
+      );
+      
+      AppLogger.navInfo(
+        '_updateRouterLocation - Actualización de ubicación completada exitosamente',
+      );
+    } catch (e) {
+      AppLogger.navError('_updateRouterLocation - Error: ${e.toString()}');
+    }
+  }
+
   /// Verifica si el ConnectionBloc está disponible en el contexto
   bool _isConnectionBlocAvailable() {
     try {
       // Verificar si el contexto es válido
       if (!mounted) {
-        AppLogger.navError('_isConnectionBlocAvailable - Widget no montado, no se puede acceder al contexto');
+        AppLogger.navError(
+          '_isConnectionBlocAvailable - Widget no montado, no se puede acceder al contexto',
+        );
         return false;
       }
-      
+
       // Verificar si hay ancestros en el árbol de widgets
       final ancestorWidgets = <String>[];
       try {
@@ -161,11 +231,15 @@ class _HomePageState extends State<HomePage> {
           ancestorWidgets.add(element.widget.toString());
           return true;
         });
-        AppLogger.navInfo('_isConnectionBlocAvailable - Ancestros encontrados: ${ancestorWidgets.length}');
+        AppLogger.navInfo(
+          '_isConnectionBlocAvailable - Ancestros encontrados: ${ancestorWidgets.length}',
+        );
       } catch (e) {
-        AppLogger.navError('_isConnectionBlocAvailable - Error al buscar ancestros: ${e.toString()}');
+        AppLogger.navError(
+          '_isConnectionBlocAvailable - Error al buscar ancestros: ${e.toString()}',
+        );
       }
-      
+
       // Intentar acceder al ConnectionBloc
       final bloc = context.read<ConnectionBloc>();
       AppLogger.navInfo('ConnectionBloc encontrado con ID: ${bloc.hashCode}');
@@ -176,25 +250,29 @@ class _HomePageState extends State<HomePage> {
       return false;
     }
   }
-  
 
-  
   /// Programa una verificación posterior de la conexión
   void _scheduleConnectionCheck() {
     // Limitar el número de reintentos para evitar ciclos infinitos
     if (_connectionCheckRetries >= _maxRetries) {
-      AppLogger.navError('Número máximo de reintentos alcanzado ($_maxRetries). Abortando verificación de conexión del router.');
+      AppLogger.navError(
+        'Número máximo de reintentos alcanzado ($_maxRetries). Abortando verificación de conexión del router.',
+      );
       return;
     }
-    
+
     _connectionCheckRetries++;
-    
+
     // Esperar a que la UI se estabilice y los providers estén disponibles
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
-        AppLogger.navInfo('Reintentando verificación de conexión del router (intento $_connectionCheckRetries/$_maxRetries)');
-        AppLogger.navInfo('Estado actual del widget: ${mounted ? "montado" : "desmontado"}');
-        
+        AppLogger.navInfo(
+          'Reintentando verificación de conexión del router (intento $_connectionCheckRetries/$_maxRetries)',
+        );
+        AppLogger.navInfo(
+          'Estado actual del widget: ${mounted ? "montado" : "desmontado"}',
+        );
+
         // Verificar si estamos en el árbol de widgets correcto
         try {
           final providers = <String>[];
@@ -204,14 +282,18 @@ class _HomePageState extends State<HomePage> {
             }
             return true;
           });
-          AppLogger.navInfo('Providers encontrados en el árbol: ${providers.join(", ")}');
+          AppLogger.navInfo(
+            'Providers encontrados en el árbol: ${providers.join(", ")}',
+          );
         } catch (e) {
           AppLogger.navError('Error al buscar providers: ${e.toString()}');
         }
-        
+
         _checkRouterConnection();
       } else {
-        AppLogger.navError('Widget desmontado, no se puede reintentar la verificación');
+        AppLogger.navError(
+          'Widget desmontado, no se puede reintentar la verificación',
+        );
       }
     });
   }

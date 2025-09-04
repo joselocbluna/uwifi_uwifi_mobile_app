@@ -11,145 +11,256 @@ import '../../domain/entities/gateway_info.dart';
 class RouterLocationService {
   final NetworkInfo _networkInfo = NetworkInfo();
   final SupabaseClient _supabaseClient;
-  
+
   // Clave para almacenar la última fecha de actualización
   static const String _lastUpdateKey = 'last_router_location_update';
-  
+
   RouterLocationService({required SupabaseClient supabaseClient})
-      : _supabaseClient = supabaseClient;
-  
+    : _supabaseClient = supabaseClient;
+
   /// Verifica si el usuario está conectado a su gateway y actualiza la ubicación
   /// si es necesario. Retorna true si se actualizó la ubicación.
+  ///
+  /// NOTA: MODO PRUEBA - Se han deshabilitado las validaciones de SSID y tiempo
+  /// para permitir actualizar la ubicación en cualquier momento y con cualquier red.
   Future<bool> checkAndUpdateRouterLocation({
     required GatewayInfo gatewayInfo,
-    required int inventoryProductId,
+    required String serialNumber,
   }) async {
     try {
-      // 1. Verificar si ha pasado una semana desde la última actualización
-      if (!await _shouldUpdate()) {
-        AppLogger.navInfo('No es necesario actualizar la ubicación del router todavía');
-        return false;
-      }
-      
-      // 2. Obtener el SSID actual
+      // MODO PRUEBA: Se ha deshabilitado la verificación de tiempo
+      // if (!await _shouldUpdate()) {
+      //   AppLogger.navInfo('No es necesario actualizar la ubicación del router todavía');
+      //   return false;
+      // }
+      AppLogger.navInfo('MODO PRUEBA: Verificación de tiempo deshabilitada');
+
+      // 2. Obtener el SSID actual (solo para logs)
       final String? currentSsid = await _networkInfo.getWifiName();
       if (currentSsid == null) {
-        AppLogger.navInfo('No se pudo obtener el SSID actual');
-        return false;
-      }
-      
-      // 3. Comparar con los SSIDs del gateway
-      // Nota: Los SSIDs pueden tener prefijos como '"SSID"' o prefijos de red
-      final String normalizedCurrentSsid = _normalizeSSID(currentSsid);
-      final String normalized24GSsid = _normalizeSSID(gatewayInfo.wifi24GName);
-      final String normalized5GSsid = _normalizeSSID(gatewayInfo.wifi5GName);
-      
-      final bool isConnectedToGateway = 
-          normalizedCurrentSsid == normalized24GSsid || 
-          normalizedCurrentSsid == normalized5GSsid;
-      
-      if (!isConnectedToGateway) {
         AppLogger.navInfo(
-          'El usuario no está conectado a su gateway. SSID actual: $normalizedCurrentSsid, '
+          'No se pudo obtener el SSID actual, pero continuamos en modo prueba',
+        );
+      } else {
+        // 3. Mostrar SSIDs en logs (solo para información)
+        final String normalizedCurrentSsid = _normalizeSSID(currentSsid);
+        final String normalized24GSsid = _normalizeSSID(
+          gatewayInfo.wifi24GName,
+        );
+        final String normalized5GSsid = _normalizeSSID(gatewayInfo.wifi5GName);
+
+        AppLogger.navInfo(
+          'MODO PRUEBA: Ignorando validación de SSID. SSID actual: $normalizedCurrentSsid, '
           'Gateway SSIDs: $normalized24GSsid, $normalized5GSsid',
+        );
+      }
+
+      // MODO PRUEBA: Se ha deshabilitado la verificación de SSID
+      // final bool isConnectedToGateway =
+      //     normalizedCurrentSsid == normalized24GSsid ||
+      //     normalizedCurrentSsid == normalized5GSsid;
+      //
+      // if (!isConnectedToGateway) {
+      //   AppLogger.navInfo(
+      //     'El usuario no está conectado a su gateway. SSID actual: $normalizedCurrentSsid, '
+      //     'Gateway SSIDs: $normalized24GSsid, $normalized5GSsid',
+      //   );
+      //   return false;
+      // }
+
+      // 4. Obtener la ubicación actual
+      AppLogger.navInfo(
+        'checkAndUpdateRouterLocation - Verificando permisos de ubicación',
+      );
+      final bool hasPermission = await _checkLocationPermission();
+      if (!hasPermission) {
+        AppLogger.navError(
+          'checkAndUpdateRouterLocation - No se tienen permisos de ubicación',
         );
         return false;
       }
-      
-      // 4. Obtener la ubicación actual
-      final bool hasPermission = await _checkLocationPermission();
-      if (!hasPermission) {
-        AppLogger.navInfo('No se tienen permisos de ubicación');
+
+      AppLogger.navInfo(
+        'checkAndUpdateRouterLocation - Permisos de ubicación concedidos, obteniendo posición',
+      );
+      try {
+        final Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        );
+
+        AppLogger.navInfo(
+          'checkAndUpdateRouterLocation - Posición obtenida: ${position.latitude}, ${position.longitude}',
+        );
+
+        // 5. Actualizar la tabla router_detail en Supabase
+        AppLogger.navInfo(
+          'checkAndUpdateRouterLocation - Llamando a _updateRouterLocation',
+        );
+        await _updateRouterLocation(
+          serialNumber: serialNumber,
+          latitude: position.latitude,
+          longitude: position.longitude,
+        );
+
+        // 6. Guardar la fecha de actualización
+        AppLogger.navInfo(
+          'checkAndUpdateRouterLocation - Guardando fecha de actualización',
+        );
+        await _saveLastUpdateTime();
+
+        AppLogger.navInfo(
+          'checkAndUpdateRouterLocation - Ubicación del router actualizada. Lat: ${position.latitude}, Lng: ${position.longitude}',
+        );
+        return true;
+      } catch (e) {
+        AppLogger.navError(
+          'checkAndUpdateRouterLocation - Error al obtener la posición: $e',
+        );
         return false;
       }
-      
-      final Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-      
-      // 5. Actualizar la tabla router_detail en Supabase
-      await _updateRouterLocation(
-        inventoryProductId: inventoryProductId,
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
-      
-      // 6. Guardar la fecha de actualización
-      await _saveLastUpdateTime();
-      
-      AppLogger.navInfo(
-        'Ubicación del router actualizada. Lat: ${position.latitude}, Lng: ${position.longitude}',
-      );
-      return true;
     } catch (e) {
       AppLogger.navError('Error al actualizar la ubicación del router: $e');
       return false;
     }
   }
-  
+
   /// Normaliza un SSID para comparación (elimina comillas y otros caracteres)
   String _normalizeSSID(String ssid) {
     // Los SSIDs pueden venir con comillas o prefijos como "SSID" o \u0022SSID\u0022
     return ssid.replaceAll('"', '').replaceAll('\u0022', '').trim();
   }
-  
+
   /// Verifica si han pasado 7 días desde la última actualización
+  /// NOTA: MODO PRUEBA - Siempre retorna true para permitir actualizar en cualquier momento
+  // ignore: unused_element
   Future<bool> _shouldUpdate() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lastUpdate = prefs.getInt(_lastUpdateKey);
-    
-    if (lastUpdate == null) {
-      return true; // Primera actualización
-    }
-    
-    final lastUpdateDate = DateTime.fromMillisecondsSinceEpoch(lastUpdate);
-    final now = DateTime.now();
-    final difference = now.difference(lastUpdateDate);
-    
-    // Actualizar si han pasado 7 días
-    return difference.inDays >= 7;
+    // En modo prueba, siempre permitimos actualizar
+    AppLogger.navInfo('MODO PRUEBA: _shouldUpdate siempre retorna true');
+    return true;
+
+    // Código original comentado:
+    // final prefs = await SharedPreferences.getInstance();
+    // final lastUpdate = prefs.getInt(_lastUpdateKey);
+    //
+    // if (lastUpdate == null) {
+    //   return true; // Primera actualización
+    // }
+    //
+    // final lastUpdateDate = DateTime.fromMillisecondsSinceEpoch(lastUpdate);
+    // final now = DateTime.now();
+    // final difference = now.difference(lastUpdateDate);
+    //
+    // // Actualizar si han pasado 7 días
+    // return difference.inDays >= 7;
   }
-  
+
   /// Guarda la fecha actual como última actualización
   Future<void> _saveLastUpdateTime() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_lastUpdateKey, DateTime.now().millisecondsSinceEpoch);
   }
-  
+
   /// Verifica y solicita permisos de ubicación
   Future<bool> _checkLocationPermission() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      return false;
-    }
-    
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
+    try {
+      AppLogger.navInfo(
+        '_checkLocationPermission - Verificando si el servicio de ubicación está habilitado',
+      );
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        AppLogger.navError(
+          '_checkLocationPermission - Servicio de ubicación no habilitado',
+        );
         return false;
       }
-    }
-    
-    if (permission == LocationPermission.deniedForever) {
+
+      AppLogger.navInfo(
+        '_checkLocationPermission - Servicio de ubicación habilitado, verificando permisos',
+      );
+      LocationPermission permission = await Geolocator.checkPermission();
+      AppLogger.navInfo(
+        '_checkLocationPermission - Estado actual de permisos: $permission',
+      );
+
+      if (permission == LocationPermission.denied) {
+        AppLogger.navInfo(
+          '_checkLocationPermission - Permisos denegados, solicitando permisos',
+        );
+        permission = await Geolocator.requestPermission();
+        AppLogger.navInfo(
+          '_checkLocationPermission - Resultado de solicitud de permisos: $permission',
+        );
+
+        if (permission == LocationPermission.denied) {
+          AppLogger.navError(
+            '_checkLocationPermission - Permisos denegados después de solicitud',
+          );
+          return false;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        AppLogger.navError(
+          '_checkLocationPermission - Permisos denegados permanentemente',
+        );
+        return false;
+      }
+
+      AppLogger.navInfo(
+        '_checkLocationPermission - Permisos de ubicación concedidos',
+      );
+      return true;
+    } catch (e) {
+      AppLogger.navError(
+        '_checkLocationPermission - Error al verificar permisos: $e',
+      );
       return false;
     }
-    
-    return true;
   }
-  
+
   /// Actualiza la ubicación del router en Supabase
   Future<void> _updateRouterLocation({
-    required int inventoryProductId,
+    required String serialNumber,
     required double latitude,
     required double longitude,
   }) async {
-    await _supabaseClient
-        .from('router_detail')
-        .update({
-          'latitude': latitude,
-          'longitude': longitude,
-        })
-        .eq('inventory_product_fk', inventoryProductId);
+    try {
+      AppLogger.navInfo(
+        '_updateRouterLocation - Actualizando ubicación en Supabase',
+      );
+      AppLogger.navInfo('_updateRouterLocation - serialNumber: $serialNumber');
+      AppLogger.navInfo(
+        '_updateRouterLocation - latitude: $latitude, longitude: $longitude',
+      );
+
+      AppLogger.navInfo(
+        '_updateRouterLocation - Ejecutando query en Supabase para actualizar ubicación',
+      );
+      
+      final response = await _supabaseClient
+          .from('router_detail')
+          .update({'latitude': latitude, 'longitude': longitude})
+          .eq('serie_no', serialNumber);
+
+      AppLogger.navInfo(
+        '_updateRouterLocation - Actualización completada con respuesta: $response',
+      );
+      
+      // Verificar si la actualización fue exitosa consultando los datos actualizados
+      final updatedData = await _supabaseClient
+          .from('router_detail')
+          .select('latitude, longitude')
+          .eq('serie_no', serialNumber)
+          .single();
+          
+      AppLogger.navInfo(
+        '_updateRouterLocation - Datos actualizados: $updatedData',
+      );
+    } catch (e) {
+      AppLogger.navError(
+        '_updateRouterLocation - Error al actualizar ubicación: $e',
+      );
+      rethrow;
+    }
   }
 }
