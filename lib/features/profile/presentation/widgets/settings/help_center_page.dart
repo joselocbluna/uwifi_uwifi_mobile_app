@@ -235,7 +235,7 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => const ChatbotPage(),
+                        builder: (context) => const ChatbotPageWrapper(),
                       ),
                     );
                   },

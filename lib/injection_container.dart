@@ -177,6 +177,9 @@ import 'features/profile/domain/repositories/affiliate_repository.dart';
 import 'features/profile/domain/usecases/send_affiliate_invitation.dart';
 import 'features/profile/presentation/bloc/affiliate_bloc.dart';
 
+// Chatbot feature imports
+import 'features/profile/di/chatbot_injection.dart';
+
 final getIt = GetIt.instance;
 
 Future<void> init() async {
@@ -704,6 +707,9 @@ Future<void> init() async {
 
   // Registrar dependencias de visualización de medios
   registerMediaVisualizationDependencies(getIt);
+  
+  // Registrar dependencias del chatbot
+  registerChatbotDependencies(getIt);
 
   // Supabase client will be registered after initialization
 }

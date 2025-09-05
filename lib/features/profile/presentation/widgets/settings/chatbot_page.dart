@@ -1,7 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
+import 'package:uwifiapp/injection_container.dart' as di;
 
+import '../../../domain/entities/chat_message.dart';
+import '../../../domain/repositories/chatbot_repository.dart';
+import '../../bloc/chatbot_bloc.dart';
+import '../../bloc/chatbot_event.dart';
+import '../../bloc/chatbot_state.dart';
+
+/// Página del chatbot envuelta en un BlocProvider
+class ChatbotPageWrapper extends StatelessWidget {
+  /// Constructor
+  const ChatbotPageWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Obtener el repositorio directamente de GetIt
+    final repository = di.getIt<ChatbotRepository>();
+
+    return BlocProvider<ChatbotBloc>(
+      create: (context) =>
+          ChatbotBloc(repository: repository)
+            ..add(const ChatbotMessagesLoadRequested()),
+      child: const ChatbotPage(),
+    );
+  }
+}
+
+/// Página principal del chatbot
 class ChatbotPage extends StatefulWidget {
+  /// Constructor
   const ChatbotPage({super.key});
 
   @override
@@ -11,8 +40,6 @@ class ChatbotPage extends StatefulWidget {
 class _ChatbotPageState extends State<ChatbotPage> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final List<ChatMessage> _messages = [];
-  bool _isTyping = false;
 
   @override
   void initState() {
@@ -26,52 +53,21 @@ class _ChatbotPageState extends State<ChatbotPage> {
     super.dispose();
   }
 
+  /// Envía un mensaje al chatbot
   void _sendMessage() {
     if (_messageController.text.trim().isEmpty) return;
 
     final userMessage = _messageController.text;
-    setState(() {
-      _messages.add(
-        ChatMessage(
-          text: userMessage,
-          isUser: true,
-          senderInitials:
-              'LN', // Puedes obtener las iniciales del usuario autenticado
-        ),
-      );
-      _messageController.clear();
-      _isTyping = true;
-    });
+    _messageController.clear();
+
+    // Enviar el mensaje al chatbot a través del bloc
+    context.read<ChatbotBloc>().add(ChatbotMessageSent(userMessage));
 
     // Scroll al final de la lista
     _scrollToBottom();
-
-    // Simular respuesta del chatbot (esto se reemplazará con la llamada a la API)
-    Future.delayed(const Duration(seconds: 1), () {
-      setState(() {
-        _isTyping = false;
-        // Ejemplo de respuesta basada en el mensaje del usuario
-        String botResponse = '';
-
-        if (userMessage.toLowerCase().contains('internet') ||
-            userMessage.toLowerCase().contains('conexión')) {
-          botResponse =
-              "If you have problems with your internet, try restarting your modem and check that your bill is up to date. If the problem persists, contact support for assistance.";
-        } else if (userMessage.toLowerCase() == 'hi' ||
-            userMessage.toLowerCase() == 'hello') {
-          botResponse = "Hello! How can I help you today?";
-        } else {
-          botResponse =
-              "Sorry, I couldn't process that. Could you provide more details?";
-        }
-
-        _messages.add(ChatMessage(text: botResponse, isUser: false));
-      });
-
-      _scrollToBottom();
-    });
   }
 
+  /// Desplaza la lista de mensajes al final
   void _scrollToBottom() {
     // Dar tiempo para que se actualice la UI
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -83,6 +79,114 @@ class _ChatbotPageState extends State<ChatbotPage> {
         );
       }
     });
+  }
+
+  /// Construye un indicador de escritura para la IA
+  Widget _buildTypingIndicator() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      alignment: Alignment.centerLeft,
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: Colors.green.shade100,
+              shape: BoxShape.circle,
+            ),
+            child: const Center(
+              child: Text(
+                'AI',
+                style: TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.green.shade50,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Text(
+              "Writing...",
+              style: TextStyle(color: Colors.black54),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Construye una burbuja de mensaje
+  Widget _buildMessageBubble(ChatMessage message) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+      child: Row(
+        mainAxisAlignment: message.isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!message.isUser) ...[
+            CircleAvatar(
+              radius: 16,
+              backgroundColor: Colors.green.shade100,
+              child: const Text(
+                'AI',
+                style: TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Container(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.7,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: message.isUser
+                    ? Colors.grey.shade200
+                    : Colors.green.shade50,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(
+                message.text,
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          ),
+          if (message.isUser) ...[
+            const SizedBox(width: 8),
+            CircleAvatar(
+              radius: 16,
+              backgroundColor: Colors.grey.shade400,
+              child: Text(
+                message.senderInitials,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -100,14 +204,20 @@ class _ChatbotPageState extends State<ChatbotPage> {
         elevation: 1,
         actions: [
           IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () {
+              // Borrar todos los mensajes
+              context.read<ChatbotBloc>().add(const ChatbotMessagesCleared());
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       ),
       body: GestureDetector(
-        onTap: () =>
-            FocusScope.of(context).unfocus(), // Ocultar teclado al tocar fuera
+        onTap: () => FocusScope.of(context).unfocus(),
         child: SafeArea(
           child: Column(
             children: [
@@ -120,178 +230,97 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 decoration: const BoxDecoration(
                   border: Border(bottom: BorderSide(color: Color(0xFFEEEEEE))),
                 ),
-                child: Row(
+                child: const Row(
                   children: [
-                    const Text(
+                    Text(
                       'Conversation',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const Spacer(),
-                    if (_messages.isNotEmpty)
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _messages.clear();
-                          });
-                        },
-                        child: const Text(
-                          'Clear History',
-                          style: TextStyle(color: Colors.grey, fontSize: 14),
-                        ),
-                      ),
+                    Spacer(),
                   ],
                 ),
               ),
               Expanded(
-                child: _messages.isEmpty
-                    ? const Center(
-                        child:
-                            SizedBox(), // Espacio vacío cuando no hay mensajes
-                      )
-                    : ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        itemCount: _messages.length,
-                        itemBuilder: (context, index) {
-                          final message = _messages[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: Row(
-                              mainAxisAlignment: message.isUser
-                                  ? MainAxisAlignment.end
-                                  : MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (message.isUser) ...[
-                                  Flexible(
-                                    child: Container(
-                                      constraints: BoxConstraints(
-                                        maxWidth:
-                                            MediaQuery.of(context).size.width *
-                                            0.7,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.grey.shade200,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text(
-                                        message.text,
-                                        style: TextStyle(
-                                          fontSize: responsiveFontSizesScreen
-                                              .bodyMedium(context),
-                                          color: Colors.black87,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor: Colors.grey.shade400,
-                                    child: Text(
-                                      message.senderInitials,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ] else ...[
-                                  CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor: Colors.green.shade100,
-                                    child: Image.asset(
-                                      'assets/images/homeimage/launcher.png',
-                                      width: 20,
-                                      height: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Container(
-                                      constraints: BoxConstraints(
-                                        maxWidth:
-                                            MediaQuery.of(context).size.width *
-                                            0.7,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.blue.shade50,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text(
-                                        message.text,
-                                        style: TextStyle(
-                                          fontSize: responsiveFontSizesScreen
-                                              .bodyMedium(context),
-                                          color: Colors.black87,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
+                child: BlocConsumer<ChatbotBloc, ChatbotState>(
+                  listener: (context, state) {
+                    // Desplazar al final cuando se añade un nuevo mensaje o cuando se está procesando
+                    if (state.status == ChatbotStatus.loaded ||
+                        state.status == ChatbotStatus.processing) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        _scrollToBottom();
+                      });
+                    }
+                  },
+                  builder: (context, state) {
+                    if (state.status == ChatbotStatus.initial ||
+                        (state.status == ChatbotStatus.loading &&
+                            state.messages.isEmpty)) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (state.messages.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.chat_bubble_outline,
+                              size: 64,
+                              color: Colors.grey.withValues(alpha: 0.5),
                             ),
-                          );
-                        },
-                      ),
-              ),
-              if (_isTyping)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: Colors.green.shade100,
-                        child: Image.asset(
-                          'assets/images/homeimage/launcher.png',
-                          width: 20,
-                          height: 20,
+                            const SizedBox(height: 16),
+                            Text(
+                              'No messages yet',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey.withValues(alpha: 0.8),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Send a message to start chatting',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey.withValues(alpha: 0.6),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: const Text(
-                          "Writing...",
-                          style: TextStyle(color: Colors.black54),
-                        ),
-                      ),
-                    ],
-                  ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: state.status == ChatbotStatus.processing
+                          ? state.messages.length +
+                                1 // +1 para el indicador de procesamiento
+                          : state.messages.length,
+                      itemBuilder: (context, index) {
+                        // Si es el último elemento y estamos procesando, mostrar el indicador
+                        if (state.status == ChatbotStatus.processing &&
+                            index == state.messages.length) {
+                          return _buildTypingIndicator();
+                        }
+
+                        // De lo contrario, mostrar el mensaje normal
+                        final message = state.messages[index];
+                        return _buildMessageBubble(message);
+                      },
+                    );
+                  },
                 ),
+              ),
               Container(
                 padding: const EdgeInsets.only(
                   left: 8,
                   right: 8,
                   top: 8,
                   bottom: 24,
-                ), // Aumentado el padding inferior
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   boxShadow: [
@@ -363,16 +392,4 @@ class _ChatbotPageState extends State<ChatbotPage> {
       ),
     );
   }
-}
-
-class ChatMessage {
-  final String text;
-  final bool isUser;
-  final String senderInitials;
-
-  ChatMessage({
-    required this.text,
-    required this.isUser,
-    this.senderInitials = '',
-  });
 }
