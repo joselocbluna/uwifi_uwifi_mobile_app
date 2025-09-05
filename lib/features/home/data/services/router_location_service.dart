@@ -26,53 +26,55 @@ class RouterLocationService {
 
   /// Verifica si el usuario está conectado a su gateway y actualiza la ubicación
   /// si es necesario. Retorna true si se actualizó la ubicación.
-  ///
-  /// NOTA: MODO PRUEBA - Se han deshabilitado las validaciones de SSID y tiempo
-  /// para permitir actualizar la ubicación en cualquier momento y con cualquier red.
   Future<bool> checkAndUpdateRouterLocation({
     required GatewayInfo gatewayInfo,
     required String serialNumber,
   }) async {
     try {
-      // MODO PRUEBA: Se ha deshabilitado la verificación de tiempo
-      // if (!await _shouldUpdate()) {
-      //   AppLogger.navInfo('No es necesario actualizar la ubicación del router todavía');
-      //   return false;
-      // }
-      AppLogger.navInfo('MODO PRUEBA: Verificación de tiempo deshabilitada');
+      // Verificar si han pasado 7 días desde la última actualización
+      if (!await _shouldUpdate()) {
+        AppLogger.navInfo('No es necesario actualizar la ubicación del router todavía');
+        return false;
+      }
+      AppLogger.navInfo('Es momento de actualizar la ubicación del router');
 
-      // 2. Obtener el SSID actual (solo para logs)
+      // 2. Obtener el SSID actual
       final String? currentSsid = await _networkInfo.getWifiName();
       if (currentSsid == null) {
-        AppLogger.navInfo(
-          'No se pudo obtener el SSID actual, pero continuamos en modo prueba',
+        AppLogger.navError(
+          'No se pudo obtener el SSID actual, no es posible verificar la conexión al gateway',
         );
-      } else {
-        // 3. Mostrar SSIDs en logs (solo para información)
-        final String normalizedCurrentSsid = _normalizeSSID(currentSsid);
-        final String normalized24GSsid = _normalizeSSID(
-          gatewayInfo.wifi24GName,
-        );
-        final String normalized5GSsid = _normalizeSSID(gatewayInfo.wifi5GName);
+        return false;
+      }
+      
+      // 3. Comparar el SSID actual con los SSIDs del gateway
+      final String normalizedCurrentSsid = _normalizeSSID(currentSsid);
+      final String normalized24GSsid = _normalizeSSID(
+        gatewayInfo.wifi24GName,
+      );
+      final String normalized5GSsid = _normalizeSSID(gatewayInfo.wifi5GName);
 
+      AppLogger.navInfo(
+        'Verificando conexión al gateway. SSID actual: $normalizedCurrentSsid, '
+        'Gateway SSIDs: $normalized24GSsid, $normalized5GSsid',
+      );
+      
+      // Verificar si el usuario está conectado a su gateway
+      final bool isConnectedToGateway =
+          normalizedCurrentSsid == normalized24GSsid ||
+          normalizedCurrentSsid == normalized5GSsid;
+      
+      if (!isConnectedToGateway) {
         AppLogger.navInfo(
-          'MODO PRUEBA: Ignorando validación de SSID. SSID actual: $normalizedCurrentSsid, '
+          'El usuario no está conectado a su gateway. SSID actual: $normalizedCurrentSsid, '
           'Gateway SSIDs: $normalized24GSsid, $normalized5GSsid',
         );
+        return false;
       }
-
-      // MODO PRUEBA: Se ha deshabilitado la verificación de SSID
-      // final bool isConnectedToGateway =
-      //     normalizedCurrentSsid == normalized24GSsid ||
-      //     normalizedCurrentSsid == normalized5GSsid;
-      //
-      // if (!isConnectedToGateway) {
-      //   AppLogger.navInfo(
-      //     'El usuario no está conectado a su gateway. SSID actual: $normalizedCurrentSsid, '
-      //     'Gateway SSIDs: $normalized24GSsid, $normalized5GSsid',
-      //   );
-      //   return false;
-      // }
+      
+      AppLogger.navInfo(
+        'Usuario conectado a su gateway. Procediendo con la actualización de ubicación.',
+      );
 
       // 4. Obtener la ubicación actual
       AppLogger.navInfo(
@@ -137,27 +139,31 @@ class RouterLocationService {
   }
 
   /// Verifica si han pasado 7 días desde la última actualización
-  /// NOTA: MODO PRUEBA - Siempre retorna true para permitir actualizar en cualquier momento
-  // ignore: unused_element
   Future<bool> _shouldUpdate() async {
-    // En modo prueba, siempre permitimos actualizar
-    AppLogger.navInfo('MODO PRUEBA: _shouldUpdate siempre retorna true');
-    return true;
-
-    // Código original comentado:
-    // final prefs = await SharedPreferences.getInstance();
-    // final lastUpdate = prefs.getInt(_lastUpdateKey);
-    //
-    // if (lastUpdate == null) {
-    //   return true; // Primera actualización
-    // }
-    //
-    // final lastUpdateDate = DateTime.fromMillisecondsSinceEpoch(lastUpdate);
-    // final now = DateTime.now();
-    // final difference = now.difference(lastUpdateDate);
-    //
-    // // Actualizar si han pasado 7 días
-    // return difference.inDays >= 7;
+    final prefs = await SharedPreferences.getInstance();
+    final lastUpdate = prefs.getInt(_lastUpdateKey);
+    
+    // Si no hay última actualización, permitir actualizar
+    if (lastUpdate == null) {
+      AppLogger.navInfo('No hay registro de última actualización, permitiendo actualizar');
+      return true;
+    }
+    
+    // Calcular la diferencia de tiempo
+    final lastUpdateDate = DateTime.fromMillisecondsSinceEpoch(lastUpdate);
+    final now = DateTime.now();
+    final difference = now.difference(lastUpdateDate);
+    
+    // Permitir actualizar si han pasado 7 días
+    final shouldUpdate = difference.inDays >= 7;
+    
+    if (shouldUpdate) {
+      AppLogger.navInfo('Han pasado ${difference.inDays} días desde la última actualización, permitiendo actualizar');
+    } else {
+      AppLogger.navInfo('Solo han pasado ${difference.inDays} días desde la última actualización, no es necesario actualizar aún');
+    }
+    
+    return shouldUpdate;
   }
 
   /// Guarda la fecha actual como última actualización
