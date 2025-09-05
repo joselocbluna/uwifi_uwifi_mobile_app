@@ -1,9 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/location_permission_handler.dart';
 import '../../domain/entities/gateway_info.dart';
 
 /// Servicio para detectar si el usuario está conectado a su gateway y actualizar
@@ -11,12 +13,16 @@ import '../../domain/entities/gateway_info.dart';
 class RouterLocationService {
   final NetworkInfo _networkInfo = NetworkInfo();
   final SupabaseClient _supabaseClient;
+  final BuildContext? _context;
 
   // Clave para almacenar la última fecha de actualización
   static const String _lastUpdateKey = 'last_router_location_update';
 
-  RouterLocationService({required SupabaseClient supabaseClient})
-    : _supabaseClient = supabaseClient;
+  RouterLocationService({
+    required SupabaseClient supabaseClient,
+    BuildContext? context,
+  }) : _supabaseClient = supabaseClient,
+       _context = context;
 
   /// Verifica si el usuario está conectado a su gateway y actualiza la ubicación
   /// si es necesario. Retorna true si se actualizó la ubicación.
@@ -163,6 +169,15 @@ class RouterLocationService {
   /// Verifica y solicita permisos de ubicación
   Future<bool> _checkLocationPermission() async {
     try {
+      // Si tenemos un contexto válido, usamos el LocationPermissionHandler para una mejor UX
+      if (_context != null) {
+        AppLogger.navInfo(
+          '_checkLocationPermission - Usando LocationPermissionHandler para solicitar permisos',
+        );
+        return await LocationPermissionHandler.requestPermission(_context);
+      }
+
+      // Fallback al método original si no hay contexto disponible
       AppLogger.navInfo(
         '_checkLocationPermission - Verificando si el servicio de ubicación está habilitado',
       );
@@ -236,7 +251,7 @@ class RouterLocationService {
       AppLogger.navInfo(
         '_updateRouterLocation - Ejecutando query en Supabase para actualizar ubicación',
       );
-      
+
       final response = await _supabaseClient
           .from('router_detail')
           .update({'latitude': latitude, 'longitude': longitude})
@@ -245,14 +260,13 @@ class RouterLocationService {
       AppLogger.navInfo(
         '_updateRouterLocation - Actualización completada con respuesta: $response',
       );
-      
+
       // Verificar si la actualización fue exitosa consultando los datos actualizados
       final updatedData = await _supabaseClient
           .from('router_detail')
           .select('latitude, longitude')
-          .eq('serie_no', serialNumber)
-          .single();
-          
+          .eq('serie_no', serialNumber);
+
       AppLogger.navInfo(
         '_updateRouterLocation - Datos actualizados: $updatedData',
       );

@@ -106,40 +106,40 @@ class _HomePageState extends State<HomePage> {
       AppLogger.navInfo(
         '_checkRouterConnection - Estado actual del ConnectionBloc: ${connectionState.runtimeType}',
       );
-      
+
       // Obtener el AuthBloc para acceder al customerId
       final authState = context.read<AuthBloc>().state;
       if (authState is! AuthAuthenticated) {
         AppLogger.navError('_checkRouterConnection - Usuario no autenticado');
         return;
       }
-      
+
       // Obtener el customerId del usuario autenticado
       final customerId = authState.user.customerId;
       if (customerId == null) {
         AppLogger.navError('_checkRouterConnection - CustomerId es nulo');
         return;
       }
-      
+
       // Si el estado no es ConnectionLoaded, forzar la carga de datos
       if (connectionState is! ConnectionLoaded) {
         AppLogger.navInfo(
           '_checkRouterConnection - Estado no es ConnectionLoaded, disparando GetConnectionInfoEvent',
         );
         connectionBloc.add(GetConnectionInfoEvent(customerId));
-        
+
         // Esperar un momento para que se procese el evento
         AppLogger.navInfo(
           '_checkRouterConnection - Esperando 1000ms para que se procese el evento',
         );
         await Future.delayed(const Duration(milliseconds: 1000));
-        
+
         // Verificar el estado actualizado
         final updatedState = connectionBloc.state;
         AppLogger.navInfo(
           '_checkRouterConnection - Estado actualizado: ${updatedState.runtimeType}',
         );
-        
+
         // Si todavía no es ConnectionLoaded, programar otra verificación
         if (updatedState is! ConnectionLoaded) {
           AppLogger.navInfo(
@@ -148,19 +148,29 @@ class _HomePageState extends State<HomePage> {
           _scheduleConnectionCheck();
           return;
         }
-        
+
         // Continuar con el estado actualizado
-        if (updatedState is ConnectionLoaded && updatedState.gatewayInfo.serialNumber != null) {
-          _updateRouterLocation(updatedState.gatewayInfo.serialNumber!, customerId);
+        if (updatedState.gatewayInfo.serialNumber != null) {
+          _updateRouterLocation(
+            updatedState.gatewayInfo.serialNumber!,
+            customerId,
+          );
         } else {
-          AppLogger.navError('_checkRouterConnection - Serial number es nulo en el estado actualizado');
+          AppLogger.navError(
+            '_checkRouterConnection - Serial number es nulo en el estado actualizado',
+          );
         }
       } else {
         // Ya tenemos un estado ConnectionLoaded, proceder directamente
-        if (connectionState is ConnectionLoaded && connectionState.gatewayInfo.serialNumber != null) {
-          _updateRouterLocation(connectionState.gatewayInfo.serialNumber!, customerId);
+        if (connectionState.gatewayInfo.serialNumber != null) {
+          _updateRouterLocation(
+            connectionState.gatewayInfo.serialNumber!,
+            customerId,
+          );
         } else {
-          AppLogger.navError('_checkRouterConnection - Serial number es nulo en el estado actual');
+          AppLogger.navError(
+            '_checkRouterConnection - Serial number es nulo en el estado actual',
+          );
         }
       }
     } catch (e) {
@@ -168,43 +178,47 @@ class _HomePageState extends State<HomePage> {
       _scheduleConnectionCheck();
     }
   }
-  
+
   /// Actualiza la ubicación del router usando el servicio RouterLocationService
-  Future<void> _updateRouterLocation(String serialNumber, int customerId) async {
+  Future<void> _updateRouterLocation(
+    String serialNumber,
+    int customerId,
+  ) async {
     try {
       AppLogger.navInfo(
         '_updateRouterLocation - Serial number válido: $serialNumber, creando RouterLocationService',
       );
 
-      // Crear el servicio de ubicación del router
+      // Crear el servicio de ubicación del router con el contexto para mostrar diálogos
       final routerLocationService = RouterLocationService(
         supabaseClient: Supabase.instance.client,
+        context: context, // Pasar el contexto para mostrar diálogos de permisos
       );
-      
+
       // Obtener el ConnectionBloc para acceder a la información del gateway
       final connectionBloc = context.read<ConnectionBloc>();
       final connectionState = connectionBloc.state;
-      
+
       if (connectionState is! ConnectionLoaded) {
         AppLogger.navError(
           '_updateRouterLocation - Estado no es ConnectionLoaded: ${connectionState.runtimeType}',
         );
         return;
       }
-      
+
       // Ya verificamos que connectionState es ConnectionLoaded
       final gatewayInfo = connectionState.gatewayInfo;
-      
+
       AppLogger.navInfo(
         '_updateRouterLocation - Llamando a checkAndUpdateRouterLocation con serialNumber: $serialNumber',
       );
-      
+
       // Usar el serialNumber y gatewayInfo para la actualización
       await routerLocationService.checkAndUpdateRouterLocation(
         serialNumber: serialNumber,
         gatewayInfo: gatewayInfo,
       );
-      
+
       AppLogger.navInfo(
         '_updateRouterLocation - Actualización de ubicación completada exitosamente',
       );

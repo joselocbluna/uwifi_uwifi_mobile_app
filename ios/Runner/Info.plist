@@ -51,6 +51,12 @@
 		<string>http</string>
 		<string>https</string>
 	</array>
+	
+	<!-- Permisos de ubicación -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Necesitamos acceder a tu ubicación para actualizar la posición de tu router cuando estés conectado a tu red Wi-Fi</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Necesitamos acceder a tu ubicación para actualizar la posición de tu router cuando estés conectado a tu red Wi-Fi</string>
     <key>GADApplicationIdentifier</key>
     <string>ca-app-pub-1952833225330412~1234567890</string>
     <key>SKAdNetworkItems</key>
