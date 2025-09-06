@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Color de fondo -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+    
+    <!-- Eliminamos la referencia al logo que no existe -->
+    <!-- Si se desea agregar un logo, primero debe crearse el recurso correspondiente -->
+</layer-list>
