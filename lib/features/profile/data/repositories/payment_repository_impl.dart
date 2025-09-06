@@ -55,7 +55,7 @@ class PaymentRepositoryImpl implements PaymentRepository {
       return const Left(NetworkFailure());
     }
   }
-  
+
   @override
   Future<Either<Failure, bool>> registerNewCreditCard({
     required String customerId,

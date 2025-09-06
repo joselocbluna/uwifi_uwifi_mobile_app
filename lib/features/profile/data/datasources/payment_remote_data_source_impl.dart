@@ -128,7 +128,7 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
       return Left(ServerFailure(e.toString()));
     }
   }
-  
+
   @override
   Future<Either<Failure, bool>> registerNewCreditCard({
     required String customerId,

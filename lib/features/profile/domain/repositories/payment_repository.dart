@@ -15,7 +15,7 @@ abstract class PaymentRepository {
     required String customerId,
     required String cardId,
   });
-  
+
   Future<Either<Failure, bool>> registerNewCreditCard({
     required String customerId,
     required String cardNumber,

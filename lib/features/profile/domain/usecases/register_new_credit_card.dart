@@ -4,7 +4,8 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../repositories/payment_repository.dart';
 
-class RegisterNewCreditCard implements UseCase<bool, RegisterNewCreditCardParams> {
+class RegisterNewCreditCard
+    implements UseCase<bool, RegisterNewCreditCardParams> {
   final PaymentRepository repository;
 
   RegisterNewCreditCard(this.repository);

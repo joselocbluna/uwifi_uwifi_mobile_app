@@ -26,7 +26,7 @@ class _AddCardPageState extends State<AddCardPage> {
   String _expiryYear = '';
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  String? _customerId;
+  int? _customerId;
   bool isLoading = false;
   String? errorMessage;
 
@@ -38,7 +38,7 @@ class _AddCardPageState extends State<AddCardPage> {
       final authState = context.read<AuthBloc>().state;
       if (authState is AuthAuthenticated) {
         setState(() {
-          _customerId = authState.user.id;
+          _customerId = authState.user.customerId;
           AppLogger.navInfo('CustomerId obtenido: $_customerId');
         });
       }
@@ -377,9 +377,7 @@ class _AddCardPageState extends State<AddCardPage> {
   void _registerCreditCard(BuildContext context) {
     if (_customerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error: Could not obtain customer ID'),
-        ),
+        const SnackBar(content: Text('Error: Could not obtain customer ID')),
       );
       return;
     }
@@ -399,7 +397,7 @@ class _AddCardPageState extends State<AddCardPage> {
     // Enviar evento al PaymentBloc
     context.read<PaymentBloc>().add(
       RegisterNewCreditCardEvent(
-        customerId: _customerId!,
+        customerId: _customerId.toString(),
         cardNumber: cleanCardNumber,
         expMonth: _expiryMonth,
         expYear: _expiryYear,
@@ -430,7 +428,7 @@ class _AddCardPageState extends State<AddCardPage> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(width: 20),
-                Text('Registrando tarjeta...'),
+                Text('Saving card...'),
               ],
             ),
           ),
