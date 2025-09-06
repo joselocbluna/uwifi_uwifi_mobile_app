@@ -19,12 +19,15 @@ class ChatbotMessagesLoadRequested extends ChatbotEvent {
 class ChatbotMessageSent extends ChatbotEvent {
   /// Contenido del mensaje
   final String message;
+  
+  /// Iniciales del remitente (opcional)
+  final String senderInitials;
 
   /// Constructor
-  const ChatbotMessageSent(this.message);
+  const ChatbotMessageSent(this.message, {this.senderInitials = 'U'});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, senderInitials];
 }
 
 /// Evento para borrar todos los mensajes

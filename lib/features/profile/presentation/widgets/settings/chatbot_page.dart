@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
+import '../../../../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../../../../features/auth/presentation/bloc/auth_state.dart';
 import '../../../domain/entities/chat_message.dart';
 import '../../../domain/repositories/chatbot_repository.dart';
 import '../../bloc/chatbot_bloc.dart';
@@ -41,9 +44,58 @@ class _ChatbotPageState extends State<ChatbotPage> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  // Iniciales del usuario para mostrar en el avatar
+  String _userInitials = 'U';
+
   @override
   void initState() {
     super.initState();
+
+    // Obtener las iniciales del usuario desde el AuthBloc
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _getUserInitials();
+    });
+  }
+
+  /// Obtiene las iniciales del usuario desde el AuthBloc
+  void _getUserInitials() {
+    try {
+      final authBloc = di.getIt<AuthBloc>();
+      final state = authBloc.state;
+
+      if (state is AuthAuthenticated && state.user.customerId != null) {
+        final user = state.user;
+
+        // Intentar obtener iniciales del nombre o email
+        final userName = user.name;
+        final userEmail = user.email;
+
+        if (userName != null && userName.isNotEmpty) {
+          // Obtener iniciales del nombre
+          final nameParts = userName.split(' ');
+          if (nameParts.length > 1) {
+            // Si hay nombre y apellido, usar ambas iniciales
+            setState(() {
+              _userInitials =
+                  nameParts[0][0].toUpperCase() + nameParts[1][0].toUpperCase();
+            });
+          } else {
+            // Si solo hay un nombre, usar la primera letra
+            setState(() {
+              _userInitials = nameParts[0][0].toUpperCase();
+            });
+          }
+        } else if (userEmail.isNotEmpty) {
+          // Si no hay nombre, usar la primera letra del email
+          setState(() {
+            _userInitials = userEmail[0].toUpperCase();
+          });
+        }
+      }
+    } catch (e) {
+      // Si hay algún error, mantener la inicial por defecto 'U'
+      AppLogger.navError('Error al obtener iniciales del usuario: $e');
+    }
   }
 
   @override
@@ -60,8 +112,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
     final userMessage = _messageController.text;
     _messageController.clear();
 
-    // Enviar el mensaje al chatbot a través del bloc
-    context.read<ChatbotBloc>().add(ChatbotMessageSent(userMessage));
+    // Enviar el mensaje al chatbot a través del bloc con las iniciales del usuario
+    context.read<ChatbotBloc>().add(
+      ChatbotMessageSent(userMessage, senderInitials: _userInitials),
+    );
 
     // Scroll al final de la lista
     _scrollToBottom();
@@ -96,13 +150,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
               color: Colors.green.shade100,
               shape: BoxShape.circle,
             ),
-            child: const Center(
-              child: Text(
-                'AI',
-                style: TextStyle(
-                  color: Colors.green,
-                  fontWeight: FontWeight.bold,
-                ),
+            child: Center(
+              child: Image.asset(
+                'assets/images/homeimage/launcher.png',
+                width: 20,
+                height: 20,
               ),
             ),
           ),
@@ -137,13 +189,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
             CircleAvatar(
               radius: 16,
               backgroundColor: Colors.green.shade100,
-              child: const Text(
-                'AI',
-                style: TextStyle(
-                  color: Colors.green,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
+              child: Image.asset(
+                'assets/images/homeimage/launcher.png',
+                width: 20,
+                height: 20,
               ),
             ),
             const SizedBox(width: 8),
@@ -175,7 +224,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
               radius: 16,
               backgroundColor: Colors.grey.shade400,
               child: Text(
-                message.senderInitials,
+                // Usar las iniciales del remitente o 'U' por defecto
+                message.senderInitials.isNotEmpty
+                    ? message.senderInitials
+                    : 'U',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 12,
