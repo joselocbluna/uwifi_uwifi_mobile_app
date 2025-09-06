@@ -73,7 +73,7 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
     bool isActive = step <= mappedCurrentStep;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 6), // Reducido de 10 a 6
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -100,8 +100,8 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
       animation: _controller,
       builder: (context, child) {
         return Container(
-          width: isActive ? 60 : 50,
-          height: isActive ? 60 : 50,
+          width: isActive ? 50 : 40, // Reducido de 60/50 a 50/40
+          height: isActive ? 50 : 40, // Reducido de 60/50 a 50/40
           decoration: BoxDecoration(
             color: isActive ? Colors.green : Colors.grey,
             shape: BoxShape.circle,
@@ -110,7 +110,7 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
                     BoxShadow(
                       color: Colors.green.withOpacity(0.5),
                       spreadRadius: 2,
-                      blurRadius: 10,
+                      blurRadius: 8, // Reducido de 10 a 8
                     ),
                   ]
                 : [],
@@ -120,14 +120,14 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
             children: [
               if (isActive)
                 Container(
-                  width: 60 + (_controller.value * 30),
-                  height: 60 + (_controller.value * 30),
+                  width: 50 + (_controller.value * 20), // Reducido de 60+30 a 50+20
+                  height: 50 + (_controller.value * 20), // Reducido de 60+30 a 50+20
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.green.withOpacity(0.6),
                   ),
                 ),
-              Icon(icon, color: Colors.white, size: 30),
+              Icon(icon, color: Colors.white, size: 24), // Reducido de 30 a 24
             ],
           ),
         );
@@ -139,8 +139,8 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
     return Container(
       width: 2,
       color: Colors.green,
-      height: 30,
-      margin: const EdgeInsets.only(left: 30),
+      height: 20, // Reducido de 30 a 20
+      margin: const EdgeInsets.only(left: 25), // Reducido de 30 a 25
     );
   }
 
