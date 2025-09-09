@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
-import '../../../../core/utils/responsive_font_sizes.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -69,7 +69,7 @@ class _LoginFormState extends State<LoginForm> {
   @override
   Widget build(BuildContext context) {
     // Inicializar la instancia de ResponsiveFontSizes
-    final responsiveFontSizes = ResponsiveFontSizes();
+    final responsiveFontSizes = ResponsiveFontSizesScreen();
 
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
@@ -161,7 +161,9 @@ class _LoginFormState extends State<LoginForm> {
                       : Text(
                           context.tr('auth.loginButton'),
                           style: TextStyle(
-                            fontSize: responsiveFontSizes.button(context),
+                            fontSize: responsiveFontSizesScreen.buttonLarge(
+                              context,
+                            ),
                             fontWeight: FontWeight.w600,
                           ),
                         ),

@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/widgets/auth_wrapper_widget.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -84,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -113,7 +116,7 @@ class _SplashScreenState extends State<SplashScreen> {
       onTap:
           _navigateToAuthWrapper, // Permitir omitir con un toque en cualquier parte
       child: Container(
-        color: const Color(0xFFE4ECEC), // Color fondo de video
+        color: AppTheme.getBackgroundColor(context), // Usar color de tema
         width: double.infinity,
         height: double.infinity,
         child: Center(
@@ -135,17 +138,33 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Widget _buildLoadingWidget() {
-    return const Center(child: CircularProgressIndicator(color: Colors.white));
+    return Center(
+      child: CircularProgressIndicator(
+        color: AppTheme.getPrimaryColor(context),
+      ),
+    );
   }
 
   Widget _buildErrorWidget() {
+    // Inicializar la instancia de ResponsiveFontSizesScreen
+    final responsiveFontSizes = ResponsiveFontSizesScreen();
+    
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Image.asset('assets/images/login/uwifi_logo.png', height: 120),
           const SizedBox(height: 20),
-          const CircularProgressIndicator(color: Colors.white),
+          CircularProgressIndicator(color: AppTheme.getPrimaryColor(context)),
+          const SizedBox(height: 16),
+          Text(
+            context.tr('app.title'),
+            style: TextStyle(
+              fontSize: responsiveFontSizes.headingMedium(context),
+              fontWeight: FontWeight.bold,
+              color: AppTheme.getPrimaryColor(context),
+            ),
+          ),
         ],
       ),
     );

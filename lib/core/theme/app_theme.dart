@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:uwifiapp/core/utils/responsive_font_sizes.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 class AppTheme {
   // Método para obtener colores según el tema
@@ -56,7 +56,7 @@ class AppTheme {
         ? const Color(0xFF95A1AC) // Gris más claro para modo oscuro
         : const Color(0xFF57636C); // Color original para modo claro
   }
-  
+
   static Color getDetailsGreyColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF95A1AC) // Gris más claro para modo oscuro
@@ -77,13 +77,15 @@ class AppTheme {
 
   static Color getBorderColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738).withOpacity(0.5) // Verde con opacidad para modo oscuro
+        ? const Color(0xFF05C738).withValues(
+            alpha: 0.5,
+          ) // Verde con opacidad para modo oscuro
         : const Color(0xFFD0D3D7); // Gris claro para modo claro
   }
 
   static Color getBrightnessColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738).withOpacity(0.2)
+        ? const Color(0xFF05C738).withValues(alpha: 0.2)
         : Colors.grey.withAlpha(26);
   }
 
@@ -110,26 +112,26 @@ class AppTheme {
         ? Colors.white
         : Colors.black.withAlpha(13);
   }
-  
+
   // Colores de acento según la paleta
   static Color getAccent1Color(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF3C3C3C) // Accent 1 modo oscuro
         : const Color(0xFFCBCBCB); // Accent 1 modo claro
   }
-  
+
   static Color getAccent2Color(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF4D3F2C) // Accent 2 modo oscuro
         : const Color(0xFF4D3F2C); // Accent 2 modo claro
   }
-  
+
   static Color getAccent3Color(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF4D6B8A) // Accent 3 modo oscuro
         : const Color(0xFF4D6B8A); // Accent 3 modo claro
   }
-  
+
   static Color getAccent4Color(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF2C2C34) // Accent 4 modo oscuro
@@ -160,7 +162,7 @@ class AppTheme {
         ? const Color(0xFFFFFFFF) // Info color modo oscuro
         : const Color(0xFFFFFFFF); // Info color modo claro
   }
-  
+
   // Colores adicionales para compatibilidad con código existente
   static Color getBlueColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
@@ -194,32 +196,32 @@ class AppTheme {
 
   static Color getBackgroundGreenColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738).withOpacity(0.1)
-        : const Color(0xFF02BD30).withOpacity(0.1);
+        ? const Color(0xFF05C738).withValues(alpha: 0.1)
+        : const Color(0xFF02BD30).withValues(alpha: 0.1);
   }
 
   static Color getBackgroundBlueColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF6472FF).withOpacity(0.1)
-        : const Color(0xFF6A02C5).withOpacity(0.1);
+        ? const Color(0xFF6472FF).withValues(alpha: 0.1)
+        : const Color(0xFF6A02C5).withValues(alpha: 0.1);
   }
 
   static Color getBackgroundOrangeColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF9C6158).withOpacity(0.1)
-        : const Color(0xFF9C6158).withOpacity(0.1);
+        ? const Color(0xFF9C6158).withValues(alpha: 0.1)
+        : const Color(0xFF9C6158).withValues(alpha: 0.1);
   }
 
   static Color getBackgroundRedColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFFF5963).withOpacity(0.1)
-        : const Color(0xFFFF5963).withOpacity(0.1);
+        ? const Color(0xFFFF5963).withValues(alpha: 0.1)
+        : const Color(0xFFFF5963).withValues(alpha: 0.1);
   }
 
   static Color getBorderRedColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFFF5963).withOpacity(0.5)
-        : const Color(0xFFFF5963).withOpacity(0.2);
+        ? const Color(0xFFFF5963).withValues(alpha: 0.5)
+        : const Color(0xFFFF5963).withValues(alpha: 0.2);
   }
 
   static Color getSubtitleTextColor(BuildContext context) {
@@ -358,7 +360,7 @@ class AppTheme {
       labelText: labelText,
       labelStyle: TextStyle(
         color: getTitleTextColor(context),
-        fontSize: responsiveFontSizes.bodyMedium(context),
+        fontSize: responsiveFontSizesScreen.bodyMedium(context),
       ),
       floatingLabelBehavior: FloatingLabelBehavior.auto,
       border: const OutlineInputBorder(
@@ -377,13 +379,13 @@ class AppTheme {
       errorMaxLines: 3, // Permitir hasta 3 líneas para mensajes de error
       errorStyle: TextStyle(
         color: Colors.red[700],
-        fontSize: responsiveFontSizes.errorText(context),
+        fontSize: responsiveFontSizesScreen.errorText(context),
         height: 1.2, // Espaciado de línea más compacto
       ),
       helperMaxLines: 3, // Permitir hasta 3 líneas para mensajes de ayuda
       helperStyle: TextStyle(
         color: getTextGreyColor(context),
-        fontSize: responsiveFontSizes.helperText(context),
+        fontSize: responsiveFontSizesScreen.helperText(context),
         height: 1.2, // Espaciado de línea más compacto
       ),
       suffixIcon: suffixIcon,
