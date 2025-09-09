@@ -687,13 +687,17 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
 
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => CheckoutSummaryPage(
-                        services:
-                            serviceState is ServiceLoaded &&
-                                serviceState.services.isNotEmpty
-                            ? serviceState.services
-                            : [],
-                        selectedCard: defaultCard,
+                      builder: (context) => BlocProvider<BillingBloc>(
+                        // Obtener el BillingBloc del contenedor de inyección de dependencias
+                        create: (context) => di.getIt<BillingBloc>(),
+                        child: CheckoutSummaryPage(
+                          services:
+                              serviceState is ServiceLoaded &&
+                                  serviceState.services.isNotEmpty
+                              ? serviceState.services
+                              : [],
+                          selectedCard: defaultCard,
+                        ),
                       ),
                     ),
                   );

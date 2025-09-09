@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -44,33 +48,41 @@ class _LoginFormState extends State<LoginForm> {
 
   String? _validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your email';
+      return context.tr('auth.pleaseEnterUsername');
     }
     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-      return 'Please enter a valid email';
+      return context.tr('auth.pleaseEnterValidEmail');
     }
     return null;
   }
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your password';
+      return context.tr('auth.pleaseEnterPassword');
     }
     if (value.length < 6) {
-      return 'Password must be at least 6 characters';
+      return context.tr('auth.passwordMinLength');
     }
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    // Inicializar la instancia de ResponsiveFontSizes
+    final responsiveFontSizes = ResponsiveFontSizes();
+
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
           AppLogger.authError('Login error: ${state.message}');
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.message),
+              content: Text(
+                state.message,
+                style: TextStyle(
+                  fontSize: responsiveFontSizes.bodyMedium(context),
+                ),
+              ),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -94,10 +106,10 @@ class _LoginFormState extends State<LoginForm> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   enabled: state is! AuthLoading,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(),
+                  decoration: AppTheme.inputDecoration(
+                    context,
+                    labelText: context.tr('auth.username'),
+                    suffixIcon: const Icon(Icons.email_outlined),
                   ),
                   validator: _validateEmail,
                 ),
@@ -110,14 +122,15 @@ class _LoginFormState extends State<LoginForm> {
                   textInputAction: TextInputAction.done,
                   enabled: state is! AuthLoading,
                   onFieldSubmitted: (_) => _handleLogin(),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: const Icon(Icons.lock_outlined),
+                  decoration: AppTheme.inputDecoration(
+                    context,
+                    labelText: context.tr('auth.password'),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _isPasswordVisible
                             ? Icons.visibility_off
                             : Icons.visibility,
+                        color: AppTheme.getIconColor(context),
                       ),
                       onPressed: () {
                         setState(() {
@@ -125,7 +138,6 @@ class _LoginFormState extends State<LoginForm> {
                         });
                       },
                     ),
-                    border: const OutlineInputBorder(),
                   ),
                   validator: _validatePassword,
                 ),
@@ -134,11 +146,7 @@ class _LoginFormState extends State<LoginForm> {
                 // Login button
                 ElevatedButton(
                   onPressed: state is AuthLoading ? null : _handleLogin,
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  ),
+                  style: AppTheme.primaryButtonStyle(context),
                   child: state is AuthLoading
                       ? const SizedBox(
                           height: 20,
@@ -150,10 +158,10 @@ class _LoginFormState extends State<LoginForm> {
                             ),
                           ),
                         )
-                      : const Text(
-                          'Login',
+                      : Text(
+                          context.tr('auth.loginButton'),
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: responsiveFontSizes.button(context),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -167,15 +175,16 @@ class _LoginFormState extends State<LoginForm> {
                       : () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
-                                'Feature coming soon',
-                              ),
+                              content: Text('Feature coming soon'),
                             ),
                           );
                         },
-                  child: const Text(
-                    'Forgot your password?',
-                    style: TextStyle(color: Colors.blue),
+                  child: Text(
+                    context.tr('auth.forgotPassword'),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizes.bodySmall(context),
+                      color: AppTheme.getPrimaryColor(context),
+                    ),
                   ),
                 ),
               ],
