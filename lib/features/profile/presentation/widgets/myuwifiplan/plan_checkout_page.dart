@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 
 import '../../../../../core/utils/app_logger.dart';
@@ -8,6 +9,7 @@ import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
 import '../../../../home/presentation/bloc/billing_bloc.dart';
 import '../../../../home/presentation/bloc/billing_event.dart';
+import '../../../../home/presentation/bloc/billing_state.dart';
 import '../../../../home/presentation/bloc/service_bloc.dart';
 import '../../../../home/presentation/bloc/service_event.dart';
 import '../../../../home/presentation/bloc/service_state.dart';
@@ -255,13 +257,27 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                               ),
                               // Precio del servicio
                               Expanded(
-                                child: Text(
-                                  '\$${service.value.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                  textAlign: TextAlign.end,
+                                child: BlocBuilder<BillingBloc, BillingState>(
+                                  builder: (context, state) {
+                                    String priceText = '\$${service.value.toStringAsFixed(2)}';
+                                    
+                                    if (state is BillingLoaded && state.balance != null) {
+                                      // Usar el balance real del cliente
+                                      final formatter = NumberFormat.currency(
+                                        symbol: '\$',
+                                      );
+                                      priceText = formatter.format(state.balance);
+                                    }
+                                    
+                                    return Text(
+                                      priceText,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                      textAlign: TextAlign.end,
+                                    );
+                                  },
                                 ),
                               ),
                             ],
@@ -284,13 +300,27 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                               fontSize: 18,
                             ),
                           ),
-                          Text(
-                            '\$${totalAmount.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                              color: Colors.green,
-                            ),
+                          BlocBuilder<BillingBloc, BillingState>(
+                            builder: (context, state) {
+                              String totalText = '\$${totalAmount.toStringAsFixed(2)}';
+                              
+                              if (state is BillingLoaded && state.balance != null) {
+                                // Usar el balance real del cliente
+                                final formatter = NumberFormat.currency(
+                                  symbol: '\$',
+                                );
+                                totalText = formatter.format(state.balance);
+                              }
+                              
+                              return Text(
+                                totalText,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 20,
+                                  color: Colors.green,
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -685,11 +715,14 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                     }
                   }
 
+                  // Obtener la instancia actual del BillingBloc
+                  final billingBloc = BlocProvider.of<BillingBloc>(context);
+                  
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => BlocProvider<BillingBloc>(
-                        // Obtener el BillingBloc del contenedor de inyección de dependencias
-                        create: (context) => di.getIt<BillingBloc>(),
+                      builder: (context) => BlocProvider.value(
+                        // Usar la instancia existente del BillingBloc
+                        value: billingBloc,
                         child: CheckoutSummaryPage(
                           services:
                               serviceState is ServiceLoaded &&

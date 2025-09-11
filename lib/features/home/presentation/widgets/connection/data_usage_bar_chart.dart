@@ -26,14 +26,15 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
   }
 
   void _loadTrafficData() {
-    // Calcular fechas para los últimos 3 meses
+    // Calcular fechas para los últimos 3 meses no contando el mes actual
     final now = DateTime.now();
-    final endDate = DateFormat('yyyy-MM-dd').format(now);
+    final pastMonth = DateTime(now.year, now.month - 1, now.day);
+    final endDate = DateFormat('yyyy-MM-dd').format(pastMonth);
 
     // Fecha de inicio: 3 meses atrás
     final startDate = DateFormat(
       'yyyy-MM-dd',
-    ).format(DateTime(now.year, now.month - 2, now.day));
+    ).format(DateTime(now.year, now.month - 3, now.day));
 
     // Usar el TrafficBloc global
     final bloc = context.read<TrafficBloc>();
@@ -176,33 +177,34 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
               RepaintBoundary(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: trafficData.map((data) {
-                  // Normalizar valores para la visualización
-                  final downloadRatio = maxValue > 0
-                      ? data.downloadGB / maxValue
-                      : 0.0;
-                  final uploadRatio = maxValue > 0
-                      ? data.uploadGB / maxValue
-                      : 0.0;
+                    // Normalizar valores para la visualización
+                    final downloadRatio = maxValue > 0
+                        ? data.downloadGB / maxValue
+                        : 0.0;
+                    final uploadRatio = maxValue > 0
+                        ? data.uploadGB / maxValue
+                        : 0.0;
 
-                  // Log para depuración de ratios
-                  AppLogger.navInfo(
-                    '[DEBUG] 📊 Bar para ${data.month}: downloadRatio=$downloadRatio, uploadRatio=$uploadRatio, maxValue=$maxValue',
-                  );
+                    // Log para depuración de ratios
+                    AppLogger.navInfo(
+                      '[DEBUG] 📊 Bar para ${data.month}: downloadRatio=$downloadRatio, uploadRatio=$uploadRatio, maxValue=$maxValue',
+                    );
 
-                  // Formatear texto para mostrar GB con 1 decimal
-                  final downloadText =
-                      '${data.downloadGB.toStringAsFixed(1)} GB';
-                  final uploadText = '${data.uploadGB.toStringAsFixed(1)} GB';
+                    // Formatear texto para mostrar GB con 1 decimal
+                    final downloadText =
+                        '${data.downloadGB.toStringAsFixed(1)} GB';
+                    final uploadText = '${data.uploadGB.toStringAsFixed(1)} GB';
 
-                  return _bar(
-                    data.month,
-                    downloadRatio,
-                    uploadRatio,
-                    downloadText,
-                    uploadText,
-                  );
-                }).toList(),
+                    return _bar(
+                      data.month,
+                      downloadRatio,
+                      uploadRatio,
+                      downloadText,
+                      uploadText,
+                    );
+                  }).toList(),
                 ),
               ),
             ],

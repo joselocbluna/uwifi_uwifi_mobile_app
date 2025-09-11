@@ -69,13 +69,24 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
     });
   }
 
-  // Método para cargar los detalles del cliente (estado de AutoPay)
+  // Método para cargar los detalles del cliente (estado de AutoPay y balance)
   void _loadCustomerDetails() {
-    // En una implementación real, esto cargaría los detalles del cliente
-    // Por ahora, simplemente establecemos un valor predeterminado
+    // Establecer el valor predeterminado para AutoPay
     setState(() {
       _localAutoPay = false;
     });
+    
+    // Obtener el customerId del usuario autenticado
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated && authState.user.customerId != null) {
+      final customerId = authState.user.customerId!.toString();
+      
+      // Enviar evento para obtener el balance del cliente
+      AppLogger.info('Solicitando balance para customerId: $customerId');
+      context.read<BillingBloc>().add(GetCustomerBalanceEvent(customerId: customerId));
+    } else {
+      AppLogger.navError('Error: Usuario no autenticado o sin customerId');
+    }
   }
 
   // Método para manejar el cambio de estado del switch de AutoPay
@@ -455,9 +466,34 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                         'Subtotal',
                         style: TextStyle(color: Colors.black54),
                       ),
-                      Text(
-                        '\$${_calculateTotal().toStringAsFixed(2)}',
-                        style: const TextStyle(color: Colors.black54),
+                      BlocConsumer<BillingBloc, BillingState>(
+                        listener: (context, state) {
+                          // Agregar logs para depuración
+                          AppLogger.info('BillingBloc state: ${state.runtimeType}');
+                          if (state is BillingLoaded) {
+                            AppLogger.info('Balance cargado: ${state.balance}');
+                          }
+                        },
+                        builder: (context, state) {
+                          String subtotalText =
+                              '\$${_calculateTotal().toStringAsFixed(2)}';
+
+                          if (state is BillingLoaded && state.balance != null) {
+                            // Usar el balance real del cliente
+                            final formatter = NumberFormat.currency(
+                              symbol: '\$',
+                            );
+                            subtotalText = formatter.format(state.balance);
+                            AppLogger.info('Mostrando balance: $subtotalText');
+                          } else {
+                            AppLogger.info('Estado no es BillingLoaded o balance es null');
+                          }
+
+                          return Text(
+                            subtotalText,
+                            style: const TextStyle(color: Colors.black54),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -479,12 +515,37 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                           fontSize: 18,
                         ),
                       ),
-                      Text(
-                        '\$${_calculateTotal().toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
+                      BlocConsumer<BillingBloc, BillingState>(
+                        listener: (context, state) {
+                          // Agregar logs para depuración
+                          AppLogger.info('Total - BillingBloc state: ${state.runtimeType}');
+                          if (state is BillingLoaded) {
+                            AppLogger.info('Total - Balance cargado: ${state.balance}');
+                          }
+                        },
+                        builder: (context, state) {
+                          String totalText =
+                              '\$${_calculateTotal().toStringAsFixed(2)}';
+
+                          if (state is BillingLoaded && state.balance != null) {
+                            // Usar el balance real del cliente
+                            final formatter = NumberFormat.currency(
+                              symbol: '\$',
+                            );
+                            totalText = formatter.format(state.balance);
+                            AppLogger.info('Total - Mostrando balance: $totalText');
+                          } else {
+                            AppLogger.info('Total - Estado no es BillingLoaded o balance es null');
+                          }
+
+                          return Text(
+                            totalText,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -529,35 +590,64 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   ],
 
                   const SizedBox(height: 50),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: isProcessing ? null : _processPayment,
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.green),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(32),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                      ),
-                      child: isProcessing
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.green,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text(
-                              'Make Payment',
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500,
-                              ),
+                  // Usar BlocBuilder para mostrar u ocultar el botón según el balance
+                  BlocBuilder<BillingBloc, BillingState>(
+                    builder: (context, state) {
+                      // Verificar si el balance es cero
+                      bool isBalanceZero = false;
+                      
+                      if (state is BillingLoaded && state.balance != null) {
+                        // Comprobar si el balance es cero o muy cercano a cero (para manejar errores de redondeo)
+                        isBalanceZero = state.balance! <= 0.001;
+                        AppLogger.info('Balance para botón: ${state.balance}, isBalanceZero: $isBalanceZero');
+                      }
+                      
+                      // Si el balance es cero, no mostrar el botón
+                      if (isBalanceZero) {
+                        return const Center(
+                          child: Text(
+                            'No payment needed',
+                            style: TextStyle(
+                              color: Colors.green,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w500,
                             ),
-                    ),
+                          ),
+                        );
+                      }
+                      
+                      // Si hay balance a pagar, mostrar el botón
+                      return SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: isProcessing ? null : _processPayment,
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.green),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(32),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                          ),
+                          child: isProcessing
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.green,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text(
+                                  'Make Payment',
+                                  style: TextStyle(
+                                    color: Colors.green,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
