@@ -1,20 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/utils/app_logger.dart';
 import '../../../domain/entities/ad.dart';
-import '../../pages/video_completion_handler.dart';
-import '../animations/url_reward_animation.dart';
+import '../../pages/ad_webview_page.dart';
 
 /// ✅ Specialized widget to display detailed video information
 /// Modal bottom sheet with minimalist design and button to visit URL
 class VideoInfoBottomSheet extends StatelessWidget {
   final Ad ad;
+  final VoidCallback? onVisitUrl; // Callback para pausar el video
+  final VoidCallback? onReturnFromUrl; // Callback para reanudar el video
 
-  const VideoInfoBottomSheet({required this.ad, super.key});
+  const VideoInfoBottomSheet({
+    required this.ad,
+    this.onVisitUrl,
+    this.onReturnFromUrl,
+    super.key,
+  });
 
-  static Future<void> show(BuildContext context, Ad ad) {
+  static Future<void> show(
+    BuildContext context,
+    Ad ad, {
+    VoidCallback? onVisitUrl,
+    VoidCallback? onReturnFromUrl,
+  }) {
     AppLogger.videoInfo('Showing video information for ad: ${ad.id}');
 
     return showModalBottomSheet(
@@ -24,7 +34,11 @@ class VideoInfoBottomSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (context) => VideoInfoBottomSheet(ad: ad),
+      builder: (context) => VideoInfoBottomSheet(
+        ad: ad,
+        onVisitUrl: onVisitUrl,
+        onReturnFromUrl: onReturnFromUrl,
+      ),
     );
   }
 
@@ -168,8 +182,9 @@ class VideoInfoBottomSheet extends StatelessWidget {
 
   // Widget for the visit URL button
   Widget _buildVisitUrlButton(BuildContext context) {
-    // Usamos el campo videoUrl como alternativa ya que urlAd ya no existe
+    // Verificar si hay URL disponible
     final hasUrl = ad.metadata?.urlAd != null;
+
     return Visibility(
       visible: hasUrl,
       child: SizedBox(
@@ -181,196 +196,81 @@ class VideoInfoBottomSheet extends StatelessWidget {
             duration: const Duration(seconds: 2),
             child: ElevatedButton(
               onPressed: () async {
-                // Make sure the URL has the correct format
+                // Asegurar que la URL tenga el formato correcto
                 String urlString = ad.metadata!.urlAd!;
                 if (!urlString.startsWith('http://') &&
                     !urlString.startsWith('https://')) {
                   urlString = 'https://$urlString';
                 }
 
-                try {
-                  final url = Uri.parse(urlString);
+                // Registrar el tiempo antes de abrir la URL
+                AppLogger.videoInfo(
+                  '🔗 Abriendo URL en WebView interno: $urlString',
+                );
 
-                  // Registrar el tiempo antes de abrir la URL
-                  final beforeLaunch = DateTime.now();
+                // Pausar el video si hay un callback disponible
+                if (onVisitUrl != null) {
                   AppLogger.videoInfo(
-                    '🔗 Abriendo URL: $urlString [${beforeLaunch.toString()}]',
+                    '⏸️ Pausando video antes de abrir WebView',
                   );
+                  onVisitUrl!();
+                }
 
-                  // Mostrar un mensaje antes de intentar abrir la URL
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Abriendo URL en navegador externo...'),
-                        backgroundColor: Colors.orange,
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  }
-
-                  // Intentar abrir la URL en diferentes modos para diagnosticar el problema
-                  AppLogger.videoInfo(
-                    '🔗 Intentando abrir URL con modo: LaunchMode.externalApplication',
+                // Mostrar un mensaje antes de navegar al WebView interno
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Loading ad...'),
+                      backgroundColor: Colors.blue,
+                      duration: Duration(seconds: 1),
+                    ),
                   );
-                  bool success = false;
 
                   try {
-                    // Primero intentamos con externalApplication
-                    success = await launchUrl(
-                      url,
-                      mode: LaunchMode.externalApplication,
+                    // Navegar al WebView interno
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            AdWebViewPage(url: urlString, title: 'Free U'),
+                      ),
                     );
+
+                    // La recompensa y la animación se manejan dentro de AdWebViewPage
+                    // No necesitamos hacer nada más aquí
                     AppLogger.videoInfo(
-                      '🔗 Resultado de launchUrl con externalApplication: $success',
+                      '🔗 Usuario regresó del WebView interno',
                     );
 
-                    // Si falla, intentamos con platformDefault
-                    if (!success) {
+                    // Reanudar el video si hay un callback disponible
+                    if (onReturnFromUrl != null) {
                       AppLogger.videoInfo(
-                        '🔗 Intentando abrir URL con modo: LaunchMode.platformDefault',
+                        '▶️ Reanudando video después de cerrar WebView',
                       );
-                      success = await launchUrl(url);
-                      AppLogger.videoInfo(
-                        '🔗 Resultado de launchUrl con platformDefault: $success',
-                      );
+                      onReturnFromUrl!();
                     }
 
-                    // SOLUCIÓN ALTERNATIVA: Simular una espera para que parezca que el usuario visitó la URL
-                    // Esto es temporal hasta que se resuelva el problema con launchUrl
-                    if (success) {
-                      AppLogger.videoInfo(
-                        '🔗 Simulando visita a URL con espera artificial',
-                      );
-
-                      // Mostrar un mensaje indicando que estamos simulando la visita
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Simulando visita a URL...'),
-                            backgroundColor: Colors.purple,
-                            duration: Duration(seconds: 1),
-                          ),
-                        );
-                      }
-
-                      // Esperar 3 segundos para simular que el usuario visitó la URL
-                      await Future.delayed(const Duration(seconds: 3));
-
-                      // Registrar el tiempo simulado
-                      final afterSimulatedVisit = DateTime.now();
-                      final simulatedTimeSpent = afterSimulatedVisit.difference(
-                        beforeLaunch,
-                      );
-                      AppLogger.videoInfo(
-                        '🔗 Tiempo simulado de visita: ${simulatedTimeSpent.inSeconds} segundos',
-                      );
-                    }
-                  } catch (launchError) {
-                    AppLogger.videoError(
-                      '❌ Error al intentar abrir URL: $launchError',
-                    );
-                    success = false;
-                  }
-
-                  if (!success && context.mounted) {
+                    // Cerramos el bottom sheet
+                    Navigator.pop(context);
+                  } catch (e) {
+                    // Si hay un error al abrir el WebView, mostrar un mensaje
+                    AppLogger.videoError('❌ Error al abrir WebView: $e');
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Could not open URL')),
-                    );
-                    return;
-                  }
-
-                  // Si la URL se abrió correctamente, esperamos a que el usuario regrese
-                  // y verificamos si pasó suficiente tiempo para considerar que visitó la URL
-                  if (success) {
-                    // Esperamos a que la aplicación vuelva a estar en primer plano
-                    // Esto se detecta implícitamente cuando el código continúa ejecutándose
-                    final afterReturn = DateTime.now();
-                    final timeSpent = afterReturn.difference(beforeLaunch);
-                    final milliseconds = timeSpent.inMilliseconds;
-
-                    AppLogger.videoInfo(
-                      '🔙 Usuario regresó después de ${timeSpent.inSeconds} segundos (${milliseconds}ms) [${afterReturn.toString()}]',
-                    );
-                    AppLogger.videoInfo(
-                      '📅 Tiempo inicial: ${beforeLaunch.toString()}, tiempo final: ${afterReturn.toString()}',
+                      SnackBar(
+                        content: Text(
+                          'No se pudo abrir la URL: ${e.toString()}',
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
                     );
 
-                    // TEMPORAL: Para pruebas, eliminamos completamente la verificación de tiempo
-                    // Esto nos permitirá verificar si la animación funciona correctamente
-                    // independientemente del tiempo transcurrido
-                    AppLogger.videoInfo(
-                      '✅ Ignorando verificación de tiempo para pruebas',
-                    );
-                    if (context.mounted) {
+                    // Reanudar el video en caso de error también
+                    if (onReturnFromUrl != null) {
                       AppLogger.videoInfo(
-                        '✅ Condición de tiempo cumplida: ${milliseconds}ms >= 500ms',
+                        '▶️ Reanudando video después de error en WebView',
                       );
-                      AppLogger.videoInfo(
-                        '💰 Iniciando proceso de recompensa por visitar URL',
-                      );
-
-                      try {
-                        // Otorgar puntos al usuario
-                        final pointsToAdd =
-                            15; // Dar más puntos por visitar la URL (15 en lugar de 10)
-
-                        // Actualizar puntos usando VideoCompletionHandler
-                        AppLogger.videoInfo(
-                          '💰 Otorgando $pointsToAdd puntos por visitar URL',
-                        );
-                        await VideoCompletionHandler.addPoints(pointsToAdd);
-
-                        // Mostrar la animación personalizada de monedas
-                        AppLogger.videoInfo(
-                          '🎬 Iniciando proceso de mostrar animación personalizada de monedas',
-                        );
-
-                        try {
-                          if (context.mounted) {
-                            AppLogger.videoInfo(
-                              '🎬 Contexto válido, llamando a UrlRewardAnimation.show',
-                            );
-
-                            // Llamar al método show con un pequeño retraso
-                            await Future.delayed(
-                              const Duration(milliseconds: 500),
-                            );
-
-                            await UrlRewardAnimation.show(
-                              context,
-                              pointsToAdd,
-                              onAnimationComplete: () {
-                                AppLogger.videoInfo(
-                                  '✅ Callback de animación personalizada de monedas llamado',
-                                );
-                              },
-                            );
-
-                            AppLogger.videoInfo(
-                              '✅ UrlRewardAnimation.show completado sin excepciones',
-                            );
-                          } else {
-                            AppLogger.videoError(
-                              '❌ Contexto no válido al intentar mostrar la animación',
-                            );
-                          }
-                        } catch (animationError) {
-                          AppLogger.videoError(
-                            '❌ Error al mostrar la animación: $animationError',
-                          );
-                        }
-                      } catch (e) {
-                        AppLogger.videoError(
-                          '❌ Error al procesar recompensa por URL: $e',
-                        );
-                      }
+                      onReturnFromUrl!();
                     }
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error opening URL: $e')),
-                    );
                   }
                 }
               },
@@ -393,7 +293,7 @@ class VideoInfoBottomSheet extends StatelessWidget {
     );
   }
 
-  // El método _formatDuration ha sido eliminado ya que ya no se usa
+  // Método para formatear la duración en minutos y segundos
   String _formatDuration(int seconds) {
     final minutes = seconds ~/ 60;
     final remainingSeconds = seconds % 60;

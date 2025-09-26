@@ -579,7 +579,12 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           onVideoFinished: () => _handleVideoFinished(),
                           onMoreInfoPressed: () {
                             _pauseCurrentVideo();
-                            VideoInfoBottomSheet.show(context, video).then((_) {
+                            VideoInfoBottomSheet.show(
+                              context,
+                              video,
+                              onVisitUrl: () => _pauseCurrentVideo(),
+                              onReturnFromUrl: () => _resumeCurrentVideo(),
+                            ).then((_) {
                               _resumeCurrentVideo();
                             });
                           },
@@ -630,10 +635,17 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                     ),
                                     child: InkWell(
                                       onTap: currentVideo != null
-                                          ? () => VideoInfoBottomSheet.show(
-                                              context,
-                                              currentVideo,
-                                            )
+                                          ? () {
+                                              _pauseCurrentVideo();
+                                              VideoInfoBottomSheet.show(
+                                                context,
+                                                currentVideo,
+                                                onVisitUrl: () => _pauseCurrentVideo(),
+                                                onReturnFromUrl: () => _resumeCurrentVideo(),
+                                              ).then((_) {
+                                                _resumeCurrentVideo();
+                                              });
+                                            }
                                           : null,
                                       borderRadius: BorderRadius.circular(25),
                                       child: const Icon(
