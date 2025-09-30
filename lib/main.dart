@@ -8,6 +8,7 @@ import 'core/constants/app_constants.dart';
 import 'core/providers/biometric_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/utils/ad_manager.dart';
+import 'core/utils/app_localizations_delegate.dart';
 import 'core/utils/app_logger.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
@@ -166,6 +167,14 @@ class MyApp extends StatelessWidget {
               child: MaterialApp(
                 title: AppConstants.appName,
                 debugShowCheckedModeBanner: false,
+                // Configuración de localización
+                localizationsDelegates: const [
+                  AppLocalizationsDelegate(),
+                ],
+                supportedLocales: const [
+                  Locale('en', 'US'), // Inglés
+                  Locale('es', 'ES'), // Español
+                ],
                 theme: ThemeData(
                   colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
                   useMaterial3: true,

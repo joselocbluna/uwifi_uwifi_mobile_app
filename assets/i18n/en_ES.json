@@ -76,5 +76,27 @@
       "selectCountry": "Seleccionar País",
       "searchCountry": "Buscar país",
       "invalidPhoneNumber": "Por favor, ingresa un número de teléfono válido"
+    },
+    "ads": {
+      "niceJob": "¡Bien hecho!",
+      "testMode": "Modo Prueba",
+      "testAd": "Anuncio"
+    },
+    "login": {
+      "title": "Bienvenido a U!",
+      "subtitle": "Ingresa la información siguiente para acceder a tu cuenta.",
+      "emailLabel": "Correo electrónico",
+      "emailHint": "Ingresa tu correo",
+      "emailRequired": "Por favor ingresa tu correo",
+      "emailInvalid": "Por favor ingresa un correo válido",
+      "passwordLabel": "Contraseña",
+      "passwordHint": "Ingresa tu contraseña",
+      "passwordRequired": "Por favor ingresa tu contraseña",
+      "passwordMinLength": "La contraseña debe tener al menos 6 caracteres",
+      "loginButton": "Iniciar sesión",
+      "orLoginWith": "O inicia sesión con",
+      "biometricLogin": "Iniciar sesión con biometría",
+      "forgotPassword": "¿Olvidaste tu contraseña?",
+      "biometricError": "Error durante el inicio de sesión biométrico"
     }
 }

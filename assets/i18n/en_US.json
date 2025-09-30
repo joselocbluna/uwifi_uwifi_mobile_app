@@ -77,5 +77,27 @@
       "selectCountry": "Select Country",
       "searchCountry": "Search country",
       "invalidPhoneNumber": "Please enter a valid phone number"
+    },
+    "ads": {
+      "niceJob": "Nice job!",
+      "testMode": "Test mode",
+      "testAd": "Test ad."
+    },
+    "login": {
+      "title": "Welcome to U!",
+      "subtitle": "Fill out the information below in order to access your account.",
+      "emailLabel": "Email",
+      "emailHint": "Enter your email",
+      "emailRequired": "Please enter your email",
+      "emailInvalid": "Please enter a valid email",
+      "passwordLabel": "Password",
+      "passwordHint": "Enter your password",
+      "passwordRequired": "Please enter your password",
+      "passwordMinLength": "Password must be at least 6 characters",
+      "loginButton": "Log In",
+      "orLoginWith": "Or log in with",
+      "biometricLogin": "Log in with biometrics",
+      "forgotPassword": "Forgot Password?",
+      "biometricError": "Error during biometric login"
     }
 }

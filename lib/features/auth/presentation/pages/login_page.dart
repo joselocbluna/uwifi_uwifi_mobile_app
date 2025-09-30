@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/ad_manager.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../core/providers/biometric_provider.dart';
 import '../../../../core/utils/app_logger.dart';
@@ -29,7 +32,7 @@ class _LoginPageState extends State<LoginPage> {
   late final BiometricAuthService _biometricAuthService;
   // Variables para el manejo de anuncios
   BannerAd? _bannerAd;
-  bool _isAdLoaded = false;
+  bool isAdLoaded = false;
 
   @override
   void initState() {
@@ -65,22 +68,22 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // Widget para mostrar un banner de prueba cuando no se puede cargar un anuncio real
-  Widget _buildTestAdBanner() {
+  Widget _buildTestAdBanner(BuildContext context) {
     return Container(
       height: 50,
       width: double.infinity,
-      color: Colors.black87,
+      color: AppTheme.getBannerBackgroundColor(context),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
             child: Text(
-              'Nice job!',
+              AppLocalizations.of(context).translate('ads.niceJob'),
               style: TextStyle(
-                color: Colors.blue.shade400,
+                color: AppTheme.getBannerTextColor(context),
                 fontWeight: FontWeight.bold,
-                fontSize: 16,
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
               ),
             ),
           ),
@@ -88,22 +91,28 @@ class _LoginPageState extends State<LoginPage> {
             margin: const EdgeInsets.symmetric(vertical: 6.0),
             padding: const EdgeInsets.symmetric(horizontal: 12.0),
             decoration: BoxDecoration(
-              color: Colors.black,
+              color: AppTheme.getBannerTestModeColor(context),
               borderRadius: BorderRadius.circular(4),
             ),
             alignment: Alignment.center,
-            child: const Text(
-              'Test mode',
-              style: TextStyle(color: Colors.white, fontSize: 14),
+            child: Text(
+              AppLocalizations.of(context).translate('ads.testMode'),
+              style: TextStyle(
+                color: AppTheme.getBannerTestModeTextColor(context),
+                fontSize: responsiveFontSizesScreen.bodySmall(context),
+              ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 15.0),
             child: Row(
               children: [
-                const Text(
-                  'Test ad.',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                Text(
+                  AppLocalizations.of(context).translate('ads.testAd'),
+                  style: TextStyle(
+                    color: AppTheme.getBannerTestModeTextColor(context),
+                    fontSize: responsiveFontSizesScreen.bodySmall(context),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Image.asset('assets/admob.png', width: 24, height: 24),
@@ -146,8 +155,13 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error during biometric login: $e'),
-            backgroundColor: Colors.red,
+            content: Text(
+              '${AppLocalizations.of(context).translate('login.biometricError')}: $e',
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.snackBarText(context),
+              ),
+            ),
+            backgroundColor: AppTheme.getErrorColor(context),
           ),
         );
       }
@@ -162,8 +176,8 @@ class _LoginPageState extends State<LoginPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
+      backgroundColor: AppTheme.getTrasnparentColor(context),
+      barrierColor: AppTheme.getBarrierColor(context),
       // Eliminamos las restricciones de altura para permitir que se ajuste automáticamente
       builder: (context) => DraggableScrollableSheet(
         // Hacemos que inicialmente ocupe menos espacio para que el teclado no cubra el botón
@@ -188,17 +202,20 @@ class _LoginPageState extends State<LoginPage> {
 
   String? _validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your email';
+      return AppLocalizations.of(context).translate('login.emailRequired');
     }
     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-      return 'Please enter a valid email';
+      return AppLocalizations.of(context).translate('login.emailInvalid');
     }
     return null;
   }
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your password';
+      return AppLocalizations.of(context).translate('login.passwordRequired');
+    }
+    if (value.length < 6) {
+      return AppLocalizations.of(context).translate('login.passwordMinLength');
     }
     return null;
   }
@@ -212,13 +229,13 @@ class _LoginPageState extends State<LoginPage> {
         .then((value) {
           if (mounted) {
             setState(() {
-              _isAdLoaded = true;
+              isAdLoaded = true;
             });
           }
         })
         .catchError((error) {
           AppLogger.authWarning('Error al cargar el anuncio: $error');
-          _isAdLoaded = false;
+          isAdLoaded = false;
         });
 
     // Luego, una vez que el widget esté completamente montado, intentamos cargar un banner adaptativo
@@ -238,7 +255,7 @@ class _LoginPageState extends State<LoginPage> {
               .then((_) {
                 if (mounted) {
                   setState(() {
-                    _isAdLoaded = true;
+                    isAdLoaded = true;
                   });
                 }
               })
@@ -255,7 +272,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
       // Configurar para que el contenido se ajuste cuando aparece el teclado
       resizeToAvoidBottomInset: true,
       body: BlocListener<AuthBloc, AuthState>(
@@ -304,19 +321,27 @@ class _LoginPageState extends State<LoginPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Welcome to U!',
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('login.title'),
                               style: TextStyle(
-                                fontSize: 24,
+                                fontSize: responsiveFontSizesScreen
+                                    .headingMedium(context),
                                 fontWeight: FontWeight.bold,
+                                color: AppTheme.getPrimaryTextColor(context),
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
-                              'Fill out the information below in order to access your account.',
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('login.subtitle'),
                               style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.black54,
+                                fontSize: responsiveFontSizesScreen.bodyMedium(
+                                  context,
+                                ),
+                                color: AppTheme.getSubtitleTextColor(context),
                               ),
                             ),
                             const SizedBox(height: 32),
@@ -339,34 +364,66 @@ class _LoginPageState extends State<LoginPage> {
                                 }
                               },
                               validator: _validateEmail,
+                              style: TextStyle(
+                                fontSize: responsiveFontSizesScreen.inputText(
+                                  context,
+                                ),
+                                color: AppTheme.getPrimaryTextColor(context),
+                              ),
                               decoration: InputDecoration(
-                                labelText: 'Email',
+                                labelText: AppLocalizations.of(
+                                  context,
+                                ).translate('login.emailLabel'),
+                                labelStyle: TextStyle(
+                                  fontSize: responsiveFontSizesScreen
+                                      .labelMedium(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                ),
+                                hintText: AppLocalizations.of(
+                                  context,
+                                ).translate('login.emailHint'),
+                                hintStyle: TextStyle(
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                  color: AppTheme.getTextGreyColor(context),
+                                ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.grey.shade300,
+                                    color: AppTheme.getBorderColor(context),
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.green.shade400,
+                                    color: AppTheme.getSuccessColor(context),
+                                    width: 2,
                                   ),
                                 ),
                                 errorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.red.shade400,
+                                    color: AppTheme.getErrorColor(context),
                                   ),
                                 ),
                                 focusedErrorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.red.shade400,
+                                    color: AppTheme.getErrorColor(context),
+                                    width: 2,
                                   ),
+                                ),
+                                errorStyle: TextStyle(
+                                  fontSize: responsiveFontSizesScreen.errorText(
+                                    context,
+                                  ),
+                                  color: AppTheme.getErrorColor(context),
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
@@ -383,34 +440,66 @@ class _LoginPageState extends State<LoginPage> {
                               onTap: _scrollToBottomOnFocus,
                               obscureText: !_isPasswordVisible,
                               validator: _validatePassword,
+                              style: TextStyle(
+                                fontSize: responsiveFontSizesScreen.inputText(
+                                  context,
+                                ),
+                                color: AppTheme.getPrimaryTextColor(context),
+                              ),
                               decoration: InputDecoration(
-                                labelText: 'Password',
+                                labelText: AppLocalizations.of(
+                                  context,
+                                ).translate('login.passwordLabel'),
+                                labelStyle: TextStyle(
+                                  fontSize: responsiveFontSizesScreen
+                                      .labelMedium(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                ),
+                                hintText: AppLocalizations.of(
+                                  context,
+                                ).translate('login.passwordHint'),
+                                hintStyle: TextStyle(
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                  color: AppTheme.getTextGreyColor(context),
+                                ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.grey.shade300,
+                                    color: AppTheme.getBorderColor(context),
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.green.shade400,
+                                    color: AppTheme.getSuccessColor(context),
+                                    width: 2,
                                   ),
                                 ),
                                 errorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.red.shade400,
+                                    color: AppTheme.getErrorColor(context),
                                   ),
                                 ),
                                 focusedErrorBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: BorderSide(
-                                    color: Colors.red.shade400,
+                                    color: AppTheme.getErrorColor(context),
+                                    width: 2,
                                   ),
+                                ),
+                                errorStyle: TextStyle(
+                                  fontSize: responsiveFontSizesScreen.errorText(
+                                    context,
+                                  ),
+                                  color: AppTheme.getErrorColor(context),
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
@@ -421,7 +510,7 @@ class _LoginPageState extends State<LoginPage> {
                                     _isPasswordVisible
                                         ? Icons.visibility_off
                                         : Icons.visibility,
-                                    color: Colors.grey,
+                                    color: AppTheme.getIconGreyColor(context),
                                   ),
                                   onPressed: () {
                                     setState(() {
@@ -443,26 +532,41 @@ class _LoginPageState extends State<LoginPage> {
                                     ? null
                                     : _handleLogin,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green.shade400,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppTheme.getPrimaryColor(
+                                    context,
+                                  ),
+                                  foregroundColor: AppTheme.getBackgroundColor(
+                                    context,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(25),
                                   ),
                                   elevation: 0,
                                 ),
                                 child: state is AuthLoading
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         height: 20,
                                         width: 20,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
-                                                Colors.white,
+                                                AppTheme.getBackgroundColor(
+                                                  context,
+                                                ),
                                               ),
                                         ),
                                       )
-                                    : const Text('Log In'),
+                                    : Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('login.loginButton'),
+                                        style: TextStyle(
+                                          fontSize: responsiveFontSizesScreen
+                                              .buttonLarge(context),
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                               ),
                             ),
 
@@ -494,7 +598,10 @@ class _LoginPageState extends State<LoginPage> {
                                                 : _handleBiometricLogin,
                                             style: OutlinedButton.styleFrom(
                                               side: BorderSide(
-                                                color: Colors.green.shade400,
+                                                color: AppTheme.getSuccessColor(
+                                                  context,
+                                                ),
+                                                width: 2,
                                               ),
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
@@ -506,10 +613,18 @@ class _LoginPageState extends State<LoginPage> {
                                                   MainAxisAlignment.center,
                                               children: [
                                                 Text(
-                                                  'Log in with ${biometricProvider.biometricType}',
+                                                  '${AppLocalizations.of(context).translate('login.biometricLogin')} (${biometricProvider.biometricType})',
                                                   style: TextStyle(
                                                     color:
-                                                        Colors.green.shade400,
+                                                        AppTheme.getSuccessColor(
+                                                          context,
+                                                        ),
+                                                    fontSize:
+                                                        responsiveFontSizesScreen
+                                                            .buttonMedium(
+                                                              context,
+                                                            ),
+                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
                                                 const SizedBox(width: 8),
@@ -522,9 +637,10 @@ class _LoginPageState extends State<LoginPage> {
                                                       )
                                                     : Icon(
                                                         Icons.fingerprint,
-                                                        color: Colors
-                                                            .green
-                                                            .shade400,
+                                                        color:
+                                                            AppTheme.getSuccessColor(
+                                                              context,
+                                                            ),
                                                         size: 24,
                                                       ),
                                               ],
@@ -546,9 +662,14 @@ class _LoginPageState extends State<LoginPage> {
                                   _showForgotPasswordSheet(context);
                                 },
                                 child: Text(
-                                  'Forgot Password?',
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('login.forgotPassword'),
                                   style: TextStyle(
-                                    color: Colors.purple.shade700,
+                                    color: AppTheme.getSecondaryColor(context),
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodyMedium(context),
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -579,7 +700,7 @@ class _LoginPageState extends State<LoginPage> {
                                     // _isAdLoaded && _bannerAd != null
                                     // ? AdWidget(ad: _bannerAd!)
                                     // :
-                                    _buildTestAdBanner(),
+                                    _buildTestAdBanner(context),
                               ),
                             ),
                           ],

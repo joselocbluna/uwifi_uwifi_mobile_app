@@ -27,6 +27,20 @@ class AppTheme {
         : const Color(0xFFD0D3D7); // Gris claro para modo claro
   }
 
+  static Color getTrasnparentColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors
+              .transparent // Texto blanco para modo oscuro
+        : Colors.transparent; // Texto casi negro para modo claro
+  }
+
+  static Color getBarrierColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors
+              .white54 // Fondo claro
+        : Colors.black54; // Fondo oscuro
+  }
+
   static Color getBackgroundColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF162428) // Fondo oscuro
@@ -73,6 +87,12 @@ class AppTheme {
     return Theme.of(context).brightness == Brightness.dark
         ? Colors.white
         : const Color(0xFF02BD30); // Color verde para iconos en modo claro
+  }
+
+  static Color getIconGreyColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF95A1AC)
+        : const Color(0xFF57636C); // Color verde para iconos en modo claro
   }
 
   static Color getBorderColor(BuildContext context) {
@@ -242,10 +262,34 @@ class AppTheme {
         : const Color(0xFF6B7280);
   }
 
-  static String getFreewayLogoType(BuildContext context) {
+  static Color getBannerBackgroundColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? 'assets/auth/freeway_logo_white.png'
-        : 'assets/auth/freeway_logo.png';
+        ? Colors.white70
+        : Colors.black87;
+  }
+
+  static Color getBannerTextColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.blue.shade800
+        : Colors.blue.shade400;
+  }
+
+  static Color getBannerTestModeColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : Colors.black;
+  }
+
+  static Color getBannerTestModeTextColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.black
+        : Colors.white;
+  }
+
+  static String getLogoType(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? 'assets/auth/uwifi_white.png'
+        : 'assets/auth/uwifi.png';
   }
 
   // Colores constantes para compatibilidad con código existente

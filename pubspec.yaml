@@ -58,6 +58,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/i18n/
     - assets/images/
     - assets/images/onboarding/
     - assets/images/homeimage/
