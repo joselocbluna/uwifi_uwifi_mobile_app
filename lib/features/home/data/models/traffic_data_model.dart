@@ -75,40 +75,40 @@ class TrafficDataModel extends TrafficData {
     };
   }
 
-  // Método auxiliar para convertir número de mes a nombre
+  // Método auxiliar para convertir número de mes a nombre (en inglés)
   static String _getMonthName(int month) {
     const monthNames = [
-      'Ene',
+      'Jan',
       'Feb',
       'Mar',
-      'Abr',
+      'Apr',
       'May',
       'Jun',
       'Jul',
-      'Ago',
+      'Aug',
       'Sep',
       'Oct',
       'Nov',
-      'Dic',
+      'Dec',
     ];
     return monthNames[month - 1];
   }
 
-  // Método auxiliar para convertir nombre de mes a número
+  // Método auxiliar para convertir nombre de mes a número (en inglés)
   static String _getMonthNumber(String month) {
     const monthNames = [
-      'Ene',
+      'Jan',
       'Feb',
       'Mar',
-      'Abr',
+      'Apr',
       'May',
       'Jun',
       'Jul',
-      'Ago',
+      'Aug',
       'Sep',
       'Oct',
       'Nov',
-      'Dic',
+      'Dec',
     ];
     final index = monthNames.indexOf(month);
     return (index + 1).toString().padLeft(2, '0');
