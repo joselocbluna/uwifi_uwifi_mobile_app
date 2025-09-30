@@ -63,6 +63,7 @@ flutter:
     - assets/images/homeimage/
     - assets/images/login/
     - assets/images/profile/
+    - assets/images/tiktokvideo/
     - assets/animations/
     - assets/animations/lotties/
     - assets/splash/

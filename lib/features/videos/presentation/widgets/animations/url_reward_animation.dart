@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:shimmer_animation/shimmer_animation.dart';
 
 import '../../../../../core/utils/app_logger.dart';
 
@@ -209,16 +210,20 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                         ),
                       ],
                     ),
-                    child: const Column(
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.monetization_on,
-                          color: Colors.amber,
-                          size: 24,
+                        ClipOval(
+                          child: Shimmer(
+                            child: Image.asset(
+                              'assets/images/tiktokvideo/ucoin.png',
+                              width: 72,
+                              height: 72,
+                            ),
+                          ),
                         ),
-                        SizedBox(height: 16),
-                        Text(
+                        const SizedBox(height: 16),
+                        const Text(
                           'Thanks for visiting!',
                           style: TextStyle(
                             color: Colors.white,
@@ -226,8 +231,8 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 8),
-                        Row(
+                        const SizedBox(height: 8),
+                        const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
@@ -282,10 +287,21 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                 1.0 -
                 (effectiveProgress *
                     0.3), // Desvanecer ligeramente mientras cae
-            child: Icon(
-              Icons.monetization_on,
-              color: Colors.amber,
-              size: coin.size,
+            child: ClipOval(
+              child: Shimmer(
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(128),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    'assets/images/tiktokvideo/ucoin.png',
+                    width: coin.size,
+                    height: coin.size,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
