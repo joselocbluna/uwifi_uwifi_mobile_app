@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import 'free_u_info_page.dart';
@@ -12,7 +13,7 @@ class FreeServiceCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.only(top: 16, left: 16, bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.black,
+        color: AppTheme.getDarkCardColor(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Stack(
@@ -48,7 +49,7 @@ class FreeServiceCard extends StatelessWidget {
                     Text(
                       'Free Service with ',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.getLightColor(context),
                         fontSize: responsiveFontSizesScreen.bodyLarge(context),
                         fontWeight: FontWeight.bold,
                       ),
@@ -69,7 +70,7 @@ class FreeServiceCard extends StatelessWidget {
                 Text(
                   'Earn While You Watch. Seriously. Free.',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.getLightColor(context),
                     fontSize: responsiveFontSizesScreen.bodyMedium(context),
                     height: 1.0,
                   ),
@@ -90,9 +91,9 @@ class FreeServiceCard extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: const Icon(
-                      IconData(0xe800, fontFamily: 'MyFlutterApp'),
-                      color: Colors.green,
+                    icon: Icon(
+                      const IconData(0xe800, fontFamily: 'MyFlutterApp'),
+                      color: AppTheme.getPrimaryColor(context),
                       size: 16,
                     ),
                     label: Text(
@@ -102,8 +103,10 @@ class FreeServiceCard extends StatelessWidget {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.green,
-                      side: const BorderSide(color: Colors.green),
+                      foregroundColor: AppTheme.getPrimaryColor(context),
+                      side: BorderSide(
+                        color: AppTheme.getPrimaryColor(context),
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),

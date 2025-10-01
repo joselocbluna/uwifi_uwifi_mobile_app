@@ -139,6 +139,27 @@
         "message": "Are you sure you want to logout?",
         "cancel": "Cancel",
         "confirm": "Logout"
+      },
+      "connection": {
+        "loading": "Loading...",
+        "searching": "Searching...",
+        "connected": "Connected",
+        "disconnected": "Disconnected",
+        "error": "Error",
+        "noConnection": "No connection",
+        "detailsButton": "Connection Details"
+      },
+      "subscription": {
+        "loadingService": "Loading Service...",
+        "pleaseWait": "Please wait",
+        "error": "Error",
+        "defaultService": "U-wifi Internet",
+        "recurringCharge": "Recurring Charge",
+        "loading": "Loading...",
+        "nextBillingDate": "Next billing date",
+        "billingPeriod": "Billing period",
+        "planDetailsButton": "Plan Details",
+        "payNowButton": "Pay Now"
       }
     }
 }

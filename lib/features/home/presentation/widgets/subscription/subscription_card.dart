@@ -7,6 +7,8 @@ import 'package:uwifiapp/features/home/presentation/bloc/transaction_bloc.dart';
 import 'package:uwifiapp/features/profile/presentation/widgets/myuwifiplan/plan_checkout_page.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
@@ -116,12 +118,12 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.getCardColor(context),
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: const Color(0xFFCACECF), width: 2),
+          border: Border.all(color: AppTheme.getBorderColor(context), width: 2),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withAlpha(13),
+              color: AppTheme.getCardColor(context).withAlpha(13),
               blurRadius: 5,
               offset: const Offset(0, 2),
             ),
@@ -136,7 +138,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.green.shade100,
+                    color: AppTheme.getSuccessColor(context),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: ClipRRect(
@@ -156,18 +158,23 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Loading Service...',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.loadingService'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: responsiveFontSizesScreen.bodyLarge(
                                 context,
                               ),
+                              color: AppTheme.getPrimaryTextColor(context),
                             ),
                           ),
                           Text(
-                            'Please wait',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.pleaseWait'),
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              color: AppTheme.getSecondaryTextColor(context),
                               fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
                               ),
@@ -194,7 +201,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                           Text(
                             service.type,
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              color: AppTheme.getPrimaryTextColor(context),
                               fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
                               ),
@@ -218,7 +225,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                           Text(
                             state.message,
                             style: TextStyle(
-                              color: Colors.red.shade600,
+                              color: AppTheme.getErrorColor(context),
                               fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
                               ),
@@ -232,18 +239,23 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'U-wifi Internet',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.defaultService'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: responsiveFontSizesScreen.bodyLarge(
                                 context,
                               ),
+                              color: AppTheme.getPrimaryTextColor(context),
                             ),
                           ),
                           Text(
-                            'Recurring Charge',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.recurringCharge'),
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              color: AppTheme.getSecondaryTextColor(context),
                               fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
                               ),
@@ -273,7 +285,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                           Text(
                             'Please wait',
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              color: AppTheme.getSecondaryTextColor(context),
                               fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
                               ),
@@ -290,7 +302,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.green.shade100,
+                          color: AppTheme.getBackgroundGreenColor(context),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -300,8 +312,8 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
-                                color: Colors.green,
+                              decoration: BoxDecoration(
+                                color: AppTheme.getSuccessColor(context),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -309,7 +321,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             Text(
                               'Active',
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: AppTheme.getSecondaryTextColor(context),
                                 fontSize: responsiveFontSizesScreen.bodyMedium(
                                   context,
                                 ),
@@ -335,7 +347,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                           Text(
                             state.message,
                             style: TextStyle(
-                              color: Colors.red.shade600,
+                              color: AppTheme.getErrorColor(context),
                               fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
                               ),
@@ -353,7 +365,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.red.shade100,
+                          color: AppTheme.getBackgroundRedColor(context),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -364,8 +376,8 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
-                                color: Colors.red,
+                              decoration: BoxDecoration(
+                                color: AppTheme.getErrorColor(context),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -373,7 +385,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             Text(
                               'Inactive',
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: AppTheme.getSecondaryTextColor(context),
                                 fontSize: responsiveFontSizesScreen.bodyMedium(
                                   context,
                                 ),
@@ -405,7 +417,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         Icon(
                           Icons.calendar_month,
                           size: 16,
-                          color: Colors.grey.shade600,
+                          color: AppTheme.getDetailsGreyColor(context),
                         ),
                         const SizedBox(width: 8),
                         BlocBuilder<BillingBloc, BillingState>(
@@ -417,7 +429,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                               return Text(
                                 'Due Date: $formattedDate',
                                 style: TextStyle(
-                                  color: Colors.grey.shade700,
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                   fontSize: responsiveFontSizesScreen
                                       .bodyMedium(context),
                                   fontWeight: FontWeight.w500,
@@ -427,7 +441,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                               return Text(
                                 'Due Date: Loading...',
                                 style: TextStyle(
-                                  color: Colors.grey.shade700,
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                   fontSize: responsiveFontSizesScreen
                                       .bodyMedium(context),
                                 ),
@@ -444,7 +460,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         Icon(
                           Icons.monetization_on_outlined,
                           size: 16,
-                          color: Colors.grey.shade600,
+                          color: AppTheme.getDetailsGreyColor(context),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -466,9 +482,12 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                                 amountText,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Colors.grey.shade700,
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                   fontSize: responsiveFontSizesScreen
                                       .bodyMedium(context),
+                                  fontWeight: FontWeight.w500,
                                 ),
                               );
                             },
@@ -512,8 +531,10 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey.shade200,
-                        foregroundColor: Colors.black87,
+                        backgroundColor: AppTheme.getSecondaryBackgroundColor(
+                          context,
+                        ),
+                        foregroundColor: AppTheme.getPrimaryTextColor(context),
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -555,13 +576,15 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.green,
+                        backgroundColor: AppTheme.getLightColor(context),
+                        foregroundColor: AppTheme.getPrimaryColor(context),
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
-                          side: const BorderSide(color: Colors.green),
+                          side: BorderSide(
+                            color: AppTheme.getPrimaryColor(context),
+                          ),
                         ),
                       ),
                       child: Text(
@@ -571,7 +594,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             context,
                           ),
                           fontWeight: FontWeight.w600,
-                          color: Colors.green,
+                          color: AppTheme.getPrimaryColor(context),
                         ),
                       ),
                     ),

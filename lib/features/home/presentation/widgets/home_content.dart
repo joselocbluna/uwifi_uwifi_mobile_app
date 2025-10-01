@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
 import '../../presentation/bloc/billing_bloc.dart';
@@ -15,7 +16,7 @@ class HomeContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: AppTheme.getBackgroundColor(context),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(vertical: 16.0),

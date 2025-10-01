@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../../core/constants/api_endpoints.dart';
@@ -15,7 +16,7 @@ class ReferralServiceCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.black,
+        color: AppTheme.getDarkCardColor(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Stack(
@@ -68,7 +69,7 @@ class ReferralServiceCard extends StatelessWidget {
                           Text(
                             'Refer & Win!',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.getLightColor(context),
                               fontSize: responsiveFontSizesScreen.bodyLarge(
                                 context,
                               ),
@@ -84,7 +85,7 @@ class ReferralServiceCard extends StatelessWidget {
                       Text(
                         'Invite a friend — you\'ll both get exclusive\nperks when they sign up with your link.',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.getLightColor(context),
                           fontSize: responsiveFontSizesScreen.bodyMedium(
                             context,
                           ),
@@ -143,9 +144,9 @@ class ReferralServiceCard extends StatelessWidget {
                                   QrReferralModal(referralLink: referralLink),
                             );
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.qr_code_rounded,
-                            color: Colors.green,
+                            color: AppTheme.getPrimaryColor(context),
                             size: 16,
                           ),
                           label: Text(
@@ -157,8 +158,10 @@ class ReferralServiceCard extends StatelessWidget {
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.green,
-                            side: const BorderSide(color: Colors.green),
+                            foregroundColor: AppTheme.getPrimaryColor(context),
+                            side: BorderSide(
+                              color: AppTheme.getPrimaryColor(context),
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                             ),

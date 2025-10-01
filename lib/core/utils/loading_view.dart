@@ -40,8 +40,8 @@ class LoadingView extends StatelessWidget {
               // Animación de onda azul
               SpinKitWaveSpinner(
                 color: AppTheme.getPrimaryColor(context),
-                trackColor: AppTheme.getGreenColor(context),
-                waveColor: AppTheme.getGreenColor(context),
+                trackColor: AppTheme.getSuccessColor(context),
+                waveColor: AppTheme.getSuccessColor(context),
                 curve: Curves.easeInOut,
                 size: 60.0,
                 duration: const Duration(milliseconds: 1500),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 
 import 'free_service_card.dart';
 import 'referral_service_card.dart';
@@ -55,7 +56,9 @@ class _ServiceCarouselState extends State<ServiceCarousel> {
               width: _currentPage == 0 ? 20 : 6,
               height: 6,
               decoration: BoxDecoration(
-                color: _currentPage == 0 ? Colors.green : Colors.grey.shade300,
+                color: _currentPage == 0
+                    ? AppTheme.getPrimaryColor(context)
+                    : AppTheme.getDetailsGreyColor(context),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -65,7 +68,9 @@ class _ServiceCarouselState extends State<ServiceCarousel> {
               width: _currentPage == 1 ? 20 : 6,
               height: 6,
               decoration: BoxDecoration(
-                color: _currentPage == 1 ? Colors.green : Colors.grey.shade300,
+                color: _currentPage == 1
+                    ? AppTheme.getPrimaryColor(context)
+                    : AppTheme.getDetailsGreyColor(context),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),

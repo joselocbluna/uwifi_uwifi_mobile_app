@@ -138,6 +138,27 @@
         "message": "¿Estás seguro de que quieres cerrar sesión?",
         "cancel": "Cancelar",
         "confirm": "Cerrar sesión"
+      },
+      "connection": {
+        "loading": "Cargando...",
+        "searching": "Buscando...",
+        "connected": "Conectado",
+        "disconnected": "Desconectado",
+        "error": "Error",
+        "noConnection": "Sin conexión",
+        "detailsButton": "Detalles de Conexión"
+      },
+      "subscription": {
+        "loadingService": "Cargando Servicio...",
+        "pleaseWait": "Por favor espera",
+        "error": "Error",
+        "defaultService": "Internet U-wifi",
+        "recurringCharge": "Cargo Recurrente",
+        "loading": "Cargando...",
+        "nextBillingDate": "Próxima fecha de facturación",
+        "billingPeriod": "Período de facturación",
+        "planDetailsButton": "Detalles del Plan",
+        "payNowButton": "Pagar Ahora"
       }
     }
 }

@@ -83,6 +83,12 @@ class AppTheme {
         : Colors.white; // Blanco para tarjetas en modo claro
   }
 
+  static Color getDarkCardColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF252631) // Color tarjetas en modo oscuro
+        : Colors.black; // Blanco para tarjetas en modo claro
+  }
+
   static Color getIconColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? Colors.white
@@ -161,8 +167,8 @@ class AppTheme {
   // Colores semánticos según la paleta
   static Color getSuccessColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF249689) // Success color modo oscuro
-        : const Color(0xFF249689); // Success color modo claro
+        ? const Color(0xFF05C738) // Verde para modo oscuro
+        : const Color(0xFF02BD30); // Verde para modo claro
   }
 
   static Color getErrorColor(BuildContext context) {
@@ -196,28 +202,24 @@ class AppTheme {
         : const Color(0xFF9C6158); // Naranja para modo claro
   }
 
-  static Color getGreenColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738) // Verde para modo oscuro
-        : const Color(0xFF02BD30); // Verde para modo claro
-  }
-
-  static Color getRedColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFFF5963) // Rojo para modo oscuro
-        : const Color(0xFFFF5963); // Rojo para modo claro
-  }
-
   static Color getYellowColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF9C6158) // Amarillo para modo oscuro (usando warning)
         : const Color(0xFF9C6158); // Amarillo para modo claro (usando warning)
   }
 
+  static Color getLightColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFF1F4F8) // Blanco para modo oscuro
+        : Colors.white; // Blanco para modo claro
+  }
+
   static Color getBackgroundGreenColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738).withValues(alpha: 0.1)
-        : const Color(0xFF02BD30).withValues(alpha: 0.1);
+        ? Colors
+              .green
+              .shade100 // Verde para modo oscuro
+        : Colors.green.shade300; // Verde para modo claro
   }
 
   static Color getBackgroundBlueColor(BuildContext context) {
