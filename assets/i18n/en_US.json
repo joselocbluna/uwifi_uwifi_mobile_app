@@ -99,5 +99,46 @@
       "biometricLogin": "Log in with biometrics",
       "forgotPassword": "Forgot Password?",
       "biometricError": "Error during biometric login"
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email address in order to change your password.",
+      "emailLabel": "Email",
+      "emailRequired": "Please enter your email",
+      "changePasswordButton": "Change Password",
+      "successMessage": "An email has been sent to reset your password",
+      "errorMessage": "Error"
+    },
+    "onboarding": {
+      "skip": "Skip",
+      "page1": {
+        "title": "It's all about U!",
+        "description": "Hi{0}! Welcome to U-wifi. Get ready to enjoy a super fast and stable connection wherever you go. Let's get started!",
+        "button": "Continue"
+      },
+      "page2": {
+        "title": "Total control in your hand!",
+        "description": "Take full control of your network. Monitor your connection status, switch between networks, update passwords, and manage your devices. Everything you need to manage your network in one place.",
+        "button": "Continue"
+      },
+      "page3": {
+        "title": "Want your service for free?",
+        "description": "With FREE U, it's possible! Watch videos, earn points, and redeem them for free service or whatever you like best! Customize your experience and enjoy your connection to the fullest.",
+        "button": "Get Started"
+      }
+    },
+    "home": {
+      "navigation": {
+        "freeU": "Free U",
+        "home": "Home",
+        "invite": "Invite",
+        "profile": "Profile"
+      },
+      "logout": {
+        "title": "Logout",
+        "message": "Are you sure you want to logout?",
+        "cancel": "Cancel",
+        "confirm": "Logout"
+      }
     }
 }

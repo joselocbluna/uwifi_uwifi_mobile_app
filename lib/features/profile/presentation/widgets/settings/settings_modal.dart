@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'help_center_page.dart';
+
 import '../../../../../core/providers/biometric_provider.dart';
+import '../../../../../core/providers/theme_provider.dart';
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'help_center_page.dart';
 
 class SettingsModal extends StatefulWidget {
   const SettingsModal({super.key});
@@ -15,7 +17,6 @@ class SettingsModal extends StatefulWidget {
 }
 
 class _SettingsModalState extends State<SettingsModal> {
-  bool darkMode = false;
   String language = 'Select';
   
   @override
@@ -102,10 +103,19 @@ class _SettingsModalState extends State<SettingsModal> {
                             ],
                           ),
                         ),
-                        Switch(
-                          value: darkMode,
-                          onChanged: (val) => setState(() => darkMode = val),
-                          activeColor: Colors.black,
+                        Consumer<ThemeProvider>(
+                          builder: (context, themeProvider, child) {
+                            return Switch(
+                              value: themeProvider.isDarkMode,
+                              onChanged: (val) {
+                                themeProvider.setThemeMode(val);
+                                AppLogger.navInfo(
+                                  'Theme changed to: ${val ? "Dark" : "Light"}',
+                                );
+                              },
+                              activeColor: Colors.black,
+                            );
+                          },
                         ),
                       ],
                     ),

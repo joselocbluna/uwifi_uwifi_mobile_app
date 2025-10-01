@@ -98,5 +98,46 @@
       "biometricLogin": "Iniciar sesión con biometría",
       "forgotPassword": "¿Olvidaste tu contraseña?",
       "biometricError": "Error durante el inicio de sesión biométrico"
+    },
+    "forgotPassword": {
+      "title": "Restablece tu contraseña",
+      "subtitle": "Ingresa tu correo electrónico para cambiar tu contraseña.",
+      "emailLabel": "Correo electrónico",
+      "emailRequired": "Por favor ingresa tu correo",
+      "changePasswordButton": "Cambiar contraseña",
+      "successMessage": "Se ha enviado un correo para restablecer tu contraseña",
+      "errorMessage": "Error"
+    },
+    "onboarding": {
+      "skip": "Saltar",
+      "page1": {
+        "title": "¡Todo se trata de U!",
+        "description": "¡Hola{0}! Bienvenido a U-wifi. Prepárate para disfrutar de una conexión súper rápida y estable donde quiera que vayas. ¡Comencemos!",
+        "button": "Continuar"
+      },
+      "page2": {
+        "title": "¡Control total en tu mano!",
+        "description": "Toma el control total de tu red. Monitorea el estado de tu conexión, cambia entre redes, actualiza contraseñas y administra tus dispositivos. Todo lo que necesitas para gestionar tu red en un solo lugar.",
+        "button": "Continuar"
+      },
+      "page3": {
+        "title": "¿Quieres tu servicio gratis?",
+        "description": "¡Con FREE U, es posible! Mira videos, gana puntos y canjéalos por servicio gratis o lo que más te guste. ¡Personaliza tu experiencia y disfruta tu conexión al máximo!",
+        "button": "Comenzar"
+      }
+    },
+    "home": {
+      "navigation": {
+        "freeU": "Free U",
+        "home": "Inicio",
+        "invite": "Invitar",
+        "profile": "Perfil"
+      },
+      "logout": {
+        "title": "Cerrar sesión",
+        "message": "¿Estás seguro de que quieres cerrar sesión?",
+        "cancel": "Cancelar",
+        "confirm": "Cerrar sesión"
+      }
     }
 }

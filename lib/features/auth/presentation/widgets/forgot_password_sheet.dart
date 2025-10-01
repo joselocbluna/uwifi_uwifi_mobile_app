@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../bloc/reset_password_bloc.dart';
 import '../bloc/reset_password_event.dart';
 import '../bloc/reset_password_state.dart';
@@ -54,9 +57,14 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
   void _handleResetPassword() {
     if (_emailController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your email'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).translate('forgotPassword.emailRequired'),
+            style: TextStyle(
+              fontSize: responsiveFontSizesScreen.snackBarText(context),
+            ),
+          ),
+          backgroundColor: AppTheme.getErrorColor(context),
         ),
       );
       return;
@@ -88,9 +96,14 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
 
           // Show success message and close bottom sheet
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('An email has been sent to reset your password'),
-              backgroundColor: Colors.green,
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).translate('forgotPassword.successMessage'),
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.snackBarText(context),
+                ),
+              ),
+              backgroundColor: AppTheme.getSuccessColor(context),
             ),
           );
           Navigator.of(context).pop();
@@ -101,8 +114,13 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error: ${state.message}'),
-              backgroundColor: Colors.red,
+              content: Text(
+                '${AppLocalizations.of(context).translate('forgotPassword.errorMessage')}: ${state.message}',
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.snackBarText(context),
+                ),
+              ),
+              backgroundColor: AppTheme.getErrorColor(context),
             ),
           );
         }
@@ -114,13 +132,16 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
             scale: 0.95 + (_scaleAnimation.value * 0.05),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.getCardColor(context),
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(20),
                   topRight: Radius.circular(20),
                 ),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withAlpha(25), blurRadius: 10),
+                  BoxShadow(
+                    color: AppTheme.getBoxShadowColor(context),
+                    blurRadius: 10,
+                  ),
                 ],
               ),
               child: child,
@@ -137,7 +158,7 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: AppTheme.getBorderColor(context),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -165,18 +186,21 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
                     const SizedBox(height: 20),
 
                     // Title
-                    const Text(
-                      'Reset your password',
+                    Text(
+                      AppLocalizations.of(context).translate('forgotPassword.title'),
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: responsiveFontSizesScreen.headingMedium(context),
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Enter your email address in order to change your password.',
-                      style: TextStyle(fontSize: 14, color: Colors.black54),
+                    Text(
+                      AppLocalizations.of(context).translate('forgotPassword.subtitle'),
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                        color: AppTheme.getSubtitleTextColor(context),
+                      ),
                     ),
                     const SizedBox(height: 20),
 
@@ -185,18 +209,31 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       autofocus: true,
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.inputText(context),
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
                       decoration: InputDecoration(
-                        labelText: 'Email',
+                        labelText: AppLocalizations.of(context).translate('forgotPassword.emailLabel'),
+                        labelStyle: TextStyle(
+                          fontSize: responsiveFontSizesScreen.labelMedium(context),
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderSide: BorderSide(
+                            color: AppTheme.getBorderColor(context),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: Colors.green.shade400),
+                          borderSide: BorderSide(
+                            color: AppTheme.getSuccessColor(context),
+                            width: 2,
+                          ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -219,25 +256,31 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
                                 ? null
                                 : _handleResetPassword,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green.shade400,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppTheme.getPrimaryColor(context),
+                              foregroundColor: AppTheme.getBackgroundColor(context),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(25),
                               ),
                               elevation: 0,
                             ),
                             child: state is ResetPasswordLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     height: 20,
                                     width: 20,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
+                                        AppTheme.getBackgroundColor(context),
                                       ),
                                     ),
                                   )
-                                : const Text('Change Password'),
+                                : Text(
+                                    AppLocalizations.of(context).translate('forgotPassword.changePasswordButton'),
+                                    style: TextStyle(
+                                      fontSize: responsiveFontSizesScreen.buttonLarge(context),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                           );
                         },
                       ),

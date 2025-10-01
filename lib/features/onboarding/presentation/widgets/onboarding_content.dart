@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/responsive_font_sizes_screen.dart';
 
 class OnboardingContent extends StatefulWidget {
@@ -226,10 +227,8 @@ class _OnboardingContentState extends State<OnboardingContent>
                           child: ElevatedButton(
                             onPressed: widget.onButtonPressed,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(
-                                0xFF4CAF50,
-                              ), // Color verde
-                              foregroundColor: Colors.white,
+                              backgroundColor: widget.backgroundColor ?? AppTheme.getPrimaryColor(context),
+                              foregroundColor: AppTheme.getBackgroundColor(context),
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(30),
@@ -264,8 +263,8 @@ class _OnboardingContentState extends State<OnboardingContent>
                     height: 8,
                     decoration: BoxDecoration(
                       color: widget.currentPage == index
-                          ? const Color(0xFF4CAF50) // Verde para página actual
-                          : Colors.grey.shade400, // Gris para las demás
+                          ? widget.backgroundColor ?? AppTheme.getPrimaryColor(context)
+                          : AppTheme.getBorderColor(context),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

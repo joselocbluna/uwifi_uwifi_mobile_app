@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/domain/entities/user.dart';
 import '../../../delivery/data/services/modem_delivery_service.dart';
 import '../../data/datasources/onboarding_service.dart';
@@ -189,36 +192,37 @@ class _OnboardingPageState extends State<OnboardingPage> {
               // Contenido dinámico basado en el índice
               switch (index) {
                 case 0:
+                  final userName = widget.user?.name != null ? ' ${widget.user!.name}' : '';
                   return OnboardingContent(
-                    title: "It's all about U!",
-                    description:
-                        "Hi${widget.user?.name != null ? ' ${widget.user!.name}' : ''}! Welcome to U-wifi. Get ready to enjoy a super fast and stable connection wherever you go. Let's get started!",
+                    title: AppLocalizations.of(context).translate('onboarding.page1.title'),
+                    description: AppLocalizations.of(context).translateWithParams(
+                      'onboarding.page1.description',
+                      [userName],
+                    ),
                     imagePath: "assets/images/onboarding/logouwifi.png",
-                    buttonText: "Continue",
-                    backgroundColor: const Color(0xFF4CAF50),
+                    buttonText: AppLocalizations.of(context).translate('onboarding.page1.button'),
+                    backgroundColor: AppTheme.getPrimaryColor(context),
                     onButtonPressed: _nextPage,
                     currentPage: _currentPage,
                   );
                 case 1:
                   return OnboardingContent(
-                    title: "Total control in your hand!",
-                    description:
-                        "Take full control of your network. Monitor your connection status, switch between networks, update passwords, and manage your devices. Everything you need to manage your network in one place.",
+                    title: AppLocalizations.of(context).translate('onboarding.page2.title'),
+                    description: AppLocalizations.of(context).translate('onboarding.page2.description'),
                     imagePath: "", // Eliminar la imagen para dejar más espacio
-                    backgroundColor: const Color(0xFF4CAF50),
-                    buttonText: "Continue",
+                    backgroundColor: AppTheme.getPrimaryColor(context),
+                    buttonText: AppLocalizations.of(context).translate('onboarding.page2.button'),
                     onButtonPressed: _nextPage,
                     currentPage: _currentPage,
                     showImage: false, // No mostrar la imagen en esta pantalla
                   );
                 case 2:
                   return OnboardingContent(
-                    title: "Want your service for free?",
-                    description:
-                        "With FREE U, it's possible! Watch videos, earn points, and redeem them for free service or whatever you like best! Customize your experience and enjoy your connection to the fullest.",
+                    title: AppLocalizations.of(context).translate('onboarding.page3.title'),
+                    description: AppLocalizations.of(context).translate('onboarding.page3.description'),
                     imagePath: "",
-                    backgroundColor: const Color(0xFF4CAF50),
-                    buttonText: "Get Started",
+                    backgroundColor: AppTheme.getPrimaryColor(context),
+                    buttonText: AppLocalizations.of(context).translate('onboarding.page3.button'),
                     onButtonPressed: _nextPage,
                     currentPage: _currentPage,
                     showImage: false,
@@ -238,10 +242,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 child: TextButton(
                   onPressed: _skipOnboarding,
                   style: TextButton.styleFrom(
-                    backgroundColor: Colors.white.withAlpha(
-                      229,
-                    ), // 0.9 * 255 = 229
-                    foregroundColor: Colors.grey.shade700,
+                    backgroundColor: AppTheme.getCardColor(context).withOpacity(0.9),
+                    foregroundColor: AppTheme.getSecondaryTextColor(context),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 8,
@@ -250,9 +252,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
-                  child: const Text(
-                    'Skip',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  child: Text(
+                    AppLocalizations.of(context).translate('onboarding.skip'),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),

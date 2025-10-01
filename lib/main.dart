@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'core/bootstrap/app_bootstrapper.dart';
 import 'core/constants/app_constants.dart';
 import 'core/providers/biometric_provider.dart';
+import 'core/providers/theme_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/utils/ad_manager.dart';
 import 'core/utils/app_localizations_delegate.dart';
@@ -158,11 +159,14 @@ class MyApp extends StatelessWidget {
           ChangeNotifierProvider(
             create: (context) => di.getIt<BiometricProvider>(),
           ),
+          ChangeNotifierProvider(create: (context) => ThemeProvider()),
         ],
         child: Builder(
           builder: (context) {
             // ✅ Use Builder to ensure correct access to BLoC context
             // Wrap the application with CustomerDetailsListener to load customer details after login
+            final themeProvider = Provider.of<ThemeProvider>(context);
+            
             return CustomerDetailsListener(
               child: MaterialApp(
                 title: AppConstants.appName,
@@ -175,8 +179,42 @@ class MyApp extends StatelessWidget {
                   Locale('en', 'US'), // Inglés
                   Locale('es', 'ES'), // Español
                 ],
+                // Configuración de tema dinámico
+                themeMode: themeProvider.themeMode,
+                // Tema claro
                 theme: ThemeData(
-                  colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+                  brightness: Brightness.light,
+                  colorScheme: ColorScheme.fromSeed(
+                    seedColor: Colors.blue,
+                    brightness: Brightness.light,
+                  ),
+                  useMaterial3: true,
+                  appBarTheme: const AppBarTheme(
+                    centerTitle: true,
+                    elevation: 0,
+                  ),
+                  elevatedButtonTheme: ElevatedButtonThemeData(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  cardTheme: CardThemeData(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                // Tema oscuro
+                darkTheme: ThemeData(
+                  brightness: Brightness.dark,
+                  colorScheme: ColorScheme.fromSeed(
+                    seedColor: Colors.blue,
+                    brightness: Brightness.dark,
+                  ),
                   useMaterial3: true,
                   appBarTheme: const AppBarTheme(
                     centerTitle: true,

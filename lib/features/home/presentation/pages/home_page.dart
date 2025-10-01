@@ -5,8 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/ad_manager.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -42,7 +45,15 @@ class _HomePageState extends State<HomePage> {
   int _connectionCheckRetries = 0;
   static const int _maxRetries = 5;
 
-  final List<String> _titles = ['Free U', 'Home', 'Invite', 'Profile'];
+  // Método para obtener títulos traducidos
+  List<String> _getTitles(BuildContext context) {
+    return [
+      AppLocalizations.of(context).translate('home.navigation.freeU'),
+      AppLocalizations.of(context).translate('home.navigation.home'),
+      AppLocalizations.of(context).translate('home.navigation.invite'),
+      AppLocalizations.of(context).translate('home.navigation.profile'),
+    ];
+  }
 
   @override
   void initState() {
@@ -362,22 +373,22 @@ class _HomePageState extends State<HomePage> {
   }
 
   // Widget para mostrar un banner de prueba cuando no se puede cargar un anuncio real
-  Widget _buildTestAdBanner() {
+  Widget _buildTestAdBanner(BuildContext context) {
     return Container(
       height: 60,
       width: double.infinity,
-      color: Colors.black87,
+      color: AppTheme.getBannerBackgroundColor(context),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
             child: Text(
-              'Nice job!',
+              AppLocalizations.of(context).translate('ads.niceJob'),
               style: TextStyle(
-                color: Colors.blue.shade400,
+                color: AppTheme.getBannerTextColor(context),
                 fontWeight: FontWeight.bold,
-                fontSize: 16,
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
               ),
             ),
           ),
@@ -385,22 +396,28 @@ class _HomePageState extends State<HomePage> {
             margin: const EdgeInsets.symmetric(vertical: 6.0),
             padding: const EdgeInsets.symmetric(horizontal: 12.0),
             decoration: BoxDecoration(
-              color: Colors.black,
+              color: AppTheme.getBannerTestModeColor(context),
               borderRadius: BorderRadius.circular(4),
             ),
             alignment: Alignment.center,
-            child: const Text(
-              'Test mode',
-              style: TextStyle(color: Colors.white, fontSize: 14),
+            child: Text(
+              AppLocalizations.of(context).translate('ads.testMode'),
+              style: TextStyle(
+                color: AppTheme.getBannerTestModeTextColor(context),
+                fontSize: responsiveFontSizesScreen.bodySmall(context),
+              ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 15.0),
             child: Row(
               children: [
-                const Text(
-                  'Test ad.',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                Text(
+                  AppLocalizations.of(context).translate('ads.testAd'),
+                  style: TextStyle(
+                    color: AppTheme.getBannerTestModeTextColor(context),
+                    fontSize: responsiveFontSizesScreen.bodySmall(context),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Image.asset('assets/admob.png', width: 24, height: 24),
@@ -425,25 +442,31 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: _currentIndex == 0
           ? AppBar(
-              title: Text(_titles[_currentIndex]),
-              backgroundColor: Colors.black,
-              foregroundColor: Colors.white,
+              title: Text(
+                _getTitles(context)[_currentIndex],
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.headingSmall(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              backgroundColor: AppTheme.getBackgroundColor(context),
+              foregroundColor: AppTheme.getPrimaryTextColor(context),
               elevation: 0,
-              toolbarHeight: 50, // ✅ AppBar más pequeño
+              toolbarHeight: 50,
               centerTitle: true,
               actions: [
                 IconButton(
                   icon: const Icon(Icons.notifications_outlined),
-                  color: Colors.white70,
-                  iconSize: 22, // ✅ Iconos más pequeños
+                  color: AppTheme.getSecondaryTextColor(context),
+                  iconSize: 22,
                   onPressed: () {
                     // Acción para notificaciones
                   },
                 ),
                 IconButton(
                   icon: const Icon(Icons.logout),
-                  color: Colors.red,
-                  iconSize: 22, // ✅ Agregar logout también en Videos
+                  color: AppTheme.getErrorColor(context),
+                  iconSize: 22,
                   onPressed: () {
                     _showLogoutDialog(context);
                   },
@@ -452,25 +475,31 @@ class _HomePageState extends State<HomePage> {
             )
           : _currentIndex == 1
           ? AppBar(
-              title: Text(_titles[_currentIndex]),
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.black,
+              title: Text(
+                _getTitles(context)[_currentIndex],
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.headingSmall(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+              foregroundColor: AppTheme.getPrimaryTextColor(context),
               elevation: 0,
-              toolbarHeight: 50, // ✅ AppBar para Home también
+              toolbarHeight: 50,
               centerTitle: true,
               actions: [
                 IconButton(
                   icon: const Icon(Icons.notifications_outlined),
-                  color: Colors.black87,
-                  iconSize: 22, // ✅ Iconos más pequeños
+                  color: AppTheme.getSecondaryTextColor(context),
+                  iconSize: 22,
                   onPressed: () {
                     // Acción para notificaciones
                   },
                 ),
                 IconButton(
                   icon: const Icon(Icons.logout),
-                  color: Colors.red,
-                  iconSize: 22, // ✅ Agregar logout en Home
+                  color: AppTheme.getErrorColor(context),
+                  iconSize: 22,
                   onPressed: () {
                     _showLogoutDialog(context);
                   },
@@ -478,25 +507,31 @@ class _HomePageState extends State<HomePage> {
               ],
             )
           : AppBar(
-              title: Text(_titles[_currentIndex]),
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.black,
+              title: Text(
+                _getTitles(context)[_currentIndex],
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.headingSmall(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+              foregroundColor: AppTheme.getPrimaryTextColor(context),
               elevation: 0,
-              toolbarHeight: 50, // ✅ AppBar más pequeño
+              toolbarHeight: 50,
               centerTitle: true,
               actions: [
                 IconButton(
                   icon: const Icon(Icons.notifications_outlined),
-                  color: Colors.black87,
-                  iconSize: 22, // ✅ Iconos más pequeños
+                  color: AppTheme.getSecondaryTextColor(context),
+                  iconSize: 22,
                   onPressed: () {
                     // Acción para notificaciones
                   },
                 ),
                 IconButton(
                   icon: const Icon(Icons.logout),
-                  color: Colors.red,
-                  iconSize: 22, // ✅ Iconos más pequeños
+                  color: AppTheme.getErrorColor(context),
+                  iconSize: 22,
                   onPressed: () {
                     _showLogoutDialog(context);
                   },
@@ -550,7 +585,7 @@ class _HomePageState extends State<HomePage> {
             right: 0,
             child: Container(
               width: MediaQuery.of(context).size.width,
-              color: Colors.white,
+              color: AppTheme.getCardColor(context),
               child:
                   // _isAdLoaded && _bannerAd != null
                   // ? SizedBox(
@@ -559,7 +594,7 @@ class _HomePageState extends State<HomePage> {
                   //     child: AdWidget(ad: _bannerAd!),
                   //   )
                   // :
-                  _buildTestAdBanner(),
+                  _buildTestAdBanner(context),
             ),
           ),
         ],
@@ -571,12 +606,32 @@ class _HomePageState extends State<HomePage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
+        backgroundColor: AppTheme.getCardColor(context),
+        title: Text(
+          AppLocalizations.of(context).translate('home.logout.title'),
+          style: TextStyle(
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+            fontWeight: FontWeight.bold,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
+        ),
+        content: Text(
+          AppLocalizations.of(context).translate('home.logout.message'),
+          style: TextStyle(
+            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+            color: AppTheme.getSecondaryTextColor(context),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(
+              AppLocalizations.of(context).translate('home.logout.cancel'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.buttonMedium(context),
+                color: AppTheme.getSecondaryTextColor(context),
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -590,10 +645,16 @@ class _HomePageState extends State<HomePage> {
               authBloc.add(LogoutRequested());
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: AppTheme.getErrorColor(context),
+              foregroundColor: AppTheme.getBackgroundColor(context),
             ),
-            child: const Text('Logout'),
+            child: Text(
+              AppLocalizations.of(context).translate('home.logout.confirm'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.buttonMedium(context),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
