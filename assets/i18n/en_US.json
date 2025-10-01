@@ -161,5 +161,26 @@
         "planDetailsButton": "Plan Details",
         "payNowButton": "Pay Now"
       }
+    },
+    "invite": {
+      "linkShared": "Link shared successfully",
+      "linkCopied": "Link copied to clipboard",
+      "errorLoading": "Error loading invitations",
+      "retryButton": "Retry",
+      "header": {
+        "bringFriend": "Bring a friend and",
+        "getDiscounts": "GET DISCOUNTS!",
+        "description": "Your friend will receive exclusive benefits when they sign up using your referral link."
+      },
+      "referralLink": {
+        "title": "Share your invitation link",
+        "shareButton": "Share Link",
+        "qrButton": "QR Code",
+        "qrDescription": "Scan this QR code to access the referral link",
+        "closeButton": "Close"
+      },
+      "howItWorks": {
+        "title": "How it works?"
+      }
     }
 }

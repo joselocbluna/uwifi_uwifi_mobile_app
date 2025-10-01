@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../domain/entities/invite_step.dart';
 
 /// Widget que muestra cómo funciona el proceso de invitación
@@ -11,12 +15,12 @@ class HowItWorksWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Título de la sección
-        const Text(
-          'How it works?',
+        Text(
+          AppLocalizations.of(context).translate('invite.howItWorks.title'),
           style: TextStyle(
-            fontSize: 20,
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
             fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            color: AppTheme.getPrimaryTextColor(context),
           ),
         ),
 
@@ -37,88 +41,98 @@ class HowItWorksWidget extends StatelessWidget {
   }
 
   Widget _buildStepCard(InviteStep step) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Número del paso con diseño destacado
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Colors.green, Colors.deepPurple],
+    return Builder(
+      builder: (context) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppTheme.getCardColor(context),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.getBoxShadowColor(context),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.deepPurple.withValues(alpha: 0.2),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Center(
-              child: Text(
-                '${step.stepNumber}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            ],
+            border: Border.all(color: AppTheme.getBorderColor(context)),
           ),
-
-          const SizedBox(width: 12),
-
-          // Contenido del paso
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  step.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+          child: Row(
+            children: [
+              // Número del paso con diseño destacado
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppTheme.getPrimaryColor(context),
+                      AppTheme.getSecondaryColor(context),
+                    ],
                   ),
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.getSecondaryColor(
+                        context,
+                      ).withValues(alpha: 0.2),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
-
-                if (step.description.isNotEmpty) ...[  
-                  const SizedBox(height: 4),
-                  Text(
-                    step.description,
+                child: Center(
+                  child: Text(
+                    '${step.stepNumber}',
                     style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey[600],
-                      height: 1.3,
+                      color: AppTheme.getLightColor(context),
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ],
-            ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              // Contenido del paso
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      step.title,
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
+                    ),
+
+                    if (step.description.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        step.description,
+                        style: TextStyle(
+                          fontSize: responsiveFontSizesScreen.bodySmall(
+                            context,
+                          ),
+                          color: AppTheme.getSecondaryTextColor(context),
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

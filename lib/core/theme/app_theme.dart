@@ -11,7 +11,7 @@ class AppTheme {
 
   static Color getSecondaryColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF6472FF) // Morado para modo oscuro
+        ? const Color(0xFF6A02FF) // Morado para modo oscuro
         : const Color(0xFF6A02C5); // Morado para modo claro
   }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -60,7 +62,7 @@ class _InvitePageState extends State<InvitePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
       body: SafeArea(
         // Primero escuchamos los cambios en CustomerDetailsBloc
         child: BlocListener<CustomerDetailsBloc, CustomerDetailsState>(
@@ -87,9 +89,13 @@ class _InvitePageState extends State<InvitePage> {
           child: BlocConsumer<InviteBloc, InviteState>(
             listener: (context, state) {
               if (state is InviteShared) {
-                _showSuccessSnackBar('Link shared successfully');
+                _showSuccessSnackBar(
+                  AppLocalizations.of(context).translate('invite.linkShared'),
+                );
               } else if (state is InviteLinkCopied) {
-                _showSuccessSnackBar('Link copied to clipboard');
+                _showSuccessSnackBar(
+                  AppLocalizations.of(context).translate('invite.linkCopied'),
+                );
               } else if (state is InviteError) {
                 _showErrorSnackBar(state.message);
               }
@@ -127,19 +133,21 @@ class _InvitePageState extends State<InvitePage> {
                       Icon(
                         Icons.error_outline,
                         size: 64,
-                        color: Colors.red[300],
+                        color: AppTheme.getErrorColor(context),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Error loading invitations',
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        AppLocalizations.of(context).translate('invite.errorLoading'),
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         state.message,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey[600],
+                          color: AppTheme.getSecondaryTextColor(context),
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -164,7 +172,13 @@ class _InvitePageState extends State<InvitePage> {
                             );
                           }
                         },
-                        child: const Text('Retry'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.getPrimaryColor(context),
+                          foregroundColor: AppTheme.getBackgroundColor(context),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).translate('invite.retryButton'),
+                        ),
                       ),
                     ],
                   ),
@@ -185,12 +199,22 @@ class _InvitePageState extends State<InvitePage> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle, color: Colors.white),
+            Icon(
+              Icons.check_circle,
+              color: AppTheme.getLightColor(context),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: Text(message)),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: AppTheme.getLightColor(context),
+                ),
+              ),
+            ),
           ],
         ),
-        backgroundColor: Colors.green,
+        backgroundColor: AppTheme.getSuccessColor(context),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -202,12 +226,22 @@ class _InvitePageState extends State<InvitePage> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error, color: Colors.white),
+            Icon(
+              Icons.error,
+              color: AppTheme.getLightColor(context),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: Text(message)),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: AppTheme.getLightColor(context),
+                ),
+              ),
+            ),
           ],
         ),
-        backgroundColor: Colors.red,
+        backgroundColor: AppTheme.getErrorColor(context),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),

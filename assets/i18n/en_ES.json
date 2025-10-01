@@ -160,5 +160,26 @@
         "planDetailsButton": "Detalles del Plan",
         "payNowButton": "Pagar Ahora"
       }
+    },
+    "invite": {
+      "linkShared": "Enlace compartido exitosamente",
+      "linkCopied": "Enlace copiado al portapapeles",
+      "errorLoading": "Error al cargar invitaciones",
+      "retryButton": "Reintentar",
+      "header": {
+        "bringFriend": "Trae un amigo y",
+        "getDiscounts": "¡OBTÉN DESCUENTOS!",
+        "description": "Tu amigo recibirá beneficios exclusivos cuando se registre usando tu enlace de referido."
+      },
+      "referralLink": {
+        "title": "Comparte tu enlace de invitación",
+        "shareButton": "Compartir Enlace",
+        "qrButton": "Código QR",
+        "qrDescription": "Escanea este código QR para acceder al enlace de referido",
+        "closeButton": "Cerrar"
+      },
+      "howItWorks": {
+        "title": "¿Cómo funciona?"
+      }
     }
 }

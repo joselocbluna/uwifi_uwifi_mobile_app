@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
+
 /// Widget del encabezado de invitación con gradiente y icono
 class InviteHeaderWidget extends StatelessWidget {
   const InviteHeaderWidget({super.key});
@@ -9,15 +13,18 @@ class InviteHeaderWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.green, Colors.deepPurple],
+          colors: [
+            AppTheme.getPrimaryColor(context),
+            AppTheme.getSecondaryColor(context),
+          ],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: AppTheme.getBoxShadowColor(context),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -35,24 +42,24 @@ class InviteHeaderWidget extends StatelessWidget {
                 fit: BoxFit.contain,
               ),
               const SizedBox(width: 16),
-              const Column(
+              Column(
                 children: [
                   Text(
-                    'Bring a friend and',
+                    AppLocalizations.of(context).translate('invite.header.bringFriend'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
+                      color: AppTheme.getLightColor(context),
+                      fontSize: responsiveFontSizesScreen.headingSmall(context),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
-                    'GET DISCOUNTS!',
+                    AppLocalizations.of(context).translate('invite.header.getDiscounts'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
+                      color: AppTheme.getLightColor(context),
+                      fontSize: responsiveFontSizesScreen.headingMedium(context),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -65,11 +72,11 @@ class InviteHeaderWidget extends StatelessWidget {
 
           // Descripción centrada
           Text(
-            'Your friend will receive exclusive benefits when they sign up using your referral link.',
+            AppLocalizations.of(context).translate('invite.header.description'),
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontSize: 16,
+              color: AppTheme.getLightColor(context).withValues(alpha: 0.9),
+              fontSize: responsiveFontSizesScreen.bodyMedium(context),
               height: 1.5,
             ),
           ),

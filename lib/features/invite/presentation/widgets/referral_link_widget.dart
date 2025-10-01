@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../customer/domain/entities/customer_details.dart';
 import '../../../customer/presentation/bloc/customer_details_bloc.dart';
 import '../bloc/invite_bloc.dart';
@@ -23,12 +27,12 @@ class ReferralLinkWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.getCardColor(context),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.getBorderColor(context)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: AppTheme.getBoxShadowColor(context),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
@@ -40,12 +44,12 @@ class ReferralLinkWidget extends StatelessWidget {
           // Título y contenedor del enlace en una sola fila
           Row(
             children: [
-              const Text(
-                'Share your invitation link',
+              Text(
+                AppLocalizations.of(context).translate('invite.referralLink.title'),
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                  color: AppTheme.getPrimaryTextColor(context),
                 ),
               ),
               const Spacer(),
@@ -69,12 +73,12 @@ class ReferralLinkWidget extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.green,
+                    color: AppTheme.getPrimaryColor(context),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.copy,
-                    color: Colors.white,
+                    color: AppTheme.getLightColor(context),
                     size: 16,
                   ),
                 ),
@@ -88,13 +92,16 @@ class ReferralLinkWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.grey[50],
+              color: AppTheme.getSecondaryBackgroundColor(context),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.grey[200]!),
+              border: Border.all(color: AppTheme.getBorderColor(context)),
             ),
             child: Text(
               referralLink,
-              style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodySmall(context),
+                color: AppTheme.getSecondaryTextColor(context),
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -120,10 +127,15 @@ class ReferralLinkWidget extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.share, size: 16),
-                  label: const Text('Share Link'),
+                  label: Text(
+                    AppLocalizations.of(context).translate('invite.referralLink.shareButton'),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.buttonSmall(context),
+                    ),
+                  ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.getPrimaryColor(context),
+                    foregroundColor: AppTheme.getLightColor(context),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -141,14 +153,19 @@ class ReferralLinkWidget extends StatelessWidget {
                     _showQRCodeDialog(context);
                   },
                   icon: const Icon(Icons.qr_code, size: 16),
-                  label: const Text('QR Code'),
+                  label: Text(
+                    AppLocalizations.of(context).translate('invite.referralLink.qrButton'),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.buttonSmall(context),
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.grey[700],
+                    foregroundColor: AppTheme.getSecondaryTextColor(context),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    side: BorderSide(color: Colors.grey[300]!),
+                    side: BorderSide(color: AppTheme.getBorderColor(context)),
                   ),
                 ),
               ),
@@ -172,12 +189,20 @@ class ReferralLinkWidget extends StatelessWidget {
           ),
           child: Container(
             padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppTheme.getCardColor(context),
+              borderRadius: BorderRadius.circular(20),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'QR Code',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  AppLocalizations.of(context).translate('invite.referralLink.qrButton'),
+                  style: TextStyle(
+                    fontSize: responsiveFontSizesScreen.headingSmall(context),
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
 
                 const SizedBox(height: 20),
@@ -186,22 +211,25 @@ class ReferralLinkWidget extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.getLightColor(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey[200]!),
+                    border: Border.all(color: AppTheme.getBorderColor(context)),
                   ),
                   child: QrImageView(
                     data: referralLink,
                     size: 200.0,
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppTheme.getLightColor(context),
                   ),
                 ),
 
                 const SizedBox(height: 16),
 
                 Text(
-                  'Scan this QR code to access the referral link',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  AppLocalizations.of(context).translate('invite.referralLink.qrDescription'),
+                  style: TextStyle(
+                    color: AppTheme.getSecondaryTextColor(context),
+                    fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                  ),
                   textAlign: TextAlign.center,
                 ),
 
@@ -209,7 +237,15 @@ class ReferralLinkWidget extends StatelessWidget {
 
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Close'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.getPrimaryColor(context),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).translate('invite.referralLink.closeButton'),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.buttonMedium(context),
+                    ),
+                  ),
                 ),
               ],
             ),
