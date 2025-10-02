@@ -4,7 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../../../../../core/providers/biometric_provider.dart';
 import '../../../../../core/providers/theme_provider.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
 import 'help_center_page.dart';
@@ -33,9 +36,9 @@ class _SettingsModalState extends State<SettingsModal> {
       maxChildSize: 0.7,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: AppTheme.getCardColor(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SingleChildScrollView(
             controller: scrollController,
@@ -50,17 +53,18 @@ class _SettingsModalState extends State<SettingsModal> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 18),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: AppTheme.getSecondaryTextColor(context).withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
-                  const Center(
+                  Center(
                     child: Text(
-                      'Settings',
+                      AppLocalizations.of(context).translate('settings.title'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 22,
+                        fontSize: responsiveFontSizesScreen.headingMedium(context),
+                        color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
                   ),
@@ -71,33 +75,34 @@ class _SettingsModalState extends State<SettingsModal> {
                       horizontal: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF6F8FA),
+                      color: AppTheme.getBackgroundColor(context),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.wb_sunny_outlined,
-                          color: Colors.black54,
+                          color: AppTheme.getSecondaryTextColor(context),
                         ),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Theme',
+                                AppLocalizations.of(context).translate('settings.theme'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 16,
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  color: AppTheme.getPrimaryTextColor(context),
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                'Enable dark mode',
+                                AppLocalizations.of(context).translate('settings.enableDarkMode'),
                                 style: TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 14,
+                                  color: AppTheme.getSecondaryTextColor(context),
+                                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
                                 ),
                               ),
                             ],
@@ -110,7 +115,11 @@ class _SettingsModalState extends State<SettingsModal> {
                               onChanged: (val) {
                                 themeProvider.setThemeMode(val);
                                 AppLogger.navInfo(
-                                  'Theme changed to: ${val ? "Dark" : "Light"}',
+                                  AppLocalizations.of(context)
+                                    .translate('settings.themeChanged')
+                                    .replaceAll('{theme}', val 
+                                      ? AppLocalizations.of(context).translate('settings.dark')
+                                      : AppLocalizations.of(context).translate('settings.light')),
                                 );
                               },
                               activeColor: Colors.black,
@@ -127,30 +136,31 @@ class _SettingsModalState extends State<SettingsModal> {
                       horizontal: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF6F8FA),
+                      color: AppTheme.getBackgroundColor(context),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.language, color: Colors.black54),
+                        Icon(Icons.language, color: AppTheme.getSecondaryTextColor(context)),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Language',
+                                AppLocalizations.of(context).translate('settings.language'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 16,
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  color: AppTheme.getPrimaryTextColor(context),
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                'Set the app Language',
+                                AppLocalizations.of(context).translate('settings.setLanguage'),
                                 style: TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 14,
+                                  color: AppTheme.getSecondaryTextColor(context),
+                                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
                                 ),
                               ),
                             ],
@@ -159,18 +169,18 @@ class _SettingsModalState extends State<SettingsModal> {
                         DropdownButton<String>(
                           value: language,
                           underline: const SizedBox(),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'Select',
-                              child: Text('Select'),
+                              child: Text(AppLocalizations.of(context).translate('settings.select')),
                             ),
                             DropdownMenuItem(
                               value: 'English',
-                              child: Text('English'),
+                              child: Text(AppLocalizations.of(context).translate('settings.english')),
                             ),
                             DropdownMenuItem(
                               value: 'Español',
-                              child: Text('Español'),
+                              child: Text(AppLocalizations.of(context).translate('settings.spanish')),
                             ),
                           ],
                           onChanged: (val) =>
@@ -233,17 +243,18 @@ class _SettingsModalState extends State<SettingsModal> {
                                 children: [
                                   Text(
                                     biometricProvider.biometricType,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 16,
+                                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                      color: AppTheme.getPrimaryTextColor(context),
                                     ),
                                   ),
                                   const SizedBox(height: 2),
-                                  const Text(
-                                    'Enable biometric login',
+                                  Text(
+                                    AppLocalizations.of(context).translate('settings.enableBiometric'),
                                     style: TextStyle(
-                                      color: Colors.black54,
-                                      fontSize: 14,
+                                      color: AppTheme.getSecondaryTextColor(context),
+                                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
                                     ),
                                   ),
                                 ],
@@ -284,30 +295,31 @@ class _SettingsModalState extends State<SettingsModal> {
                       horizontal: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF6F8FA),
+                      color: AppTheme.getBackgroundColor(context),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.help_outline, color: Colors.black54),
+                        Icon(Icons.help_outline, color: AppTheme.getSecondaryTextColor(context)),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Help Center',
+                                AppLocalizations.of(context).translate('settings.helpCenter'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 16,
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  color: AppTheme.getPrimaryTextColor(context),
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                'Get Support',
+                                AppLocalizations.of(context).translate('settings.getSupport'),
                                 style: TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 14,
+                                  color: AppTheme.getSecondaryTextColor(context),
+                                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
                                 ),
                               ),
                             ],

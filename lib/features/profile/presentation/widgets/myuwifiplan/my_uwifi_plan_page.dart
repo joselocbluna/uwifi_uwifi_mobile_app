@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../../injection_container.dart' as di;
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
@@ -191,16 +194,19 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'My U-Wifi Plan',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(context).translate('myUwifiPlan.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+          ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getBackgroundColor(context),
+        foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 0,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -259,43 +265,38 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                                 ],
                               );
                             } else if (state is ServiceLoading) {
-                              return const Column(
+                              return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Cargando...',
+                                    AppLocalizations.of(context).translate('myUwifiPlan.loading'),
                                     style: TextStyle(
+                                      fontSize: responsiveFontSizesScreen.headingMedium(context),
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 17,
-                                    ),
-                                  ),
-                                  SizedBox(height: 2),
-                                  Text(
-                                    'Please wait',
-                                    style: TextStyle(
-                                      color: Colors.grey,
-                                      fontSize: 14,
+                                      color: AppTheme.getPrimaryTextColor(context),
                                     ),
                                   ),
                                 ],
                               );
                             } else {
-                              return const Column(
+                              return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  const SizedBox(height: 8),
                                   Text(
-                                    'U-Wifi Internet',
+                                    AppLocalizations.of(context).translate('myUwifiPlan.internetService'),
                                     style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 17,
+                                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                      fontWeight: FontWeight.w500,
+                                      color: AppTheme.getPrimaryTextColor(context),
                                     ),
                                   ),
-                                  SizedBox(height: 2),
+                                  const SizedBox(height: 2),
                                   Text(
-                                    'Recurring Charge',
+                                    AppLocalizations.of(context).translate('myUwifiPlan.recurringCharge'),
                                     style: TextStyle(
-                                      color: Colors.grey,
-                                      fontSize: 14,
+                                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                                      color: AppTheme.getSecondaryTextColor(context),
                                     ),
                                   ),
                                 ],
@@ -310,29 +311,20 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                           // Siempre mostramos el estado como activo
                           return Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
+                              horizontal: 10,
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F9ED),
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppTheme.getPrimaryColor(context).withAlpha(25),
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Row(
-                              children: [
-                                Icon(
-                                  Icons.circle,
-                                  color: Colors.green,
-                                  size: 12,
-                                ),
-                                SizedBox(width: 6),
-                                Text(
-                                  'Active',
-                                  style: TextStyle(
-                                    color: Colors.green,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                            child: Text(
+                              AppLocalizations.of(context).translate('myUwifiPlan.active'),
+                              style: TextStyle(
+                                color: AppTheme.getPrimaryColor(context),
+                                fontSize: responsiveFontSizesScreen.bodySmall(context),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           );
                         },
@@ -353,7 +345,7 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                           }
 
                           // Obtener la fecha de vencimiento
-                          String dueDate = 'Next Due';
+                          String dueDate = AppLocalizations.of(context).translate('myUwifiPlan.nextDue');
                           if (billingState is BillingLoaded) {
                             try {
                               final dateFormat = DateFormat('yyyy-MM-dd');
@@ -364,13 +356,17 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                                 'MMM dd',
                               ).format(date);
                               dueDate = billingState.automaticCharge
-                                  ? 'Autopay on $formattedDate'
-                                  : 'Next Due on $formattedDate';
+                                  ? AppLocalizations.of(context)
+                                      .translate('myUwifiPlan.autopayOn')
+                                      .replaceAll('{date}', formattedDate)
+                                  : AppLocalizations.of(context)
+                                      .translate('myUwifiPlan.nextDueOn')
+                                      .replaceAll('{date}', formattedDate);
                             } catch (e) {
                               AppLogger.navError('Error to format date: $e');
                               dueDate = billingState.automaticCharge
-                                  ? 'Autopay enabled'
-                                  : 'Payment due soon';
+                                  ? AppLocalizations.of(context).translate('myUwifiPlan.autopayEnabled')
+                                  : AppLocalizations.of(context).translate('myUwifiPlan.paymentDueSoon');
                             }
                           }
 
@@ -401,11 +397,12 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Text(
-                        'AutoPay',
+                      Text(
+                        AppLocalizations.of(context).translate('myUwifiPlan.autoPay'),
                         style: TextStyle(
+                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
                           fontWeight: FontWeight.w500,
-                          fontSize: 16,
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -463,15 +460,15 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.green),
+                          side: BorderSide(color: AppTheme.getPrimaryColor(context)),
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.all(Radius.circular(18)),
                           ),
                         ),
-                        child: const Text(
-                          'Pay Now',
+                        child: Text(
+                          AppLocalizations.of(context).translate('myUwifiPlan.payNow'),
                           style: TextStyle(
-                            color: Colors.green,
+                            color: AppTheme.getPrimaryColor(context),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -492,39 +489,54 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                     );
                     final formattedDate = DateFormat('MMMM d').format(date);
                     return Text(
-                      'Your billing cycle ends on $formattedDate',
-                      style: const TextStyle(
+                      AppLocalizations.of(context)
+                        .translate('myUwifiPlan.billingCycleEndsOn')
+                        .replaceAll('{date}', formattedDate),
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        color: AppTheme.getPrimaryTextColor(context),
                       ),
                     );
                   } catch (e) {
                     AppLogger.navError('Error al formatear la fecha: $e');
-                    return const Text(
-                      'Your billing cycle ends soon',
+                    return Text(
+                      AppLocalizations.of(context).translate('myUwifiPlan.billingCycleEndsSoon'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        color: AppTheme.getPrimaryTextColor(context),
                       ),
                     );
                   }
                 } else if (state is BillingLoading) {
-                  return const Text(
-                    'Loading billing information...',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  return Text(
+                    AppLocalizations.of(context).translate('myUwifiPlan.loadingBillingInfo'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                   );
                 } else {
-                  return const Text(
-                    'Your billing cycle information',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  return Text(
+                    AppLocalizations.of(context).translate('myUwifiPlan.billingCycleInfo'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                   );
                 }
               },
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Please note that this may not align with the end of the calendar month.',
-              style: TextStyle(color: Colors.black54, fontSize: 15),
+            Text(
+              AppLocalizations.of(context).translate('myUwifiPlan.billingNote'),
+              style: TextStyle(
+                color: AppTheme.getSecondaryTextColor(context),
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+              ),
             ),
           ],
         ),

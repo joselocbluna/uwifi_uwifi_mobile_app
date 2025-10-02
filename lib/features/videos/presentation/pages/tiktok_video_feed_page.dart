@@ -6,7 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../injection_container.dart' as di;
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -246,12 +249,12 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
         title: Text(
           _currentCategoryIndex < _categoryNames.length
               ? _categoryNames[_currentCategoryIndex] == 'Todos'
-                    ? 'All'
+                    ? AppLocalizations.of(context).translate('videos.all')
                     : _categoryNames[_currentCategoryIndex]
-              : 'Loading...',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
+              : AppLocalizations.of(context).translate('videos.loading'),
+          style: TextStyle(
+            color: AppTheme.getLightColor(context),
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -301,8 +304,10 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           child: BlocBuilder<VideosBloc, VideosState>(
             builder: (context, state) {
               if (state is VideosLoading) {
-                return const Center(
-                  child: CircularProgressIndicator(color: Colors.white),
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: AppTheme.getLightColor(context),
+                  ),
                 );
               }
 
@@ -313,15 +318,15 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                     children: [
                       Icon(
                         Icons.error_outline_rounded,
-                        color: Colors.red.withValues(alpha: 0.8),
+                        color: AppTheme.getErrorColor(context),
                         size: 48,
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Error to load videos',
+                      Text(
+                        AppLocalizations.of(context).translate('videos.errorTitle'),
                         style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
+                          color: AppTheme.getLightColor(context),
+                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -331,8 +336,8 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                         child: Text(
                           state.message,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 14,
+                            color: AppTheme.getLightColor(context).withValues(alpha: 0.7),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(context),
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -367,7 +372,9 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           ),
                         ),
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Reintentar'),
+                        label: Text(
+                          AppLocalizations.of(context).translate('videos.retryButton'),
+                        ),
                       ),
                       // Botón para cambiar de categoría
                       if (_categoryIds.length > 1)

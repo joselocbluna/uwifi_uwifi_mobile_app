@@ -5,6 +5,9 @@ import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../bloc/connection_bloc.dart';
 import '../../bloc/connection_event.dart';
 import '../../bloc/connection_state.dart' as connection_state;
@@ -57,10 +60,16 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Connection Details'),
+        title: Text(
+          AppLocalizations.of(context).translate('connectionDetails.title'),
+          style: TextStyle(
+            fontSize: responsiveFontSizesScreen.headingMedium(context),
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
+        ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getBackgroundColor(context),
+        foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -71,13 +80,13 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.getCardColor(context),
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Color(0x1A000000),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 20,
-                    offset: Offset(0, 5),
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),
@@ -113,15 +122,15 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                           connection_state.ConnectionState
                         >(
                           builder: (context, state) {
-                            String connectionStatus = 'Loading...';
-                            String wifiName = 'Searching...';
+                            String connectionStatus = AppLocalizations.of(context).translate('connectionDetails.loading');
+                            String wifiName = AppLocalizations.of(context).translate('connectionDetails.searching');
                             Color statusColor = Colors.grey;
 
                             if (state is connection_state.ConnectionLoaded) {
                               connectionStatus =
                                   state.gatewayInfo.connectionStatus;
                               wifiName = state.gatewayInfo.wifiName;
-                              statusColor = connectionStatus == 'Connected'
+                              statusColor = connectionStatus == AppLocalizations.of(context).translate('connectionDetails.connected')
                                   ? const Color(0xFF4CAF50)
                                   : Colors.red;
                             } else if (state
@@ -130,13 +139,13 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                               connectionStatus =
                                   state.previousInfo!.connectionStatus;
                               wifiName = state.previousInfo!.wifiName;
-                              statusColor = connectionStatus == 'Connected'
+                              statusColor = connectionStatus == AppLocalizations.of(context).translate('connectionDetails.connected')
                                   ? const Color(0xFF4CAF50)
                                   : Colors.red;
                             } else if (state
                                 is connection_state.ConnectionError) {
-                              connectionStatus = 'Error';
-                              wifiName = 'No connection';
+                              connectionStatus = AppLocalizations.of(context).translate('connectionDetails.error');
+                              wifiName = AppLocalizations.of(context).translate('connectionDetails.noConnection');
                               statusColor = Colors.red;
                             }
 
@@ -203,7 +212,9 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          child: const Text('Settings'),
+                          child: Text(
+                            AppLocalizations.of(context).translate('connectionDetails.settings'),
+                          ),
                         ),
                       ],
                     ),
@@ -231,11 +242,12 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                 children: [
                   Row(
                     children: [
-                      const Text(
-                        'Data Usage',
+                      Text(
+                        AppLocalizations.of(context).translate('connectionDetails.dataUsage'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: responsiveFontSizesScreen.headingSmall(context),
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                       const Spacer(),
@@ -262,14 +274,18 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                           showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text('How Your Usage Is Tracked'),
-                              content: const Text(
-                                'Your billing cycle ends on May 8. Your usage is tracked based on your billing month, not the regular calendar month.',
+                              title: Text(
+                                AppLocalizations.of(context).translate('connectionDetails.usageTrackedTitle'),
+                              ),
+                              content: Text(
+                                AppLocalizations.of(context).translate('connectionDetails.usageTrackedMessage'),
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.of(context).pop(),
-                                  child: const Text('Ok'),
+                                  child: Text(
+                                    AppLocalizations.of(context).translate('connectionDetails.ok'),
+                                  ),
                                 ),
                               ],
                             ),
@@ -309,9 +325,9 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          child: const Text(
-                            'This Month',
-                            style: TextStyle(
+                          child: Text(
+                            AppLocalizations.of(context).translate('connectionDetails.thisMonth'),
+                            style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -348,9 +364,9 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          child: const Text(
-                            'Last 3 Months',
-                            style: TextStyle(
+                          child: Text(
+                            AppLocalizations.of(context).translate('connectionDetails.last3Months'),
+                            style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -370,9 +386,9 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                                 customerId: state.user.customerId.toString(),
                               );
                             }
-                            return const Center(
+                            return Center(
                               child: Text(
-                                'Could not get customer ID',
+                                AppLocalizations.of(context).translate('connectionDetails.couldNotGetCustomerId'),
                               ),
                             );
                           },

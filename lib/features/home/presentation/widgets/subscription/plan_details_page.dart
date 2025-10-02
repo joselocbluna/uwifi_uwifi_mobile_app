@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
 import '../../../../profile/presentation/bloc/wallet_bloc.dart';
@@ -150,9 +153,13 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'My Plan Details',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(context).translate('planDetails.title'),
+          style: TextStyle(
+            color: AppTheme.getPrimaryTextColor(context),
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingMedium(context),
+          ),
         ),
         centerTitle: true,
       ),
@@ -320,9 +327,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                       color: Colors.green.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
-                      'Active',
-                      style: TextStyle(
+                    child: Text(
+                      AppLocalizations.of(context).translate('planDetails.active'),
+                      style: const TextStyle(
                         color: Colors.green,
                         fontWeight: FontWeight.bold,
                       ),
@@ -347,11 +354,12 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                     children: [
                       const Icon(Icons.list_alt, color: Colors.black54),
                       const SizedBox(width: 6),
-                      const Text(
-                        'Transaction History',
+                      Text(
+                        AppLocalizations.of(context).translate('planDetails.transactionHistory'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                       const Spacer(),
@@ -403,28 +411,28 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                             ),
                           ),
                           textBuilder: (value) => value
-                              ? const Padding(
-                                  padding: EdgeInsets.symmetric(
+                              ? Padding(
+                                  padding: const EdgeInsets.symmetric(
                                     horizontal: 8.0,
                                   ),
                                   child: Text(
-                                    'Newest',
-                                    style: TextStyle(
+                                    AppLocalizations.of(context).translate('planDetails.newest'),
+                                    style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
-                                    ), // Texto más grande y en negrita
+                                    ),
                                   ),
                                 )
-                              : const Padding(
-                                  padding: EdgeInsets.symmetric(
+                              : Padding(
+                                  padding: const EdgeInsets.symmetric(
                                     horizontal: 8.0,
                                   ),
                                   child: Text(
-                                    'Oldest',
-                                    style: TextStyle(
+                                    AppLocalizations.of(context).translate('planDetails.oldest'),
+                                    style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
-                                    ), // Texto más grande y en negrita
+                                    ),
                                   ),
                                 ),
                           onChanged: (value) {
@@ -450,12 +458,12 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                       } else if (state is TransactionLoaded) {
                         final transactions = state.transactions;
                         if (transactions.isEmpty) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.0),
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: Center(
                               child: Text(
-                                'No hay transacciones disponibles',
-                                style: TextStyle(
+                                AppLocalizations.of(context).translate('planDetails.noTransactions'),
+                                style: const TextStyle(
                                   fontSize: 16,
                                   color: Colors.grey,
                                 ),
@@ -509,7 +517,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                 const SizedBox(height: 8),
                                 ElevatedButton(
                                   onPressed: _loadTransactionHistory,
-                                  child: const Text('Reintentar'),
+                                  child: Text(
+                                    AppLocalizations.of(context).translate('planDetails.retry'),
+                                  ),
                                 ),
                               ],
                             ),

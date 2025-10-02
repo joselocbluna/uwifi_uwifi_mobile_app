@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
 import '../../../domain/entities/credit_card.dart';
@@ -140,48 +143,82 @@ class _WalletPageState extends State<WalletPage> {
         // Mostrar un diálogo de confirmación
         showDialog(
           context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Set as Default'),
-            content: Text(
-              'Do you want to set ${card.cardHolder}\'s card ending in ${card.last4Digits} as your default payment method?',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+          builder: (dialogContext) {
+            return AlertDialog(
+              backgroundColor: AppTheme.getCardColor(context),
+              title: Text(
+                AppLocalizations.of(context).translate('wallet.setDefaultTitle'),
+                style: TextStyle(
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
               ),
-              ElevatedButton(
-                onPressed: () {
-                  // Cerrar el diálogo
-                  Navigator.of(context).pop();
-
-                  // Enviar el evento para establecer la tarjeta como predeterminada
-                  context.read<PaymentBloc>().add(
-                    SetDefaultCardEvent(
-                      customerId: user.customerId.toString(),
-                      cardId: card.id.toString(),
-                    ),
-                  );
-
-                  // Mostrar un mensaje de éxito
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Setting card as default...'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+              content: Text(
+                AppLocalizations.of(context)
+                  .translate('wallet.setDefaultMessage')
+                  .replaceAll('{cardHolder}', card.cardHolder)
+                  .replaceAll('{last4}', card.last4Digits),
+                style: TextStyle(
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.getSecondaryTextColor(context),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).translate('wallet.cancel'),
                   ),
                 ),
-                child: const Text('Confirm'),
-              ),
-            ],
-          ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+
+                    // Mostrar un indicador de carga mientras se establece la tarjeta como predeterminada
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (loadingContext) {
+                        return AlertDialog(
+                          backgroundColor: AppTheme.getCardColor(context),
+                          content: Row(
+                            children: [
+                              CircularProgressIndicator(
+                                color: AppTheme.getPrimaryColor(context),
+                              ),
+                              const SizedBox(width: 20),
+                              Text(
+                                AppLocalizations.of(context).translate('wallet.settingDefault'),
+                                style: TextStyle(
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+
+                    // Disparar el evento para establecer la tarjeta como predeterminada
+                    context.read<PaymentBloc>().add(
+                      SetDefaultCardEvent(
+                        customerId: user.customerId.toString(),
+                        cardId: card.id.toString(),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.getPrimaryColor(context),
+                    foregroundColor: AppTheme.getLightColor(context),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).translate('wallet.confirm'),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       }
     }
@@ -196,42 +233,81 @@ class _WalletPageState extends State<WalletPage> {
         // Mostrar un diálogo de confirmación
         showDialog(
           context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Delete Card'),
-            content: Text(
-              'Are you sure you want to delete the card ending in ${card.last4Digits}?',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+          builder: (dialogContext) {
+            return AlertDialog(
+              backgroundColor: AppTheme.getCardColor(context),
+              title: Text(
+                AppLocalizations.of(context).translate('wallet.deleteTitle'),
+                style: TextStyle(
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
               ),
-              ElevatedButton(
-                onPressed: () {
-                  // Cerrar el diálogo
-                  Navigator.of(context).pop();
-
-                  // Enviar el evento para eliminar la tarjeta
-                  context.read<PaymentBloc>().add(
-                    DeleteCreditCardEvent(
-                      customerId: user.customerId.toString(),
-                      cardId: card.id.toString(),
-                    ),
-                  );
-
-                  // Mostrar un mensaje de éxito
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Deleting card...'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                child: const Text('Delete'),
+              content: Text(
+                AppLocalizations.of(context)
+                  .translate('wallet.deleteMessage')
+                  .replaceAll('{last4}', card.last4Digits),
+                style: TextStyle(
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
               ),
-            ],
-          ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.getSecondaryTextColor(context),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).translate('wallet.cancel'),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+
+                    // Mostrar un indicador de carga mientras se elimina la tarjeta
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (loadingContext) {
+                        return AlertDialog(
+                          backgroundColor: AppTheme.getCardColor(context),
+                          content: Row(
+                            children: [
+                              CircularProgressIndicator(
+                                color: AppTheme.getPrimaryColor(context),
+                              ),
+                              const SizedBox(width: 20),
+                              Text(
+                                AppLocalizations.of(context).translate('wallet.deletingCard'),
+                                style: TextStyle(
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+
+                    // Disparar el evento para eliminar la tarjeta
+                    context.read<PaymentBloc>().add(
+                      DeleteCreditCardEvent(
+                        customerId: user.customerId.toString(),
+                        cardId: card.id.toString(),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.getErrorColor(context),
+                    foregroundColor: AppTheme.getLightColor(context),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).translate('wallet.delete'),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       }
     }
@@ -245,25 +321,32 @@ class _WalletPageState extends State<WalletPage> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'U Wallet',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(context).translate('wallet.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+          ),
         ),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getBackgroundColor(context),
+        foregroundColor: AppTheme.getPrimaryTextColor(context),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 8),
-            const Text(
-              'Free U Points',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            Text(
+              AppLocalizations.of(context).translate('wallet.freePoints'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                fontWeight: FontWeight.w500,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
             ),
             const SizedBox(height: 4),
             BlocBuilder<WalletBloc, WalletState>(
@@ -281,9 +364,15 @@ class _WalletPageState extends State<WalletPage> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 4),
-                        child: Text('Points', style: TextStyle(fontSize: 16)),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          AppLocalizations.of(context).translate('wallet.points'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
                       ),
                     ],
                   );
@@ -298,25 +387,32 @@ class _WalletPageState extends State<WalletPage> {
                   return Center(
                     child: Text(
                       'Error: ${state.message}',
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(color: AppTheme.getErrorColor(context)),
                     ),
                   );
                 } else {
-                  return const Row(
+                  return Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
                         '0',
                         style: TextStyle(
-                          fontSize: 32,
+                          fontSize: responsiveFontSizesScreen.headingLarge(context),
                           fontWeight: FontWeight.bold,
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Padding(
-                        padding: EdgeInsets.only(bottom: 4),
-                        child: Text('Points', style: TextStyle(fontSize: 16)),
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          AppLocalizations.of(context).translate('wallet.points'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
                       ),
                     ],
                   );
@@ -324,19 +420,23 @@ class _WalletPageState extends State<WalletPage> {
               },
             ),
             const SizedBox(height: 18),
-            const Row(
+            Row(
               children: [
                 Text(
-                  'My Accumulated U-Points',
-                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
+                  AppLocalizations.of(context).translate('wallet.myAccumulated'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Tooltip(
-                  message: 'Total U-Points accumulated',
+                  message: AppLocalizations.of(context).translate('wallet.totalAccumulated'),
                   child: Icon(
                     Icons.info_outline,
                     size: 18,
-                    color: Colors.black45,
+                    color: AppTheme.getSecondaryTextColor(context),
                   ),
                 ),
               ],
@@ -426,17 +526,21 @@ class _WalletPageState extends State<WalletPage> {
             const SizedBox(height: 18),
             Row(
               children: [
-                const Text(
-                  'Me and my affiliated users',
-                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
+                Text(
+                  AppLocalizations.of(context).translate('wallet.meAndAffiliated'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
                 const SizedBox(width: 6),
-                const Tooltip(
-                  message: 'Users affiliated to your account',
+                Tooltip(
+                  message: AppLocalizations.of(context).translate('wallet.affiliatedUsers'),
                   child: Icon(
                     Icons.info_outline,
                     size: 18,
-                    color: Colors.black45,
+                    color: AppTheme.getSecondaryTextColor(context),
                   ),
                 ),
                 const Spacer(),
@@ -444,13 +548,13 @@ class _WalletPageState extends State<WalletPage> {
                   onPressed: () {
                     Navigator.of(context).pushNamed('/adduser');
                   },
-                  icon: const Icon(Icons.add, color: Colors.green),
-                  label: const Text(
-                    'Affiliate',
-                    style: TextStyle(color: Colors.green),
+                  icon: Icon(Icons.add, color: AppTheme.getPrimaryColor(context)),
+                  label: Text(
+                    AppLocalizations.of(context).translate('wallet.affiliateButton'),
+                    style: TextStyle(color: AppTheme.getPrimaryColor(context)),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.green),
+                    side: BorderSide(color: AppTheme.getPrimaryColor(context)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -479,9 +583,14 @@ class _WalletPageState extends State<WalletPage> {
                     : [];
 
                 if (users.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                    child: Text('No affiliated users found'),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: Text(
+                      AppLocalizations.of(context).translate('wallet.noAffiliated'),
+                      style: TextStyle(
+                        color: AppTheme.getSecondaryTextColor(context),
+                      ),
+                    ),
                   );
                 }
 
@@ -507,10 +616,11 @@ class _WalletPageState extends State<WalletPage> {
                 return Row(
                   children: [
                     Text(
-                      'Payment Methods${cardCount > 0 ? ' ($cardCount)' : ''}',
-                      style: const TextStyle(
+                      '${AppLocalizations.of(context).translate('wallet.paymentMethods')}${cardCount > 0 ? ' ($cardCount)' : ''}',
+                      style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: 16,
+                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
                     const Spacer(),
@@ -518,13 +628,13 @@ class _WalletPageState extends State<WalletPage> {
                       onPressed: () {
                         Navigator.of(context).pushNamed('/addcard');
                       },
-                      icon: const Icon(Icons.add, color: Colors.green),
-                      label: const Text(
-                        'Add Card',
-                        style: TextStyle(color: Colors.green),
+                      icon: Icon(Icons.add, color: AppTheme.getPrimaryColor(context)),
+                      label: Text(
+                        AppLocalizations.of(context).translate('wallet.addCardButton'),
+                        style: TextStyle(color: AppTheme.getPrimaryColor(context)),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.green),
+                        side: BorderSide(color: AppTheme.getPrimaryColor(context)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
@@ -547,12 +657,15 @@ class _WalletPageState extends State<WalletPage> {
                 } else if (state is PaymentLoaded) {
                   final cards = state.creditCards;
                   if (cards.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16.0),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16.0),
                       child: Center(
                         child: Text(
-                          'You have no cards registered',
-                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                          AppLocalizations.of(context).translate('wallet.noCards'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            color: AppTheme.getSecondaryTextColor(context),
+                          ),
                         ),
                       ),
                     );
@@ -571,21 +684,27 @@ class _WalletPageState extends State<WalletPage> {
                     child: Center(
                       child: Column(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline,
-                            color: Colors.red,
+                            color: AppTheme.getErrorColor(context),
                             size: 48,
                           ),
                           const SizedBox(height: 8),
                           Text(
                             'Error: ${state.message}',
-                            style: const TextStyle(color: Colors.red),
+                            style: TextStyle(color: AppTheme.getErrorColor(context)),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 8),
                           ElevatedButton(
                             onPressed: _loadCreditCards,
-                            child: const Text('Reintentar'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.getPrimaryColor(context),
+                              foregroundColor: AppTheme.getLightColor(context),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context).translate('wallet.retryButton'),
+                            ),
                           ),
                         ],
                       ),

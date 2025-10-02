@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../pages/my_flutter_app_icons.dart';
 
@@ -18,8 +20,8 @@ class FloatingNavigationBar extends StatelessWidget {
     return Container(
       height: 80,
       decoration: BoxDecoration(
-        // ✅ Fondo transparente para Videos, blanco para otras pantallas
-        color: currentIndex == 0 ? Colors.transparent : Colors.white,
+        // ✅ Fondo transparente para Videos, color del tema para otras pantallas
+        color: currentIndex == 0 ? Colors.transparent : AppTheme.getCardColor(context),
         boxShadow: currentIndex == 0
             ? [] // ✅ Sin sombra para Videos (transparente)
             : [
@@ -36,28 +38,28 @@ class FloatingNavigationBar extends StatelessWidget {
           _buildNavItem(
             context: context,
             icon: MyFlutterApp.u,
-            label: 'Free U',
+            label: AppLocalizations.of(context).translate('navigation.freeU'),
             index: 0,
             isSelected: currentIndex == 0,
           ),
           _buildNavItem(
             context: context,
             icon: Icons.home_outlined,
-            label: 'Home',
+            label: AppLocalizations.of(context).translate('navigation.home'),
             index: 1,
             isSelected: currentIndex == 1,
           ),
           _buildNavItem(
             context: context,
             icon: Icons.person_add_outlined,
-            label: 'Invite',
+            label: AppLocalizations.of(context).translate('navigation.invite'),
             index: 2,
             isSelected: currentIndex == 2,
           ),
           _buildNavItem(
             context: context,
             icon: Icons.person_outline,
-            label: 'Profile',
+            label: AppLocalizations.of(context).translate('navigation.profile'),
             index: 3,
             isSelected: currentIndex == 3,
           ),
