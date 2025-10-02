@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/responsive_font_sizes_screen.dart';
-import '../../../../core/router/app_router.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -39,14 +39,14 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         appName = info.appName;
         appVersion = info.version;
-        appBuild = '33';
+        appBuild = '34';
       });
     } catch (e) {
       // En caso de error, usar valores predeterminados
       setState(() {
         appName = 'U-wifi';
         appVersion = '1.0.0';
-        appBuild = '33';
+        appBuild = '34';
       });
     }
   }
@@ -131,7 +131,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppTheme.getBoxShadowColor(context),
+                                        color: AppTheme.getBoxShadowColor(
+                                          context,
+                                        ),
                                         blurRadius: 8,
                                         offset: const Offset(0, 2),
                                       ),
@@ -141,13 +143,19 @@ class _ProfilePageState extends State<ProfilePage> {
                                     children: [
                                       CircleAvatar(
                                         radius: 32,
-                                        backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+                                        backgroundColor:
+                                            AppTheme.getSecondaryBackgroundColor(
+                                              context,
+                                            ),
                                         child: Text(
                                           initials,
                                           style: TextStyle(
-                                            fontSize: responsiveFontSizesScreen.headingMedium(context),
+                                            fontSize: responsiveFontSizesScreen
+                                                .headingMedium(context),
                                             fontWeight: FontWeight.bold,
-                                            color: AppTheme.getPrimaryTextColor(context),
+                                            color: AppTheme.getPrimaryTextColor(
+                                              context,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -160,17 +168,27 @@ class _ProfilePageState extends State<ProfilePage> {
                                             Text(
                                               name,
                                               style: TextStyle(
-                                                fontSize: responsiveFontSizesScreen.headingSmall(context),
+                                                fontSize:
+                                                    responsiveFontSizesScreen
+                                                        .headingSmall(context),
                                                 fontWeight: FontWeight.bold,
-                                                color: AppTheme.getPrimaryTextColor(context),
+                                                color:
+                                                    AppTheme.getPrimaryTextColor(
+                                                      context,
+                                                    ),
                                               ),
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
                                               email,
                                               style: TextStyle(
-                                                fontSize: responsiveFontSizesScreen.bodyMedium(context),
-                                                color: AppTheme.getSecondaryTextColor(context),
+                                                fontSize:
+                                                    responsiveFontSizesScreen
+                                                        .bodyMedium(context),
+                                                color:
+                                                    AppTheme.getSecondaryTextColor(
+                                                      context,
+                                                    ),
                                               ),
                                             ),
                                           ],
@@ -182,9 +200,13 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                               const SizedBox(height: 32),
                               Text(
-                                AppLocalizations.of(context).translate('profile.account'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('profile.account'),
                                 style: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(
+                                    context,
+                                  ),
                                   fontWeight: FontWeight.w600,
                                   color: AppTheme.getPrimaryTextColor(context),
                                 ),
@@ -192,7 +214,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               const SizedBox(height: 12),
                               _ProfileOption(
                                 icon: Icons.account_balance_wallet_outlined,
-                                label: AppLocalizations.of(context).translate('profile.wallet'),
+                                label: AppLocalizations.of(
+                                  context,
+                                ).translate('profile.wallet'),
                                 onTap: () {
                                   Navigator.of(
                                     context,
@@ -202,7 +226,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               const SizedBox(height: 12),
                               _ProfileOption(
                                 icon: Icons.storefront_outlined,
-                                label: AppLocalizations.of(context).translate('profile.store'),
+                                label: AppLocalizations.of(
+                                  context,
+                                ).translate('profile.store'),
                                 onTap: () {
                                   Navigator.of(
                                     context,
@@ -211,9 +237,13 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                               const SizedBox(height: 28),
                               Text(
-                                AppLocalizations.of(context).translate('profile.appSettings'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('profile.appSettings'),
                                 style: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(
+                                    context,
+                                  ),
                                   fontWeight: FontWeight.w600,
                                   color: AppTheme.getPrimaryTextColor(context),
                                 ),
@@ -221,7 +251,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               const SizedBox(height: 12),
                               _ProfileOption(
                                 icon: Icons.wifi_tethering,
-                                label: AppLocalizations.of(context).translate('profile.myPlan'),
+                                label: AppLocalizations.of(
+                                  context,
+                                ).translate('profile.myPlan'),
                                 onTap: () {
                                   Navigator.of(
                                     context,
@@ -231,7 +263,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               const SizedBox(height: 12),
                               _ProfileOption(
                                 icon: Icons.settings,
-                                label: AppLocalizations.of(context).translate('profile.settings'),
+                                label: AppLocalizations.of(
+                                  context,
+                                ).translate('profile.settings'),
                                 onTap: () {
                                   showModalBottomSheet(
                                     context: context,
@@ -247,23 +281,29 @@ class _ProfilePageState extends State<ProfilePage> {
                                   children: [
                                     Text(
                                       AppLocalizations.of(context)
-                                        .translate('profile.copyright')
-                                        .replaceAll('{appName}', appName)
-                                        .replaceAll('{version}', appVersion),
+                                          .translate('profile.copyright')
+                                          .replaceAll('{appName}', appName)
+                                          .replaceAll('{version}', appVersion),
                                       style: TextStyle(
-                                        color: AppTheme.getDetailsGreyColor(context),
-                                        fontSize: responsiveFontSizesScreen.bodySmall(context),
+                                        color: AppTheme.getDetailsGreyColor(
+                                          context,
+                                        ),
+                                        fontSize: responsiveFontSizesScreen
+                                            .bodySmall(context),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       AppLocalizations.of(context)
-                                        .translate('profile.testVersion')
-                                        .replaceAll('{version}', appVersion)
-                                        .replaceAll('{build}', appBuild),
+                                          .translate('profile.testVersion')
+                                          .replaceAll('{version}', appVersion)
+                                          .replaceAll('{build}', appBuild),
                                       style: TextStyle(
-                                        color: AppTheme.getDetailsGreyColor(context),
-                                        fontSize: responsiveFontSizesScreen.bodySmall(context),
+                                        color: AppTheme.getDetailsGreyColor(
+                                          context,
+                                        ),
+                                        fontSize: responsiveFontSizesScreen
+                                            .bodySmall(context),
                                       ),
                                     ),
                                   ],
@@ -275,8 +315,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                   width: 180,
                                   child: OutlinedButton(
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppTheme.getErrorColor(context),
-                                      side: BorderSide(color: AppTheme.getErrorColor(context)),
+                                      foregroundColor: AppTheme.getErrorColor(
+                                        context,
+                                      ),
+                                      side: BorderSide(
+                                        color: AppTheme.getErrorColor(context),
+                                      ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(24),
                                       ),
@@ -288,9 +332,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                       _showLogoutDialog(context);
                                     },
                                     child: Text(
-                                      AppLocalizations.of(context).translate('profile.logoutButton'),
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('profile.logoutButton'),
                                       style: TextStyle(
-                                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                        fontSize: responsiveFontSizesScreen
+                                            .bodyLarge(context),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -321,15 +368,11 @@ class _ProfilePageState extends State<ProfilePage> {
         backgroundColor: AppTheme.getCardColor(context),
         title: Text(
           AppLocalizations.of(context).translate('profile.logoutTitle'),
-          style: TextStyle(
-            color: AppTheme.getPrimaryTextColor(context),
-          ),
+          style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
         ),
         content: Text(
           AppLocalizations.of(context).translate('profile.logoutMessage'),
-          style: TextStyle(
-            color: AppTheme.getSecondaryTextColor(context),
-          ),
+          style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
         ),
         actions: [
           TextButton(
