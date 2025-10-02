@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'core/bootstrap/app_bootstrapper.dart';
 import 'core/constants/app_constants.dart';
 import 'core/providers/biometric_provider.dart';
+import 'core/providers/locale_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/utils/ad_manager.dart';
@@ -161,18 +162,21 @@ class MyApp extends StatelessWidget {
             create: (context) => di.getIt<BiometricProvider>(),
           ),
           ChangeNotifierProvider(create: (context) => ThemeProvider()),
+          ChangeNotifierProvider(create: (context) => LocaleProvider()),
         ],
         child: Builder(
           builder: (context) {
             // ✅ Use Builder to ensure correct access to BLoC context
             // Wrap the application with CustomerDetailsListener to load customer details after login
             final themeProvider = Provider.of<ThemeProvider>(context);
+            final localeProvider = Provider.of<LocaleProvider>(context);
             
             return CustomerDetailsListener(
               child: MaterialApp(
                 title: AppConstants.appName,
                 debugShowCheckedModeBanner: false,
                 // Configuración de localización
+                locale: localeProvider.locale,
                 localizationsDelegates: const [
                   AppLocalizationsDelegate(),
                   GlobalMaterialLocalizations.delegate,

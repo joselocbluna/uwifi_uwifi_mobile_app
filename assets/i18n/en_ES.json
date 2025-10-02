@@ -158,7 +158,11 @@
         "nextBillingDate": "Próxima fecha de facturación",
         "billingPeriod": "Período de facturación",
         "planDetailsButton": "Detalles del Plan",
-        "payNowButton": "Pagar Ahora"
+        "payNowButton": "Pagar Ahora",
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "amountDue": "Monto Pendiente",
+        "dueDate": "Fecha de Vencimiento"
       }
     },
     "invite": {

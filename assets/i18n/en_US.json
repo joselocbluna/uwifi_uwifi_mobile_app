@@ -159,7 +159,11 @@
         "nextBillingDate": "Next billing date",
         "billingPeriod": "Billing period",
         "planDetailsButton": "Plan Details",
-        "payNowButton": "Pay Now"
+        "payNowButton": "Pay Now",
+        "active": "Active",
+        "inactive": "Inactive",
+        "amountDue": "Amount Due",
+        "dueDate": "Due Date"
       }
     },
     "invite": {

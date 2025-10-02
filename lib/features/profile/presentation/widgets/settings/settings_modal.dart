@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../core/providers/biometric_provider.dart';
+import '../../../../../core/providers/locale_provider.dart';
 import '../../../../../core/providers/theme_provider.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
@@ -25,6 +26,13 @@ class _SettingsModalState extends State<SettingsModal> {
   @override
   void initState() {
     super.initState();
+    // Obtener el idioma actual del LocaleProvider después de que el widget se construya
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+      setState(() {
+        language = localeProvider.getCurrentLanguage();
+      });
+    });
   }
 
   @override
@@ -183,8 +191,14 @@ class _SettingsModalState extends State<SettingsModal> {
                               child: Text(AppLocalizations.of(context).translate('settings.spanish')),
                             ),
                           ],
-                          onChanged: (val) =>
-                              setState(() => language = val ?? 'Select'),
+                          onChanged: (val) async {
+                            if (val != null && val != 'Select') {
+                              setState(() => language = val);
+                              final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+                              await localeProvider.setLanguageFromDropdown(val);
+                              AppLogger.navInfo('Language changed to: $val');
+                            }
+                          },
                         ),
                       ],
                     ),

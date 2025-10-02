@@ -217,7 +217,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Error',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.error'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: responsiveFontSizesScreen.bodyLarge(
@@ -277,7 +279,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Loading...',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.loading'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: responsiveFontSizesScreen.bodyLarge(
@@ -286,7 +290,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             ),
                           ),
                           Text(
-                            'Please wait',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.pleaseWait'),
                             style: TextStyle(
                               color: AppTheme.getSecondaryTextColor(context),
                               fontSize: responsiveFontSizesScreen.bodyMedium(
@@ -322,7 +328,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              'Active',
+                              AppLocalizations.of(
+                                context,
+                              ).translate('home.subscription.active'),
                               style: TextStyle(
                                 color: AppTheme.getSecondaryTextColor(context),
                                 fontSize: responsiveFontSizesScreen.bodyMedium(
@@ -339,7 +347,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Error',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.subscription.error'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: responsiveFontSizesScreen.bodyLarge(
@@ -386,7 +396,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              'Inactive',
+                              AppLocalizations.of(
+                                context,
+                              ).translate('home.subscription.inactive'),
                               style: TextStyle(
                                 color: AppTheme.getSecondaryTextColor(context),
                                 fontSize: responsiveFontSizesScreen.bodyMedium(
@@ -430,7 +442,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                               final dueDate = state.billingPeriod.dueDate;
                               final formattedDate = _formatDate(dueDate);
                               return Text(
-                                'Due Date: $formattedDate',
+                                '${AppLocalizations.of(context).translate('home.subscription.dueDate')}: $formattedDate',
                                 style: TextStyle(
                                   color: AppTheme.getSecondaryTextColor(
                                     context,
@@ -442,7 +454,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                               );
                             } else {
                               return Text(
-                                'Due Date: Loading...',
+                                '${AppLocalizations.of(context).translate('home.subscription.dueDate')}: ${AppLocalizations.of(context).translate('home.subscription.loading')}',
                                 style: TextStyle(
                                   color: AppTheme.getSecondaryTextColor(
                                     context,
@@ -469,7 +481,8 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         Flexible(
                           child: BlocBuilder<BillingBloc, BillingState>(
                             builder: (context, state) {
-                              String amountText = 'Amount Due: --';
+                              String amountText =
+                                  '${AppLocalizations.of(context).translate('home.subscription.amountDue')}: --';
 
                               if (state is BillingLoaded &&
                                   state.balance != null) {
@@ -478,7 +491,7 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                                   symbol: '\$',
                                 );
                                 amountText =
-                                    'Amount Due: ${formatter.format(state.balance)}';
+                                    '${AppLocalizations.of(context).translate('home.subscription.amountDue')}: ${formatter.format(state.balance)}';
                               }
 
                               return Text(
@@ -545,7 +558,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         ),
                       ),
                       child: Text(
-                        'Plan Details',
+                        AppLocalizations.of(
+                          context,
+                        ).translate('home.subscription.planDetailsButton'),
                         style: TextStyle(
                           fontSize: responsiveFontSizesScreen.buttonMedium(
                             context,
@@ -591,7 +606,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                         ),
                       ),
                       child: Text(
-                        'Pay Now',
+                        AppLocalizations.of(
+                          context,
+                        ).translate('home.subscription.payNowButton'),
                         style: TextStyle(
                           fontSize: responsiveFontSizesScreen.buttonMedium(
                             context,
