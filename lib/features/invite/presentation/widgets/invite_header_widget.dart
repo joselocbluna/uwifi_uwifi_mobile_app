@@ -45,21 +45,25 @@ class InviteHeaderWidget extends StatelessWidget {
               Column(
                 children: [
                   Text(
-                    AppLocalizations.of(context).translate('invite.header.bringFriend'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('invite.header.bringFriend'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppTheme.getLightColor(context),
-                      fontSize: responsiveFontSizesScreen.headingSmall(context),
+                      fontSize: responsiveFontSizesScreen.titleSmall(context),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    AppLocalizations.of(context).translate('invite.header.getDiscounts'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('invite.header.getDiscounts'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppTheme.getLightColor(context),
-                      fontSize: responsiveFontSizesScreen.headingMedium(context),
+                      fontSize: responsiveFontSizesScreen.titleMedium(context),
                       fontWeight: FontWeight.bold,
                     ),
                   ),

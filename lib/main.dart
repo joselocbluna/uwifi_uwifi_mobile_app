@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/bootstrap/app_bootstrapper.dart';
@@ -174,6 +175,9 @@ class MyApp extends StatelessWidget {
                 // Configuración de localización
                 localizationsDelegates: const [
                   AppLocalizationsDelegate(),
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
                 ],
                 supportedLocales: const [
                   Locale('en', 'US'), // Inglés
