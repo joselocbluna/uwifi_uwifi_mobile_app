@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import 'free_u_info_page.dart';
@@ -47,7 +48,9 @@ class FreeServiceCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.end,
                   children: [
                     Text(
-                      'Free Service with ',
+                      AppLocalizations.of(
+                        context,
+                      ).translate('home.carousel.freeService'),
                       style: TextStyle(
                         color: AppTheme.getLightColor(context),
                         fontSize: responsiveFontSizesScreen.bodyLarge(context),
@@ -68,7 +71,9 @@ class FreeServiceCard extends StatelessWidget {
 
                 // Texto descriptivo
                 Text(
-                  'Earn While You Watch. Seriously. Free.',
+                  AppLocalizations.of(
+                    context,
+                  ).translate('home.carousel.freeServiceDescription'),
                   style: TextStyle(
                     color: AppTheme.getLightColor(context),
                     fontSize: responsiveFontSizesScreen.bodyMedium(context),
@@ -97,7 +102,9 @@ class FreeServiceCard extends StatelessWidget {
                       size: 16,
                     ),
                     label: Text(
-                      'See More',
+                      AppLocalizations.of(
+                        context,
+                      ).translate('home.carousel.seeMore'),
                       style: TextStyle(
                         fontSize: responsiveFontSizesScreen.bodySmall(context),
                       ),

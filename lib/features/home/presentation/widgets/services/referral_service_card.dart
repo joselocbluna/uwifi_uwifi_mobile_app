@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../../core/constants/api_endpoints.dart';
@@ -67,7 +68,9 @@ class ReferralServiceCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Refer & Win!',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.carousel.referralService'),
                             style: TextStyle(
                               color: AppTheme.getLightColor(context),
                               fontSize: responsiveFontSizesScreen.bodyLarge(
@@ -83,7 +86,9 @@ class ReferralServiceCard extends StatelessWidget {
 
                       // Texto descriptivo
                       Text(
-                        'Invite a friend — you\'ll both get exclusive\nperks when they sign up with your link.',
+                        AppLocalizations.of(
+                          context,
+                        ).translate('home.carousel.referralServiceDescription'),
                         style: TextStyle(
                           color: AppTheme.getLightColor(context),
                           fontSize: responsiveFontSizesScreen.bodyMedium(
@@ -150,7 +155,9 @@ class ReferralServiceCard extends StatelessWidget {
                             size: 16,
                           ),
                           label: Text(
-                            'QR Code',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('home.carousel.qrCode'),
                             style: TextStyle(
                               fontSize: responsiveFontSizesScreen.bodySmall(
                                 context,

@@ -164,6 +164,14 @@
         "inactive": "Inactive",
         "amountDue": "Amount Due",
         "dueDate": "Due Date"
+      },
+      "carousel": {
+        "freeService": "Free Service with ",
+        "freeServiceDescription": "Earn While You Watch. Seriously. Free.",
+        "seeMore": "See More",
+        "referralService": "Refer & Win!",
+        "referralServiceDescription": "Invite a friend — you'll both get exclusive perks when they sign up with your link.",
+        "qrCode": "QR Code"
       }
     },
     "invite": {

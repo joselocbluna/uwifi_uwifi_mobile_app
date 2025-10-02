@@ -163,6 +163,14 @@
         "inactive": "Inactivo",
         "amountDue": "Monto Pendiente",
         "dueDate": "Fecha de Vencimiento"
+      },
+      "carousel": {
+        "freeService": "Servicio Gratis con ",
+        "freeServiceDescription": "Gana Mientras Ves. Verdaderamente. Gratis.",
+        "seeMore": "Ver más",
+        "referralService": "¡Recomienda & Gana!",
+        "referralServiceDescription": "Invita a un amigo — ambos recibirás beneficios exclusivos cuando se registre usando tu enlace de referido.",
+        "qrCode": "Código QR"
       }
     },
     "invite": {
