@@ -182,5 +182,19 @@
       "howItWorks": {
         "title": "How it works?"
       }
+    },
+    "profile": {
+      "account": "Account",
+      "wallet": "U Wallet",
+      "store": "U-wifi Store",
+      "appSettings": "App Settings",
+      "myPlan": "My U-Wifi Plan",
+      "settings": "Settings",
+      "copyright": "© 2025 {appName}. All rights reserved. | Version {version}",
+      "testVersion": "Test Version: {version} ({build})",
+      "logoutButton": "Log Out",
+      "logoutTitle": "Log Out",
+      "logoutMessage": "Are you sure you want to log out?",
+      "cancel": "Cancel"
     }
 }
