@@ -323,10 +323,14 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        AppLocalizations.of(context).translate('videos.errorTitle'),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('videos.errorTitle'),
                         style: TextStyle(
                           color: AppTheme.getLightColor(context),
-                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -336,8 +340,12 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                         child: Text(
                           state.message,
                           style: TextStyle(
-                            color: AppTheme.getLightColor(context).withValues(alpha: 0.7),
-                            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                            color: AppTheme.getLightColor(
+                              context,
+                            ).withValues(alpha: 0.7),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -373,7 +381,9 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                         ),
                         icon: const Icon(Icons.refresh),
                         label: Text(
-                          AppLocalizations.of(context).translate('videos.retryButton'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('videos.retryButton'),
                         ),
                       ),
                       // Botón para cambiar de categoría
@@ -647,8 +657,10 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                               VideoInfoBottomSheet.show(
                                                 context,
                                                 currentVideo,
-                                                onVisitUrl: () => _pauseCurrentVideo(),
-                                                onReturnFromUrl: () => _resumeCurrentVideo(),
+                                                onVisitUrl: () =>
+                                                    _pauseCurrentVideo(),
+                                                onReturnFromUrl: () =>
+                                                    _resumeCurrentVideo(),
                                               ).then((_) {
                                                 _resumeCurrentVideo();
                                               });
@@ -866,7 +878,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
               _currentVideoController!.pause();
             }
           },
-          customPoints: currentVideo.metadata?.points,
+          customPoints: currentVideo.metadata?.points ?? currentVideo.points,
         );
       }
       // Eliminamos el else que llamaba a _advanceToNextVideo

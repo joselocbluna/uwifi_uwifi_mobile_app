@@ -19,6 +19,10 @@ class AdModel extends Ad {
     super.posterCreatedAt,
     super.posterTitle,
     super.metadata,
+    super.outlink,
+    super.partner,
+    super.points,
+    super.seconds,
   });
 
   /// Crea una instancia desde un mapa de datos (JSON de Supabase)
@@ -45,6 +49,10 @@ class AdModel extends Ad {
       metadata: json['metadata_json'] != null
           ? MetadataJson.fromJson(json['metadata_json'])
           : null,
+      outlink: json['outlink'],
+      partner: json['partner'],
+      points: json['points'],
+      seconds: json['seconds'],
     );
   }
 
@@ -66,6 +74,10 @@ class AdModel extends Ad {
       'priority': priority,
       'poster_title': posterTitle,
       'metadata_json': metadata?.toJson(),
+      'outlink': outlink,
+      'partner': partner,
+      'points': points,
+      'seconds': seconds,
     };
   }
 
@@ -87,6 +99,10 @@ class AdModel extends Ad {
     String? priority,
     String? posterTitle,
     MetadataJson? metadata,
+    String? outlink,
+    String? partner,
+    int? points,
+    int? seconds,
   }) {
     return AdModel(
       id: id ?? this.id,
@@ -104,6 +120,10 @@ class AdModel extends Ad {
       priority: priority ?? this.priority,
       posterTitle: posterTitle ?? this.posterTitle,
       metadata: metadata ?? this.metadata,
+      outlink: outlink ?? this.outlink,
+      partner: partner ?? this.partner,
+      points: points ?? this.points,
+      seconds: seconds ?? this.seconds,
     );
   }
 }

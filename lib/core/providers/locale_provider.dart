@@ -57,7 +57,8 @@ class LocaleProvider extends ChangeNotifier {
     } else if (_locale.languageCode == 'es') {
       return 'Español';
     }
-    return 'Select';
+    // Por defecto, retornar English si no se reconoce el idioma
+    return 'English';
   }
 
   /// Establecer el idioma desde el dropdown

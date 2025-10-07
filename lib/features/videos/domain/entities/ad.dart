@@ -19,6 +19,10 @@ class Ad extends Equatable {
   final String priority; // priority
   final String? posterTitle; // poster_title
   final MetadataJson? metadata; // Metadatos adicionales del video
+  final String? outlink;
+  final String? partner;
+  final int? points;
+  final int? seconds;
 
   const Ad({
     required this.id,
@@ -36,6 +40,10 @@ class Ad extends Equatable {
     this.posterCreatedAt,
     this.posterTitle,
     this.metadata,
+    this.outlink,
+    this.partner,
+    this.points,
+    this.seconds,
   });
 
   @override
@@ -55,6 +63,10 @@ class Ad extends Equatable {
     priority,
     metadata,
     posterTitle,
+    outlink,
+    partner,
+    points,
+    seconds,
   ];
 
   /// Crea una copia con algunos campos modificados
@@ -73,6 +85,10 @@ class Ad extends Equatable {
     String? mediaMimeType,
     String? priority,
     String? posterTitle,
+    String? outlink,
+    String? partner,
+    int? points,
+    int? seconds,
   }) {
     return Ad(
       id: id ?? this.id,
@@ -89,6 +105,10 @@ class Ad extends Equatable {
       mediaMimeType: mediaMimeType ?? this.mediaMimeType,
       priority: priority ?? this.priority,
       posterTitle: posterTitle ?? this.posterTitle,
+      outlink: outlink ?? this.outlink,
+      partner: partner ?? this.partner,
+      points: points ?? this.points,
+      seconds: seconds ?? this.seconds,
     );
   }
 }

@@ -125,6 +125,7 @@ class VideoInfoBottomSheet extends StatelessWidget {
             Flexible(
               child: Text(
                 ad.metadata?.partner ??
+                    ad.partner ??
                     'U-Wifi', // Valor fijo ya que partner ya no existe
                 style: const TextStyle(
                   fontSize: 16,
@@ -149,7 +150,7 @@ class VideoInfoBottomSheet extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '• ${_formatDuration(ad.metadata?.durationSeconds ?? 0)}', // Ya no mostramos la duración porque durationVideo y duration ya no existen
+          '• ${_formatDuration(ad.metadata?.durationSeconds ?? ad.seconds ?? 0)}', // Ya no mostramos la duración porque durationVideo y duration ya no existen
           style: TextStyle(fontSize: 14, color: Colors.grey[600]),
         ),
       ],
@@ -183,7 +184,7 @@ class VideoInfoBottomSheet extends StatelessWidget {
   // Widget for the visit URL button
   Widget _buildVisitUrlButton(BuildContext context) {
     // Verificar si hay URL disponible
-    final hasUrl = ad.metadata?.urlAd != null;
+    final hasUrl = ad.outlink != null;
 
     return Visibility(
       visible: hasUrl,
@@ -197,7 +198,8 @@ class VideoInfoBottomSheet extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () async {
                 // Asegurar que la URL tenga el formato correcto
-                String urlString = ad.metadata!.urlAd!;
+
+                String urlString = ad.outlink ?? "";
                 if (!urlString.startsWith('http://') &&
                     !urlString.startsWith('https://')) {
                   urlString = 'https://$urlString';
@@ -251,10 +253,14 @@ class VideoInfoBottomSheet extends StatelessWidget {
                     }
 
                     // Cerramos el bottom sheet
+                    if (!context.mounted) return;
                     Navigator.pop(context);
                   } catch (e) {
                     // Si hay un error al abrir el WebView, mostrar un mensaje
                     AppLogger.videoError('❌ Error al abrir WebView: $e');
+
+                    if (!context.mounted) return;
+
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
@@ -295,8 +301,6 @@ class VideoInfoBottomSheet extends StatelessWidget {
 
   // Método para formatear la duración en minutos y segundos
   String _formatDuration(int seconds) {
-    final minutes = seconds ~/ 60;
-    final remainingSeconds = seconds % 60;
-    return '${minutes.toString().padLeft(2, '0')}:${remainingSeconds.toString().padLeft(2, '0')} min';
+    return '$seconds seconds';
   }
 }

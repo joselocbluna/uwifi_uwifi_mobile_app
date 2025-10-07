@@ -21,14 +21,17 @@ class SettingsModal extends StatefulWidget {
 }
 
 class _SettingsModalState extends State<SettingsModal> {
-  String language = 'Select';
-  
+  String language = 'English'; // Valor por defecto válido
+
   @override
   void initState() {
     super.initState();
     // Obtener el idioma actual del LocaleProvider después de que el widget se construya
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+      final localeProvider = Provider.of<LocaleProvider>(
+        context,
+        listen: false,
+      );
       setState(() {
         language = localeProvider.getCurrentLanguage();
       });
@@ -61,7 +64,9 @@ class _SettingsModalState extends State<SettingsModal> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 18),
                       decoration: BoxDecoration(
-                        color: AppTheme.getSecondaryTextColor(context).withValues(alpha: 0.3),
+                        color: AppTheme.getSecondaryTextColor(
+                          context,
+                        ).withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -71,7 +76,9 @@ class _SettingsModalState extends State<SettingsModal> {
                       AppLocalizations.of(context).translate('settings.title'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: responsiveFontSizesScreen.headingMedium(context),
+                        fontSize: responsiveFontSizesScreen.headingMedium(
+                          context,
+                        ),
                         color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
@@ -98,19 +105,28 @@ class _SettingsModalState extends State<SettingsModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppLocalizations.of(context).translate('settings.theme'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.theme'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(
+                                    context,
+                                  ),
                                   color: AppTheme.getPrimaryTextColor(context),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                AppLocalizations.of(context).translate('settings.enableDarkMode'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.enableDarkMode'),
                                 style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(context),
-                                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
                                 ),
                               ),
                             ],
@@ -124,10 +140,17 @@ class _SettingsModalState extends State<SettingsModal> {
                                 themeProvider.setThemeMode(val);
                                 AppLogger.navInfo(
                                   AppLocalizations.of(context)
-                                    .translate('settings.themeChanged')
-                                    .replaceAll('{theme}', val 
-                                      ? AppLocalizations.of(context).translate('settings.dark')
-                                      : AppLocalizations.of(context).translate('settings.light')),
+                                      .translate('settings.themeChanged')
+                                      .replaceAll(
+                                        '{theme}',
+                                        val
+                                            ? AppLocalizations.of(
+                                                context,
+                                              ).translate('settings.dark')
+                                            : AppLocalizations.of(
+                                                context,
+                                              ).translate('settings.light'),
+                                      ),
                                 );
                               },
                               activeColor: Colors.black,
@@ -149,26 +172,38 @@ class _SettingsModalState extends State<SettingsModal> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.language, color: AppTheme.getSecondaryTextColor(context)),
+                        Icon(
+                          Icons.language,
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppLocalizations.of(context).translate('settings.language'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.language'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(
+                                    context,
+                                  ),
                                   color: AppTheme.getPrimaryTextColor(context),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                AppLocalizations.of(context).translate('settings.setLanguage'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.setLanguage'),
                                 style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(context),
-                                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
                                 ),
                               ),
                             ],
@@ -179,22 +214,30 @@ class _SettingsModalState extends State<SettingsModal> {
                           underline: const SizedBox(),
                           items: [
                             DropdownMenuItem(
-                              value: 'Select',
-                              child: Text(AppLocalizations.of(context).translate('settings.select')),
-                            ),
-                            DropdownMenuItem(
                               value: 'English',
-                              child: Text(AppLocalizations.of(context).translate('settings.english')),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.english'),
+                              ),
                             ),
                             DropdownMenuItem(
                               value: 'Español',
-                              child: Text(AppLocalizations.of(context).translate('settings.spanish')),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.spanish'),
+                              ),
                             ),
                           ],
                           onChanged: (val) async {
-                            if (val != null && val != 'Select') {
+                            if (val != null) {
                               setState(() => language = val);
-                              final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+                              final localeProvider =
+                                  Provider.of<LocaleProvider>(
+                                    context,
+                                    listen: false,
+                                  );
                               await localeProvider.setLanguageFromDropdown(val);
                               AppLogger.navInfo('Language changed to: $val');
                             }
@@ -226,12 +269,12 @@ class _SettingsModalState extends State<SettingsModal> {
                           ),
                         );
                       }
-                      
+
                       // Si la biometría no está disponible, no mostrar nada
                       if (!biometricProvider.isAvailable) {
                         return const SizedBox.shrink();
                       }
-                      
+
                       // Mostrar la opción de biometría
                       return Container(
                         padding: const EdgeInsets.symmetric(
@@ -245,8 +288,8 @@ class _SettingsModalState extends State<SettingsModal> {
                         child: Row(
                           children: [
                             Icon(
-                              biometricProvider.biometricType.contains('Face') 
-                                  ? Icons.face_outlined 
+                              biometricProvider.biometricType.contains('Face')
+                                  ? Icons.face_outlined
                                   : Icons.fingerprint,
                               color: Colors.black54,
                             ),
@@ -259,16 +302,24 @@ class _SettingsModalState extends State<SettingsModal> {
                                     biometricProvider.biometricType,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                                      color: AppTheme.getPrimaryTextColor(context),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyLarge(context),
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    AppLocalizations.of(context).translate('settings.enableBiometric'),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('settings.enableBiometric'),
                                     style: TextStyle(
-                                      color: AppTheme.getSecondaryTextColor(context),
-                                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyMedium(context),
                                     ),
                                   ),
                                 ],
@@ -278,19 +329,26 @@ class _SettingsModalState extends State<SettingsModal> {
                               value: biometricProvider.isEnabled,
                               onChanged: (value) {
                                 // Obtener el estado actual del AuthBloc
-                                final authState = context.read<AuthBloc>().state;
-                                
+                                final authState = context
+                                    .read<AuthBloc>()
+                                    .state;
+
                                 // Si está habilitando biometría y el usuario está autenticado
                                 if (value && authState is AuthAuthenticated) {
                                   final userEmail = authState.user.email;
-                                  AppLogger.authInfo('Habilitando biometría para el usuario: $userEmail');
-                                  
+                                  AppLogger.authInfo(
+                                    'Habilitando biometría para el usuario: $userEmail',
+                                  );
+
                                   // Pasar el email del usuario al habilitar la biometría
-                                  biometricProvider.toggleBiometric(value, userEmail: userEmail);
+                                  biometricProvider.toggleBiometric(
+                                    value,
+                                    userEmail: userEmail,
+                                  );
                                 } else {
                                   // Si está deshabilitando o no hay usuario autenticado
                                   AppLogger.authWarning(
-                                    'No se puede habilitar biometría: ${value ? 'usuario no autenticado' : 'deshabilitando'}'
+                                    'No se puede habilitar biometría: ${value ? 'usuario no autenticado' : 'deshabilitando'}',
                                   );
                                   biometricProvider.toggleBiometric(value);
                                 }
@@ -314,26 +372,38 @@ class _SettingsModalState extends State<SettingsModal> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.help_outline, color: AppTheme.getSecondaryTextColor(context)),
+                        Icon(
+                          Icons.help_outline,
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppLocalizations.of(context).translate('settings.helpCenter'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.helpCenter'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(
+                                    context,
+                                  ),
                                   color: AppTheme.getPrimaryTextColor(context),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                AppLocalizations.of(context).translate('settings.getSupport'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.getSupport'),
                                 style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(context),
-                                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
                                 ),
                               ),
                             ],
@@ -347,10 +417,10 @@ class _SettingsModalState extends State<SettingsModal> {
                           ),
                           onPressed: () {
                             Navigator.of(context).pop();
-                            
+
                             // Obtenemos el AuthBloc del contexto actual
-                            final authBloc = BlocProvider.of<AuthBloc>(context, listen: false);
-                            
+                            final authBloc = BlocProvider.of<AuthBloc>(context);
+
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) => BlocProvider.value(
