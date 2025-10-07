@@ -236,7 +236,7 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '+${widget.points} U-coins',
+                              '+${widget.points} Points',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 24,
