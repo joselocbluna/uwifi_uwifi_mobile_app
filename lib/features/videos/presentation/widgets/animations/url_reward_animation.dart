@@ -232,12 +232,12 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Row(
+                        Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '+ U-coins',
-                              style: TextStyle(
+                              '+${widget.points} U-coins',
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,

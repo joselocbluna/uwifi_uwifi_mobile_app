@@ -38,7 +38,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
           // Use total points from WalletBloc if available, otherwise use local points
           final totalPoints =
               state is WalletLoaded && state.customerPoints != null
-              ? state.customerPoints!.totalPointsEarned
+              ? state.customerPoints!.totalPointsEarned + localPoints
               : localPoints;
 
           return PointsInfoBottomSheet(video: video, userPoints: totalPoints);

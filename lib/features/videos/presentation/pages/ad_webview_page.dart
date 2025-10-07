@@ -18,7 +18,7 @@ class AdWebViewPage extends StatefulWidget {
   const AdWebViewPage({
     required this.url,
     required this.title,
-    this.rewardPoints = 15,
+    this.rewardPoints = 100,
     super.key,
   });
 

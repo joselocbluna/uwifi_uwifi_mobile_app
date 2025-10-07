@@ -7,6 +7,7 @@ import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
+import '../../../../videos/presentation/pages/video_completion_handler.dart';
 import '../../../domain/entities/credit_card.dart';
 import '../../bloc/payment_bloc.dart';
 import '../../bloc/payment_event.dart';
@@ -147,16 +148,16 @@ class _WalletPageState extends State<WalletPage> {
             return AlertDialog(
               backgroundColor: AppTheme.getCardColor(context),
               title: Text(
-                AppLocalizations.of(context).translate('wallet.setDefaultTitle'),
-                style: TextStyle(
-                  color: AppTheme.getPrimaryTextColor(context),
-                ),
+                AppLocalizations.of(
+                  context,
+                ).translate('wallet.setDefaultTitle'),
+                style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
               ),
               content: Text(
                 AppLocalizations.of(context)
-                  .translate('wallet.setDefaultMessage')
-                  .replaceAll('{cardHolder}', card.cardHolder)
-                  .replaceAll('{last4}', card.last4Digits),
+                    .translate('wallet.setDefaultMessage')
+                    .replaceAll('{cardHolder}', card.cardHolder)
+                    .replaceAll('{last4}', card.last4Digits),
                 style: TextStyle(
                   color: AppTheme.getSecondaryTextColor(context),
                 ),
@@ -189,7 +190,9 @@ class _WalletPageState extends State<WalletPage> {
                               ),
                               const SizedBox(width: 20),
                               Text(
-                                AppLocalizations.of(context).translate('wallet.settingDefault'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('wallet.settingDefault'),
                                 style: TextStyle(
                                   color: AppTheme.getPrimaryTextColor(context),
                                 ),
@@ -238,14 +241,12 @@ class _WalletPageState extends State<WalletPage> {
               backgroundColor: AppTheme.getCardColor(context),
               title: Text(
                 AppLocalizations.of(context).translate('wallet.deleteTitle'),
-                style: TextStyle(
-                  color: AppTheme.getPrimaryTextColor(context),
-                ),
+                style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
               ),
               content: Text(
                 AppLocalizations.of(context)
-                  .translate('wallet.deleteMessage')
-                  .replaceAll('{last4}', card.last4Digits),
+                    .translate('wallet.deleteMessage')
+                    .replaceAll('{last4}', card.last4Digits),
                 style: TextStyle(
                   color: AppTheme.getSecondaryTextColor(context),
                 ),
@@ -278,7 +279,9 @@ class _WalletPageState extends State<WalletPage> {
                               ),
                               const SizedBox(width: 20),
                               Text(
-                                AppLocalizations.of(context).translate('wallet.deletingCard'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('wallet.deletingCard'),
                                 style: TextStyle(
                                   color: AppTheme.getPrimaryTextColor(context),
                                 ),
@@ -352,12 +355,18 @@ class _WalletPageState extends State<WalletPage> {
             BlocBuilder<WalletBloc, WalletState>(
               builder: (context, state) {
                 if (state is WalletLoaded && state.customerPoints != null) {
+                  // Get current user points from local storage as fallback
+                  final localPoints = VideoCompletionHandler.currentUserPoints;
+                  
+                  // Sum backend points with local points
+                  final totalPoints = state.customerPoints!.totalPointsEarned + localPoints;
+                  
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '${state.customerPoints!.totalPointsEarned}',
+                        '$totalPoints',
                         style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
@@ -367,9 +376,13 @@ class _WalletPageState extends State<WalletPage> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          AppLocalizations.of(context).translate('wallet.points'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wallet.points'),
                           style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                              context,
+                            ),
                             color: AppTheme.getPrimaryTextColor(context),
                           ),
                         ),
@@ -398,7 +411,9 @@ class _WalletPageState extends State<WalletPage> {
                       Text(
                         '0',
                         style: TextStyle(
-                          fontSize: responsiveFontSizesScreen.headingLarge(context),
+                          fontSize: responsiveFontSizesScreen.headingLarge(
+                            context,
+                          ),
                           fontWeight: FontWeight.bold,
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
@@ -407,9 +422,13 @@ class _WalletPageState extends State<WalletPage> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          AppLocalizations.of(context).translate('wallet.points'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wallet.points'),
                           style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                              context,
+                            ),
                             color: AppTheme.getPrimaryTextColor(context),
                           ),
                         ),
@@ -423,7 +442,9 @@ class _WalletPageState extends State<WalletPage> {
             Row(
               children: [
                 Text(
-                  AppLocalizations.of(context).translate('wallet.myAccumulated'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('wallet.myAccumulated'),
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: responsiveFontSizesScreen.bodyLarge(context),
@@ -432,7 +453,9 @@ class _WalletPageState extends State<WalletPage> {
                 ),
                 const SizedBox(width: 6),
                 Tooltip(
-                  message: AppLocalizations.of(context).translate('wallet.totalAccumulated'),
+                  message: AppLocalizations.of(
+                    context,
+                  ).translate('wallet.totalAccumulated'),
                   child: Icon(
                     Icons.info_outline,
                     size: 18,
@@ -527,7 +550,9 @@ class _WalletPageState extends State<WalletPage> {
             Row(
               children: [
                 Text(
-                  AppLocalizations.of(context).translate('wallet.meAndAffiliated'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('wallet.meAndAffiliated'),
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: responsiveFontSizesScreen.bodyLarge(context),
@@ -536,7 +561,9 @@ class _WalletPageState extends State<WalletPage> {
                 ),
                 const SizedBox(width: 6),
                 Tooltip(
-                  message: AppLocalizations.of(context).translate('wallet.affiliatedUsers'),
+                  message: AppLocalizations.of(
+                    context,
+                  ).translate('wallet.affiliatedUsers'),
                   child: Icon(
                     Icons.info_outline,
                     size: 18,
@@ -548,9 +575,14 @@ class _WalletPageState extends State<WalletPage> {
                   onPressed: () {
                     Navigator.of(context).pushNamed('/adduser');
                   },
-                  icon: Icon(Icons.add, color: AppTheme.getPrimaryColor(context)),
+                  icon: Icon(
+                    Icons.add,
+                    color: AppTheme.getPrimaryColor(context),
+                  ),
                   label: Text(
-                    AppLocalizations.of(context).translate('wallet.affiliateButton'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('wallet.affiliateButton'),
                     style: TextStyle(color: AppTheme.getPrimaryColor(context)),
                   ),
                   style: OutlinedButton.styleFrom(
@@ -586,7 +618,9 @@ class _WalletPageState extends State<WalletPage> {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Text(
-                      AppLocalizations.of(context).translate('wallet.noAffiliated'),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('wallet.noAffiliated'),
                       style: TextStyle(
                         color: AppTheme.getSecondaryTextColor(context),
                       ),
@@ -628,13 +662,22 @@ class _WalletPageState extends State<WalletPage> {
                       onPressed: () {
                         Navigator.of(context).pushNamed('/addcard');
                       },
-                      icon: Icon(Icons.add, color: AppTheme.getPrimaryColor(context)),
+                      icon: Icon(
+                        Icons.add,
+                        color: AppTheme.getPrimaryColor(context),
+                      ),
                       label: Text(
-                        AppLocalizations.of(context).translate('wallet.addCardButton'),
-                        style: TextStyle(color: AppTheme.getPrimaryColor(context)),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('wallet.addCardButton'),
+                        style: TextStyle(
+                          color: AppTheme.getPrimaryColor(context),
+                        ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: AppTheme.getPrimaryColor(context)),
+                        side: BorderSide(
+                          color: AppTheme.getPrimaryColor(context),
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
@@ -661,9 +704,13 @@ class _WalletPageState extends State<WalletPage> {
                       padding: const EdgeInsets.symmetric(vertical: 16.0),
                       child: Center(
                         child: Text(
-                          AppLocalizations.of(context).translate('wallet.noCards'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wallet.noCards'),
                           style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                              context,
+                            ),
                             color: AppTheme.getSecondaryTextColor(context),
                           ),
                         ),
@@ -692,18 +739,24 @@ class _WalletPageState extends State<WalletPage> {
                           const SizedBox(height: 8),
                           Text(
                             'Error: ${state.message}',
-                            style: TextStyle(color: AppTheme.getErrorColor(context)),
+                            style: TextStyle(
+                              color: AppTheme.getErrorColor(context),
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 8),
                           ElevatedButton(
                             onPressed: _loadCreditCards,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.getPrimaryColor(context),
+                              backgroundColor: AppTheme.getPrimaryColor(
+                                context,
+                              ),
                               foregroundColor: AppTheme.getLightColor(context),
                             ),
                             child: Text(
-                              AppLocalizations.of(context).translate('wallet.retryButton'),
+                              AppLocalizations.of(
+                                context,
+                              ).translate('wallet.retryButton'),
                             ),
                           ),
                         ],
