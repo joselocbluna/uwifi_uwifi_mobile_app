@@ -45,7 +45,7 @@ class VideoCompletionHandler {
     }
   }
 
-  /// Handle video completion and award points (ONLY ONCE)
+  /// Handle video completion (NO accumulates local points, only registers in backend)
   static Future<void> handleVideoCompletion(
     BuildContext context,
     Ad video, {
@@ -67,12 +67,11 @@ class VideoCompletionHandler {
       final pointsToAdd = customPoints ?? 10;
       AppLogger.videoInfo('🚨 DIAGNÓSTICO: Puntos a otorgar: $pointsToAdd');
 
-      // ✅ ONLY accumulate points ONCE when the video actually ends
-      AppLogger.videoInfo('🚨 DIAGNÓSTICO: Otorgando puntos al usuario');
-      await _awardPoints(pointsToAdd, video.title);
+      // ❌ NO accumulate local points for normal videos (only register in backend)
+      AppLogger.videoInfo('🚨 DIAGNÓSTICO: Video completado - puntos registrados en backend, NO acumulados localmente');
 
       AppLogger.videoInfo(
-        '🎉 Video completed: "${video.title}" - Points awarded: $pointsToAdd - Total: $_currentUserPoints',
+        '🎉 Video completed: "${video.title}" - Points registered in backend: $pointsToAdd',
       );
 
       // Pequeña pausa para asegurar que el contexto esté listo
@@ -164,14 +163,6 @@ class VideoCompletionHandler {
     }
   }
 
-  /// Private method to accumulate points (only called once per video)
-  static Future<void> _awardPoints(int points, String videoTitle) async {
-    // Add points to user's total
-    _currentUserPoints += points;
-
-    // Save updated points
-    await _saveUserPoints();
-  }
 
   /// Registra la visualización del video en la base de datos
   static Future<void> _registerMediaVisualization(
