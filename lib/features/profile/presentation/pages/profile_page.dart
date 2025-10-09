@@ -39,14 +39,14 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         appName = info.appName;
         appVersion = info.version;
-        appBuild = '34';
+        appBuild = '35';
       });
     } catch (e) {
       // En caso de error, usar valores predeterminados
       setState(() {
         appName = 'U-wifi';
         appVersion = '1.0.0';
-        appBuild = '34';
+        appBuild = '35';
       });
     }
   }
