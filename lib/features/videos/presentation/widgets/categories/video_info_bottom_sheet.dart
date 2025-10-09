@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../domain/entities/ad.dart';
 import '../../pages/ad_webview_page.dart';
 
@@ -46,9 +49,9 @@ class VideoInfoBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: AppTheme.getCardColor(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -64,7 +67,7 @@ class VideoInfoBottomSheet extends StatelessWidget {
               Expanded(child: _buildHeaderContent()),
               // Close button
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.black54),
+                icon: Icon(Icons.close, color: AppTheme.getSecondaryTextColor(context)),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -115,69 +118,84 @@ class VideoInfoBottomSheet extends StatelessWidget {
 
   // Widget to display title and subtitle
   Widget _buildHeaderContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Nombre de la plataforma
-        Row(
+    return Builder(
+      builder: (context) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: Text(
-                ad.metadata?.partner ??
-                    ad.partner ??
-                    'U-Wifi', // Valor fijo ya que partner ya no existe
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+            // Nombre de la plataforma
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    ad.metadata?.partner ??
+                        ad.partner ??
+                        'U-Wifi', // Valor fijo ya que partner ya no existe
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                overflow: TextOverflow.ellipsis,
-              ),
+                const SizedBox(width: 4),
+                // Verification badge icon
+                Container(
+                  padding: const EdgeInsets.all(1),
+                  decoration: BoxDecoration(
+                    color: AppTheme.getPrimaryTextColor(context),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppTheme.getCardColor(context)),
+                  ),
+                  child: const Icon(Icons.check, color: Colors.white, size: 12),
+                ),
+              ],
             ),
-            const SizedBox(width: 4),
-            // Verification badge icon
-            Container(
-              padding: const EdgeInsets.all(1),
-              decoration: BoxDecoration(
-                color: Colors.black,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white),
+            const SizedBox(height: 4),
+            Text(
+              '• ${_formatDuration(context, ad.metadata?.durationSeconds ?? ad.seconds ?? 0)}',
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                color: AppTheme.getSecondaryTextColor(context),
               ),
-              child: const Icon(Icons.check, color: Colors.white, size: 12),
             ),
           ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '• ${_formatDuration(ad.metadata?.durationSeconds ?? ad.seconds ?? 0)}', // Ya no mostramos la duración porque durationVideo y duration ya no existen
-          style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-        ),
-      ],
+        );
+      },
     );
   }
 
   // Widget to display the main message
   Widget _buildMessage() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          ad.title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          ad.description, // Usamos solo description ya que overview ya no existe
-          style: TextStyle(fontSize: 14, color: Colors.grey[800], height: 1.4),
-          textAlign: TextAlign.justify,
-        ),
-      ],
+    return Builder(
+      builder: (context) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              ad.title,
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                fontWeight: FontWeight.bold,
+                color: AppTheme.getPrimaryTextColor(context),
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              ad.description, // Usamos solo description ya que overview ya no existe
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                color: AppTheme.getSecondaryTextColor(context),
+                height: 1.4,
+              ),
+              textAlign: TextAlign.justify,
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -221,10 +239,12 @@ class VideoInfoBottomSheet extends StatelessWidget {
                 // Mostrar un mensaje antes de navegar al WebView interno
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Loading ad...'),
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context).translate('videos.videoInfo.loadingAd'),
+                      ),
                       backgroundColor: Colors.blue,
-                      duration: Duration(seconds: 1),
+                      duration: const Duration(seconds: 1),
                     ),
                   );
 
@@ -233,8 +253,10 @@ class VideoInfoBottomSheet extends StatelessWidget {
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                            AdWebViewPage(url: urlString, title: 'Free U'),
+                        builder: (context) => AdWebViewPage(
+                          url: urlString,
+                          title: AppLocalizations.of(context).translate('videos.videoInfo.freeU'),
+                        ),
                       ),
                     );
 
@@ -264,7 +286,9 @@ class VideoInfoBottomSheet extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'No se pudo abrir la URL: ${e.toString()}',
+                          AppLocalizations.of(context)
+                            .translate('videos.videoInfo.urlError')
+                            .replaceAll('{error}', e.toString()),
                         ),
                         backgroundColor: Colors.red,
                       ),
@@ -288,9 +312,9 @@ class VideoInfoBottomSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: const Text(
-                'Visit URL',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              child: Text(
+                AppLocalizations.of(context).translate('videos.videoInfo.visitUrl'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -300,7 +324,9 @@ class VideoInfoBottomSheet extends StatelessWidget {
   }
 
   // Método para formatear la duración en minutos y segundos
-  String _formatDuration(int seconds) {
-    return '$seconds seconds';
+  String _formatDuration(BuildContext context, int seconds) {
+    return AppLocalizations.of(context)
+        .translate('videos.videoInfo.duration')
+        .replaceAll('{seconds}', seconds.toString());
   }
 }

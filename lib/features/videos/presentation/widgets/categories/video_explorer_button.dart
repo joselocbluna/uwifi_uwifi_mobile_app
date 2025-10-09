@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 
-import '../../bloc/video_explorer_bloc.dart';
-import '../../../domain/entities/ad.dart';
-import 'video_explorer_page.dart';
 import '../../../../../injection_container.dart' as di;
+import '../../../domain/entities/ad.dart';
+import '../../bloc/video_explorer_bloc.dart';
+import 'video_explorer_page.dart';
 
 /// Botón moderno para abrir el explorador de videos
 class VideoExplorerButton extends StatefulWidget {
-  final Function(Ad video, List<Ad> playlist, int startIndex, {int? categoryId, String? categoryName})? onVideoSelected;
+  final Function(
+    Ad video,
+    List<Ad> playlist,
+    int startIndex, {
+    int? categoryId,
+    String? categoryName,
+  })?
+  onVideoSelected;
   final VoidCallback? onExplorerOpened;
   final VoidCallback? onExplorerClosed;
   final bool isActive;
@@ -67,20 +75,27 @@ class _VideoExplorerButtonState extends State<VideoExplorerButton>
     if (widget.onExplorerOpened != null) {
       widget.onExplorerOpened!();
     }
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.8),
+      barrierColor: AppTheme.getBannerBackgroundColor(context),
       builder: (context) => BlocProvider(
         create: (context) => di.getIt<VideoExplorerBloc>(),
         child: VideoExplorerPage(
-          onVideoSelected: (video, playlist, startIndex, {categoryId, categoryName}) {
-            if (widget.onVideoSelected != null) {
-              widget.onVideoSelected!(video, playlist, startIndex, categoryId: categoryId, categoryName: categoryName);
-            }
-          },
+          onVideoSelected:
+              (video, playlist, startIndex, {categoryId, categoryName}) {
+                if (widget.onVideoSelected != null) {
+                  widget.onVideoSelected!(
+                    video,
+                    playlist,
+                    startIndex,
+                    categoryId: categoryId,
+                    categoryName: categoryName,
+                  );
+                }
+              },
           onClose: () => Navigator.of(context).pop(),
         ),
       ),
@@ -110,12 +125,20 @@ class _VideoExplorerButtonState extends State<VideoExplorerButton>
                   gradient: LinearGradient(
                     colors: widget.isActive
                         ? [
-                            Colors.blue.withValues(alpha: 0.9),
-                            Colors.purple.withValues(alpha: 0.8),
+                            AppTheme.getPrimaryColor(
+                              context,
+                            ).withValues(alpha: 0.9),
+                            AppTheme.getSecondaryColor(
+                              context,
+                            ).withValues(alpha: 0.8),
                           ]
                         : [
-                            Colors.white.withValues(alpha: 0.15),
-                            Colors.white.withValues(alpha: 0.1),
+                            AppTheme.getInfoColor(
+                              context,
+                            ).withValues(alpha: 0.15),
+                            AppTheme.getInfoColor(
+                              context,
+                            ).withValues(alpha: 0.1),
                           ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -123,15 +146,19 @@ class _VideoExplorerButtonState extends State<VideoExplorerButton>
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: widget.isActive
-                        ? Colors.white.withValues(alpha: 0.3)
-                        : Colors.white.withValues(alpha: 0.2),
+                        ? AppTheme.getInfoColor(context).withValues(alpha: 0.3)
+                        : AppTheme.getInfoColor(context).withValues(alpha: 0.2),
                     width: 2,
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: widget.isActive
-                          ? Colors.blue.withValues(alpha: 0.3)
-                          : Colors.black.withValues(alpha: 0.2),
+                          ? AppTheme.getPrimaryColor(
+                              context,
+                            ).withValues(alpha: 0.3)
+                          : AppTheme.getTertiaryColor(
+                              context,
+                            ).withValues(alpha: 0.2),
                       blurRadius: 8,
                       spreadRadius: 2,
                     ),
@@ -141,23 +168,11 @@ class _VideoExplorerButtonState extends State<VideoExplorerButton>
                   alignment: Alignment.center,
                   children: [
                     // Icono principal
-                    const Icon(Icons.video_library, color: Colors.white, size: 24),
-
-                    // Badge de notificación (opcional)
-                    if (widget.isActive)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: Colors.orange,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white),
-                          ),
-                        ),
-                      ),
+                    Icon(
+                      Icons.video_library,
+                      color: AppTheme.getInfoColor(context),
+                      size: 24,
+                    ),
                   ],
                 ),
               ),

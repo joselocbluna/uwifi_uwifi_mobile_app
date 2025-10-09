@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 
 import '../../../domain/entities/ad.dart';
 import 'points_info_bottom_sheet.dart';
@@ -95,16 +96,25 @@ class _CoinsActionWidgetState extends State<CoinsActionWidget>
               decoration: BoxDecoration(
                 gradient: _isProcessing
                     ? LinearGradient(
-                        colors: [Colors.grey.shade400, Colors.grey.shade600],
+                        colors: [
+                          AppTheme.getTertiaryColor(context),
+                          AppTheme.getBoxShadowColor(context),
+                        ],
                       )
                     : LinearGradient(
-                        colors: [Colors.amber.shade400, Colors.orange.shade600],
+                        colors: [
+                          AppTheme.getOrangeColor(context),
+                          AppTheme.getBackgroundOrangeColor(context),
+                        ],
                       ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: (_isProcessing ? Colors.grey : Colors.amber)
-                        .withValues(alpha: 0.3),
+                    color:
+                        (_isProcessing
+                                ? AppTheme.getTertiaryColor(context)
+                                : AppTheme.getOrangeColor(context))
+                            .withValues(alpha: 0.3),
                     blurRadius: 8,
                     spreadRadius: 2,
                   ),
@@ -112,7 +122,7 @@ class _CoinsActionWidgetState extends State<CoinsActionWidget>
               ),
               child: Icon(
                 _isProcessing ? Icons.hourglass_empty : Icons.monetization_on,
-                color: Colors.white,
+                color: AppTheme.getInfoColor(context),
                 size: 28,
               ),
             ),
@@ -135,13 +145,13 @@ class _CoinsActionWidgetState extends State<CoinsActionWidget>
 
     // Notificar que se va a abrir el diálogo para pausar el video
     widget.onDialogOpened?.call();
-    
+
     // Mostrar el bottom sheet con la información de puntos
     await Future.delayed(const Duration(milliseconds: 100));
     if (context.mounted) {
       // Mostrar el nuevo PointsInfoBottomSheet
       await PointsInfoBottomSheet.show(context, widget.video);
-      
+
       // Notificar que se cerró el diálogo para reanudar el video
       widget.onDialogClosed?.call();
     }

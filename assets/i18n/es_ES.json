@@ -212,7 +212,21 @@
       "all": "Todos",
       "loading": "Cargando...",
       "errorTitle": "Error al cargar videos",
-      "retryButton": "Reintentar"
+      "retryButton": "Reintentar",
+      "tryAnotherCategory": "Probar otra categoría",
+      "videoInfo": {
+        "loadingAd": "Cargando anuncio...",
+        "freeU": "Free U",
+        "urlError": "No se pudo abrir la URL: {error}",
+        "visitUrl": "Visitar URL",
+        "duration": "{seconds} segundos"
+      },
+      "pointsInfo": {
+        "title": "Puntos U-Wifi",
+        "subtitle": "Gana puntos viendo videos",
+        "currentPoints": "Tus Puntos Actuales",
+        "infoText": "Mira más videos para ganar puntos y canjearlos por recompensas"
+      }
     },
     "wallet": {
       "title": "U Wallet",

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../../features/profile/presentation/bloc/wallet_bloc.dart';
 import '../../../../../features/profile/presentation/bloc/wallet_state.dart';
 import '../../../domain/entities/ad.dart';
@@ -51,9 +54,9 @@ class PointsInfoBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: AppTheme.getCardColor(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -61,13 +64,16 @@ class PointsInfoBottomSheet extends StatelessWidget {
           // Header with title and close button
           Row(
             children: [
-              _buildPointsIcon(),
+              _buildPointsIcon(context),
               const SizedBox(width: 12),
               // Title and subtitle
               Expanded(child: _buildHeaderContent()),
               // Close button
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.black54),
+                icon: Icon(
+                  Icons.close,
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -98,76 +104,98 @@ class PointsInfoBottomSheet extends StatelessWidget {
   }
 
   // Widget to display the points icon
-  Widget _buildPointsIcon() {
+  Widget _buildPointsIcon(BuildContext context) {
     return Container(
       width: 48,
       height: 48,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.amber.shade400, Colors.orange.shade600],
+          colors: [
+            AppTheme.getOrangeColor(context),
+            AppTheme.getBackgroundOrangeColor(context),
+          ],
         ),
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.amber.withValues(alpha: 0.3),
+            color: AppTheme.getOrangeColor(context).withValues(alpha: 0.3),
             blurRadius: 8,
             spreadRadius: 2,
           ),
         ],
       ),
-      child: const Center(
-        child: Icon(Icons.monetization_on, color: Colors.white, size: 24),
+      child: Center(
+        child: Icon(
+          Icons.monetization_on,
+          color: AppTheme.getInfoColor(context),
+          size: 24,
+        ),
       ),
     );
   }
 
   // Widget to display the header content
   Widget _buildHeaderContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Text(
-          'U-Wifi Points',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Earn points by watching videos',
-          style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-        ),
-      ],
+    return Builder(
+      builder: (context) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              AppLocalizations.of(context).translate('videos.pointsInfo.title'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                fontWeight: FontWeight.bold,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('videos.pointsInfo.subtitle'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                color: AppTheme.getSecondaryTextColor(context),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
   // Widget to display current points
   Widget _buildCurrentPoints() {
-    return Column(
-      children: [
-        const Text(
-          'Your current Points',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '$userPoints',
-          style: const TextStyle(
-            fontSize: 36,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
+    return Builder(
+      builder: (context) {
+        return Column(
+          children: [
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('videos.pointsInfo.currentPoints'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                fontWeight: FontWeight.w500,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$userPoints',
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.headingLarge(context),
+                fontWeight: FontWeight.bold,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -214,7 +242,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
           Positioned(
             left: 30,
             width: (MediaQuery.of(context).size.width - 76) * progress,
-            child: Container(height: 4, color: Colors.teal),
+            child: Container(height: 4, color: AppTheme.getTealColor(context)),
           ),
           // Círculos de puntos
           Row(
@@ -223,17 +251,26 @@ class PointsInfoBottomSheet extends StatelessWidget {
               _buildPointCircle(
                 '\$10',
                 isFirstActive,
-                isFirstActive ? Colors.teal : Colors.grey,
+                isFirstActive
+                    ? AppTheme.getTealColor(context)
+                    : AppTheme.getDetailsGreyColor(context),
+                context,
               ),
               _buildPointCircle(
                 '\$20',
                 isSecondActive,
-                isSecondActive ? Colors.teal : Colors.grey,
+                isSecondActive
+                    ? AppTheme.getTealColor(context)
+                    : AppTheme.getDetailsGreyColor(context),
+                context,
               ),
               _buildPointCircle(
                 '\$38',
                 isThirdActive,
-                isThirdActive ? Colors.teal : Colors.grey,
+                isThirdActive
+                    ? AppTheme.getTealColor(context)
+                    : AppTheme.getDetailsGreyColor(context),
+                context,
               ),
             ],
           ),
@@ -243,21 +280,28 @@ class PointsInfoBottomSheet extends StatelessWidget {
   }
 
   // Widget para construir los círculos de puntos
-  Widget _buildPointCircle(String value, bool isActive, Color color) {
+  Widget _buildPointCircle(
+    String value,
+    bool isActive,
+    Color color,
+    BuildContext context,
+  ) {
     return Container(
       width: 60,
       height: 60,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isActive ? color : Colors.grey.shade600,
+        color: isActive ? color : AppTheme.getTertiaryColor(context),
         border: Border.all(
-          color: isActive ? Colors.teal.shade200 : Colors.grey.shade400,
+          color: isActive
+              ? AppTheme.getTealColor(context)
+              : AppTheme.getTertiaryColor(context),
           width: 4,
         ),
         boxShadow: [
           BoxShadow(
             color: isActive
-                ? Colors.teal.withValues(alpha: 0.3)
+                ? AppTheme.getTealColor(context).withValues(alpha: 0.3)
                 : Colors.transparent,
             blurRadius: 10,
             spreadRadius: 2,
@@ -267,10 +311,10 @@ class PointsInfoBottomSheet extends StatelessWidget {
       child: Center(
         child: Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppTheme.getInfoColor(context),
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: responsiveFontSizesScreen.bodyMedium(context),
           ),
         ),
       ),
@@ -279,10 +323,18 @@ class PointsInfoBottomSheet extends StatelessWidget {
 
   // Widget to display informative text
   Widget _buildInfoText() {
-    return Text(
-      'Watch more videos to earn points and redeem them for rewards',
-      style: TextStyle(fontSize: 14, color: Colors.grey[600], height: 1.4),
-      textAlign: TextAlign.center,
+    return Builder(
+      builder: (context) {
+        return Text(
+          AppLocalizations.of(context).translate('videos.pointsInfo.infoText'),
+          style: TextStyle(
+            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+            color: AppTheme.getSecondaryTextColor(context),
+            height: 1.4,
+          ),
+          textAlign: TextAlign.center,
+        );
+      },
     );
   }
 }

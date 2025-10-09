@@ -244,7 +244,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       // Eliminamos el AppBar tradicional para usar uno personalizado superpuesto
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.black.withValues(alpha: 0.25),
+        backgroundColor: AppTheme.getBackgroundColorFreeU(context),
         elevation: 0, // Sin sombra
         title: Text(
           _currentCategoryIndex < _categoryNames.length
@@ -369,8 +369,10 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.2),
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppTheme.getBannerBackgroundColor(
+                            context,
+                          ),
+                          foregroundColor: AppTheme.getLightColor(context),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 12,
@@ -394,9 +396,13 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                             _navigateToNextCategory();
                           },
                           style: TextButton.styleFrom(
-                            foregroundColor: Colors.white70,
+                            foregroundColor: AppTheme.getLightColor(context),
                           ),
-                          child: const Text('Probar otra categoría'),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('videos.tryAnotherCategory'),
+                          ),
                         ),
                     ],
                   ),
@@ -426,12 +432,14 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                 padding: const EdgeInsets.all(6),
                                 margin: const EdgeInsets.only(right: 8),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.4),
+                                  color: AppTheme.getBannerBackgroundColor(
+                                    context,
+                                  ).withValues(alpha: 0.4),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.chevron_left,
-                                  color: Colors.white70,
+                                  color: AppTheme.getLightColor(context),
                                   size: 16,
                                 ),
                               ),
@@ -449,11 +457,15 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.6),
+                                  color: AppTheme.getBannerBackgroundColor(
+                                    context,
+                                  ),
                                   borderRadius: BorderRadius.circular(20),
                                   border: _isAnimatingCategoryChange
                                       ? Border.all(
-                                          color: Colors.white24,
+                                          color: AppTheme.getLightColor(
+                                            context,
+                                          ),
                                           width: 1.5,
                                         )
                                       : null,
@@ -467,26 +479,27 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                         width: 16,
                                         height: 16,
                                         margin: const EdgeInsets.only(right: 8),
-                                        child: const CircularProgressIndicator(
+                                        child: CircularProgressIndicator(
                                           strokeWidth: 2,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
-                                                Colors.white70,
+                                                AppTheme.getLightColor(context),
                                               ),
                                         ),
                                       )
                                     else
-                                      const Icon(
+                                      Icon(
                                         Icons.category,
-                                        color: Colors.white70,
+                                        color: AppTheme.getLightColor(context),
                                         size: 16,
                                       ),
                                     const SizedBox(width: 6),
                                     Text(
                                       _categoryNames[_currentCategoryIndex],
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
+                                      style: TextStyle(
+                                        color: AppTheme.getLightColor(context),
+                                        fontSize: responsiveFontSizesScreen
+                                            .bodyMedium(context),
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -495,10 +508,11 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                       Text(
                                         ' (${_currentCategoryIndex + 1}/${_categoryNames.length})',
                                         style: TextStyle(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.6,
-                                          ),
-                                          fontSize: 12,
+                                          color: AppTheme.getLightColor(
+                                            context,
+                                          ).withValues(alpha: 0.6),
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodySmall(context),
                                         ),
                                       ),
                                   ],
@@ -519,12 +533,14 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                   right: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.4),
+                                  color: AppTheme.getBannerBackgroundColor(
+                                    context,
+                                  ).withValues(alpha: 0.4),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.chevron_right,
-                                  color: Colors.white70,
+                                  color: AppTheme.getLightColor(context),
                                   size: 16,
                                 ),
                               ),
@@ -536,12 +552,14 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.6),
+                                color: AppTheme.getBannerBackgroundColor(
+                                  context,
+                                ).withValues(alpha: 0.6),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.grid_view_rounded,
-                                color: Colors.white,
+                                color: AppTheme.getLightColor(context),
                                 size: 20,
                               ),
                             ),
@@ -644,10 +662,15 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                               // Crear un contenedor circular con el efecto shimmer
                               return ClipOval(
                                 child: Shimmer(
+                                  color: AppTheme.getBarrierColor(
+                                    context,
+                                  ).withValues(alpha: 0.6),
                                   child: Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withAlpha(128),
+                                      color: AppTheme.getBannerBackgroundColor(
+                                        context,
+                                      ).withAlpha(128),
                                       shape: BoxShape.circle,
                                     ),
                                     child: InkWell(
@@ -667,9 +690,9 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                             }
                                           : null,
                                       borderRadius: BorderRadius.circular(25),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.info,
-                                        color: Colors.white,
+                                        color: AppTheme.getInfoColor(context),
                                         size: 28,
                                       ),
                                     ),
@@ -797,14 +820,15 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                       child:
                           _currentVideoController != null &&
                               _currentVideoController!.value.isInitialized
-                          ? SmartVideoProgressIndicator(
-                              key: ValueKey(
-                                'smart_progress_indicator_minimal_$_currentIndex',
-                              ),
+                          ? VideoProgressIndicatorMinimal(
                               controller: _currentVideoController,
                               size: 40,
                               strokeWidth: 5,
-                              initialStyle: ProgressIndicatorStyle.minimal,
+                              progressColor: AppTheme.getPrimaryColor(context),
+                              backgroundColor: AppTheme.getTertiaryColor(
+                                context,
+                              ),
+                              textColor: AppTheme.getInfoColor(context),
                             )
                           : const SizedBox(width: 84, height: 84),
                     ),
@@ -1066,7 +1090,9 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      barrierColor: Colors.black.withValues(alpha: 0.8),
+      barrierColor: AppTheme.getBannerBackgroundColor(
+        context,
+      ).withValues(alpha: 0.8),
       builder: (context) => BlocProvider(
         create: (context) => di.getIt<VideoExplorerBloc>(),
         child: VideoExplorerPage(
@@ -1199,15 +1225,17 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                   direction == 'left'
                       ? Icons.arrow_back_ios_rounded
                       : Icons.arrow_forward_ios_rounded,
-                  color: Colors.white.withValues(alpha: 0.8),
+                  color: AppTheme.getLightColor(context).withValues(alpha: 0.8),
                   size: 32,
                 ),
                 const SizedBox(width: 12),
                 Text(
                   _categoryNames[_currentCategoryIndex],
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 22,
+                    color: AppTheme.getLightColor(
+                      context,
+                    ).withValues(alpha: 0.9),
+                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
                     fontWeight: FontWeight.bold,
                   ),
                 ),

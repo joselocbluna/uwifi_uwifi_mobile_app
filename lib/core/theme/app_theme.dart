@@ -37,14 +37,20 @@ class AppTheme {
   static Color getBarrierColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? Colors
-              .white54 // Fondo claro
-        : Colors.black54; // Fondo oscuro
+              .black54 // Fondo claro
+        : Colors.white54; // Fondo oscuro
   }
 
   static Color getBackgroundColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF162428) // Fondo oscuro
         : const Color(0xFFF1F4F8); // Fondo claro
+  }
+
+  static Color getBackgroundColorFreeU(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.white.withValues(alpha: 0.25)
+        : Colors.black.withValues(alpha: 0.25);
   }
 
   static Color getSecondaryBackgroundColor(BuildContext context) {
@@ -189,6 +195,20 @@ class AppTheme {
         : const Color(0xFFFFFFFF); // Info color modo claro
   }
 
+  static Color getRedColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors
+              .red // Info color modo oscuro
+        : Colors.red.shade500; // Info color modo claro
+  }
+
+  static Color getTealColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors
+              .teal // Info color modo oscuro
+        : Colors.teal.shade500; // Info color modo claro
+  }
+
   // Colores adicionales para compatibilidad con código existente
   static Color getBlueColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
@@ -198,8 +218,9 @@ class AppTheme {
 
   static Color getOrangeColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF9C6158) // Naranja para modo oscuro
-        : const Color(0xFF9C6158); // Naranja para modo claro
+        ? Colors
+              .amber // Naranja para modo oscuro
+        : Colors.orange; // Naranja para modo claro
   }
 
   static Color getYellowColor(BuildContext context) {
@@ -230,8 +251,8 @@ class AppTheme {
 
   static Color getBackgroundOrangeColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF9C6158).withValues(alpha: 0.1)
-        : const Color(0xFF9C6158).withValues(alpha: 0.1);
+        ? Colors.amber.shade400
+        : Colors.orange.shade400;
   }
 
   static Color getBackgroundRedColor(BuildContext context) {
