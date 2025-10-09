@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../domain/entities/ad.dart';
 import '../../../domain/entities/genre_with_videos.dart';
 import '../../bloc/video_explorer_bloc.dart';
@@ -241,7 +244,9 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
         animation: _animationController,
         builder: (context, child) {
           return Container(
-            color: Colors.black.withValues(alpha: 0.9 * _fadeAnimation.value),
+            color: AppTheme.getSecondaryBackgroundColor(
+              context,
+            ).withValues(alpha: 0.9 * _fadeAnimation.value),
             child: Column(
               children: [
                 // Spacer para empujar contenido hacia abajo
@@ -256,14 +261,16 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
                   child: Container(
                     height: MediaQuery.of(context).size.height * 0.95,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A0A0A),
+                      color: AppTheme.getBackgroundColorExplorer(context),
                       borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(24),
                         topRight: Radius.circular(24),
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
+                          color: AppTheme.getBoxShadowColor(
+                            context,
+                          ).withValues(alpha: 0.3),
                           blurRadius: 20,
                           spreadRadius: 5,
                         ),
@@ -297,8 +304,8 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF0A0A0A),
-            const Color(0xFF0A0A0A).withValues(alpha: 0.8),
+            AppTheme.getBackgroundColorExplorer(context),
+            AppTheme.getBackgroundColorExplorer(context).withValues(alpha: 0.8),
           ],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -315,7 +322,7 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.3),
+              color: AppTheme.getInfoColor(context).withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -328,11 +335,15 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Explore',
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('videos.explorer.title'),
                       style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
+                        color: AppTheme.getInfoColor(context),
+                        fontSize: responsiveFontSizesScreen.headingLarge(
+                          context,
+                        ),
                         fontWeight: FontWeight.bold,
                         letterSpacing: -0.5,
                       ),
@@ -342,18 +353,33 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
                       builder: (context, state) {
                         if (state is VideoExplorerLoaded) {
                           return Text(
-                            '${state.filteredVideos.length} available videos',
+                            AppLocalizations.of(context)
+                                .translate('videos.explorer.availableVideos')
+                                .replaceAll(
+                                  '{count}',
+                                  '${state.filteredVideos.length}',
+                                ),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 14,
+                              color: AppTheme.getInfoColor(
+                                context,
+                              ).withValues(alpha: 0.7),
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
+                                context,
+                              ),
                             ),
                           );
                         }
                         return Text(
-                          'Loading...',
+                          AppLocalizations.of(
+                            context,
+                          ).translate('videos.explorer.loading'),
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 14,
+                            color: AppTheme.getInfoColor(
+                              context,
+                            ).withValues(alpha: 0.7),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
                           ),
                         );
                       },
@@ -364,12 +390,16 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
               const SizedBox(width: 16),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: AppTheme.getInfoColor(context).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: IconButton(
                   onPressed: _closeExplorer,
-                  icon: const Icon(Icons.close, color: Colors.white, size: 24),
+                  icon: Icon(
+                    Icons.close,
+                    color: AppTheme.getInfoColor(context),
+                    size: 24,
+                  ),
                 ),
               ),
             ],
@@ -501,15 +531,27 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
     return BlocBuilder<VideoExplorerBloc, VideoExplorerState>(
       builder: (context, state) {
         if (state is VideoExplorerLoading) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                SizedBox(height: 16),
-                Text(
-                  'Loading videos...',
-                  style: TextStyle(color: Colors.white70, fontSize: 16),
+                CircularProgressIndicator(
+                  color: AppTheme.getInfoColor(context),
+                  strokeWidth: 2,
+                ),
+                const SizedBox(height: 16),
+                Builder(
+                  builder: (context) => Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('videos.explorer.loadingVideos'),
+                    style: TextStyle(
+                      color: AppTheme.getInfoColor(
+                        context,
+                      ).withValues(alpha: 0.7),
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -523,23 +565,31 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
               children: [
                 Icon(
                   Icons.error_outline,
-                  color: Colors.red.withValues(alpha: 0.8),
+                  color: AppTheme.getRedColor(context).withValues(alpha: 0.8),
                   size: 48,
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Error loading videos',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+                Builder(
+                  builder: (context) => Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('videos.explorer.errorTitle'),
+                    style: TextStyle(
+                      color: AppTheme.getInfoColor(
+                        context,
+                      ).withValues(alpha: 0.9),
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   state.message,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: AppTheme.getInfoColor(
+                      context,
+                    ).withValues(alpha: 0.7),
                     fontSize: 14,
                   ),
                   textAlign: TextAlign.center,
@@ -552,8 +602,10 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.getInfoColor(
+                      context,
+                    ).withValues(alpha: 0.1),
+                    foregroundColor: AppTheme.getInfoColor(context),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 12,
@@ -562,7 +614,13 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Retry'),
+                  child: Builder(
+                    builder: (context) => Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('videos.explorer.retryButton'),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -584,28 +642,46 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
                     state.searchQuery.isNotEmpty
                         ? Icons.search_off
                         : Icons.video_library_outlined,
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: AppTheme.getInfoColor(
+                      context,
+                    ).withValues(alpha: 0.5),
                     size: 64,
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    state.searchQuery.isNotEmpty
-                        ? 'No videos found'
-                        : 'No videos available',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                  Builder(
+                    builder: (context) => Text(
+                      state.searchQuery.isNotEmpty
+                          ? AppLocalizations.of(
+                              context,
+                            ).translate('videos.explorer.noVideosFound')
+                          : AppLocalizations.of(
+                              context,
+                            ).translate('videos.explorer.noVideosAvailable'),
+                      style: TextStyle(
+                        color: AppTheme.getInfoColor(
+                          context,
+                        ).withValues(alpha: 0.8),
+                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    state.searchQuery.isNotEmpty
-                        ? 'Try different search terms'
-                        : 'Select a different category',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      fontSize: 14,
+                  Builder(
+                    builder: (context) => Text(
+                      state.searchQuery.isNotEmpty
+                          ? AppLocalizations.of(
+                              context,
+                            ).translate('videos.explorer.tryDifferentSearch')
+                          : AppLocalizations.of(context).translate(
+                              'videos.explorer.selectDifferentCategory',
+                            ),
+                      style: TextStyle(
+                        color: AppTheme.getInfoColor(
+                          context,
+                        ).withValues(alpha: 0.6),
+                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                      ),
                     ),
                   ),
                 ],

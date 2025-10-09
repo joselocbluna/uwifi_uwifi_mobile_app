@@ -2,7 +2,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../domain/entities/genre_with_videos.dart';
 
 /// Widget para filtrar videos por categorías
@@ -51,12 +54,16 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
           if (index == 0) {
             // Opción "Todos"
             final isAllSelected = widget.selectedCategory == null;
-            
+
             // Log para depurar el estado de selección de "All"
-            AppLogger.videoInfo('📍 Estado de selección de "All": $isAllSelected (selectedCategory: ${widget.selectedCategory?.name ?? "null"})'); 
-            
+            AppLogger.videoInfo(
+              '📍 Estado de selección de "All": $isAllSelected (selectedCategory: ${widget.selectedCategory?.name ?? "null"})',
+            );
+
             return _buildCategoryChip(
-              label: 'All',
+              label: AppLocalizations.of(
+                context,
+              ).translate('videos.explorer.allCategory'),
               isSelected: isAllSelected,
               videoCount: widget.categories
                   .map((cat) => cat.totalVideos)
@@ -66,14 +73,18 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
           }
 
           final category = widget.categories[index - 1];
-          
+
           // Verificar si esta categoría está seleccionada
           // Si selectedCategory es null, significa que "All" está seleccionado
           // por lo tanto, ninguna categoría específica está seleccionada
-          final isSelected = widget.selectedCategory != null && widget.selectedCategory?.id == category.id;
-          
+          final isSelected =
+              widget.selectedCategory != null &&
+              widget.selectedCategory?.id == category.id;
+
           // Log para depurar el estado de selección de cada categoría
-          AppLogger.videoInfo('📍 Estado de selección de "${category.name}": $isSelected');
+          AppLogger.videoInfo(
+            '📍 Estado de selección de "${category.name}": $isSelected',
+          );
 
           return _buildCategoryChip(
             label: category.name,
@@ -96,13 +107,17 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
   }) {
     // Log para indicar el estado de selección del filtro
     if (isSelected) {
-      AppLogger.videoInfo('🔵 Filtro de categoría "$label" está SELECCIONADO (videos: $videoCount)');
+      AppLogger.videoInfo(
+        '🔵 Filtro de categoría "$label" está SELECCIONADO (videos: $videoCount)',
+      );
     }
-    
+
     return GestureDetector(
       onTap: () {
         // Log al hacer tap en un filtro
-        AppLogger.videoInfo('🔎 Tap en filtro de categoría: "$label" (videos: $videoCount)');
+        AppLogger.videoInfo(
+          '🔎 Tap en filtro de categoría: "$label" (videos: $videoCount)',
+        );
         onTap();
       },
       child: AnimatedContainer(
@@ -115,10 +130,10 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
-                ? Colors.green.withValues(
+                ? AppTheme.getPrimaryColor(context).withValues(
                     alpha: 0.8,
                   ) // ✅ CAMBIADO: Verde para seleccionado
-                : Colors.green.withValues(
+                : AppTheme.getPrimaryColor(context).withValues(
                     alpha: 0.4,
                   ), // ✅ CAMBIADO: Verde claro para no seleccionado
             width: isSelected ? 2.5 : 1.5,
@@ -126,9 +141,9 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.green.withValues(
-                      alpha: 0.4,
-                    ), // ✅ CAMBIADO: Sombra verde
+                    color: AppTheme.getPrimaryColor(
+                      context,
+                    ).withValues(alpha: 0.4), // ✅ CAMBIADO: Sombra verde
                     blurRadius: 12,
                     spreadRadius: 2,
                     offset: const Offset(0, 4),
@@ -136,7 +151,9 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                 ]
               : [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.6),
+                    color: AppTheme.getBoxShadowColor(
+                      context,
+                    ).withValues(alpha: 0.6),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -156,16 +173,22 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          Colors.grey.withValues(alpha: 0.3),
-                          Colors.grey.withValues(alpha: 0.1),
+                          AppTheme.getTertiaryColor(
+                            context,
+                          ).withValues(alpha: 0.3),
+                          AppTheme.getTertiaryColor(
+                            context,
+                          ).withValues(alpha: 0.1),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: CircularProgressIndicator(
-                        color: Colors.white54,
+                        color: AppTheme.getInfoColor(
+                          context,
+                        ).withValues(alpha: 0.54),
                         strokeWidth: 2,
                       ),
                     ),
@@ -174,21 +197,23 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          Colors.green.withValues(
-                            alpha: 0.4,
-                          ), // ✅ CAMBIADO: Verde
-                          Colors.green.withValues(
-                            alpha: 0.2,
-                          ), // ✅ CAMBIADO: Verde
+                          AppTheme.getPrimaryColor(
+                            context,
+                          ).withValues(alpha: 0.4), // ✅ CAMBIADO: Verde
+                          AppTheme.getPrimaryColor(
+                            context,
+                          ).withValues(alpha: 0.2), // ✅ CAMBIADO: Verde
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Icon(
                         Icons.category,
-                        color: Colors.white70,
+                        color: AppTheme.getInfoColor(
+                          context,
+                        ).withValues(alpha: 0.70),
                         size: 32,
                       ),
                     ),
@@ -200,19 +225,23 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.green.withValues(
-                          alpha: 0.6,
-                        ), // ✅ CAMBIADO: Verde
-                        Colors.green.withValues(
-                          alpha: 0.3,
-                        ), // ✅ CAMBIADO: Verde
+                        AppTheme.getPrimaryColor(
+                          context,
+                        ).withValues(alpha: 0.6), // ✅ CAMBIADO: Verde
+                        AppTheme.getPrimaryColor(
+                          context,
+                        ).withValues(alpha: 0.3), // ✅ CAMBIADO: Verde
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                   ),
-                  child: const Center(
-                    child: Icon(Icons.apps, color: Colors.white, size: 28),
+                  child: Center(
+                    child: Icon(
+                      Icons.apps,
+                      color: AppTheme.getInfoColor(context),
+                      size: 28,
+                    ),
                   ),
                 ),
 
@@ -221,8 +250,12 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.black.withValues(alpha: 0.2),
-                      Colors.black.withValues(alpha: 0.6),
+                      AppTheme.getBoxShadowColor(
+                        context,
+                      ).withValues(alpha: 0.2),
+                      AppTheme.getBoxShadowColor(
+                        context,
+                      ).withValues(alpha: 0.6),
                     ],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
@@ -236,8 +269,8 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.blue.withValues(alpha: 0.2),
-                        Colors.blue.withValues(alpha: 0.4),
+                        AppTheme.getBlueColor(context).withValues(alpha: 0.2),
+                        AppTheme.getBlueColor(context).withValues(alpha: 0.4),
                       ],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
@@ -256,14 +289,18 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                       Text(
                         label,
                         style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
+                          color: AppTheme.getInfoColor(context),
+                          fontSize: responsiveFontSizesScreen.bodyMedium(
+                            context,
+                          ),
                           fontWeight: isSelected
                               ? FontWeight.bold
                               : FontWeight.w600,
                           shadows: [
                             Shadow(
-                              color: Colors.black.withValues(alpha: 0.8),
+                              color: AppTheme.getBoxShadowColor(
+                                context,
+                              ).withValues(alpha: 0.8),
                               blurRadius: 5,
                               offset: const Offset(0, 2),
                             ),
@@ -284,11 +321,17 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                           ),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? Colors.white.withValues(alpha: 0.9)
-                                : Colors.black.withValues(alpha: 0.6),
+                                ? AppTheme.getInfoColor(
+                                    context,
+                                  ).withValues(alpha: 0.9)
+                                : AppTheme.getBoxShadowColor(
+                                    context,
+                                  ).withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.3),
+                              color: AppTheme.getInfoColor(
+                                context,
+                              ).withValues(alpha: 0.3),
                               width: 0.5,
                             ),
                           ),
@@ -296,9 +339,11 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                             '$videoCount',
                             style: TextStyle(
                               color: isSelected
-                                  ? Colors.blue[700]
-                                  : Colors.white,
-                              fontSize: 12,
+                                  ? AppTheme.getBannerBackgroundColor(context)
+                                  : AppTheme.getInfoColor(context),
+                              fontSize: responsiveFontSizesScreen.bodySmall(
+                                context,
+                              ),
                               fontWeight: FontWeight.bold,
                             ),
                           ),

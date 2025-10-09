@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../../core/utils/app_logger.dart';
@@ -220,7 +221,7 @@ class _VideoProgressIndicatorMinimalState
         height: widget.size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.black.withValues(alpha: 0.5),
+          color: AppTheme.getBannerBackgroundColor(context).withAlpha(128),
         ),
         child: Stack(
           alignment: Alignment.center,

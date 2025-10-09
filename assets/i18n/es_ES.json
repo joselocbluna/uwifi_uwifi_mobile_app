@@ -226,6 +226,27 @@
         "subtitle": "Gana puntos viendo videos",
         "currentPoints": "Tus Puntos Actuales",
         "infoText": "Mira más videos para ganar puntos y canjearlos por recompensas"
+      },
+      "explorer": {
+        "title": "Explorar",
+        "availableVideos": "{count} videos disponibles",
+        "loading": "Cargando...",
+        "loadingVideos": "Cargando videos...",
+        "errorTitle": "Error al cargar videos",
+        "retryButton": "Reintentar",
+        "noVideosFound": "No se encontraron videos",
+        "noVideosAvailable": "No hay videos disponibles",
+        "tryDifferentSearch": "Intenta con otros términos de búsqueda",
+        "selectDifferentCategory": "Selecciona una categoría diferente",
+        "allCategory": "Todos",
+        "searchPlaceholder": "Buscar videos...",
+        "loadingMoreVideos": "Cargando más videos...",
+        "inCategory": "en la categoría \"{title}\"",
+        "videoLabel": "Video"
+      },
+      "urlReward": {
+        "thanksMessage": "¡Gracias por visitar!",
+        "pointsEarned": "+{points} Puntos"
       }
     },
     "wallet": {

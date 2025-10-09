@@ -26,7 +26,7 @@ class FloatingNavigationBar extends StatelessWidget {
             ? [] // ✅ Sin sombra para Videos (transparente)
             : [
                 BoxShadow(
-                  color: Colors.black.withAlpha(25),
+                  color: AppTheme.getBoxShadowColor(context).withAlpha(25),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -86,8 +86,8 @@ class FloatingNavigationBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? (isVideoScreen
-                    ? Colors.green.withAlpha(76) // ✅ Más opaco para Videos
-                    : Colors.green.withAlpha(25))
+                    ? AppTheme.getPrimaryColor(context).withAlpha(76) // ✅ Más opaco para Videos
+                    : AppTheme.getPrimaryColor(context).withAlpha(25))
               : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
         ),
@@ -100,7 +100,7 @@ class FloatingNavigationBar extends StatelessWidget {
                   ? BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withAlpha(
+                          color: AppTheme.getBoxShadowColor(context).withAlpha(
                             102,
                           ), // ✅ Sombra para visibilidad
                           blurRadius: 4,
@@ -113,15 +113,15 @@ class FloatingNavigationBar extends StatelessWidget {
                 isSelected ? _getSelectedIcon(icon) : icon,
                 color: isVideoScreen
                     ? (isSelected
-                          ? Colors.white
-                          : Colors.white.withAlpha(
+                          ? AppTheme.getInfoColor(context)
+                          : AppTheme.getInfoColor(context).withAlpha(
                               230,
                             )) // ✅ Blancos para Videos
                     : (isSelected
-                          ? Colors.green
-                          : Colors
-                                .grey
-                                .shade600), // ✅ Colores normales para otras pantallas
+                          ? AppTheme.getPrimaryColor(context)
+                          : AppTheme.getSecondaryTextColor(
+                              context,
+                            )), // ✅ Colores normales para otras pantallas
                 size: isSelected ? 28 : 22,
               ),
             ),
@@ -131,7 +131,7 @@ class FloatingNavigationBar extends StatelessWidget {
                   ? BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withAlpha(
+                          color: AppTheme.getBoxShadowColor(context).withAlpha(
                             102,
                           ), // ✅ Sombra para texto
                           blurRadius: 4,
@@ -146,15 +146,15 @@ class FloatingNavigationBar extends StatelessWidget {
                 style: TextStyle(
                   color: isVideoScreen
                       ? (isSelected
-                            ? Colors.white
-                            : Colors.white.withAlpha(
+                            ? AppTheme.getInfoColor(context)
+                            : AppTheme.getInfoColor(context).withAlpha(
                                 230,
                               )) // ✅ Blancos para Videos
                       : (isSelected
-                            ? Colors.green
-                            : Colors
-                                  .grey
-                                  .shade600), // ✅ Colores normales para otras pantallas
+                            ? AppTheme.getPrimaryColor(context)
+                            : AppTheme.getSecondaryTextColor(
+                                context,
+                              )), // ✅ Colores normales para otras pantallas
                   fontSize: isSelected
                       ? responsiveFontSizesScreen.navBar(context)
                       : responsiveFontSizesScreen.labelSmall(context),

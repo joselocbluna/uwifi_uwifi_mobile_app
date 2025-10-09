@@ -227,6 +227,27 @@
         "subtitle": "Earn points by watching videos",
         "currentPoints": "Your current Points",
         "infoText": "Watch more videos to earn points and redeem them for rewards"
+      },
+      "explorer": {
+        "title": "Explore",
+        "availableVideos": "{count} available videos",
+        "loading": "Loading...",
+        "loadingVideos": "Loading videos...",
+        "errorTitle": "Error loading videos",
+        "retryButton": "Retry",
+        "noVideosFound": "No videos found",
+        "noVideosAvailable": "No videos available",
+        "tryDifferentSearch": "Try different search terms",
+        "selectDifferentCategory": "Select a different category",
+        "allCategory": "All",
+        "searchPlaceholder": "Search videos...",
+        "loadingMoreVideos": "Loading more videos...",
+        "inCategory": "in the category \"{title}\"",
+        "videoLabel": "Video"
+      },
+      "urlReward": {
+        "thanksMessage": "Thanks for visiting!",
+        "pointsEarned": "+{points} Points"
       }
     },
     "wallet": {

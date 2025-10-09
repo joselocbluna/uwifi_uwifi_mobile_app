@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../../../../core/utils/app_logger.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_logger.dart';
 import '../widgets/animations/url_reward_animation.dart';
 import 'video_completion_handler.dart';
 
@@ -72,12 +73,12 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
         appBar: AppBar(
           title: Text(
             widget.title,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: AppTheme.getInfoColor(context)),
           ),
-          backgroundColor: Colors.black,
+          backgroundColor: AppTheme.getBackgroundColorExplorer(context),
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            icon: Icon(Icons.arrow_back, color: AppTheme.getInfoColor(context)),
             onPressed: () async {
               // Si podemos navegar hacia atrás dentro del WebView, hacerlo
               if (await _controller.canGoBack()) {
@@ -92,7 +93,7 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.white),
+              icon: Icon(Icons.refresh, color: AppTheme.getInfoColor(context)),
               onPressed: () {
                 _controller.reload();
               },
@@ -102,7 +103,12 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
         body: Stack(
           children: [
             WebViewWidget(controller: _controller),
-            if (_isLoading) const Center(child: CircularProgressIndicator()),
+            if (_isLoading)
+              Center(
+                child: CircularProgressIndicator(
+                  color: AppTheme.getPrimaryColor(context),
+                ),
+              ),
           ],
         ),
       ),

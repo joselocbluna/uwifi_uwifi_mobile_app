@@ -53,6 +53,12 @@ class AppTheme {
         : Colors.black.withValues(alpha: 0.25);
   }
 
+  static Color getBackgroundColorExplorer(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF0A0A0A)
+        : const Color(0xFF0A0A00);
+  }
+
   static Color getSecondaryBackgroundColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF1B1B15) // Fondo secundario oscuro

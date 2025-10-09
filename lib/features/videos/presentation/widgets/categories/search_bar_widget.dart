@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+
 /// Widget de barra de búsqueda moderna para videos
 class SearchBarWidget extends StatefulWidget {
   final TextEditingController controller;
   final Function(String) onChanged;
   final VoidCallback? onClear;
-  final String hintText;
+  final String? hintText;
 
   const SearchBarWidget({
     required this.controller,
     required this.onChanged,
     super.key,
     this.onClear,
-    this.hintText = 'Search videos...',
+    this.hintText,
   });
 
   @override
@@ -99,22 +103,22 @@ class _SearchBarWidgetState extends State<SearchBarWidget>
             child: TextField(
               controller: widget.controller,
               onChanged: widget.onChanged,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
+              style: TextStyle(
+                color: AppTheme.getInfoColor(context),
+                fontSize: responsiveFontSizesScreen.bodyLarge(context),
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
-                hintText: widget.hintText,
+                hintText: widget.hintText ?? AppLocalizations.of(context).translate('videos.explorer.searchPlaceholder'),
                 hintStyle: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
-                  fontSize: 16,
+                  color: AppTheme.getInfoColor(context).withValues(alpha: 0.5),
+                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
                 ),
                 prefixIcon: Icon(
                   Icons.search,
                   color: _isFocused
-                      ? Colors.white.withValues(alpha: 0.8)
-                      : Colors.white.withValues(alpha: 0.5),
+                      ? AppTheme.getInfoColor(context).withValues(alpha: 0.8)
+                      : AppTheme.getInfoColor(context).withValues(alpha: 0.5),
                   size: 22,
                 ),
                 suffixIcon: widget.controller.text.isNotEmpty
@@ -132,7 +136,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget>
                           ),
                           child: Icon(
                             Icons.close,
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: AppTheme.getInfoColor(context).withValues(alpha: 0.8),
                             size: 18,
                           ),
                         ),

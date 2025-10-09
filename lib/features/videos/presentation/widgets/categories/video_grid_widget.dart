@@ -2,6 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../domain/entities/ad.dart';
 
 /// Widget de grid para mostrar videos con miniaturas - CONSOLIDADO
@@ -88,8 +91,10 @@ class VideoGridWidget extends StatelessWidget {
           HapticFeedback.mediumImpact();
           onRefresh!.call();
         },
-        color: Colors.white,
-        backgroundColor: Colors.black.withValues(alpha: 0.8),
+        color: AppTheme.getInfoColor(context),
+        backgroundColor: AppTheme.getDetailsGreyColor(
+          context,
+        ).withValues(alpha: 0.8),
         child: gridContent,
       );
     }
@@ -120,17 +125,25 @@ class VideoGridWidget extends StatelessWidget {
                 children: [
                   Text(
                     title!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
+                    style: TextStyle(
+                      color: AppTheme.getInfoColor(context),
+                      fontSize: responsiveFontSizesScreen.headingMedium(
+                        context,
+                      ),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(
-                    '${videos.length} Available videos',
-                    style: TextStyle(
-                      color: Colors.white.withAlpha(179),
-                      fontSize: 14,
+                  Builder(
+                    builder: (context) => Text(
+                      AppLocalizations.of(context)
+                          .translate('videos.explorer.availableVideos')
+                          .replaceAll('{count}', '${videos.length}'),
+                      style: TextStyle(
+                        color: AppTheme.getInfoColor(
+                          context,
+                        ).withValues(alpha: 0.7),
+                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                      ),
                     ),
                   ),
                 ],
@@ -139,12 +152,12 @@ class VideoGridWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.blue.withAlpha(51),
+                color: AppTheme.getBlueColor(context).withAlpha(51),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 Icons.video_library,
-                color: Colors.blue.shade300,
+                color: AppTheme.getBackgroundBlueColor(context),
                 size: 24,
               ),
             ),
@@ -155,17 +168,31 @@ class VideoGridWidget extends StatelessWidget {
   }
 
   Widget _buildLoadingMoreSliver() {
-    return const SliverToBoxAdapter(
+    return SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Center(
           child: Column(
             children: [
-              CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-              SizedBox(height: 8),
-              Text(
-                'Loading more videos...',
-                style: TextStyle(color: Colors.white70, fontSize: 14),
+              Builder(
+                builder: (context) => CircularProgressIndicator(
+                  color: AppTheme.getInfoColor(context),
+                  strokeWidth: 2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Builder(
+                builder: (context) => Text(
+                  AppLocalizations.of(
+                    context,
+                  ).translate('videos.explorer.loadingMoreVideos'),
+                  style: TextStyle(
+                    color: AppTheme.getInfoColor(
+                      context,
+                    ).withValues(alpha: 0.7),
+                    fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                  ),
+                ),
               ),
             ],
           ),
@@ -182,24 +209,32 @@ class VideoGridWidget extends StatelessWidget {
           Icon(
             Icons.video_library_outlined,
             size: 64,
-            color: Colors.white.withAlpha(128),
+            color: AppTheme.getInfoColor(context).withValues(alpha: 0.5),
           ),
           const SizedBox(height: 16),
-          Text(
-            'No available videos',
-            style: TextStyle(
-              color: Colors.white.withAlpha(179),
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
+          Builder(
+            builder: (context) => Text(
+              AppLocalizations.of(
+                context,
+              ).translate('videos.explorer.noVideosAvailable'),
+              style: TextStyle(
+                color: AppTheme.getInfoColor(context).withValues(alpha: 0.7),
+                fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           if (title != null) ...[
             const SizedBox(height: 8),
-            Text(
-              'in the category "$title"',
-              style: TextStyle(
-                color: Colors.white.withAlpha(128),
-                fontSize: 14,
+            Builder(
+              builder: (context) => Text(
+                AppLocalizations.of(context)
+                    .translate('videos.explorer.inCategory')
+                    .replaceAll('{title}', title!),
+                style: TextStyle(
+                  color: AppTheme.getInfoColor(context).withValues(alpha: 0.5),
+                  fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                ),
               ),
             ),
           ],
@@ -310,7 +345,9 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard>
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: AppTheme.getDetailsGreyColor(
+                        context,
+                      ).withValues(alpha: 0.3),
                       blurRadius: 8,
                       spreadRadius: 2,
                       offset: const Offset(0, 4),
@@ -327,30 +364,35 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard>
                         imageUrl: _generateThumbnailUrl(widget.video.videoUrl),
                         fit: BoxFit.cover,
                         placeholder: (context, url) => Container(
-                          color: Colors.grey[900],
-                          child: const Center(
+                          color: AppTheme.getTertiaryColor(context),
+                          child: Center(
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: AppTheme.getInfoColor(context),
                               strokeWidth: 2,
                             ),
                           ),
                         ),
                         errorWidget: (context, url, error) => Container(
-                          color: Colors.grey[900],
+                          color: AppTheme.getTertiaryColor(context),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
                                 Icons.video_library_outlined,
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: AppTheme.getInfoColor(
+                                  context,
+                                ).withValues(alpha: 0.5),
                                 size: 32,
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'Video ${widget.video.id}',
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  fontSize: 12,
+                                  color: AppTheme.getInfoColor(
+                                    context,
+                                  ).withValues(alpha: 0.7),
+                                  fontSize: responsiveFontSizesScreen
+                                      .buttonSmall(context),
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -368,8 +410,12 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard>
                             colors: [
                               Colors.transparent,
                               Colors.transparent,
-                              Colors.black.withValues(alpha: 0.3),
-                              Colors.black.withValues(alpha: 0.8),
+                              AppTheme.getDetailsGreyColor(
+                                context,
+                              ).withValues(alpha: 0.3),
+                              AppTheme.getDetailsGreyColor(
+                                context,
+                              ).withValues(alpha: 0.8),
                             ],
                             stops: const [0.0, 0.4, 0.7, 1.0],
                           ),
@@ -388,16 +434,19 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               // Título
-                              Text(
-                                widget.video.title,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.2,
+                              Builder(
+                                builder: (context) => Text(
+                                  widget.video.title,
+                                  style: TextStyle(
+                                    color: AppTheme.getInfoColor(context),
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodyMedium(context),
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.2,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 6),
 
@@ -412,17 +461,22 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard>
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.6,
-                                      ),
+                                      color: AppTheme.getDetailsGreyColor(
+                                        context,
+                                      ).withValues(alpha: 0.6),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
-                                    child: const Text(
-                                      'Video', // Texto genérico en lugar de duración
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w500,
+                                    child: Builder(
+                                      builder: (context) => Text(
+                                        AppLocalizations.of(context).translate(
+                                          'videos.explorer.videoLabel',
+                                        ),
+                                        style: TextStyle(
+                                          color: AppTheme.getInfoColor(context),
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodySmall(context),
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -440,19 +494,23 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard>
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: AppTheme.getInfoColor(
+                              context,
+                            ).withValues(alpha: 0.9),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
+                                color: AppTheme.getDetailsGreyColor(
+                                  context,
+                                ).withValues(alpha: 0.3),
                                 blurRadius: 8,
                                 spreadRadius: 2,
                               ),
                             ],
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.play_arrow,
-                            color: Colors.black,
+                            color: AppTheme.getDetailsGreyColor(context),
                             size: 24,
                           ),
                         ),

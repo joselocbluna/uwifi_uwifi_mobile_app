@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 
 /// Widget para mostrar una animación de monedas cuando el usuario regresa de visitar una URL
 class UrlRewardAnimation extends StatefulWidget {
@@ -183,7 +186,9 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
               Positioned.fill(
                 child: Opacity(
                   opacity: _opacityAnimation.value,
-                  child: Container(color: Colors.black),
+                  child: Container(
+                    color: AppTheme.getBoxShadowColor(context),
+                  ),
                 ),
               ),
 
@@ -200,11 +205,13 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                       vertical: 20,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withAlpha(128),
+                      color: AppTheme.getBoxShadowColor(context).withAlpha(128),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
+                          color: AppTheme.getBoxShadowColor(context).withValues(
+                            alpha: 0.3,
+                          ),
                           blurRadius: 10,
                           spreadRadius: 2,
                         ),
@@ -223,11 +230,15 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Text(
-                          'Thanks for visiting!',
+                        Text(
+                          AppLocalizations.of(context).translate(
+                            'videos.urlReward.thanksMessage',
+                          ),
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
+                            color: AppTheme.getInfoColor(context),
+                            fontSize: responsiveFontSizesScreen.headingMedium(
+                              context,
+                            ),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -236,10 +247,14 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '+${widget.points} Points',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
+                              AppLocalizations.of(context)
+                                  .translate('videos.urlReward.pointsEarned')
+                                  .replaceAll('{points}', '${widget.points}'),
+                              style: TextStyle(
+                                color: AppTheme.getInfoColor(context),
+                                fontSize: responsiveFontSizesScreen.headingLarge(
+                                  context,
+                                ),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -292,7 +307,7 @@ class _UrlRewardAnimationState extends State<UrlRewardAnimation>
                 child: Container(
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
-                    color: Colors.black.withAlpha(128),
+                    color: AppTheme.getBoxShadowColor(context).withAlpha(128),
                     shape: BoxShape.circle,
                   ),
                   child: Image.asset(

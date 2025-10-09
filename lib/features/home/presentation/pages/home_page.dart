@@ -449,7 +449,7 @@ class _HomePageState extends State<HomePage> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              backgroundColor: AppTheme.getBackgroundColor(context),
+              backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
               foregroundColor: AppTheme.getPrimaryTextColor(context),
               elevation: 0,
               toolbarHeight: 50,
