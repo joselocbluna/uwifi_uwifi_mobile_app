@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../../auth/presentation/bloc/auth_state.dart';
 import '../../../domain/entities/ad.dart';
+import '../../../domain/usecases/register_customer_clicked.dart';
 import '../../pages/ad_webview_page.dart';
 
 /// ✅ Specialized widget to display detailed video information
@@ -199,6 +204,52 @@ class VideoInfoBottomSheet extends StatelessWidget {
     );
   }
 
+  // Registrar el click del usuario en la base de datos
+  Future<void> _registerClick(BuildContext context) async {
+    try {
+      // Obtener el estado de autenticación actual
+      final authState = context.read<AuthBloc>().state;
+
+      // Verificar si el usuario está autenticado
+      if (authState is AuthAuthenticated) {
+        final user = authState.user;
+        final customerId = user.customerId;
+
+        // Verificar que los valores no sean nulos
+        if (customerId == null) {
+          AppLogger.videoError('❌ Error: customerId is null');
+          return;
+        }
+
+        final mediaFileId = ad.id;
+
+        // Registrar el click usando el caso de uso
+        final registerCustomerClicked = GetIt.instance<RegisterCustomerClicked>();
+        final result = await registerCustomerClicked(
+          RegisterCustomerClickedParams(
+            mediaFileId: mediaFileId,
+            customerId: customerId,
+          ),
+        );
+
+        result.fold(
+          (failure) => AppLogger.videoError(
+            '❌ Error registering customer clicked: ${failure.message}',
+          ),
+          (success) => AppLogger.videoInfo(
+            '✅ Customer clicked registered successfully',
+          ),
+        );
+      } else {
+        AppLogger.videoWarning(
+          '⚠️ User not authenticated, skipping click registration',
+        );
+      }
+    } catch (e) {
+      AppLogger.videoError('❌ Error registering customer clicked: $e');
+    }
+  }
+
   // Widget for the visit URL button
   Widget _buildVisitUrlButton(BuildContext context) {
     // Verificar si hay URL disponible
@@ -222,6 +273,12 @@ class VideoInfoBottomSheet extends StatelessWidget {
                     !urlString.startsWith('https://')) {
                   urlString = 'https://$urlString';
                 }
+
+                // Registrar el click en la base de datos
+                AppLogger.videoInfo(
+                  '📊 Registrando click del usuario en la base de datos',
+                );
+                await _registerClick(context);
 
                 // Registrar el tiempo antes de abrir la URL
                 AppLogger.videoInfo(
