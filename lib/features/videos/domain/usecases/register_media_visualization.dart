@@ -19,6 +19,8 @@ class RegisterMediaVisualization implements UseCase<bool, RegisterMediaVisualiza
         customerId: params.customerId,
         pointsEarned: params.pointsEarned,
         customerAfiliateId: params.customerAfiliateId,
+        secondsWatched: params.secondsWatched,
+        isComplete: params.isComplete,
       ),
     );
   }
@@ -30,14 +32,25 @@ class RegisterMediaVisualizationParams extends Equatable {
   final int customerId;
   final int pointsEarned;
   final int customerAfiliateId;
+  final int? secondsWatched;
+  final bool isComplete;
 
   const RegisterMediaVisualizationParams({
     required this.mediaFileId,
     required this.customerId,
     required this.pointsEarned,
     required this.customerAfiliateId,
+    this.secondsWatched,
+    this.isComplete = true,
   });
 
   @override
-  List<Object?> get props => [mediaFileId, customerId, pointsEarned, customerAfiliateId];
+  List<Object?> get props => [
+        mediaFileId,
+        customerId,
+        pointsEarned,
+        customerAfiliateId,
+        secondsWatched,
+        isComplete,
+      ];
 }

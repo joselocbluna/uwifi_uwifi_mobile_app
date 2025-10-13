@@ -6,12 +6,16 @@ class MediaVisualization extends Equatable {
   final int customerId;
   final int pointsEarned;
   final int customerAfiliateId;
+  final int? secondsWatched;
+  final bool isComplete;
 
   const MediaVisualization({
     required this.mediaFileId,
     required this.customerId,
     required this.pointsEarned,
     required this.customerAfiliateId,
+    this.secondsWatched,
+    this.isComplete = true,
   });
 
   @override
@@ -20,5 +24,7 @@ class MediaVisualization extends Equatable {
         customerId,
         pointsEarned,
         customerAfiliateId,
+        secondsWatched,
+        isComplete,
       ];
 }

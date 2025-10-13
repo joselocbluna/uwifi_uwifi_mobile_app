@@ -903,6 +903,8 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
             }
           },
           customPoints: currentVideo.metadata?.points ?? currentVideo.points,
+          secondsWatched: currentVideo.seconds ?? currentVideo.metadata?.durationSeconds,
+          isComplete: true,
         );
       }
       // Eliminamos el else que llamaba a _advanceToNextVideo

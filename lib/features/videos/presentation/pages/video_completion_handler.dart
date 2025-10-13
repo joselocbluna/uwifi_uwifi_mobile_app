@@ -51,6 +51,8 @@ class VideoCompletionHandler {
     Ad video, {
     VoidCallback? onAnimationComplete,
     int? customPoints,
+    int? secondsWatched,
+    bool isComplete = true,
   }) async {
     AppLogger.videoInfo(
       '🚨 DIAGNÓSTICO: Iniciando handleVideoCompletion para video "${video.title}" (ID: ${video.id} - Duración en segundos: ${video.metadata?.durationSeconds})',
@@ -60,7 +62,13 @@ class VideoCompletionHandler {
     AppLogger.videoInfo(
       '🚨 DIAGNÓSTICO: Registrando visualización del video en la base de datos',
     );
-    await _registerMediaVisualization(context, video, customPoints ?? 10);
+    await _registerMediaVisualization(
+      context,
+      video,
+      customPoints ?? 10,
+      secondsWatched: secondsWatched,
+      isComplete: isComplete,
+    );
 
     try {
       // Usar puntos personalizados o valor predeterminado de 10 puntos
@@ -168,8 +176,10 @@ class VideoCompletionHandler {
   static Future<void> _registerMediaVisualization(
     BuildContext context,
     Ad video,
-    int pointsEarned,
-  ) async {
+    int pointsEarned, {
+    int? secondsWatched,
+    bool isComplete = true,
+  }) async {
     try {
       // Obtener el estado de autenticación actual
       final authState = context.read<AuthBloc>().state;
@@ -198,6 +208,8 @@ class VideoCompletionHandler {
             customerId: customerId,
             pointsEarned: pointsEarned,
             customerAfiliateId: customerAfiliateId,
+            secondsWatched: secondsWatched ?? video.seconds,
+            isComplete: isComplete,
           ),
         );
 

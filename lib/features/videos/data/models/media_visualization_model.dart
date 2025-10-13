@@ -7,6 +7,8 @@ class MediaVisualizationModel extends MediaVisualization {
     required super.customerId,
     required super.pointsEarned,
     required super.customerAfiliateId,
+    super.secondsWatched,
+    super.isComplete = true,
   });
 
   /// Crea una instancia desde un mapa de datos (JSON)
@@ -16,6 +18,8 @@ class MediaVisualizationModel extends MediaVisualization {
       customerId: json['customer_fk'],
       pointsEarned: json['points_earned'],
       customerAfiliateId: json['customer_afiliate_id'],
+      secondsWatched: json['seconds_watched'],
+      isComplete: json['is_complete'] ?? true,
     );
   }
 
@@ -26,6 +30,8 @@ class MediaVisualizationModel extends MediaVisualization {
       'customer_fk': customerId,
       'points_earned': pointsEarned,
       'customer_afiliate_id': customerAfiliateId,
+      'seconds_watched': secondsWatched,
+      'is_complete': isComplete,
     };
   }
 
@@ -36,6 +42,8 @@ class MediaVisualizationModel extends MediaVisualization {
       customerId: entity.customerId,
       pointsEarned: entity.pointsEarned,
       customerAfiliateId: entity.customerAfiliateId,
+      secondsWatched: entity.secondsWatched,
+      isComplete: entity.isComplete,
     );
   }
 }
