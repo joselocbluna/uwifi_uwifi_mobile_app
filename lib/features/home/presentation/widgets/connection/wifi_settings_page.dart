@@ -8,6 +8,8 @@ import 'package:uwifiapp/features/home/presentation/bloc/connection_event.dart';
 import 'package:uwifiapp/features/home/presentation/bloc/connection_state.dart'
     as connection_state;
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import 'speedtest/speed_test_page.dart';
 
 class WifiSettingsPage extends StatefulWidget {
@@ -60,10 +62,12 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wi-Fi Settings'),
+        title: Text(
+          AppLocalizations.of(context).translate('wifiSettings.title'),
+        ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+        foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -82,10 +86,18 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
             // Show WiFi cards with dynamic data
             BlocBuilder<ConnectionBloc, connection_state.ConnectionState>(
               builder: (context, state) {
-                String wifi24GName = 'Loading...';
-                String wifi5GName = 'Loading...';
-                String wifi24GPassword = 'Loading...';
-                String wifi5GPassword = 'Loading...';
+                String wifi24GName = AppLocalizations.of(
+                  context,
+                ).translate('wifiSettings.loading');
+                String wifi5GName = AppLocalizations.of(
+                  context,
+                ).translate('wifiSettings.loading');
+                String wifi24GPassword = AppLocalizations.of(
+                  context,
+                ).translate('wifiSettings.loading');
+                String wifi5GPassword = AppLocalizations.of(
+                  context,
+                ).translate('wifiSettings.loading');
 
                 if (state is connection_state.ConnectionLoaded) {
                   wifi24GName = state.gatewayInfo.wifi24GName;
@@ -103,10 +115,18 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                   wifi5GPassword =
                       state.previousInfo!.wifi5GPassword ?? '••••••••';
                 } else if (state is connection_state.ConnectionError) {
-                  wifi24GName = 'Error loading network name';
-                  wifi5GName = 'Error loading network name';
-                  wifi24GPassword = 'Error loading password';
-                  wifi5GPassword = 'Error loading password';
+                  wifi24GName = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.errorLoadingNetwork');
+                  wifi5GName = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.errorLoadingNetwork');
+                  wifi24GPassword = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.errorLoadingPassword');
+                  wifi5GPassword = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.errorLoadingPassword');
                 }
 
                 return Column(
@@ -144,11 +164,20 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.speed, color: Colors.green),
-                      label: const Text('Speed Test'),
+                      icon: Icon(
+                        Icons.speed,
+                        color: AppTheme.getSuccessColor(context),
+                      ),
+                      label: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('wifiSettings.speedTest'),
+                      ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.green,
-                        side: const BorderSide(color: Colors.green),
+                        foregroundColor: AppTheme.getSuccessColor(context),
+                        side: BorderSide(
+                          color: AppTheme.getSuccessColor(context),
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -159,11 +188,20 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => _showRebootConfirmationDialog(context),
-                      icon: const Icon(Icons.restart_alt, color: Colors.purple),
-                      label: const Text('Reboot Gateway'),
+                      icon: Icon(
+                        Icons.restart_alt,
+                        color: AppTheme.getSecondaryColor(context),
+                      ),
+                      label: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('wifiSettings.rebootGateway'),
+                      ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.purple,
-                        side: const BorderSide(color: Colors.purple),
+                        foregroundColor: AppTheme.getSecondaryColor(context),
+                        side: BorderSide(
+                          color: AppTheme.getSecondaryColor(context),
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -183,9 +221,15 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
   // Método para copiar al portapapeles
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Copied to clipboard')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(
+            context,
+          ).translate('wifiSettings.copiedToClipboard'),
+        ),
+      ),
+    );
   }
 
   // Diálogo para editar el nombre de la red
@@ -211,9 +255,11 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
 
     if (serialNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'The serial number of the gateway could not be obtained',
+            AppLocalizations.of(
+              context,
+            ).translate('wifiSettings.serialNumberError'),
           ),
         ),
       );
@@ -223,25 +269,41 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Edit $title Network Name'),
+        backgroundColor: AppTheme.getCardColor(context),
+        title: Text(
+          AppLocalizations.of(context)
+              .translate('wifiSettings.editNetworkName')
+              .replaceAll('{network}', title),
+          style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              title,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _newSsidController,
-              decoration: const InputDecoration(
-                labelText: 'New SSID',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(
+                  context,
+                ).translate('wifiSettings.newSsid'),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _confirmSsidController,
-              decoration: const InputDecoration(
-                labelText: 'Confirm SSID',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(
+                  context,
+                ).translate('wifiSettings.confirmSsid'),
+                border: const OutlineInputBorder(),
               ),
             ),
           ],
@@ -249,7 +311,10 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(
+              AppLocalizations.of(context).translate('wifiSettings.cancel'),
+              style: TextStyle(color: AppTheme.getPrimaryColor(context)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -269,25 +334,37 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                 Navigator.of(dialogContext).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Actualizando nombre de red $title...'),
+                    content: Text(
+                      AppLocalizations.of(context)
+                          .translate('wifiSettings.updatingNetworkName')
+                          .replaceAll('{network}', title),
+                    ),
                   ),
                 );
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('SSID confirmation does not match'),
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('wifiSettings.ssidNotMatch'),
+                    ),
                   ),
                 );
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
+              backgroundColor: AppTheme.getSuccessColor(context),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
-            child: const Text('Save Changes'),
+            child: Text(
+              AppLocalizations.of(
+                context,
+              ).translate('wifiSettings.saveChanges'),
+            ),
           ),
         ],
       ),
@@ -312,9 +389,11 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
 
     if (serialNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'It can not be obtained the serial number of the gateway',
+            AppLocalizations.of(
+              context,
+            ).translate('wifiSettings.serialNumberError'),
           ),
         ),
       );
@@ -325,32 +404,50 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reboot Gateway'),
+        backgroundColor: AppTheme.getCardColor(context),
+        title: Text(
+          AppLocalizations.of(context).translate('wifiSettings.rebootTitle'),
+          style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Are you sure you want to reboot the gateway?',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('wifiSettings.rebootConfirm'),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'This action will reboot your gateway and may take a few minutes to come back online.',
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('wifiSettings.rebootMessage'),
+              style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
             ),
             const SizedBox(height: 8),
             Text(
-              'Serial number: $serialNumber',
-              style: TextStyle(color: Colors.grey.shade600),
+              AppLocalizations.of(context)
+                  .translate('wifiSettings.serialNumber')
+                  .replaceAll('{serial}', serialNumber),
+              style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(
+              AppLocalizations.of(context).translate('wifiSettings.cancel'),
+              style: TextStyle(color: AppTheme.getPrimaryColor(context)),
+            ),
           ),
-          ElevatedButton(
+
+          OutlinedButton(
             onPressed: () {
               // Send event to reboot the gateway
               connectionBloc.add(
@@ -359,17 +456,28 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
 
               Navigator.of(dialogContext).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Rebooting gateway...')),
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.rebootingGateway'),
+                  ),
+                ),
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.purple,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: AppTheme.getSecondaryColor(context)),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(18)),
               ),
             ),
-            child: const Text('Reboot'),
+            child: Text(
+              AppLocalizations.of(context).translate('wifiSettings.reboot'),
+              style: TextStyle(
+                color: AppTheme.getSecondaryColor(context),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -411,9 +519,11 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
 
     if (serialNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'The serial number of the gateway could not be obtained',
+            AppLocalizations.of(
+              context,
+            ).translate('wifiSettings.serialNumberError'),
           ),
         ),
       );
@@ -430,30 +540,48 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            title: Text('Reset $title Password'),
+            backgroundColor: AppTheme.getCardColor(context),
+            title: Text(
+              AppLocalizations.of(context)
+                  .translate('wifiSettings.resetPassword')
+                  .replaceAll('{network}', title),
+              style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+            ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Network Name',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.networkName'),
+                  style: TextStyle(
+                    color: AppTheme.getSecondaryTextColor(context),
+                  ),
                 ),
                 Text(
                   networkName,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _newPasswordController,
                   obscureText: !dialogShowNewPassword,
                   decoration: InputDecoration(
-                    labelText: 'New password',
+                    labelText: AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.newPassword'),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -474,7 +602,9 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                   controller: _confirmPasswordController,
                   obscureText: !dialogShowConfirmPassword,
                   decoration: InputDecoration(
-                    labelText: 'Confirm Password',
+                    labelText: AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.confirmPassword'),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -496,9 +626,13 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text('Cancel'),
+                child: Text(
+                  AppLocalizations.of(context).translate('wifiSettings.cancel'),
+                  style: TextStyle(color: AppTheme.getPrimaryColor(context)),
+                ),
               ),
-              ElevatedButton(
+
+              OutlinedButton(
                 onPressed: () {
                   if (_newPasswordController.text ==
                       _confirmPasswordController.text) {
@@ -518,26 +652,39 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Actualizando contraseña de red $title...',
+                          AppLocalizations.of(context)
+                              .translate('wifiSettings.updatingPassword')
+                              .replaceAll('{network}', title),
                         ),
                       ),
                     );
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Password confirmation does not match'),
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wifiSettings.passwordNotMatch'),
+                        ),
                       ),
                     );
                   }
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppTheme.getPrimaryColor(context)),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(18)),
                   ),
                 ),
-                child: const Text('Save Changes'),
+                child: Text(
+                  AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.saveChanges'),
+                  style: TextStyle(
+                    color: AppTheme.getPrimaryColor(context),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           );
@@ -556,11 +703,11 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.getCardColor(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(10),
+            color: AppTheme.getBoxShadowColor(context).withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -571,30 +718,57 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.wifi, color: Colors.black),
+              Icon(Icons.wifi, color: AppTheme.getPrimaryTextColor(context)),
               const SizedBox(width: 8),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
+              ),
               const Spacer(),
               IconButton(
-                icon: Icon(Icons.info_outline, color: Colors.grey.shade400),
+                icon: Icon(
+                  Icons.info_outline,
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
                 onPressed: () {
                   showDialog(
                     context: context,
                     builder: (context) => AlertDialog(
+                      backgroundColor: AppTheme.getCardColor(context),
                       title: Text(
-                        title == '2.4 GHz'
-                            ? '2.4 GHz Network'
-                            : '5 GHz Network',
+                        AppLocalizations.of(context).translate(
+                          title == '2.4 GHz'
+                              ? 'wifiSettings.network24G'
+                              : 'wifiSettings.network5G',
+                        ),
+                        style: TextStyle(
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
                       ),
                       content: Text(
-                        title == '2.4 GHz'
-                            ? "This network covers a larger area and goes through walls better, but it's a bit slower. It's great for older devices or when you're farther from the router."
-                            : "This one is faster but has a shorter range. It's perfect for streaming, gaming, or using the internet near the router.",
+                        AppLocalizations.of(context).translate(
+                          title == '2.4 GHz'
+                              ? 'wifiSettings.network24GInfo'
+                              : 'wifiSettings.network5GInfo',
+                        ),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Ok'),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wifiSettings.ok'),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryColor(context),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -604,13 +778,19 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
             ],
           ),
           const SizedBox(height: 12),
-          Text('Network Name', style: TextStyle(color: Colors.grey.shade600)),
+          Text(
+            AppLocalizations.of(context).translate('wifiSettings.networkName'),
+            style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
+          ),
           Row(
             children: [
               Expanded(
                 child: Text(
                   networkName,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
               ),
               IconButton(
@@ -628,7 +808,10 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Password', style: TextStyle(color: Colors.grey.shade600)),
+          Text(
+            AppLocalizations.of(context).translate('wifiSettings.password'),
+            style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
+          ),
           Row(
             children: [
               Expanded(
@@ -637,7 +820,10 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                           (title == '5 GHz' && !_showWifi5GPassword)
                       ? '••••••••'
                       : password,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
               ),
               IconButton(

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 
 import '../../bloc/data_usage_bloc.dart';
 import '../../bloc/data_usage_event.dart';
@@ -96,8 +97,8 @@ class DataUsageDonutChart extends StatelessWidget {
               state.dataUsage.monthlyTx / state.dataUsage.monthlyTotal;
 
           // Colores para el gráfico
-          const downloadColor = Color(0xFF4CAF50); // Verde
-          const uploadColor = Color(0xFF9C27B0); // Morado
+          final downloadColor = AppTheme.getSuccessColor(context);
+          final uploadColor = AppTheme.getSecondaryColor(context);
 
           return Center(
             child: Container(
@@ -137,7 +138,7 @@ class DataUsageDonutChart extends StatelessWidget {
                               // Porcentaje de descarga
                               Text(
                                 '${downloadGB.toStringAsFixed(1)} GB',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: downloadColor,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -151,7 +152,7 @@ class DataUsageDonutChart extends StatelessWidget {
                               // Porcentaje de subida
                               Text(
                                 '${uploadGB.toStringAsFixed(1)} GB',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: uploadColor,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -176,7 +177,11 @@ class DataUsageDonutChart extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                Icon(
+                  Icons.error_outline,
+                  color: AppTheme.getErrorColor(context),
+                  size: 48,
+                ),
                 const SizedBox(height: 16),
                 Text('Error: ${state.message}'),
                 const SizedBox(height: 16),

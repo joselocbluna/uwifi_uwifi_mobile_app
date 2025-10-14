@@ -68,339 +68,430 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: AppTheme.getBackgroundColor(context),
+        backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
         foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 0,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Header with image, status, name and Settings button
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.getCardColor(context),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  // Gateway image container
-                  Container(
-                    width: 90,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE8EAF6),
-                      borderRadius: BorderRadius.circular(60),
+      body: Container(
+        color: AppTheme.getBackgroundColor(context),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 16.0),
+          child: Column(
+            children: [
+              // Header with image, status, name and Settings button
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.getCardColor(context),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.getBoxShadowColor(
+                        context,
+                      ).withValues(alpha: 0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 5),
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(60),
-                      child: Image.asset(
-                        'assets/images/homeimage/realGateway.png',
-                        fit: BoxFit.cover,
-                        width: 90,
-                        height: 120,
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    // Gateway image container
+                    Container(
+                      width: 90,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        color: AppTheme.getCardColor(context),
+                        borderRadius: BorderRadius.circular(60),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(60),
+                        child: Image.asset(
+                          'assets/images/homeimage/realGateway.png',
+                          fit: BoxFit.cover,
+                          width: 90,
+                          height: 120,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Right side content
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
+                    const SizedBox(width: 12),
+                    // Right side content
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          BlocBuilder<
+                            ConnectionBloc,
+                            connection_state.ConnectionState
+                          >(
+                            builder: (context, state) {
+                              // Determine connection status and WiFi name
+                              String connectionStatus = AppLocalizations.of(
+                                context,
+                              ).translate('home.connection.loading');
+                              String wifiName = AppLocalizations.of(
+                                context,
+                              ).translate('home.connection.searching');
+                              Color statusColor =
+                                  AppTheme.getSecondaryTextColor(context);
+
+                              if (state is connection_state.ConnectionLoaded) {
+                                // Use translated status if it matches known values
+                                final rawStatus =
+                                    state.gatewayInfo.connectionStatus;
+                                connectionStatus = rawStatus == 'Connected'
+                                    ? AppLocalizations.of(
+                                        context,
+                                      ).translate('home.connection.connected')
+                                    : AppLocalizations.of(context).translate(
+                                        'home.connection.disconnected',
+                                      );
+                                wifiName = state.gatewayInfo.wifiName;
+                                statusColor = rawStatus == 'Connected'
+                                    ? AppTheme.getSuccessColor(context)
+                                    : AppTheme.getErrorColor(context);
+                              } else if (state
+                                      is connection_state.ConnectionLoading &&
+                                  state.previousInfo != null) {
+                                final rawStatus =
+                                    state.previousInfo!.connectionStatus;
+                                connectionStatus = rawStatus == 'Connected'
+                                    ? AppLocalizations.of(
+                                        context,
+                                      ).translate('home.connection.connected')
+                                    : AppLocalizations.of(context).translate(
+                                        'home.connection.disconnected',
+                                      );
+                                wifiName = state.previousInfo!.wifiName;
+                                statusColor = rawStatus == 'Connected'
+                                    ? AppTheme.getSuccessColor(context)
+                                    : AppTheme.getErrorColor(context);
+                              } else if (state
+                                  is connection_state.ConnectionError) {
+                                connectionStatus = AppLocalizations.of(
+                                  context,
+                                ).translate('home.connection.error');
+                                wifiName = AppLocalizations.of(
+                                  context,
+                                ).translate('home.connection.noConnection');
+                                statusColor = AppTheme.getErrorColor(context);
+                              }
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    connectionStatus,
+                                    style: TextStyle(
+                                      color: statusColor,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    wifiName,
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          ElevatedButton(
+                            onPressed: () {
+                              // Get the customer ID from the authentication state
+                              final authState = context.read<AuthBloc>().state;
+                              if (authState is AuthAuthenticated &&
+                                  authState.user.customerId != null) {
+                                final customerId = authState.user.customerId!;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        BlocProvider<ConnectionBloc>(
+                                          create: (_) {
+                                            final bloc = di
+                                                .getIt<ConnectionBloc>();
+                                            bloc.add(
+                                              GetConnectionInfoEvent(
+                                                customerId,
+                                              ),
+                                            );
+                                            return bloc;
+                                          },
+                                          child: const WifiSettingsPage(),
+                                        ),
+                                  ),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  AppTheme.getSecondaryBackgroundColor(context),
+                              foregroundColor: AppTheme.getPrimaryTextColor(
+                                context,
+                              ),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('connectionDetails.settings'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Card de Data Usage
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.getCardColor(context),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.getBoxShadowColor(
+                        context,
+                      ).withValues(alpha: 0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        BlocBuilder<
-                          ConnectionBloc,
-                          connection_state.ConnectionState
-                        >(
-                          builder: (context, state) {
-                            String connectionStatus = AppLocalizations.of(context).translate('connectionDetails.loading');
-                            String wifiName = AppLocalizations.of(context).translate('connectionDetails.searching');
-                            Color statusColor = Colors.grey;
-
-                            if (state is connection_state.ConnectionLoaded) {
-                              connectionStatus =
-                                  state.gatewayInfo.connectionStatus;
-                              wifiName = state.gatewayInfo.wifiName;
-                              statusColor = connectionStatus == AppLocalizations.of(context).translate('connectionDetails.connected')
-                                  ? const Color(0xFF4CAF50)
-                                  : Colors.red;
-                            } else if (state
-                                    is connection_state.ConnectionLoading &&
-                                state.previousInfo != null) {
-                              connectionStatus =
-                                  state.previousInfo!.connectionStatus;
-                              wifiName = state.previousInfo!.wifiName;
-                              statusColor = connectionStatus == AppLocalizations.of(context).translate('connectionDetails.connected')
-                                  ? const Color(0xFF4CAF50)
-                                  : Colors.red;
-                            } else if (state
-                                is connection_state.ConnectionError) {
-                              connectionStatus = AppLocalizations.of(context).translate('connectionDetails.error');
-                              wifiName = AppLocalizations.of(context).translate('connectionDetails.noConnection');
-                              statusColor = Colors.red;
-                            }
-
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  connectionStatus,
-                                  style: TextStyle(
-                                    color: statusColor,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  wifiName,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('connectionDetails.dataUsage'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: responsiveFontSizesScreen.headingSmall(
+                              context,
+                            ),
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
                         ),
-                        const SizedBox(height: 8),
-                        ElevatedButton(
+                        const Spacer(),
+                        IconButton(
+                          icon: Icon(
+                            Icons.refresh,
+                            size: 16,
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
                           onPressed: () {
-                            // Get the customer ID from the authentication state
+                            // Recargar los datos de uso forzando actualización
                             final authState = context.read<AuthBloc>().state;
                             if (authState is AuthAuthenticated &&
                                 authState.user.customerId != null) {
-                              final customerId = authState.user.customerId!;
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      BlocProvider<ConnectionBloc>(
-                                        create: (_) {
-                                          final bloc = di
-                                              .getIt<ConnectionBloc>();
-                                          bloc.add(
-                                            GetConnectionInfoEvent(customerId),
-                                          );
-                                          return bloc;
-                                        },
-                                        child: const WifiSettingsPage(),
-                                      ),
+                              context.read<DataUsageBloc>().add(
+                                ForceRefreshDataUsageEvent(
+                                  customerId: authState.user.customerId
+                                      .toString(),
                                 ),
                               );
                             }
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.grey.shade300,
-                            foregroundColor: Colors.black87,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(
+                            Icons.info_outline,
+                            size: 16,
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                backgroundColor: AppTheme.getCardColor(context),
+                                title: Text(
+                                  AppLocalizations.of(context).translate(
+                                    'connectionDetails.usageTrackedTitle',
+                                  ),
+                                  style: TextStyle(
+                                    color: AppTheme.getPrimaryTextColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                                content: Text(
+                                  AppLocalizations.of(context).translate(
+                                    'connectionDetails.usageTrackedMessage',
+                                  ),
+                                  style: TextStyle(
+                                    color: AppTheme.getSecondaryTextColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('connectionDetails.ok'),
+                                      style: TextStyle(
+                                        color: AppTheme.getPrimaryColor(
+                                          context,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              // Si ya está seleccionado, no hacemos nada
+                              if (!showLast3Months) return;
+
+                              // Añadir debounce para evitar múltiples actualizaciones rápidas
+                              final now = DateTime.now();
+                              if (lastToggleTime == null ||
+                                  now
+                                          .difference(lastToggleTime!)
+                                          .inMilliseconds >
+                                      500) {
+                                setState(() {
+                                  showLast3Months = false;
+                                  lastToggleTime = now;
+                                });
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              backgroundColor: !showLast3Months
+                                  ? AppTheme.getPrimaryColor(context)
+                                  : AppTheme.getSecondaryBackgroundColor(
+                                      context,
+                                    ),
+                              foregroundColor: !showLast3Months
+                                  ? AppTheme.getInfoColor(context)
+                                  : AppTheme.getPrimaryTextColor(context),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                             ),
-                            minimumSize: const Size(80, 30),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                            child: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('connectionDetails.thisMonth'),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
-                          child: Text(
-                            AppLocalizations.of(context).translate('connectionDetails.settings'),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              // Si ya está seleccionado, no hacemos nada
+                              if (showLast3Months) return;
+
+                              // Añadir debounce para evitar múltiples actualizaciones rápidas
+                              final now = DateTime.now();
+                              if (lastToggleTime == null ||
+                                  now
+                                          .difference(lastToggleTime!)
+                                          .inMilliseconds >
+                                      500) {
+                                setState(() {
+                                  showLast3Months = true;
+                                  lastToggleTime = now;
+                                });
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              backgroundColor: showLast3Months
+                                  ? AppTheme.getPrimaryColor(context)
+                                  : AppTheme.getSecondaryBackgroundColor(
+                                      context,
+                                    ),
+                              foregroundColor: showLast3Months
+                                  ? AppTheme.getInfoColor(context)
+                                  : AppTheme.getPrimaryTextColor(context),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('connectionDetails.last3Months'),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-            // Card de Data Usage
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(10),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).translate('connectionDetails.dataUsage'),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: responsiveFontSizesScreen.headingSmall(context),
-                          color: AppTheme.getPrimaryTextColor(context),
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        icon: const Icon(Icons.refresh, size: 16),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () {
-                          // Recargar los datos de uso forzando actualización
-                          final authState = context.read<AuthBloc>().state;
-                          if (authState is AuthAuthenticated && authState.user.customerId != null) {
-                            context.read<DataUsageBloc>().add(
-                              ForceRefreshDataUsageEvent(customerId: authState.user.customerId.toString()),
-                            );
-                          }
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        icon: const Icon(Icons.info_outline, size: 16),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text(
-                                AppLocalizations.of(context).translate('connectionDetails.usageTrackedTitle'),
-                              ),
-                              content: Text(
-                                AppLocalizations.of(context).translate('connectionDetails.usageTrackedMessage'),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  child: Text(
-                                    AppLocalizations.of(context).translate('connectionDetails.ok'),
+                    const SizedBox(height: 16),
+                    showLast3Months
+                        ? BlocBuilder<AuthBloc, AuthState>(
+                            builder: (context, state) {
+                              if (state is AuthAuthenticated &&
+                                  state.user.customerId != null) {
+                                // Usar el TrafficBloc global que ya está disponible
+                                return DataUsageBarChart(
+                                  customerId: state.user.customerId.toString(),
+                                );
+                              }
+                              return Center(
+                                child: Text(
+                                  AppLocalizations.of(context).translate(
+                                    'connectionDetails.couldNotGetCustomerId',
                                   ),
                                 ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            // Si ya está seleccionado, no hacemos nada
-                            if (!showLast3Months) return;
-                            
-                            // Añadir debounce para evitar múltiples actualizaciones rápidas
-                            final now = DateTime.now();
-                            if (lastToggleTime == null ||
-                                now.difference(lastToggleTime!).inMilliseconds > 500) {
-                              setState(() {
-                                showLast3Months = false;
-                                lastToggleTime = now;
-                              });
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            backgroundColor: !showLast3Months
-                                ? Colors.black
-                                : Colors.grey.shade200,
-                            foregroundColor: !showLast3Months
-                                ? Colors.white
-                                : Colors.black,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context).translate('connectionDetails.thisMonth'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            // Si ya está seleccionado, no hacemos nada
-                            if (showLast3Months) return;
-                            
-                            // Añadir debounce para evitar múltiples actualizaciones rápidas
-                            final now = DateTime.now();
-                            if (lastToggleTime == null ||
-                                now.difference(lastToggleTime!).inMilliseconds > 500) {
-                              setState(() {
-                                showLast3Months = true;
-                                lastToggleTime = now;
-                              });
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            backgroundColor: showLast3Months
-                                ? Colors.black
-                                : Colors.grey.shade200,
-                            foregroundColor: showLast3Months
-                                ? Colors.white
-                                : Colors.black,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context).translate('connectionDetails.last3Months'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  showLast3Months
-                      ? BlocBuilder<AuthBloc, AuthState>(
-                          builder: (context, state) {
-                            if (state is AuthAuthenticated &&
-                                state.user.customerId != null) {
-                              // Usar el TrafficBloc global que ya está disponible
-                              return DataUsageBarChart(
-                                customerId: state.user.customerId.toString(),
                               );
-                            }
-                            return Center(
-                              child: Text(
-                                AppLocalizations.of(context).translate('connectionDetails.couldNotGetCustomerId'),
-                              ),
-                            );
-                          },
-                        )
-                      : const DataUsageDonutChart(),
-                ],
+                            },
+                          )
+                        : const DataUsageDonutChart(),
+                  ],
+                ),
               ),
-            ),
-            // Card de dispositivos conectados
-            const ConnectedDevicesCard(),
-            const SizedBox(height: 16),
-          ],
+              // Card de dispositivos conectados
+              const ConnectedDevicesCard(),
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );

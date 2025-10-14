@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../bloc/traffic_bloc.dart';
 import '../../bloc/traffic_event.dart';
 import '../../bloc/traffic_state.dart';
@@ -52,7 +54,11 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
     return BlocBuilder<TrafficBloc, TrafficState>(
       builder: (context, state) {
         if (state is TrafficLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(
+            child: CircularProgressIndicator(
+              color: AppTheme.getPrimaryColor(context),
+            ),
+          );
         } else if (state is TrafficLoaded) {
           final trafficData = state.trafficData;
 
@@ -75,21 +81,44 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.info_outline, size: 48, color: Colors.blue),
+                  Icon(
+                    Icons.info_outline,
+                    size: 48,
+                    color: AppTheme.getInfoColor(context),
+                  ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'No hay datos de tráfico disponibles',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('dataUsageChart.noDataAvailable'),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'No se encontraron registros de uso de datos para los últimos 3 meses',
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('dataUsageChart.noDataMessage'),
                     textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppTheme.getSecondaryTextColor(context),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: _loadTrafficData,
-                    child: const Text('Reintentar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.getPrimaryColor(context),
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('dataUsageChart.retry'),
+                    ),
                   ),
                 ],
               ),
@@ -133,16 +162,18 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
                         Container(
                           width: 12,
                           height: 12,
-                          decoration: const BoxDecoration(
-                            color: Colors.green,
+                          decoration: BoxDecoration(
+                            color: AppTheme.getSuccessColor(context),
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Text(
-                          'Download',
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('dataUsageChart.download'),
                           style: TextStyle(
-                            color: Colors.green,
+                            color: AppTheme.getSuccessColor(context),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -154,16 +185,18 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
                         Container(
                           width: 12,
                           height: 12,
-                          decoration: const BoxDecoration(
-                            color: Colors.purple,
+                          decoration: BoxDecoration(
+                            color: AppTheme.getSecondaryColor(context),
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Text(
-                          'Upload',
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('dataUsageChart.upload'),
                           style: TextStyle(
-                            color: Colors.purple,
+                            color: AppTheme.getSecondaryColor(context),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -214,27 +247,58 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                Icon(
+                  Icons.error_outline,
+                  color: AppTheme.getErrorColor(context),
+                  size: 48,
+                ),
                 const SizedBox(height: 16),
-                Text('Error: ${state.message}'),
+                Text(
+                  AppLocalizations.of(context)
+                      .translate('dataUsageChart.error')
+                      .replaceAll('{message}', state.message),
+                  style: TextStyle(
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: _loadTrafficData,
-                  child: const Text('Reintentar'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.getSecondaryBackgroundColor(
+                      context,
+                    ),
+                    foregroundColor: AppTheme.getPrimaryTextColor(context),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('dataUsageChart.retry'),
+                  ),
                 ),
               ],
             ),
           );
         } else {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.info_outline, size: 48, color: Colors.grey),
-                SizedBox(height: 16),
+                Icon(
+                  Icons.info_outline,
+                  size: 48,
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
+                const SizedBox(height: 16),
                 Text(
-                  'No hay datos disponibles',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('dataUsageChart.noData'),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
               ],
             ),
@@ -279,9 +343,9 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
               alignment: Alignment.center,
               child: Text(
                 dText,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
-                  color: Colors.green,
+                  color: AppTheme.getSuccessColor(context),
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
@@ -294,9 +358,9 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
               alignment: Alignment.center,
               child: Text(
                 uText,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
-                  color: Colors.purple,
+                  color: AppTheme.getSecondaryColor(context),
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
@@ -315,7 +379,7 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
               width: 25,
               height: downloadHeight,
               decoration: BoxDecoration(
-                color: Colors.green,
+                color: AppTheme.getSuccessColor(context),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -325,7 +389,7 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
               width: 25,
               height: uploadHeight,
               decoration: BoxDecoration(
-                color: Colors.purple,
+                color: AppTheme.getSecondaryColor(context),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -335,7 +399,11 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
         // Mes
         Text(
           month,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
         ),
       ],
     );

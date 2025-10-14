@@ -269,11 +269,16 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    AppLocalizations.of(context).translate('myUwifiPlan.loading'),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('myUwifiPlan.loading'),
                                     style: TextStyle(
-                                      fontSize: responsiveFontSizesScreen.headingMedium(context),
+                                      fontSize: responsiveFontSizesScreen
+                                          .headingMedium(context),
                                       fontWeight: FontWeight.bold,
-                                      color: AppTheme.getPrimaryTextColor(context),
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -284,19 +289,29 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                                 children: [
                                   const SizedBox(height: 8),
                                   Text(
-                                    AppLocalizations.of(context).translate('myUwifiPlan.internetService'),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('myUwifiPlan.internetService'),
                                     style: TextStyle(
-                                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyLarge(context),
                                       fontWeight: FontWeight.w500,
-                                      color: AppTheme.getPrimaryTextColor(context),
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    AppLocalizations.of(context).translate('myUwifiPlan.recurringCharge'),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('myUwifiPlan.recurringCharge'),
                                     style: TextStyle(
-                                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
-                                      color: AppTheme.getSecondaryTextColor(context),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyMedium(context),
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -315,14 +330,20 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.getPrimaryColor(context).withAlpha(25),
+                              color: AppTheme.getPrimaryColor(
+                                context,
+                              ).withAlpha(25),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              AppLocalizations.of(context).translate('myUwifiPlan.active'),
+                              AppLocalizations.of(
+                                context,
+                              ).translate('myUwifiPlan.active'),
                               style: TextStyle(
                                 color: AppTheme.getPrimaryColor(context),
-                                fontSize: responsiveFontSizesScreen.bodySmall(context),
+                                fontSize: responsiveFontSizesScreen.bodySmall(
+                                  context,
+                                ),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -345,7 +366,9 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                           }
 
                           // Obtener la fecha de vencimiento
-                          String dueDate = AppLocalizations.of(context).translate('myUwifiPlan.nextDue');
+                          String dueDate = AppLocalizations.of(
+                            context,
+                          ).translate('myUwifiPlan.nextDue');
                           if (billingState is BillingLoaded) {
                             try {
                               final dateFormat = DateFormat('yyyy-MM-dd');
@@ -357,16 +380,20 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                               ).format(date);
                               dueDate = billingState.automaticCharge
                                   ? AppLocalizations.of(context)
-                                      .translate('myUwifiPlan.autopayOn')
-                                      .replaceAll('{date}', formattedDate)
+                                        .translate('myUwifiPlan.autopayOn')
+                                        .replaceAll('{date}', formattedDate)
                                   : AppLocalizations.of(context)
-                                      .translate('myUwifiPlan.nextDueOn')
-                                      .replaceAll('{date}', formattedDate);
+                                        .translate('myUwifiPlan.nextDueOn')
+                                        .replaceAll('{date}', formattedDate);
                             } catch (e) {
                               AppLogger.navError('Error to format date: $e');
                               dueDate = billingState.automaticCharge
-                                  ? AppLocalizations.of(context).translate('myUwifiPlan.autopayEnabled')
-                                  : AppLocalizations.of(context).translate('myUwifiPlan.paymentDueSoon');
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).translate('myUwifiPlan.autopayEnabled')
+                                  : AppLocalizations.of(
+                                      context,
+                                    ).translate('myUwifiPlan.paymentDueSoon');
                             }
                           }
 
@@ -398,9 +425,13 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                   Row(
                     children: [
                       Text(
-                        AppLocalizations.of(context).translate('myUwifiPlan.autoPay'),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('myUwifiPlan.autoPay'),
                         style: TextStyle(
-                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
                           fontWeight: FontWeight.w500,
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
@@ -434,7 +465,7 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                           return Switch(
                             value: _localAutoPay,
                             onChanged: _onAutoPayChanged,
-                            activeColor: Colors.green,
+                            activeColor: AppTheme.getPrimaryColor(context),
                           );
                         },
                       ),
@@ -460,13 +491,17 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: AppTheme.getPrimaryColor(context)),
+                          side: BorderSide(
+                            color: AppTheme.getPrimaryColor(context),
+                          ),
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.all(Radius.circular(18)),
                           ),
                         ),
                         child: Text(
-                          AppLocalizations.of(context).translate('myUwifiPlan.payNow'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('myUwifiPlan.payNow'),
                           style: TextStyle(
                             color: AppTheme.getPrimaryColor(context),
                             fontWeight: FontWeight.bold,
@@ -490,8 +525,8 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                     final formattedDate = DateFormat('MMMM d').format(date);
                     return Text(
                       AppLocalizations.of(context)
-                        .translate('myUwifiPlan.billingCycleEndsOn')
-                        .replaceAll('{date}', formattedDate),
+                          .translate('myUwifiPlan.billingCycleEndsOn')
+                          .replaceAll('{date}', formattedDate),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: responsiveFontSizesScreen.bodyLarge(context),
@@ -501,7 +536,9 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                   } catch (e) {
                     AppLogger.navError('Error al formatear la fecha: $e');
                     return Text(
-                      AppLocalizations.of(context).translate('myUwifiPlan.billingCycleEndsSoon'),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('myUwifiPlan.billingCycleEndsSoon'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: responsiveFontSizesScreen.bodyLarge(context),
@@ -511,7 +548,9 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                   }
                 } else if (state is BillingLoading) {
                   return Text(
-                    AppLocalizations.of(context).translate('myUwifiPlan.loadingBillingInfo'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('myUwifiPlan.loadingBillingInfo'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: responsiveFontSizesScreen.bodyLarge(context),
@@ -520,7 +559,9 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                   );
                 } else {
                   return Text(
-                    AppLocalizations.of(context).translate('myUwifiPlan.billingCycleInfo'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('myUwifiPlan.billingCycleInfo'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: responsiveFontSizesScreen.bodyLarge(context),
