@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
@@ -117,7 +119,13 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
     final authState = context.read<AuthBloc>().state;
     if (authState is! AuthAuthenticated || authState.user.customerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo identificar al usuario')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).translate(
+              'checkoutSummary.userNotIdentified',
+            ),
+          ),
+        ),
       );
       return;
     }
@@ -126,9 +134,15 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
     final customerId = authState.user.customerId!;
     // Validar que el ID sea válido
     if (customerId <= 0) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('ID de cliente inválido')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).translate(
+              'checkoutSummary.invalidCustomerId',
+            ),
+          ),
+        ),
+      );
       return;
     }
 
@@ -137,30 +151,72 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
         await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Confirmar pago'),
+            backgroundColor: AppTheme.getCardColor(context),
+            title: Text(
+              AppLocalizations.of(context).translate(
+                'checkoutSummary.confirmPayment',
+              ),
+              style: TextStyle(
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+            ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '¿Estás seguro que deseas procesar el pago de \$${_calculateTotal().toStringAsFixed(2)}?',
+                  AppLocalizations.of(context)
+                      .translate('checkoutSummary.confirmMessage')
+                      .replaceAll(
+                        '{amount}',
+                        '\$${_calculateTotal().toStringAsFixed(2)}',
+                      ),
+                  style: TextStyle(
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text('Método de pago: **** ${selectedCard.last4Digits}'),
+                Text(
+                  AppLocalizations.of(context)
+                      .translate('checkoutSummary.paymentMethodLabel')
+                      .replaceAll('{last4}', selectedCard.last4Digits),
+                  style: TextStyle(
+                    color: AppTheme.getSecondaryTextColor(context),
+                  ),
+                ),
                 if (_localAutoPay)
-                  const Text(
-                    'Se activará el pago automático para futuros cargos.',
+                  Text(
+                    AppLocalizations.of(context).translate(
+                      'checkoutSummary.autoPayMessage',
+                    ),
+                    style: TextStyle(
+                      color: AppTheme.getSecondaryTextColor(context),
+                    ),
                   ),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancelar'),
+                child: Text(
+                  AppLocalizations.of(context).translate(
+                    'checkoutSummary.cancel',
+                  ),
+                  style: TextStyle(
+                    color: AppTheme.getPrimaryColor(context),
+                  ),
+                ),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Confirmar'),
+                child: Text(
+                  AppLocalizations.of(context).translate(
+                    'checkoutSummary.confirm',
+                  ),
+                  style: TextStyle(
+                    color: AppTheme.getPrimaryColor(context),
+                  ),
+                ),
               ),
             ],
           ),
@@ -215,12 +271,34 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
       await showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('¡Pago exitoso!'),
-          content: const Text('Tu pago ha sido procesado correctamente.'),
+          backgroundColor: AppTheme.getCardColor(context),
+          title: Text(
+            AppLocalizations.of(context).translate(
+              'checkoutSummary.paymentSuccess',
+            ),
+            style: TextStyle(
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
+          ),
+          content: Text(
+            AppLocalizations.of(context).translate(
+              'checkoutSummary.paymentProcessed',
+            ),
+            style: TextStyle(
+              color: AppTheme.getSecondaryTextColor(context),
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
+              child: Text(
+                AppLocalizations.of(context).translate(
+                  'checkoutSummary.ok',
+                ),
+                style: TextStyle(
+                  color: AppTheme.getPrimaryColor(context),
+                ),
+              ),
             ),
           ],
         ),
@@ -232,9 +310,15 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
     } else if (billingState is BillingError) {
       // Mostrar mensaje de error
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${billingState.message}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .translate('checkoutSummary.error')
+                .replaceAll('{message}', billingState.message),
+          ),
+        ),
+      );
     }
   }
 
@@ -326,19 +410,24 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Plan Checkout',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(context).translate('checkoutSummary.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
         ),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Column(
@@ -347,20 +436,30 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: AppTheme.getCardColor(context),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Your Invoice',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                  Text(
+                    AppLocalizations.of(context).translate(
+                      'checkoutSummary.yourInvoice',
+                    ),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
-                    'Below is the list of items.',
-                    style: TextStyle(color: Colors.black54),
+                  Text(
+                    AppLocalizations.of(context).translate(
+                      'checkoutSummary.itemsList',
+                    ),
+                    style: TextStyle(
+                      color: AppTheme.getSecondaryTextColor(context),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   // Lista de servicios
@@ -382,15 +481,16 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                               children: [
                                 Text(
                                   service.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
+                                    color: AppTheme.getPrimaryTextColor(context),
                                   ),
                                 ),
                                 Text(
                                   service.type,
-                                  style: const TextStyle(
-                                    color: Colors.black54,
+                                  style: TextStyle(
+                                    color: AppTheme.getSecondaryTextColor(context),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -399,9 +499,10 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                           ),
                           Text(
                             '\$${service.value.toStringAsFixed(2)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
+                              color: AppTheme.getPrimaryTextColor(context),
                             ),
                           ),
                         ],
@@ -413,17 +514,31 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   // Información de la tarjeta seleccionada
                   if (widget.selectedCard != null) ...[
                     const SizedBox(height: 16),
-                    const Text(
-                      'Payment Method',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    Text(
+                      AppLocalizations.of(context).translate(
+                        'checkoutSummary.paymentMethod',
+                      ),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
                     ),
                     Row(
                       children: [
                         _getCardIcon(widget.selectedCard!.token),
                         const SizedBox(width: 8),
                         Text(
-                          'Card ending in ${widget.selectedCard!.token.substring(widget.selectedCard!.token.length - 4)}',
-                          style: const TextStyle(color: Colors.black87),
+                          AppLocalizations.of(context)
+                              .translate('checkoutSummary.cardEnding')
+                              .replaceAll(
+                                '{last4}',
+                                widget.selectedCard!.token.substring(
+                                  widget.selectedCard!.token.length - 4,
+                                ),
+                              ),
+                          style: TextStyle(
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
                         ),
                       ],
                     ),
@@ -431,40 +546,66 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
 
                   const Divider(),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Accumulated U-points',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Text(
+                    AppLocalizations.of(context).translate(
+                      'checkoutSummary.accumulatedPoints',
+                    ),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                   ),
                   // Mostrar puntos acumulados (simulación)
                   Row(
                     children: [
                       Text(
                         totalPoints > 0 ? totalPoints.toString() : '\$0.00',
-                        style: const TextStyle(
-                          color: Colors.green,
+                        style: TextStyle(
+                          color: AppTheme.getSuccessColor(context),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const Text(' in U-points'),
+                      Text(
+                        AppLocalizations.of(context).translate(
+                          'checkoutSummary.inPoints',
+                        ),
+                        style: TextStyle(
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
+                      ),
                     ],
                   ),
                   if (totalPoints > 0)
-                    const Text(
-                      'These points will be deducted from the total payable.',
-                      style: TextStyle(color: Colors.black54, fontSize: 12),
+                    Text(
+                      AppLocalizations.of(context).translate(
+                        'checkoutSummary.pointsDeducted',
+                      ),
+                      style: TextStyle(
+                        color: AppTheme.getSecondaryTextColor(context),
+                        fontSize: 12,
+                      ),
                     ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Order Summary',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Text(
+                    AppLocalizations.of(context).translate(
+                      'checkoutSummary.orderSummary',
+                    ),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                   ),
                   const Divider(),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Subtotal',
-                        style: TextStyle(color: Colors.black54),
+                      Text(
+                        AppLocalizations.of(context).translate(
+                          'checkoutSummary.subtotal',
+                        ),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
                       ),
                       BlocConsumer<BillingBloc, BillingState>(
                         listener: (context, state) {
@@ -491,28 +632,45 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
 
                           return Text(
                             subtotalText,
-                            style: const TextStyle(color: Colors.black54),
+                            style: TextStyle(
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
                           );
                         },
                       ),
                     ],
                   ),
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Discount', style: TextStyle(color: Colors.black54)),
-                      Text('\$0.00', style: TextStyle(color: Colors.black54)),
+                      Text(
+                        AppLocalizations.of(context).translate(
+                          'checkoutSummary.discount',
+                        ),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
+                      ),
+                      Text(
+                        '\$0.00',
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Total',
+                      Text(
+                        AppLocalizations.of(context).translate(
+                          'checkoutSummary.total',
+                        ),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                       BlocConsumer<BillingBloc, BillingState>(
@@ -540,9 +698,10 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
 
                           return Text(
                             totalText,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
+                              color: AppTheme.getPrimaryTextColor(context),
                             ),
                           );
                         },
@@ -555,35 +714,50 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Enable auto-payment?',
-                        style: TextStyle(color: Colors.black87),
+                      Text(
+                        AppLocalizations.of(context).translate(
+                          'checkoutSummary.enableAutoPay',
+                        ),
+                        style: TextStyle(
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
                       ),
                       Switch(
                         value: _localAutoPay,
                         onChanged: _onAutoPayChanged,
-                        activeColor: Colors.green,
+                        activeColor: AppTheme.getPrimaryColor(context),
                       ),
                     ],
                   ),
 
                   if (totalPoints > 0) ...[
                     const SizedBox(height: 16),
-                    const Text(
-                      'Puntos disponibles',
-                      style: TextStyle(fontWeight: FontWeight.w500),
+                    Text(
+                      AppLocalizations.of(context).translate(
+                        'checkoutSummary.availablePoints',
+                      ),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          '$totalPoints puntos',
-                          style: const TextStyle(color: Colors.black87),
+                          AppLocalizations.of(context)
+                              .translate('checkoutSummary.points')
+                              .replaceAll('{points}', totalPoints.toString()),
+                          style: TextStyle(
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
                         ),
                         Text(
                           '-\$${(totalPoints / 100).toStringAsFixed(2)}',
-                          style: const TextStyle(color: Colors.green),
+                          style: TextStyle(
+                            color: AppTheme.getSuccessColor(context),
+                          ),
                         ),
                       ],
                     ),
@@ -604,11 +778,13 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                       
                       // Si el balance es cero, no mostrar el botón
                       if (isBalanceZero) {
-                        return const Center(
+                        return Center(
                           child: Text(
-                            'No payment needed',
+                            AppLocalizations.of(context).translate(
+                              'checkoutSummary.noPaymentNeeded',
+                            ),
                             style: TextStyle(
-                              color: Colors.green,
+                              color: AppTheme.getSuccessColor(context),
                               fontSize: 18,
                               fontWeight: FontWeight.w500,
                             ),
@@ -622,25 +798,29 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                         child: OutlinedButton(
                           onPressed: isProcessing ? null : _processPayment,
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.green),
+                            side: BorderSide(
+                              color: AppTheme.getSuccessColor(context),
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(32),
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 18),
                           ),
                           child: isProcessing
-                              ? const SizedBox(
+                              ? SizedBox(
                                   height: 20,
                                   width: 20,
                                   child: CircularProgressIndicator(
-                                    color: Colors.green,
+                                    color: AppTheme.getSuccessColor(context),
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text(
-                                  'Make Payment',
+                              : Text(
+                                  AppLocalizations.of(context).translate(
+                                    'checkoutSummary.makePayment',
+                                  ),
                                   style: TextStyle(
-                                    color: Colors.green,
+                                    color: AppTheme.getSuccessColor(context),
                                     fontSize: 18,
                                     fontWeight: FontWeight.w500,
                                   ),

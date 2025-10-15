@@ -145,12 +145,15 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppTheme.getBackgroundColor(context),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -172,12 +175,14 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.getCardColor(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.withValues(alpha: 0.15)),
+                border: Border.all(
+                  color: AppTheme.getBorderColor(context).withValues(alpha: 0.15),
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
+                    color: AppTheme.getBoxShadowColor(context).withValues(alpha: 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -200,8 +205,8 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                 return BlocBuilder<BillingBloc, BillingState>(
                                   builder: (context, billingState) {
                                     // Obtener el nombre y tipo del servicio
-                                    String serviceName = 'U-Wifi Internet';
-                                    String serviceType = 'Recurring Charge';
+                                    String serviceName = AppLocalizations.of(context).translate('planDetails.serviceName');
+                                    String serviceType = AppLocalizations.of(context).translate('planDetails.serviceType');
 
                                     if (serviceState is ServiceLoaded &&
                                         serviceState.services.isNotEmpty) {
@@ -212,7 +217,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                     }
 
                                     // Obtener la fecha de vencimiento
-                                    String dueDate = 'Due date: --';
+                                    String dueDate = AppLocalizations.of(context).translate('planDetails.dueDateDefault');
 
                                     if (billingState is BillingLoaded) {
                                       final endDate =
@@ -220,7 +225,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                       final formattedDate = DateFormat(
                                         'MMM dd',
                                       ).format(DateTime.parse(endDate));
-                                      dueDate = 'Due date: $formattedDate';
+                                      dueDate = AppLocalizations.of(context)
+                                          .translate('planDetails.dueDate')
+                                          .replaceAll('{date}', formattedDate);
                                     }
 
                                     return Column(
@@ -229,23 +236,24 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                       children: [
                                         Text(
                                           serviceName,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 16,
+                                            color: AppTheme.getPrimaryTextColor(context),
                                           ),
                                         ),
                                         Text(
                                           serviceType,
-                                          style: const TextStyle(
-                                            color: Colors.grey,
+                                          style: TextStyle(
+                                            color: AppTheme.getSecondaryTextColor(context),
                                             fontSize: 14,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           dueDate,
-                                          style: const TextStyle(
-                                            color: Colors.black54,
+                                          style: TextStyle(
+                                            color: AppTheme.getSecondaryTextColor(context),
                                             fontSize: 13,
                                           ),
                                         ),
@@ -255,28 +263,29 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                 );
                               } catch (e) {
                                 AppLogger.navError('Error en BillingBloc: $e');
-                                return const Column(
+                                return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'U-Wifi Internet',
+                                      AppLocalizations.of(context).translate('planDetails.serviceName'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
+                                        color: AppTheme.getPrimaryTextColor(context),
                                       ),
                                     ),
                                     Text(
-                                      'Recurring Charge',
+                                      AppLocalizations.of(context).translate('planDetails.serviceType'),
                                       style: TextStyle(
-                                        color: Colors.grey,
+                                        color: AppTheme.getSecondaryTextColor(context),
                                         fontSize: 14,
                                       ),
                                     ),
-                                    SizedBox(height: 4),
+                                    const SizedBox(height: 4),
                                     Text(
-                                      'Due date: --',
+                                      AppLocalizations.of(context).translate('planDetails.dueDateDefault'),
                                       style: TextStyle(
-                                        color: Colors.black54,
+                                        color: AppTheme.getSecondaryTextColor(context),
                                         fontSize: 13,
                                       ),
                                     ),
@@ -287,28 +296,29 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                           );
                         } catch (e) {
                           AppLogger.navError('Error en ServiceBloc: $e');
-                          return const Column(
+                          return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'U-Wifi Internet',
+                                AppLocalizations.of(context).translate('planDetails.serviceName'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
+                                  color: AppTheme.getPrimaryTextColor(context),
                                 ),
                               ),
                               Text(
-                                'Recurring Charge',
+                                AppLocalizations.of(context).translate('planDetails.serviceType'),
                                 style: TextStyle(
-                                  color: Colors.grey,
+                                  color: AppTheme.getSecondaryTextColor(context),
                                   fontSize: 14,
                                 ),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                               Text(
-                                'Due date: --',
+                                AppLocalizations.of(context).translate('planDetails.dueDateDefault'),
                                 style: TextStyle(
-                                  color: Colors.black54,
+                                  color: AppTheme.getSecondaryTextColor(context),
                                   fontSize: 13,
                                 ),
                               ),
@@ -324,13 +334,13 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.18),
+                      color: AppTheme.getSuccessColor(context).withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       AppLocalizations.of(context).translate('planDetails.active'),
-                      style: const TextStyle(
-                        color: Colors.green,
+                      style: TextStyle(
+                        color: AppTheme.getSuccessColor(context),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -343,16 +353,21 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.getCardColor(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey[600]!),
+                border: Border.all(
+                  color: AppTheme.getBorderColor(context),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.list_alt, color: Colors.black54),
+                      Icon(
+                        Icons.list_alt,
+                        color: AppTheme.getSecondaryTextColor(context),
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         AppLocalizations.of(context).translate('planDetails.transactionHistory'),
@@ -368,9 +383,11 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                       Container(
                         width: 150,
                         decoration: BoxDecoration(
-                          color: Colors.grey[100],
+                          color: AppTheme.getSecondaryBackgroundColor(context),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey[300]!),
+                          border: Border.all(
+                            color: AppTheme.getBorderColor(context),
+                          ),
                         ),
                         child: AnimatedToggleSwitch<bool>.dual(
                           current: _newestFirst,
@@ -380,13 +397,13 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                           height: 38, // Más alto
                           borderWidth: 1.0,
                           style: ToggleStyle(
-                            borderColor: Colors.grey[300],
-                            backgroundColor: Colors.grey[100]!,
+                            borderColor: AppTheme.getBorderColor(context),
+                            backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
                             borderRadius: BorderRadius.circular(
                               10.0,
                             ), // Bordes más redondeados
                             indicatorBorderRadius: BorderRadius.circular(8.0),
-                            indicatorColor: Colors.white,
+                            indicatorColor: AppTheme.getCardColor(context),
                             boxShadow: const [
                               BoxShadow(
                                 color: Colors.black12,
@@ -407,7 +424,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                             child: Icon(
                               Icons.sort,
                               size: 20, // Icono más grande
-                              color: Colors.grey[700],
+                              color: AppTheme.getSecondaryTextColor(context),
                             ),
                           ),
                           textBuilder: (value) => value
@@ -463,9 +480,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                             child: Center(
                               child: Text(
                                 AppLocalizations.of(context).translate('planDetails.noTransactions'),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
-                                  color: Colors.grey,
+                                  color: AppTheme.getSecondaryTextColor(context),
                                 ),
                               ),
                             ),
@@ -503,20 +520,27 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                           child: Center(
                             child: Column(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.error_outline,
-                                  color: Colors.red,
+                                  color: AppTheme.getErrorColor(context),
                                   size: 48,
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Error: ${state.message}',
-                                  style: const TextStyle(color: Colors.red),
+                                  AppLocalizations.of(context)
+                                      .translate('planDetails.error')
+                                      .replaceAll('{message}', state.message),
+                                  style: TextStyle(
+                                    color: AppTheme.getErrorColor(context),
+                                  ),
                                   textAlign: TextAlign.center,
                                 ),
                                 const SizedBox(height: 8),
                                 ElevatedButton(
                                   onPressed: _loadTransactionHistory,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppTheme.getPrimaryColor(context),
+                                  ),
                                   child: Text(
                                     AppLocalizations.of(context).translate('planDetails.retry'),
                                   ),
@@ -539,11 +563,11 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.getCardColor(context),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: AppTheme.getBoxShadowColor(context).withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -560,13 +584,18 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                     },
                     child: Row(
                       children: [
-                        const Icon(Icons.people, size: 20),
+                        Icon(
+                          Icons.people,
+                          size: 20,
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
                         const SizedBox(width: 6),
-                        const Text(
-                          'My user group',
+                        Text(
+                          AppLocalizations.of(context).translate('planDetails.myUserGroup'),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
+                            color: AppTheme.getPrimaryTextColor(context),
                           ),
                         ),
                         const Spacer(),
@@ -574,7 +603,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                           _isUserGroupExpanded
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
-                          color: Colors.grey,
+                          color: AppTheme.getSecondaryTextColor(context),
                         ),
                       ],
                     ),
@@ -603,12 +632,14 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
 
                         // Mostrar mensaje si no hay usuarios
                         if (users.isEmpty) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.0),
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: Center(
                               child: Text(
-                                'No hay usuarios afiliados',
-                                style: TextStyle(color: Colors.grey),
+                                AppLocalizations.of(context).translate('planDetails.noAffiliatedUsers'),
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(context),
+                                ),
                               ),
                             ),
                           );
@@ -645,14 +676,14 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
 
     if (transaction.transactionType.toLowerCase() == 'payment') {
       icon = Icons.payment;
-      iconColor = Colors.blue;
+      iconColor = AppTheme.getInfoColor(context);
     } else if (transaction.transactionType.toLowerCase() ==
         'recurring charge') {
       icon = Icons.attach_money;
-      iconColor = Colors.green;
+      iconColor = AppTheme.getSuccessColor(context);
     } else {
       icon = Icons.receipt;
-      iconColor = Colors.orange;
+      iconColor = AppTheme.getWarningColor(context);
     }
 
     return Padding(
@@ -663,7 +694,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.getCardColor(context),
               border: Border.all(color: iconColor.withValues(alpha: 0.3)),
               borderRadius: BorderRadius.circular(18),
             ),
@@ -676,25 +707,38 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
               children: [
                 Text(
                   transaction.formattedDate,
-                  style: const TextStyle(color: Colors.black54, fontSize: 12),
-                ),
-                Text(
-                  transaction.transactionType,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
+                  style: TextStyle(
+                    color: AppTheme.getSecondaryTextColor(context),
+                    fontSize: 12,
                   ),
                 ),
                 Text(
-                  'Transaction ID: ${transaction.transactionId}',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  transaction.transactionType,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+                ),
+                Text(
+                  AppLocalizations.of(context)
+                      .translate('planDetails.transactionId')
+                      .replaceAll('{id}', transaction.transactionId.toString()),
+                  style: TextStyle(
+                    color: AppTheme.getSecondaryTextColor(context),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
           ),
           Text(
             '\$${transaction.amount.toStringAsFixed(2)}',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
           ),
         ],
       ),
@@ -707,7 +751,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Colors.grey[400],
+            backgroundColor: AppTheme.getSecondaryTextColor(context),
             child: Text(
               initials,
               style: const TextStyle(
@@ -720,11 +764,18 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
           Expanded(
             child: Text(
               name,
-              style: const TextStyle(fontSize: 15, color: Colors.black87),
+              style: TextStyle(
+                fontSize: 15,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
             ),
           ),
           if (!isAffiliate)
-            const Icon(Icons.star, color: Colors.amber, size: 20),
+            Icon(
+              Icons.star,
+              color: AppTheme.getWarningColor(context),
+              size: 20,
+            ),
         ],
       ),
     );

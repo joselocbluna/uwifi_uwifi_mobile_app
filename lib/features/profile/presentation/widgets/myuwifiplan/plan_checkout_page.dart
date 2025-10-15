@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../../injection_container.dart' as di;
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
@@ -148,40 +150,45 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Plan Checkout',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(context).translate('planCheckout.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
         elevation: 0,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Encabezado de servicios
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Your Services',
+                  AppLocalizations.of(context).translate('planCheckout.yourServices'),
                   style: TextStyle(
-                    color: Colors.grey,
+                    color: AppTheme.getSecondaryTextColor(context),
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  'Price',
+                  AppLocalizations.of(context).translate('planCheckout.price'),
                   style: TextStyle(
-                    color: Colors.grey,
+                    color: AppTheme.getSecondaryTextColor(context),
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -194,8 +201,10 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
             BlocBuilder<ServiceBloc, ServiceState>(
               builder: (context, state) {
                 if (state is ServiceLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Colors.green),
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: AppTheme.getPrimaryColor(context),
+                    ),
                   );
                 } else if (state is ServiceLoaded &&
                     state.services.isNotEmpty) {
@@ -227,16 +236,17 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                                   children: [
                                     Text(
                                       service.name,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
+                                        color: AppTheme.getPrimaryTextColor(context),
                                       ),
                                     ),
                                     if (service.description.isNotEmpty)
                                       Text(
                                         service.description,
-                                        style: const TextStyle(
-                                          color: Colors.grey,
+                                        style: TextStyle(
+                                          color: AppTheme.getSecondaryTextColor(context),
                                           fontSize: 14,
                                         ),
                                         maxLines: 2,
@@ -245,9 +255,12 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                                     Chip(
                                       label: Text(
                                         service.type,
-                                        style: const TextStyle(fontSize: 12),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppTheme.getPrimaryTextColor(context),
+                                        ),
                                       ),
-                                      backgroundColor: const Color(0xFFF3F5F8),
+                                      backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
                                       labelPadding: const EdgeInsets.symmetric(
                                         horizontal: 8,
                                       ),
@@ -271,9 +284,10 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                                     
                                     return Text(
                                       priceText,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
+                                        color: AppTheme.getPrimaryTextColor(context),
                                       ),
                                       textAlign: TextAlign.end,
                                     );
@@ -293,11 +307,12 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Total',
+                          Text(
+                            AppLocalizations.of(context).translate('planCheckout.total'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
+                              color: AppTheme.getPrimaryTextColor(context),
                             ),
                           ),
                           BlocBuilder<BillingBloc, BillingState>(
@@ -314,10 +329,10 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                               
                               return Text(
                                 totalText,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
-                                  color: Colors.green,
+                                  color: AppTheme.getSuccessColor(context),
                                 ),
                               );
                             },
@@ -327,14 +342,25 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                     ],
                   );
                 } else {
-                  return const Center(child: Text('No services available'));
+                  return Center(
+                    child: Text(
+                      AppLocalizations.of(context).translate('planCheckout.noServicesAvailable'),
+                      style: TextStyle(
+                        color: AppTheme.getSecondaryTextColor(context),
+                      ),
+                    ),
+                  );
                 }
               },
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Payment options',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            Text(
+              AppLocalizations.of(context).translate('planCheckout.paymentOptions'),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
             ),
             const SizedBox(height: 18),
             BlocBuilder<PaymentBloc, PaymentState>(
@@ -350,8 +376,10 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                   'Construyendo UI con estado PaymentBloc: ${state.runtimeType}',
                 );
                 if (state is PaymentLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Colors.green),
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: AppTheme.getPrimaryColor(context),
+                    ),
                   );
                 } else if (state is PaymentLoaded &&
                     state.creditCards.isNotEmpty) {
@@ -586,16 +614,21 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                               }
                             }
                           },
-                          icon: const Icon(Icons.sync_alt, color: Colors.green),
-                          label: const Text(
-                            'Change Card',
+                          icon: Icon(
+                            Icons.sync_alt,
+                            color: AppTheme.getSuccessColor(context),
+                          ),
+                          label: Text(
+                            AppLocalizations.of(context).translate('planCheckout.changeCard'),
                             style: TextStyle(
-                              color: Colors.green,
+                              color: AppTheme.getSuccessColor(context),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.green),
+                            side: BorderSide(
+                              color: AppTheme.getSuccessColor(context),
+                            ),
                             shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.all(
                                 Radius.circular(18),
@@ -615,7 +648,9 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                         height: 140,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Colors.grey.shade300),
+                          border: Border.all(
+                            color: AppTheme.getBorderColor(context),
+                          ),
                         ),
                         child: Center(
                           child: Column(
@@ -624,12 +659,14 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                               Icon(
                                 Icons.credit_card_outlined,
                                 size: 48,
-                                color: Colors.grey.shade400,
+                                color: AppTheme.getSecondaryTextColor(context),
                               ),
                               const SizedBox(height: 8),
-                              const Text(
-                                'No payment methods available',
-                                style: TextStyle(color: Colors.grey),
+                              Text(
+                                AppLocalizations.of(context).translate('planCheckout.noPaymentMethods'),
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(context),
+                                ),
                               ),
                             ],
                           ),
@@ -642,16 +679,21 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                           onPressed: () {
                             Navigator.of(context).pushNamed('/addcard');
                           },
-                          icon: const Icon(Icons.add, color: Colors.green),
-                          label: const Text(
-                            'Add Card',
+                          icon: Icon(
+                            Icons.add,
+                            color: AppTheme.getSuccessColor(context),
+                          ),
+                          label: Text(
+                            AppLocalizations.of(context).translate('planCheckout.addCard'),
                             style: TextStyle(
-                              color: Colors.green,
+                              color: AppTheme.getSuccessColor(context),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.green),
+                            side: BorderSide(
+                              color: AppTheme.getSuccessColor(context),
+                            ),
                             shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.all(
                                 Radius.circular(18),
@@ -736,16 +778,19 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                   );
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.green, width: 2),
+                  side: BorderSide(
+                    color: AppTheme.getSuccessColor(context),
+                    width: 2,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(32),
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 18),
                 ),
-                child: const Text(
-                  'Continue to Checkout',
+                child: Text(
+                  AppLocalizations.of(context).translate('planCheckout.continueToCheckout'),
                   style: TextStyle(
-                    color: Colors.green,
+                    color: AppTheme.getSuccessColor(context),
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
                   ),
