@@ -11,7 +11,6 @@ import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../invite/presentation/pages/invite_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
@@ -44,16 +43,6 @@ class _HomePageState extends State<HomePage> {
   // Contador para limitar los reintentos
   int _connectionCheckRetries = 0;
   static const int _maxRetries = 5;
-
-  // Método para obtener títulos traducidos
-  List<String> _getTitles(BuildContext context) {
-    return [
-      AppLocalizations.of(context).translate('home.navigation.freeU'),
-      AppLocalizations.of(context).translate('home.navigation.home'),
-      AppLocalizations.of(context).translate('home.navigation.invite'),
-      AppLocalizations.of(context).translate('home.navigation.profile'),
-    ];
-  }
 
   @override
   void initState() {
@@ -497,65 +486,6 @@ class _HomePageState extends State<HomePage> {
                   //   )
                   // :
                   _buildTestAdBanner(context),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showLogoutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.getCardColor(context),
-        title: Text(
-          AppLocalizations.of(context).translate('home.logout.title'),
-          style: TextStyle(
-            fontSize: responsiveFontSizesScreen.headingSmall(context),
-            fontWeight: FontWeight.bold,
-            color: AppTheme.getPrimaryTextColor(context),
-          ),
-        ),
-        content: Text(
-          AppLocalizations.of(context).translate('home.logout.message'),
-          style: TextStyle(
-            fontSize: responsiveFontSizesScreen.bodyMedium(context),
-            color: AppTheme.getSecondaryTextColor(context),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              AppLocalizations.of(context).translate('home.logout.cancel'),
-              style: TextStyle(
-                fontSize: responsiveFontSizesScreen.buttonMedium(context),
-                color: AppTheme.getSecondaryTextColor(context),
-              ),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              AppLogger.authInfo('Logout button pressed by user');
-              Navigator.pop(context);
-              final authBloc = context.read<AuthBloc>();
-              AppLogger.authInfo(
-                'Using AuthBloc instance - ${authBloc.hashCode}',
-              );
-              AppLogger.authInfo('Sending LogoutRequested event...');
-              authBloc.add(LogoutRequested());
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.getErrorColor(context),
-              foregroundColor: AppTheme.getBackgroundColor(context),
-            ),
-            child: Text(
-              AppLocalizations.of(context).translate('home.logout.confirm'),
-              style: TextStyle(
-                fontSize: responsiveFontSizesScreen.buttonMedium(context),
-                fontWeight: FontWeight.w600,
-              ),
             ),
           ),
         ],

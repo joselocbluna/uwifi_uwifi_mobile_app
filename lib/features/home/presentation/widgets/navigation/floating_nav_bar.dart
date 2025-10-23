@@ -123,13 +123,12 @@ class FloatingNavigationBar extends StatelessWidget {
                             ).withAlpha(230)) // ✅ Blancos para Videos
                     : (isSelected
                           ? AppTheme.getPrimaryColor(context)
-                          : AppTheme.getSecondaryTextColor(
+                          : AppTheme.getPrimaryTextColor(
                               context,
                             )), // ✅ Colores normales para otras pantallas
-                size: isSelected ? 28 : 22,
+                size: isSelected ? 35 : 28,
               ),
             ),
-            const SizedBox(height: 4),
             Container(
               decoration: isVideoScreen && !isSelected
                   ? BoxDecoration(
@@ -156,12 +155,10 @@ class FloatingNavigationBar extends StatelessWidget {
                               ).withAlpha(230)) // ✅ Blancos para Videos
                       : (isSelected
                             ? AppTheme.getPrimaryColor(context)
-                            : AppTheme.getSecondaryTextColor(
+                            : AppTheme.getPrimaryTextColor(
                                 context,
                               )), // ✅ Colores normales para otras pantallas
-                  fontSize: isSelected
-                      ? responsiveFontSizesScreen.navBar(context)
-                      : responsiveFontSizesScreen.labelSmall(context),
+                  fontSize: responsiveFontSizesScreen.labelMedium(context),
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),

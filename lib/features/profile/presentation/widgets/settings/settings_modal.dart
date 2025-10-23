@@ -153,7 +153,7 @@ class _SettingsModalState extends State<SettingsModal> {
                                       ),
                                 );
                               },
-                              activeColor: Colors.black,
+                              activeColor: AppTheme.getPrimaryColor(context),
                             );
                           },
                         ),
@@ -258,7 +258,7 @@ class _SettingsModalState extends State<SettingsModal> {
                             horizontal: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF6F8FA),
+                            color: AppTheme.getBackgroundColor(context),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: const Center(
@@ -282,7 +282,7 @@ class _SettingsModalState extends State<SettingsModal> {
                           horizontal: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F8FA),
+                          color: AppTheme.getBackgroundColor(context),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(
@@ -291,7 +291,7 @@ class _SettingsModalState extends State<SettingsModal> {
                               biometricProvider.biometricType.contains('Face')
                                   ? Icons.face_outlined
                                   : Icons.fingerprint,
-                              color: Colors.black54,
+                              color: AppTheme.getSecondaryTextColor(context),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
@@ -353,7 +353,7 @@ class _SettingsModalState extends State<SettingsModal> {
                                   biometricProvider.toggleBiometric(value);
                                 }
                               },
-                              activeColor: Colors.black,
+                              activeColor: AppTheme.getPrimaryColor(context),
                             ),
                           ],
                         ),
