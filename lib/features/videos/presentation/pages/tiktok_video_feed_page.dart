@@ -645,7 +645,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                     // UI Elements
                     Positioned(
                       right: 16,
-                      top: MediaQuery.of(context).size.height * 0.2,
+                      top: MediaQuery.of(context).size.height * 0.3,
                       child: Column(
                         key: const ValueKey('action_buttons'),
                         mainAxisSize: MainAxisSize.min,
@@ -815,7 +815,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
                     // Indicador de progreso
                     Positioned(
-                      top: 80,
+                      top: 120,
                       right: 16,
                       child:
                           _currentVideoController != null &&
@@ -903,8 +903,8 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
             }
           },
           customPoints: currentVideo.metadata?.points ?? currentVideo.points,
-          secondsWatched: currentVideo.seconds ?? currentVideo.metadata?.durationSeconds,
-          isComplete: true,
+          secondsWatched:
+              currentVideo.seconds ?? currentVideo.metadata?.durationSeconds,
         );
       }
       // Eliminamos el else que llamaba a _advanceToNextVideo

@@ -39,7 +39,7 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         appName = info.appName;
         appVersion = info.version;
-        appBuild = '35';
+        appBuild = '36';
       });
     } catch (e) {
       // En caso de error, usar valores predeterminados
