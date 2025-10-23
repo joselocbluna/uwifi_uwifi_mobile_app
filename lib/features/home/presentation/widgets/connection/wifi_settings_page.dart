@@ -166,20 +166,28 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                       },
                       icon: Icon(
                         Icons.speed,
-                        color: AppTheme.getSuccessColor(context),
+                        color: AppTheme.getPrimaryTextButtonColor(context),
                       ),
                       label: Text(
                         AppLocalizations.of(
                           context,
                         ).translate('wifiSettings.speedTest'),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.getSuccessColor(context),
-                        side: BorderSide(
-                          color: AppTheme.getSuccessColor(context),
+                        style: TextStyle(
+                          color: AppTheme.getPrimaryTextButtonColor(context),
                         ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                          context,
+                        ),
+                        elevation: 5,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
+                        ),
+                        side: BorderSide(
+                          color: AppTheme.getPrimaryColor(context),
+                          width: 2,
                         ),
                       ),
                     ),
@@ -190,20 +198,29 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                       onPressed: () => _showRebootConfirmationDialog(context),
                       icon: Icon(
                         Icons.restart_alt,
-                        color: AppTheme.getSecondaryColor(context),
+                        color: AppTheme.getSecondaryTextButtonColor(context),
                       ),
                       label: Text(
                         AppLocalizations.of(
                           context,
                         ).translate('wifiSettings.rebootGateway'),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.getSecondaryColor(context),
-                        side: BorderSide(
-                          color: AppTheme.getSecondaryColor(context),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextButtonColor(context),
                         ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.getBackgroundSecondaryColor(
+                          context,
+                          white: true,
+                        ),
+                        elevation: 5,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
+                        ),
+                        side: BorderSide(
+                          color: AppTheme.getSecondaryColor(context),
+                          width: 2,
                         ),
                       ),
                     ),
@@ -704,11 +721,15 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.getCardColor(context),
-        borderRadius: BorderRadius.circular(20),
+        gradient: AppTheme.getCardGradient(
+          context,
+        ), // Gradiente para modo oscuro
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: AppTheme.getBorderColor(context), width: 2),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.getBoxShadowColor(context).withValues(alpha: 0.1),
-            blurRadius: 10,
+            color: AppTheme.getCardColor(context).withAlpha(13),
+            blurRadius: 5,
             offset: const Offset(0, 2),
           ),
         ],

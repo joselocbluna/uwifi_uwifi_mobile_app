@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart'
+    show responsiveFontSizesScreen;
 import 'package:uwifiapp/features/home/presentation/widgets/connection/speedtest/custom_widgets/connection_quality_widget.dart';
 import 'package:uwifiapp/features/home/presentation/widgets/connection/speedtest/custom_widgets/speed_test_custom_widget.dart';
 import 'package:uwifiapp/features/home/presentation/widgets/connection/speedtest/custom_widgets/speed_test_custom_widget_emoji.dart';
@@ -41,10 +45,16 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Speed Test'),
+        title: Text(
+          AppLocalizations.of(context).translate('wifiSettings.speedTest'),
+          style: TextStyle(
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+        foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 0,
       ),
       body: Column(
@@ -58,15 +68,26 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
                   child: OutlinedButton(
                     onPressed: () => setState(() => isAdvanced = false),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: isAdvanced ? Colors.black : Colors.green,
-                      side: BorderSide(
-                        color: isAdvanced ? Colors.grey.shade300 : Colors.green,
-                      ),
                       backgroundColor: isAdvanced
-                          ? Colors.grey.shade100
-                          : Colors.white,
+                          ? AppTheme.getCardColor(context)
+                          : AppTheme.getBackgroundPrimaryColor(context),
+                      side: BorderSide(
+                        color: isAdvanced
+                            ? AppTheme.getTrasnparentColor(context)
+                            : AppTheme.getPrimaryColor(context),
+                        width: 2,
+                      ),
                     ),
-                    child: const Text('Speed Test'),
+                    child: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('wifiSettings.speedTest'),
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -74,15 +95,26 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
                   child: OutlinedButton(
                     onPressed: () => setState(() => isAdvanced = true),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: isAdvanced ? Colors.green : Colors.black,
-                      side: BorderSide(
-                        color: isAdvanced ? Colors.green : Colors.grey.shade300,
-                      ),
                       backgroundColor: isAdvanced
-                          ? Colors.white
-                          : Colors.grey.shade100,
+                          ? AppTheme.getBackgroundPrimaryColor(context)
+                          : AppTheme.getCardColor(context),
+                      side: BorderSide(
+                        color: isAdvanced
+                            ? AppTheme.getPrimaryColor(context)
+                            : AppTheme.getTrasnparentColor(context),
+                        width: 2,
+                      ),
                     ),
-                    child: const Text('Advanced Test'),
+                    child: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('wifiSettings.advancedTest'),
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -102,10 +134,10 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
         children: [
           Expanded(
             child: SpeedTestCustomWidgetEmoji(
-              primaryColor: Colors.green,
-              secondaryColor: Colors.purple,
-              textColor: Colors.black87,
-              cardBackgroundColor: Colors.white,
+              primaryColor: AppTheme.getPrimaryColor(context),
+              secondaryColor: AppTheme.getSecondaryColor(context),
+              textColor: AppTheme.getPrimaryTextColor(context),
+              cardBackgroundColor: AppTheme.getCardColor(context),
               onTestCompleted:
                   (
                     downloadSpeedMbps,
@@ -156,10 +188,10 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
                   ConnectionQualityWidget(
                     downloadSpeed: _downloadSpeed,
                     uploadSpeed: _uploadSpeed,
-                    iconColor: Colors.black87,
-                    activeColor: Colors.green,
-                    averageColor: Colors.orange,
-                    inactiveColor: Colors.grey.shade300,
+                    iconColor: AppTheme.getPrimaryTextColor(context),
+                    activeColor: AppTheme.getSuccessColor(context),
+                    averageColor: AppTheme.getWarningColor(context),
+                    inactiveColor: AppTheme.getBorderColor(context),
                     iconSize: 24,
                     dotSize: 8,
                     height: 120,
@@ -180,11 +212,10 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
           Expanded(
             child: SpeedTestCustomWidget(
               // Configuración de colores para el widget avanzado
-              primaryColor: Colors.green, // Color para descarga
-              secondaryColor: Colors.purple, // Color para subida
-              textColor: Colors.black87, // Color de texto principal
-              cardBackgroundColor:
-                  Colors.grey.shade50, // Color de fondo para tarjetas
+              primaryColor: AppTheme.getPrimaryColor(context),
+              secondaryColor: AppTheme.getSecondaryColor(context),
+              textColor: AppTheme.getPrimaryTextColor(context),
+              cardBackgroundColor: AppTheme.getCardColor(context),
               // Callback cuando la prueba se completa exitosamente
               onTestCompleted:
                   (
@@ -243,10 +274,10 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
                   ConnectionQualityWidget(
                     downloadSpeed: _downloadSpeed,
                     uploadSpeed: _uploadSpeed,
-                    iconColor: Colors.black87,
-                    activeColor: Colors.green,
-                    averageColor: Colors.orange,
-                    inactiveColor: Colors.grey.shade300,
+                    iconColor: AppTheme.getPrimaryTextColor(context),
+                    activeColor: AppTheme.getSuccessColor(context),
+                    averageColor: AppTheme.getWarningColor(context),
+                    inactiveColor: AppTheme.getBorderColor(context),
                     iconSize: 24,
                     dotSize: 8,
                     height: 120,

@@ -28,13 +28,16 @@ class ReferralLinkWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppTheme.getCardColor(context),
+        gradient: AppTheme.getCardGradient(
+          context,
+        ), // Gradiente para modo oscuro
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.getBorderColor(context)),
+        border: Border.all(color: AppTheme.getBorderColor(context), width: 2),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.getBoxShadowColor(context),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
+            color: AppTheme.getCardColor(context).withAlpha(13),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -45,7 +48,9 @@ class ReferralLinkWidget extends StatelessWidget {
           Row(
             children: [
               Text(
-                AppLocalizations.of(context).translate('invite.referralLink.title'),
+                AppLocalizations.of(
+                  context,
+                ).translate('invite.referralLink.title'),
                 style: TextStyle(
                   fontSize: responsiveFontSizesScreen.bodyLarge(context),
                   fontWeight: FontWeight.bold,
@@ -56,18 +61,23 @@ class ReferralLinkWidget extends StatelessWidget {
               // Botón de copiar
               GestureDetector(
                 onTap: () {
-                  final customerState = context.read<CustomerDetailsBloc>().state;
+                  final customerState = context
+                      .read<CustomerDetailsBloc>()
+                      .state;
                   CustomerDetails? customerDetails;
-                  
+
                   if (customerState is CustomerDetailsLoaded) {
                     customerDetails = customerState.customerDetails;
                     AppLogger.navInfo(
                       'ReferralLinkWidget: Copiando enlace - sharedLinkId: ${customerDetails.sharedLinkId}',
                     );
                   }
-                  
+
                   context.read<InviteBloc>().add(
-                    CopyReferralLinkEvent(referralLink, customerDetails: customerDetails),
+                    CopyReferralLinkEvent(
+                      referralLink,
+                      customerDetails: customerDetails,
+                    ),
                   );
                 },
                 child: Container(
@@ -115,20 +125,27 @@ class ReferralLinkWidget extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    final customerState = context.read<CustomerDetailsBloc>().state;
+                    final customerState = context
+                        .read<CustomerDetailsBloc>()
+                        .state;
                     CustomerDetails? customerDetails;
-                    
+
                     if (customerState is CustomerDetailsLoaded) {
                       customerDetails = customerState.customerDetails;
                     }
-                    
+
                     context.read<InviteBloc>().add(
-                      ShareReferralLinkEvent(referralLink, customerDetails: customerDetails),
+                      ShareReferralLinkEvent(
+                        referralLink,
+                        customerDetails: customerDetails,
+                      ),
                     );
                   },
                   icon: const Icon(Icons.share, size: 16),
                   label: Text(
-                    AppLocalizations.of(context).translate('invite.referralLink.shareButton'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('invite.referralLink.shareButton'),
                     style: TextStyle(
                       fontSize: responsiveFontSizesScreen.buttonSmall(context),
                     ),
@@ -154,7 +171,9 @@ class ReferralLinkWidget extends StatelessWidget {
                   },
                   icon: const Icon(Icons.qr_code, size: 16),
                   label: Text(
-                    AppLocalizations.of(context).translate('invite.referralLink.qrButton'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('invite.referralLink.qrButton'),
                     style: TextStyle(
                       fontSize: responsiveFontSizesScreen.buttonSmall(context),
                     ),
@@ -197,7 +216,9 @@ class ReferralLinkWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  AppLocalizations.of(context).translate('invite.referralLink.qrButton'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('invite.referralLink.qrButton'),
                   style: TextStyle(
                     fontSize: responsiveFontSizesScreen.headingSmall(context),
                     fontWeight: FontWeight.bold,
@@ -225,7 +246,9 @@ class ReferralLinkWidget extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 Text(
-                  AppLocalizations.of(context).translate('invite.referralLink.qrDescription'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('invite.referralLink.qrDescription'),
                   style: TextStyle(
                     color: AppTheme.getSecondaryTextColor(context),
                     fontSize: responsiveFontSizesScreen.bodyMedium(context),
@@ -241,7 +264,9 @@ class ReferralLinkWidget extends StatelessWidget {
                     foregroundColor: AppTheme.getPrimaryColor(context),
                   ),
                   child: Text(
-                    AppLocalizations.of(context).translate('invite.referralLink.closeButton'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('invite.referralLink.closeButton'),
                     style: TextStyle(
                       fontSize: responsiveFontSizesScreen.buttonMedium(context),
                     ),

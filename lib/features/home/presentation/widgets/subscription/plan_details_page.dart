@@ -176,14 +176,18 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppTheme.getCardColor(context),
-                borderRadius: BorderRadius.circular(16),
+                gradient: AppTheme.getCardGradient(
+                  context,
+                ), // Gradiente para modo oscuro
+                borderRadius: BorderRadius.circular(30),
                 border: Border.all(
-                  color: AppTheme.getBorderColor(context).withValues(alpha: 0.15),
+                  color: AppTheme.getBorderColor(context),
+                  width: 2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.getBoxShadowColor(context).withValues(alpha: 0.04),
-                    blurRadius: 8,
+                    color: AppTheme.getCardColor(context).withAlpha(13),
+                    blurRadius: 5,
                     offset: const Offset(0, 2),
                   ),
                 ],
@@ -205,8 +209,12 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                 return BlocBuilder<BillingBloc, BillingState>(
                                   builder: (context, billingState) {
                                     // Obtener el nombre y tipo del servicio
-                                    String serviceName = AppLocalizations.of(context).translate('planDetails.serviceName');
-                                    String serviceType = AppLocalizations.of(context).translate('planDetails.serviceType');
+                                    String serviceName = AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.serviceName');
+                                    String serviceType = AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.serviceType');
 
                                     if (serviceState is ServiceLoaded &&
                                         serviceState.services.isNotEmpty) {
@@ -217,7 +225,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                     }
 
                                     // Obtener la fecha de vencimiento
-                                    String dueDate = AppLocalizations.of(context).translate('planDetails.dueDateDefault');
+                                    String dueDate = AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.dueDateDefault');
 
                                     if (billingState is BillingLoaded) {
                                       final endDate =
@@ -239,13 +249,18 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 16,
-                                            color: AppTheme.getPrimaryTextColor(context),
+                                            color: AppTheme.getPrimaryTextColor(
+                                              context,
+                                            ),
                                           ),
                                         ),
                                         Text(
                                           serviceType,
                                           style: TextStyle(
-                                            color: AppTheme.getSecondaryTextColor(context),
+                                            color:
+                                                AppTheme.getSecondaryTextColor(
+                                                  context,
+                                                ),
                                             fontSize: 14,
                                           ),
                                         ),
@@ -253,7 +268,10 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                         Text(
                                           dueDate,
                                           style: TextStyle(
-                                            color: AppTheme.getSecondaryTextColor(context),
+                                            color:
+                                                AppTheme.getSecondaryTextColor(
+                                                  context,
+                                                ),
                                             fontSize: 13,
                                           ),
                                         ),
@@ -267,25 +285,37 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      AppLocalizations.of(context).translate('planDetails.serviceName'),
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('planDetails.serviceName'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
-                                        color: AppTheme.getPrimaryTextColor(context),
+                                        color: AppTheme.getPrimaryTextColor(
+                                          context,
+                                        ),
                                       ),
                                     ),
                                     Text(
-                                      AppLocalizations.of(context).translate('planDetails.serviceType'),
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('planDetails.serviceType'),
                                       style: TextStyle(
-                                        color: AppTheme.getSecondaryTextColor(context),
+                                        color: AppTheme.getSecondaryTextColor(
+                                          context,
+                                        ),
                                         fontSize: 14,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      AppLocalizations.of(context).translate('planDetails.dueDateDefault'),
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('planDetails.dueDateDefault'),
                                       style: TextStyle(
-                                        color: AppTheme.getSecondaryTextColor(context),
+                                        color: AppTheme.getSecondaryTextColor(
+                                          context,
+                                        ),
                                         fontSize: 13,
                                       ),
                                     ),
@@ -300,7 +330,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppLocalizations.of(context).translate('planDetails.serviceName'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planDetails.serviceName'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -308,17 +340,25 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                 ),
                               ),
                               Text(
-                                AppLocalizations.of(context).translate('planDetails.serviceType'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planDetails.serviceType'),
                                 style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                   fontSize: 14,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                AppLocalizations.of(context).translate('planDetails.dueDateDefault'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planDetails.dueDateDefault'),
                                 style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                   fontSize: 13,
                                 ),
                               ),
@@ -334,15 +374,32 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.getSuccessColor(context).withValues(alpha: 0.18),
+                      color: AppTheme.getSuccessColor(
+                        context,
+                      ).withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      AppLocalizations.of(context).translate('planDetails.active'),
-                      style: TextStyle(
-                        color: AppTheme.getSuccessColor(context),
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: AppTheme.getSuccessColor(context),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('planDetails.active'),
+                          style: TextStyle(
+                            color: AppTheme.getSuccessColor(context),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -354,15 +411,29 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppTheme.getCardColor(context),
-                borderRadius: BorderRadius.circular(16),
+                gradient: AppTheme.getCardGradient(
+                  context,
+                ), // Gradiente para modo oscuro
+                borderRadius: BorderRadius.circular(30),
                 border: Border.all(
                   color: AppTheme.getBorderColor(context),
+                  width: 2,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.getCardColor(context).withAlpha(13),
+                    blurRadius: 5,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 3,
                     children: [
                       Icon(
                         Icons.list_alt,
@@ -370,10 +441,14 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        AppLocalizations.of(context).translate('planDetails.transactionHistory'),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('planDetails.transactionHistory'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
@@ -398,7 +473,8 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                           borderWidth: 1.0,
                           style: ToggleStyle(
                             borderColor: AppTheme.getBorderColor(context),
-                            backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+                            backgroundColor:
+                                AppTheme.getSecondaryBackgroundColor(context),
                             borderRadius: BorderRadius.circular(
                               10.0,
                             ), // Bordes más redondeados
@@ -433,7 +509,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                     horizontal: 8.0,
                                   ),
                                   child: Text(
-                                    AppLocalizations.of(context).translate('planDetails.newest'),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.newest'),
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
@@ -445,7 +523,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                     horizontal: 8.0,
                                   ),
                                   child: Text(
-                                    AppLocalizations.of(context).translate('planDetails.oldest'),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.oldest'),
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
@@ -479,10 +559,14 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                             padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: Center(
                               child: Text(
-                                AppLocalizations.of(context).translate('planDetails.noTransactions'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planDetails.noTransactions'),
                                 style: TextStyle(
                                   fontSize: 16,
-                                  color: AppTheme.getSecondaryTextColor(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                 ),
                               ),
                             ),
@@ -539,10 +623,14 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                                 ElevatedButton(
                                   onPressed: _loadTransactionHistory,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppTheme.getPrimaryColor(context),
+                                    backgroundColor: AppTheme.getPrimaryColor(
+                                      context,
+                                    ),
                                   ),
                                   child: Text(
-                                    AppLocalizations.of(context).translate('planDetails.retry'),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.retry'),
                                   ),
                                 ),
                               ],
@@ -567,9 +655,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.getBoxShadowColor(context).withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+                    color: AppTheme.getBoxShadowColor(context),
+                    blurRadius: 100,
+                    offset: const Offset(0, 20),
                   ),
                 ],
               ),
@@ -591,7 +679,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          AppLocalizations.of(context).translate('planDetails.myUserGroup'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('planDetails.myUserGroup'),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -636,9 +726,13 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                             padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: Center(
                               child: Text(
-                                AppLocalizations.of(context).translate('planDetails.noAffiliatedUsers'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planDetails.noAffiliatedUsers'),
                                 style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                 ),
                               ),
                             ),

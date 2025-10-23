@@ -322,6 +322,22 @@
       "continueCheckout": "Continuar al Pago",
       "checkoutComingSoon": "¡Funcionalidad de pago próximamente!"
     },
+    "freeUInfo": {
+      "mainTitle": "¡Convierte tu tiempo en ahorros! Comienza a ver, comienza a ganar y paga menos cada mes!",
+      "freeTitle": "¿Quieres que tu plan mensual sea GRATIS? ¡Sí, es posible!",
+      "howItWorks": "¿Cómo funciona?",
+      "pointsTitle": "¿Cuándo se reinician los puntos?",
+      "steps": {
+        "step1": "Ve a la sección \"FREE U\", marcada con una U en el menú.",
+        "step2": "Mira los anuncios (debes verlos completamente).",
+        "step3": "Desliza al siguiente anuncio y continúa.",
+        "step4": "¡Gana puntos con cada anuncio que veas!"
+      },
+      "pointsInfo": "Cada anuncio que veas suma puntos a tu cuenta, que puedes consultar en cualquier momento en la sección \"U Wallet\".",
+      "resetInfo1": "Tus puntos se reinician al comienzo de tu ciclo de servicio (no del mes calendario).",
+      "resetInfo2": "Si alcanzas una meta ($10, $20 o el máximo de $38), ese monto se aplicará automáticamente como descuento en tu próximo pago.",
+      "goToFreeU": "Ir a "
+    },
     "settings": {
       "title": "Configuración",
       "theme": "Tema",
@@ -378,6 +394,7 @@
     },
     "wifiSettings": {
       "title": "Configuración Wi-Fi",
+      "advancedTest": "Prueba Avanzada",
       "loading": "Cargando...",
       "errorLoadingNetwork": "Error al cargar el nombre de la red",
       "errorLoadingPassword": "Error al cargar la contraseña",
@@ -432,6 +449,7 @@
     },
     "planCheckout": {
       "title": "Pago del Plan",
+      "cardExpires": "Vence {month}/{year}",
       "yourServices": "Tus Servicios",
       "price": "Precio",
       "total": "Total",

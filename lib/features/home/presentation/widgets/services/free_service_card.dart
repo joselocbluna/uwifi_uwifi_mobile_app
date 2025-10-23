@@ -12,7 +12,7 @@ class FreeServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.only(top: 16, left: 16, bottom: 16),
+      padding: const EdgeInsets.only(top: 4, left: 16, bottom: 4),
       decoration: BoxDecoration(
         color: AppTheme.getDarkCardColor(context),
         borderRadius: BorderRadius.circular(20),
@@ -22,17 +22,21 @@ class FreeServiceCard extends StatelessWidget {
           // Contenedor del lado derecho con GIF justificado a la derecha
           Positioned(
             right: 0,
-            child: Container(
-              width: 100,
-              height: 120,
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15)),
-              ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(15)),
-                child: Image.asset(
-                  'assets/images/homeimage/mainCoinGif.gif',
-                  fit: BoxFit.cover,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: Container(
+                width: 120,
+                height: 140,
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15)),
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.all(Radius.circular(15)),
+                  child: Image.asset(
+                    'assets/images/homeimage/mainCoinGif.gif',
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),
@@ -42,6 +46,7 @@ class FreeServiceCard extends StatelessWidget {
             width: MediaQuery.of(context).size.width * 0.6,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Título con imagen FREE U
                 Wrap(
@@ -53,7 +58,7 @@ class FreeServiceCard extends StatelessWidget {
                       ).translate('home.carousel.freeService'),
                       style: TextStyle(
                         color: AppTheme.getLightColor(context),
-                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        fontSize: responsiveFontSizesScreen.bodySmall(context),
                         fontWeight: FontWeight.bold,
                       ),
                       maxLines: 2,
@@ -76,14 +81,14 @@ class FreeServiceCard extends StatelessWidget {
                   ).translate('home.carousel.freeServiceDescription'),
                   style: TextStyle(
                     color: AppTheme.getLightColor(context),
-                    fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                    fontSize: responsiveFontSizesScreen.bodySmall(context),
                     height: 1.0,
                   ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
 
                 // Botón de más información (justificado a la izquierda)
                 Align(

@@ -19,7 +19,7 @@ class HomeContent extends StatelessWidget {
       color: AppTheme.getBackgroundColor(context),
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 16.0),
+          padding: const EdgeInsets.only(bottom: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

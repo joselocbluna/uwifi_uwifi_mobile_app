@@ -21,7 +21,9 @@ class FloatingNavigationBar extends StatelessWidget {
       height: 80,
       decoration: BoxDecoration(
         // ✅ Fondo transparente para Videos, color del tema para otras pantallas
-        color: currentIndex == 0 ? Colors.transparent : AppTheme.getCardColor(context),
+        color: currentIndex == 0
+            ? Colors.transparent
+            : AppTheme.getCardColor(context),
         boxShadow: currentIndex == 0
             ? [] // ✅ Sin sombra para Videos (transparente)
             : [
@@ -86,7 +88,9 @@ class FloatingNavigationBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? (isVideoScreen
-                    ? AppTheme.getPrimaryColor(context).withAlpha(76) // ✅ Más opaco para Videos
+                    ? AppTheme.getPrimaryColor(context).withAlpha(
+                        76,
+                      ) // ✅ Más opaco para Videos
                     : AppTheme.getPrimaryColor(context).withAlpha(25))
               : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
@@ -100,9 +104,9 @@ class FloatingNavigationBar extends StatelessWidget {
                   ? BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.getBoxShadowColor(context).withAlpha(
-                            102,
-                          ), // ✅ Sombra para visibilidad
+                          color: AppTheme.getBoxShadowColor(
+                            context,
+                          ).withAlpha(102), // ✅ Sombra para visibilidad
                           blurRadius: 4,
                           offset: const Offset(0, 1),
                         ),
@@ -114,9 +118,9 @@ class FloatingNavigationBar extends StatelessWidget {
                 color: isVideoScreen
                     ? (isSelected
                           ? AppTheme.getInfoColor(context)
-                          : AppTheme.getInfoColor(context).withAlpha(
-                              230,
-                            )) // ✅ Blancos para Videos
+                          : AppTheme.getInfoColor(
+                              context,
+                            ).withAlpha(230)) // ✅ Blancos para Videos
                     : (isSelected
                           ? AppTheme.getPrimaryColor(context)
                           : AppTheme.getSecondaryTextColor(
@@ -131,9 +135,9 @@ class FloatingNavigationBar extends StatelessWidget {
                   ? BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.getBoxShadowColor(context).withAlpha(
-                            102,
-                          ), // ✅ Sombra para texto
+                          color: AppTheme.getBoxShadowColor(
+                            context,
+                          ).withAlpha(102), // ✅ Sombra para texto
                           blurRadius: 4,
                           offset: const Offset(0, 1),
                         ),
@@ -147,9 +151,9 @@ class FloatingNavigationBar extends StatelessWidget {
                   color: isVideoScreen
                       ? (isSelected
                             ? AppTheme.getInfoColor(context)
-                            : AppTheme.getInfoColor(context).withAlpha(
-                                230,
-                              )) // ✅ Blancos para Videos
+                            : AppTheme.getInfoColor(
+                                context,
+                              ).withAlpha(230)) // ✅ Blancos para Videos
                       : (isSelected
                             ? AppTheme.getPrimaryColor(context)
                             : AppTheme.getSecondaryTextColor(

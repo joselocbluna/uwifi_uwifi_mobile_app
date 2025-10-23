@@ -38,11 +38,15 @@ class _ConnectedDevicesCardState extends State<ConnectedDevicesCard>
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.getCardColor(context),
-        borderRadius: BorderRadius.circular(20),
+        gradient: AppTheme.getCardGradient(
+          context,
+        ), // Gradiente para modo oscuro
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: AppTheme.getBorderColor(context), width: 2),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.getBoxShadowColor(context).withAlpha(10),
-            blurRadius: 10,
+            color: AppTheme.getCardColor(context).withAlpha(13),
+            blurRadius: 5,
             offset: const Offset(0, 2),
           ),
         ],
@@ -68,27 +72,30 @@ class _ConnectedDevicesCardState extends State<ConnectedDevicesCard>
       children: [
         Row(
           children: [
-            const Icon(Icons.devices, size: 18),
+            Icon(
+              Icons.devices,
+              color: AppTheme.getPrimaryTextColor(context),
+              size: 18,
+            ),
             const SizedBox(width: 6),
             Text(
-              AppLocalizations.of(context).translate(
-                'connectedDevices.title',
-              ),
-              style: const TextStyle(
+              AppLocalizations.of(context).translate('connectedDevices.title'),
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
+                color: AppTheme.getPrimaryTextColor(context),
               ),
             ),
             const SizedBox(width: 6),
             Text(
-              AppLocalizations.of(context).translate(
-                'connectedDevices.connectedDevices',
-              ).replaceAll(
-                '{count}',
-                '${gatewayInfo.devices24G.length + gatewayInfo.devices5G.length}',
-              ),
+              AppLocalizations.of(context)
+                  .translate('connectedDevices.connectedDevices')
+                  .replaceAll(
+                    '{count}',
+                    '${gatewayInfo.devices24G.length + gatewayInfo.devices5G.length}',
+                  ),
               style: TextStyle(
-                color: AppTheme.getInfoColor(context),
+                color: AppTheme.getPrimaryTextColor(context),
                 fontSize: 12,
               ),
             ),
@@ -98,7 +105,7 @@ class _ConnectedDevicesCardState extends State<ConnectedDevicesCard>
         TabBar(
           controller: _tabController,
           labelColor: AppTheme.getPrimaryColor(context),
-          unselectedLabelColor: AppTheme.getInfoColor(context),
+          unselectedLabelColor: AppTheme.getPrimaryTextColor(context),
           indicatorColor: AppTheme.getPrimaryColor(context),
           labelStyle: TextStyle(
             fontSize: 12,
@@ -107,7 +114,7 @@ class _ConnectedDevicesCardState extends State<ConnectedDevicesCard>
           ),
           unselectedLabelStyle: TextStyle(
             fontSize: 12,
-            color: AppTheme.getInfoColor(context),
+            color: AppTheme.getPrimaryTextColor(context),
           ),
           indicatorSize: TabBarIndicatorSize.label,
           tabs: const [
@@ -163,11 +170,11 @@ class _DevicesTabContent extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              AppLocalizations.of(context).translate(
-                'connectedDevices.noDevicesConnected',
-              ).replaceAll('{network}', networkName),
+              AppLocalizations.of(context)
+                  .translate('connectedDevices.noDevicesConnected')
+                  .replaceAll('{network}', networkName),
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.getInfoColor(context)),
+              style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
             ),
           ],
         ),
@@ -191,9 +198,10 @@ class _DevicesTabContent extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      device.name ?? AppLocalizations.of(context).translate(
-                        'connectedDevices.unknownDevice',
-                      ),
+                      device.name ??
+                          AppLocalizations.of(
+                            context,
+                          ).translate('connectedDevices.unknownDevice'),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -203,7 +211,7 @@ class _DevicesTabContent extends StatelessWidget {
                       'MAC: ${device.macAddress ?? 'N/A'} | IP: ${device.ipAddress ?? 'N/A'}',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.getInfoColor(context),
+                        color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
                   ],
@@ -230,13 +238,8 @@ class _LoadingView extends StatelessWidget {
             const Icon(Icons.devices, size: 18),
             const SizedBox(width: 6),
             Text(
-              AppLocalizations.of(context).translate(
-                'connectedDevices.title',
-              ),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
+              AppLocalizations.of(context).translate('connectedDevices.title'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
           ],
         ),
@@ -269,22 +272,17 @@ class _ErrorView extends StatelessWidget {
             const Icon(Icons.devices, size: 18),
             const SizedBox(width: 6),
             Text(
-              AppLocalizations.of(context).translate(
-                'connectedDevices.title',
-              ),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
+              AppLocalizations.of(context).translate('connectedDevices.title'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
           ],
         ),
         const SizedBox(height: 12),
         Center(
           child: Text(
-            AppLocalizations.of(context).translate(
-              'connectedDevices.error',
-            ).replaceAll('{message}', message),
+            AppLocalizations.of(context)
+                .translate('connectedDevices.error')
+                .replaceAll('{message}', message),
             style: TextStyle(
               color: AppTheme.getErrorColor(context),
               fontSize: 13,
@@ -310,22 +308,17 @@ class _EmptyView extends StatelessWidget {
             const Icon(Icons.devices, size: 18),
             const SizedBox(width: 6),
             Text(
-              AppLocalizations.of(context).translate(
-                'connectedDevices.title',
-              ),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
+              AppLocalizations.of(context).translate('connectedDevices.title'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
           ],
         ),
         const SizedBox(height: 12),
         Center(
           child: Text(
-            AppLocalizations.of(context).translate(
-              'connectedDevices.noInformation',
-            ),
+            AppLocalizations.of(
+              context,
+            ).translate('connectedDevices.noInformation'),
             style: TextStyle(
               color: AppTheme.getInfoColor(context),
               fontSize: 13,

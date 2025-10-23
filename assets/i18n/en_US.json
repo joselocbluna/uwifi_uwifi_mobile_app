@@ -338,6 +338,22 @@
       "helpCenter": "Help Center",
       "getSupport": "Get Support"
     },
+    "freeUInfo": {
+      "mainTitle": "Turn your time into savings. Start watching, start earning, and pay less every month!",
+      "freeTitle": "Want your monthly plan to be FREE? Yes, it's possible!",
+      "howItWorks": "How does it work?",
+      "pointsTitle": "When do the points reset?",
+      "steps": {
+        "step1": "Go to the \"FREE U\" section, marked with a U in the menu.",
+        "step2": "Watch the ads (you must watch them completely).",
+        "step3": "Swipe to the next ad and keep going.",
+        "step4": "Earn points with each ad you watch!"
+      },
+      "pointsInfo": "Each ad you watch adds points to your account, which you can check anytime in the \"U Wallet\" section.",
+      "resetInfo1": "Your points reset at the beginning of your service cycle (not the calendar month).",
+      "resetInfo2": "If you reach a milestone ($10, $20 or the max $38), that amount will automatically be applied as a discount on your next payment.",
+      "goToFreeU": "Go to "
+    },
     "navigation": {
       "freeU": "Free U",
       "home": "Home",
@@ -360,6 +376,15 @@
       "last3Months": "Last 3 Months",
       "couldNotGetCustomerId": "Could not get customer ID"
     },
+    "dataUsageChart": {
+      "download": "Download",
+      "upload": "Upload",
+      "noDataAvailable": "No data available",
+      "noDataMessage": "No data available",
+      "retry": "Retry",
+      "error": "Error: {message}",
+      "noData": "No data available"
+    },
     "planDetails": {
       "title": "My Plan Details",
       "serviceName": "U-Wifi Internet",
@@ -381,6 +406,7 @@
     },
     "planCheckout": {
       "title": "Plan Checkout",
+      "cardExpires": "Expires {month}/{year}",
       "yourServices": "Your Services",
       "price": "Price",
       "total": "Total",
@@ -433,6 +459,7 @@
     },
     "wifiSettings": {
       "title": "Wi-Fi Settings",
+      "advancedTest": "Advanced Test",
       "loading": "Loading...",
       "errorLoadingNetwork": "Error loading network name",
       "errorLoadingPassword": "Error loading password",

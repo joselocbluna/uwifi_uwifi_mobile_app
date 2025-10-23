@@ -5,14 +5,31 @@ class AppTheme {
   // Método para obtener colores según el tema
   static Color getPrimaryColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738) // Verde primario para modo oscuro
+        ? const Color(0xFF3A9B22) // Verde primario para modo oscuro
         : const Color(0xFF02BD30); // Verde primario para modo claro
+  }
+
+  static Color getBackgroundPrimaryColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF3A9B22) // Verde primario para modo oscuro
+        : Colors.white; // Blanco para modo claro
   }
 
   static Color getSecondaryColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF6A02FF) // Morado para modo oscuro
+        ? const Color(0xFF5447E7) // Morado para modo oscuro
         : const Color(0xFF6A02C5); // Morado para modo claro
+  }
+
+  static Color getBackgroundSecondaryColor(
+    BuildContext context, {
+    bool white = false,
+  }) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF5447E7) // Verde primario para modo oscuro
+        : white
+        ? Colors.white
+        : const Color(0xFFD0D3D7); // Blanco para modo claro
   }
 
   static Color getTertiaryColor(BuildContext context) {
@@ -43,7 +60,7 @@ class AppTheme {
 
   static Color getBackgroundColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF162428) // Fondo oscuro
+        ? const Color(0xFF111118) // Fondo oscuro
         : const Color(0xFFF1F4F8); // Fondo claro
   }
 
@@ -65,16 +82,34 @@ class AppTheme {
         : const Color(0xFFFFFFFF); // Fondo secundario claro (blanco)
   }
 
+  static Color getTertiaryBackgroundColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF1B1B15) // Fondo secundario oscuro
+        : const Color(0xFFD0D3D7); // Fondo secundario claro (blanco)
+  }
+
   static Color getPrimaryTextColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFFFFFFFF) // Texto blanco para modo oscuro
         : const Color(0xFF1B1B15); // Texto casi negro para modo claro
   }
 
+  static Color getPrimaryTextButtonColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFFFFFFF) // Texto blanco para modo oscuro
+        : const Color(0xFF02BD30); // Texto casi negro para modo claro
+  }
+
   static Color getSecondaryTextColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF95A1AC) // Texto gris para modo oscuro
+        ? const Color(0xFF898989) // Texto gris para modo oscuro
         : const Color(0xFF57636C); // Texto gris para modo claro
+  }
+
+  static Color getSecondaryTextButtonColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFFFFFFF) // Texto blanco para modo oscuro
+        : const Color(0xFF6A02C5); // Texto morado para modo claro
   }
 
   static Color getTextGreyColor(BuildContext context) {
@@ -95,9 +130,21 @@ class AppTheme {
         : Colors.white; // Blanco para tarjetas en modo claro
   }
 
+  /// Devuelve un gradiente para las tarjetas en modo oscuro, o null en modo claro
+  static Gradient? getCardGradient(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? const LinearGradient(
+            begin: Alignment(-0.7, -0.7), // Aproximadamente 220 grados
+            end: Alignment(0.7, 0.7),
+            colors: [Color(0xFF121219), Color(0xFF27272F)],
+          )
+        : null; // Null para modo claro (usar color sólido)
+  }
+
   static Color getDarkCardColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF252631) // Color tarjetas en modo oscuro
+        ? Colors
+              .black // Color tarjetas en modo oscuro
         : Colors.black; // Blanco para tarjetas en modo claro
   }
 
@@ -115,9 +162,7 @@ class AppTheme {
 
   static Color getBorderColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738).withValues(
-            alpha: 0.5,
-          ) // Verde con opacidad para modo oscuro
+        ? const Color(0xFF43494F)
         : const Color(0xFFD0D3D7); // Gris claro para modo claro
   }
 
@@ -179,7 +224,7 @@ class AppTheme {
   // Colores semánticos según la paleta
   static Color getSuccessColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF05C738) // Verde para modo oscuro
+        ? const Color(0xFF3A9B22) // Verde para modo oscuro
         : const Color(0xFF02BD30); // Verde para modo claro
   }
 

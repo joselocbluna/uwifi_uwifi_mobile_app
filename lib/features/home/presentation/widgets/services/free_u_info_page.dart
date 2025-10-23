@@ -1,6 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 class FreeUInfoPage extends StatelessWidget {
   const FreeUInfoPage({super.key});
@@ -8,15 +11,18 @@ class FreeUInfoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: Stack(
         children: [
           // Fondo superior con gradiente
           Container(
             height: 140,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Colors.green, Colors.deepPurple],
+                colors: [
+                  AppTheme.getPrimaryColor(context),
+                  AppTheme.getSecondaryColor(context),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -46,9 +52,9 @@ class FreeUInfoPage extends StatelessWidget {
                       Positioned(
                         left: 0,
                         child: IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back,
-                            color: Colors.black87,
+                            color: AppTheme.getPrimaryTextColor(context),
                           ),
                           onPressed: () => Navigator.of(context).pop(),
                         ),
@@ -57,102 +63,144 @@ class FreeUInfoPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 55),
                   // Texto principal más grande y en negrita
-                  const Text(
-                    'Turn your time into savings. Start watching, start earning, and pay less every month!',
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('freeUInfo.mainTitle'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.black87,
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      color: AppTheme.getPrimaryTextColor(context),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 15),
-                  // Tarjeta glassmorphism 1
-                  const _GlassCard(
+                  // Tarjeta glassmorphism
+                  _GlassCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.star, color: Color(0xFF6B46C1)),
-                            SizedBox(width: 8),
+                            Icon(
+                              Icons.star,
+                              color: AppTheme.getPrimaryColor(context),
+                            ),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Want your monthly plan to be FREE? Yes, it\'s possible!',
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('freeUInfo.freeTitle'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 17,
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
-                          'How does it work?',
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.howItWorks'),
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
-                            fontSize: 15,
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
                           ),
                         ),
-                        SizedBox(height: 5),
-                        Divider(),
-                        SizedBox(height: 5),
+                        const SizedBox(height: 5),
+                        const Divider(),
+                        const SizedBox(height: 5),
                         _NumberedList([
-                          'Go to the "FREE U" section, marked with a U in the menu.',
-                          'Watch the ads (you must watch them completely).',
-                          'Swipe to the next ad and keep going.',
-                          'Earn points with each ad you watch!',
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.steps.step1'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.steps.step2'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.steps.step3'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.steps.step4'),
                         ]),
-                        SizedBox(height: 5),
+                        const SizedBox(height: 5),
                         Text(
-                          'Each ad you watch adds points to your account, which you can check anytime in the "U Wallet" section.',
-                          style: TextStyle(fontSize: 14),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.pointsInfo'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.bodySmall(
+                              context,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 10),
                   // Tarjeta glassmorphism 2
-                  const _GlassCard(
+                  _GlassCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.refresh, color: Color(0xFF10B981)),
-                            SizedBox(width: 8),
+                            Icon(
+                              Icons.refresh,
+                              color: AppTheme.getSuccessColor(context),
+                            ),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'When do the points reset?',
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('freeUInfo.pointsTitle'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 17,
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: 5),
+                        const SizedBox(height: 5),
                         _NumberedList([
-                          'Your points reset at the beginning of your service cycle (not the calendar month).',
-                          'If you reach a milestone (\$10, \$20 or the max \$38), that amount will automatically be applied as a discount on your next payment.',
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.resetInfo1'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('freeUInfo.resetInfo2'),
                         ]),
                       ],
                     ),
                   ),
                   const SizedBox(height: 32),
                   // Botón de acción
-                  OutlinedButton(
+                  ElevatedButton(
                     onPressed: () {},
-                    style: OutlinedButton.styleFrom(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                        context,
+                      ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 48,
                         vertical: 16,
                       ),
+                      elevation: 5,
                       shape: const StadiumBorder(),
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.green, width: 2),
+                      side: BorderSide(
+                        color: AppTheme.getPrimaryColor(context),
+                        width: 2,
+                      ),
                     ),
                     child: SizedBox(
                       width: MediaQuery.of(context).size.width * 0.4,
@@ -160,14 +208,21 @@ class FreeUInfoPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text(
-                            'Go to ',
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('freeUInfo.goToFreeU'),
                             style: TextStyle(
-                              color: Colors.green,
-                              fontSize: 22,
+                              color: AppTheme.getPrimaryTextButtonColor(
+                                context,
+                              ),
+                              fontSize: responsiveFontSizesScreen.titleLarge(
+                                context,
+                              ),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Image.asset(
                             'assets/images/homeimage/FreeU.png',
                             height: 35,
@@ -197,9 +252,11 @@ class _GlassCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
+        color: AppTheme.getCardColor(context).withOpacity(0.18),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: AppTheme.getCardColor(context).withOpacity(0.3),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -241,15 +298,20 @@ class _NumberedList extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Colors.green, Colors.deepPurple],
+                    gradient: LinearGradient(
+                      colors: [
+                        AppTheme.getPrimaryColor(context),
+                        AppTheme.getSecondaryColor(context),
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: AppTheme.getBoxShadowColor(
+                          context,
+                        ).withValues(alpha: 0.08),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -258,10 +320,10 @@ class _NumberedList extends StatelessWidget {
                   child: Center(
                     child: Text(
                       '${i + 1}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: Colors.white,
+                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                        color: AppTheme.getBackgroundColor(context),
                       ),
                     ),
                   ),
@@ -270,7 +332,10 @@ class _NumberedList extends StatelessWidget {
                 Expanded(
                   child: Text(
                     items[i],
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.bodySmall(context),
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                   ),
                 ),
               ],

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
@@ -58,26 +61,37 @@ class _ChangeCardSheetState extends State<ChangeCardSheet> {
             height: 4,
             margin: const EdgeInsets.only(bottom: 16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppTheme.getBorderColor(context),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const Text(
-            'Choose your preferred card',
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
+          Text(
+            AppLocalizations.of(
+              context,
+            ).translate('planCheckout.paymentOptions'),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: responsiveFontSizesScreen.headingSmall(context),
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
           ),
           const SizedBox(height: 18),
           if (widget.creditCards.isEmpty)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: AppTheme.getSecondaryBackgroundColor(context),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'No payment methods available',
-                  style: TextStyle(color: Colors.grey),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('planCheckout.noPaymentMethods'),
+                  style: TextStyle(
+                    color: AppTheme.getSecondaryTextColor(context),
+                    fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                  ),
                 ),
               ),
             )
@@ -88,18 +102,35 @@ class _ChangeCardSheetState extends State<ChangeCardSheet> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.getCardColor(context),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isSelected ? Colors.green : Colors.transparent,
+                    color: isSelected
+                        ? AppTheme.getSuccessColor(context)
+                        : Colors.transparent,
                     width: 2,
                   ),
                 ),
                 child: ListTile(
                   leading: SizedBox(child: _getCardIcon(card.token)),
-                  title: Text('Card ending in $last4Digits'),
+                  title: Text(
+                    AppLocalizations.of(context)
+                        .translate('checkoutSummary.cardEnding')
+                        .replaceAll('{last4}', last4Digits),
+                    style: TextStyle(
+                      color: AppTheme.getPrimaryTextColor(context),
+                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                    ),
+                  ),
                   subtitle: Text(
-                    'Expires ${card.expirationMonth}/${card.expirationYear}',
+                    AppLocalizations.of(context)
+                        .translate('planCheckout.cardExpires')
+                        .replaceAll('{month}', card.expirationMonth)
+                        .replaceAll('{year}', card.expirationYear),
+                    style: TextStyle(
+                      color: AppTheme.getSecondaryTextColor(context),
+                      fontSize: responsiveFontSizesScreen.bodySmall(context),
+                    ),
                   ),
                   trailing: Radio<CreditCard>(
                     value: card,
@@ -115,15 +146,26 @@ class _ChangeCardSheetState extends State<ChangeCardSheet> {
             onPressed: () {
               Navigator.of(context).pushNamed('/addcard');
             },
-            icon: const Icon(Icons.add, color: Colors.green),
-            label: const Text(
-              'Add Card',
-              style: TextStyle(color: Colors.green),
+            icon: Icon(
+              Icons.add,
+              color: AppTheme.getPrimaryTextButtonColor(context),
             ),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.green),
+            label: Text(
+              AppLocalizations.of(context).translate('planCheckout.addCard'),
+              style: TextStyle(
+                color: AppTheme.getPrimaryTextButtonColor(context),
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.getBackgroundPrimaryColor(context),
+              elevation: 5,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(30),
+              ),
+              side: BorderSide(
+                color: AppTheme.getPrimaryColor(context),
+                width: 2,
               ),
             ),
           ),
@@ -165,19 +207,31 @@ class _ChangeCardSheetState extends State<ChangeCardSheet> {
                 if (!context.mounted) return;
                 Navigator.of(context).pop();
               },
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.green,
-                side: const BorderSide(color: Colors.green),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.getBackgroundPrimaryColor(context),
+                elevation: 5,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30),
                 ),
+                side: BorderSide(
+                  color: AppTheme.getPrimaryColor(context),
+                  width: 2,
+                ),
               ),
-              child: const Text(
-                'Continue',
-                style: TextStyle(color: Colors.white),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('planCheckout.continueToCheckout'),
+                style: TextStyle(
+                  color: AppTheme.getPrimaryTextButtonColor(context),
+                  fontSize: responsiveFontSizesScreen.buttonMedium(context),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
+
+          const SizedBox(height: 48),
         ],
       ),
     );
@@ -186,58 +240,11 @@ class _ChangeCardSheetState extends State<ChangeCardSheet> {
   // Método para obtener el icono de la tarjeta según el token
   Widget _getCardIcon(String token) {
     // Determinar el tipo de tarjeta basado en el token
-    String cardType = 'visa'; // Por defecto
 
-    if (token.startsWith('4')) {
-      cardType = 'visa';
-    } else if (token.startsWith('5')) {
-      cardType = 'mastercard';
-    } else if (token.startsWith('3')) {
-      cardType = 'amex';
-    } else if (token.startsWith('6')) {
-      cardType = 'discover';
-    }
-
-    // Retornar el logo correspondiente
-    switch (cardType) {
-      case 'visa':
-        return Image.asset(
-          'assets/images/cards/visa.png',
-          width: 48,
-          height: 32,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.blue, size: 32),
-        );
-      case 'mastercard':
-        return Image.asset(
-          'assets/images/cards/mastercard.png',
-          width: 48,
-          height: 32,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.orange, size: 32),
-        );
-      case 'amex':
-        return Image.asset(
-          'assets/images/cards/amex.png',
-          width: 48,
-          height: 32,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.indigo, size: 32),
-        );
-      case 'discover':
-        return Image.asset(
-          'assets/images/cards/discover.png',
-          width: 48,
-          height: 32,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.red, size: 32),
-        );
-      default:
-        return const Icon(Icons.credit_card, color: Colors.grey, size: 32);
-    }
+    return Icon(
+      Icons.credit_card,
+      color: AppTheme.getPrimaryColor(context),
+      size: 32,
+    );
   }
 }

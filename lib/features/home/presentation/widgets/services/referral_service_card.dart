@@ -49,7 +49,7 @@ class ReferralServiceCard extends StatelessWidget {
 
           // Contenido principal de la tarjeta (encima de la imagen)
           Container(
-            padding: const EdgeInsets.only(top: 16, left: 16, bottom: 16),
+            padding: const EdgeInsets.only(top: 8, left: 16, bottom: 8),
             child: Row(
               children: [
                 // Contenido del lado izquierdo
@@ -57,6 +57,7 @@ class ReferralServiceCard extends StatelessWidget {
                   flex: 3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Título con imagen UserMetalic
                       Row(
@@ -73,7 +74,7 @@ class ReferralServiceCard extends StatelessWidget {
                             ).translate('home.carousel.referralService'),
                             style: TextStyle(
                               color: AppTheme.getLightColor(context),
-                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
                               ),
                               fontWeight: FontWeight.bold,
@@ -91,16 +92,15 @@ class ReferralServiceCard extends StatelessWidget {
                         ).translate('home.carousel.referralServiceDescription'),
                         style: TextStyle(
                           color: AppTheme.getLightColor(context),
-                          fontSize: responsiveFontSizesScreen.bodyMedium(
+                          fontSize: responsiveFontSizesScreen.bodySmall(
                             context,
                           ),
-                          height: 1.2,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
 
                       // Botón QR Code (justificado a la izquierda)
                       Align(
@@ -140,6 +140,9 @@ class ReferralServiceCard extends StatelessWidget {
                             showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
+                              backgroundColor: AppTheme.getBackgroundColor(
+                                context,
+                              ),
                               shape: const RoundedRectangleBorder(
                                 borderRadius: BorderRadius.vertical(
                                   top: Radius.circular(24),

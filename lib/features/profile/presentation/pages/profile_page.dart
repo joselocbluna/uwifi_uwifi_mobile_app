@@ -46,7 +46,7 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         appName = 'U-wifi';
         appVersion = '1.0.0';
-        appBuild = '35';
+        appBuild = '36';
       });
     }
   }
@@ -124,17 +124,20 @@ class _ProfilePageState extends State<ProfilePage> {
                                   padding: const EdgeInsets.all(20),
                                   decoration: BoxDecoration(
                                     color: AppTheme.getCardColor(context),
+                                    gradient: AppTheme.getCardGradient(
+                                      context,
+                                    ), // Gradiente para modo oscuro
                                     borderRadius: BorderRadius.circular(24),
                                     border: Border.all(
                                       color: AppTheme.getBorderColor(context),
-                                      width: 1.2,
+                                      width: 2,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppTheme.getBoxShadowColor(
+                                        color: AppTheme.getCardColor(
                                           context,
-                                        ),
-                                        blurRadius: 8,
+                                        ).withAlpha(13),
+                                        blurRadius: 5,
                                         offset: const Offset(0, 2),
                                       ),
                                     ],
@@ -422,11 +425,18 @@ class _ProfileOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         decoration: BoxDecoration(
           color: AppTheme.getCardColor(context),
+          gradient: AppTheme.getCardGradient(
+            context,
+          ), // Gradiente para modo oscuro
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppTheme.getBorderColor(context),
-            width: 1.2,
-          ),
+          border: Border.all(color: AppTheme.getBorderColor(context), width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.getCardColor(context).withAlpha(13),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Row(
           children: [

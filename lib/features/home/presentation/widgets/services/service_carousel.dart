@@ -32,17 +32,22 @@ class _ServiceCarouselState extends State<ServiceCarousel> {
     return Column(
       children: [
         // Carrusel de tarjetas
-        SizedBox(
-          height: 200, // Altura aumentada para evitar overflow
-          child: PageView(
-            controller: _pageController,
-            onPageChanged: (index) {
-              setState(() {
-                _currentPage = index;
-              });
-            },
-            children: const [FreeServiceCard(), ReferralServiceCard()],
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return AspectRatio(
+              aspectRatio:
+                  2.2, // Puedes ajustar este valor según tus necesidades
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentPage = index;
+                  });
+                },
+                children: const [FreeServiceCard(), ReferralServiceCard()],
+              ),
+            );
+          },
         ),
 
         const SizedBox(height: 12),

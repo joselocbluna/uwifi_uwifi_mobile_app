@@ -63,8 +63,8 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
         title: Text(
           AppLocalizations.of(context).translate('connectionDetails.title'),
           style: TextStyle(
-            fontSize: responsiveFontSizesScreen.headingMedium(context),
-            color: AppTheme.getPrimaryTextColor(context),
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+            fontWeight: FontWeight.w600,
           ),
         ),
         centerTitle: true,
@@ -81,17 +81,25 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
               // Header with image, status, name and Settings button
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.getCardColor(context),
-                  borderRadius: BorderRadius.circular(20),
+                  gradient: AppTheme.getCardGradient(
+                    context,
+                  ), // Gradiente para modo oscuro
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: AppTheme.getBorderColor(context),
+                    width: 2,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.getBoxShadowColor(
-                        context,
-                      ).withValues(alpha: 0.1),
-                      blurRadius: 20,
-                      offset: const Offset(0, 5),
+                      color: AppTheme.getCardColor(context).withAlpha(13),
+                      blurRadius: 5,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
@@ -117,140 +125,137 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                     ),
                     const SizedBox(width: 12),
                     // Right side content
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          BlocBuilder<
-                            ConnectionBloc,
-                            connection_state.ConnectionState
-                          >(
-                            builder: (context, state) {
-                              // Determine connection status and WiFi name
-                              String connectionStatus = AppLocalizations.of(
-                                context,
-                              ).translate('home.connection.loading');
-                              String wifiName = AppLocalizations.of(
-                                context,
-                              ).translate('home.connection.searching');
-                              Color statusColor =
-                                  AppTheme.getSecondaryTextColor(context);
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BlocBuilder<
+                          ConnectionBloc,
+                          connection_state.ConnectionState
+                        >(
+                          builder: (context, state) {
+                            // Determine connection status and WiFi name
+                            String connectionStatus = AppLocalizations.of(
+                              context,
+                            ).translate('home.connection.loading');
+                            String wifiName = AppLocalizations.of(
+                              context,
+                            ).translate('home.connection.searching');
+                            Color statusColor = AppTheme.getSecondaryTextColor(
+                              context,
+                            );
 
-                              if (state is connection_state.ConnectionLoaded) {
-                                // Use translated status if it matches known values
-                                final rawStatus =
-                                    state.gatewayInfo.connectionStatus;
-                                connectionStatus = rawStatus == 'Connected'
-                                    ? AppLocalizations.of(
-                                        context,
-                                      ).translate('home.connection.connected')
-                                    : AppLocalizations.of(context).translate(
-                                        'home.connection.disconnected',
-                                      );
-                                wifiName = state.gatewayInfo.wifiName;
-                                statusColor = rawStatus == 'Connected'
-                                    ? AppTheme.getSuccessColor(context)
-                                    : AppTheme.getErrorColor(context);
-                              } else if (state
-                                      is connection_state.ConnectionLoading &&
-                                  state.previousInfo != null) {
-                                final rawStatus =
-                                    state.previousInfo!.connectionStatus;
-                                connectionStatus = rawStatus == 'Connected'
-                                    ? AppLocalizations.of(
-                                        context,
-                                      ).translate('home.connection.connected')
-                                    : AppLocalizations.of(context).translate(
-                                        'home.connection.disconnected',
-                                      );
-                                wifiName = state.previousInfo!.wifiName;
-                                statusColor = rawStatus == 'Connected'
-                                    ? AppTheme.getSuccessColor(context)
-                                    : AppTheme.getErrorColor(context);
-                              } else if (state
-                                  is connection_state.ConnectionError) {
-                                connectionStatus = AppLocalizations.of(
-                                  context,
-                                ).translate('home.connection.error');
-                                wifiName = AppLocalizations.of(
-                                  context,
-                                ).translate('home.connection.noConnection');
-                                statusColor = AppTheme.getErrorColor(context);
-                              }
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    connectionStatus,
-                                    style: TextStyle(
-                                      color: statusColor,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
+                            if (state is connection_state.ConnectionLoaded) {
+                              // Use translated status if it matches known values
+                              final rawStatus =
+                                  state.gatewayInfo.connectionStatus;
+                              connectionStatus = rawStatus == 'Connected'
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).translate('home.connection.connected')
+                                  : AppLocalizations.of(
+                                      context,
+                                    ).translate('home.connection.disconnected');
+                              wifiName = state.gatewayInfo.wifiName;
+                              statusColor = rawStatus == 'Connected'
+                                  ? AppTheme.getSuccessColor(context)
+                                  : AppTheme.getErrorColor(context);
+                            } else if (state
+                                    is connection_state.ConnectionLoading &&
+                                state.previousInfo != null) {
+                              final rawStatus =
+                                  state.previousInfo!.connectionStatus;
+                              connectionStatus = rawStatus == 'Connected'
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).translate('home.connection.connected')
+                                  : AppLocalizations.of(
+                                      context,
+                                    ).translate('home.connection.disconnected');
+                              wifiName = state.previousInfo!.wifiName;
+                              statusColor = rawStatus == 'Connected'
+                                  ? AppTheme.getSuccessColor(context)
+                                  : AppTheme.getErrorColor(context);
+                            } else if (state
+                                is connection_state.ConnectionError) {
+                              connectionStatus = AppLocalizations.of(
+                                context,
+                              ).translate('home.connection.error');
+                              wifiName = AppLocalizations.of(
+                                context,
+                              ).translate('home.connection.noConnection');
+                              statusColor = AppTheme.getErrorColor(context);
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  connectionStatus,
+                                  style: TextStyle(
+                                    color: statusColor,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  wifiName,
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.getPrimaryTextColor(
+                                      context,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    wifiName,
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.getPrimaryTextColor(
-                                        context,
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        ElevatedButton(
+                          onPressed: () {
+                            // Get the customer ID from the authentication state
+                            final authState = context.read<AuthBloc>().state;
+                            if (authState is AuthAuthenticated &&
+                                authState.user.customerId != null) {
+                              final customerId = authState.user.customerId!;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      BlocProvider<ConnectionBloc>(
+                                        create: (_) {
+                                          final bloc = di
+                                              .getIt<ConnectionBloc>();
+                                          bloc.add(
+                                            GetConnectionInfoEvent(customerId),
+                                          );
+                                          return bloc;
+                                        },
+                                        child: const WifiSettingsPage(),
                                       ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               );
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          ElevatedButton(
-                            onPressed: () {
-                              // Get the customer ID from the authentication state
-                              final authState = context.read<AuthBloc>().state;
-                              if (authState is AuthAuthenticated &&
-                                  authState.user.customerId != null) {
-                                final customerId = authState.user.customerId!;
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        BlocProvider<ConnectionBloc>(
-                                          create: (_) {
-                                            final bloc = di
-                                                .getIt<ConnectionBloc>();
-                                            bloc.add(
-                                              GetConnectionInfoEvent(
-                                                customerId,
-                                              ),
-                                            );
-                                            return bloc;
-                                          },
-                                          child: const WifiSettingsPage(),
-                                        ),
-                                  ),
-                                );
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  AppTheme.getSecondaryBackgroundColor(context),
-                              foregroundColor: AppTheme.getPrimaryTextColor(
-                                context,
-                              ),
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                AppTheme.getTertiaryBackgroundColor(context),
+                            foregroundColor: AppTheme.getPrimaryTextColor(
+                              context,
                             ),
-                            child: Text(
-                              AppLocalizations.of(
-                                context,
-                              ).translate('connectionDetails.settings'),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
                             ),
                           ),
-                        ],
-                      ),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('connectionDetails.settings'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -261,13 +266,18 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppTheme.getCardColor(context),
-                  borderRadius: BorderRadius.circular(20),
+                  gradient: AppTheme.getCardGradient(
+                    context,
+                  ), // Gradiente para modo oscuro
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: AppTheme.getBorderColor(context),
+                    width: 2,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.getBoxShadowColor(
-                        context,
-                      ).withValues(alpha: 0.1),
-                      blurRadius: 10,
+                      color: AppTheme.getCardColor(context).withAlpha(13),
+                      blurRadius: 5,
                       offset: const Offset(0, 2),
                     ),
                   ],

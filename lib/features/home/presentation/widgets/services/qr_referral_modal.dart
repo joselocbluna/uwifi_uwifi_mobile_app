@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 class QrReferralModal extends StatelessWidget {
   final String referralLink;
@@ -7,14 +10,17 @@ class QrReferralModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: MediaQuery.of(context).viewInsets,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
+    return Container(
+      width: MediaQuery.of(context).size.width,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      decoration: BoxDecoration(
+        color: AppTheme.getCardColor(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -24,31 +30,43 @@ class QrReferralModal extends StatelessWidget {
               height: 6,
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: AppTheme.getBorderColor(context),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'show the QR to your friends',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('invite.header.getDiscounts'),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: responsiveFontSizesScreen.headingSmall(context),
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
-            const Text(
-              'and will receive a discount, just like U!',
-              style: TextStyle(fontSize: 15, color: Colors.black54),
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('invite.header.description'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                color: AppTheme.getSecondaryTextColor(context),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             // QR Code dinámico
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.getCardColor(context),
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.getBorderColor(context)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
+                    color: Colors.black.withOpacity(0.06),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -57,8 +75,9 @@ class QrReferralModal extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: QrImageView(
                 data: referralLink,
-                size: 220.0,
-                backgroundColor: Colors.white,
+                size: MediaQuery.of(context).size.width * 0.6,
+                backgroundColor: AppTheme.getCardColor(context),
+                foregroundColor: AppTheme.getPrimaryTextColor(context),
               ),
             ),
             const SizedBox(height: 24),

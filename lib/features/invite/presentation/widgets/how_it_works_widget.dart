@@ -48,15 +48,21 @@ class HowItWorksWidget extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppTheme.getCardColor(context),
+            gradient: AppTheme.getCardGradient(
+              context,
+            ), // Gradiente para modo oscuro
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppTheme.getBorderColor(context),
+              width: 2,
+            ),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.getBoxShadowColor(context),
-                blurRadius: 8,
+                color: AppTheme.getCardColor(context).withAlpha(13),
+                blurRadius: 5,
                 offset: const Offset(0, 2),
               ),
             ],
-            border: Border.all(color: AppTheme.getBorderColor(context)),
           ),
           child: Row(
             children: [

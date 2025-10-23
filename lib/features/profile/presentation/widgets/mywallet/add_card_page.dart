@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_credit_card/flutter_credit_card.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
 
 import '../../../../../core/utils/app_logger.dart';
@@ -92,18 +93,18 @@ class _AddCardPageState extends State<AddCardPage> {
                 customCardTypeIcons: [
                   CustomCardTypeIcon(
                     cardType: CardType.mastercard,
-                    cardImage: const Icon(
+                    cardImage: Icon(
                       Icons.credit_card,
                       size: 24,
-                      color: Colors.white,
+                      color: AppTheme.getPrimaryColor(context),
                     ),
                   ),
                   CustomCardTypeIcon(
                     cardType: CardType.visa,
-                    cardImage: const Icon(
+                    cardImage: Icon(
                       Icons.credit_card,
                       size: 24,
-                      color: Colors.white,
+                      color: AppTheme.getPrimaryColor(context),
                     ),
                   ),
                 ],

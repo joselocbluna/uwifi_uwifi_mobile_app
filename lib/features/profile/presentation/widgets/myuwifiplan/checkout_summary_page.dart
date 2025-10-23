@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
@@ -77,15 +78,17 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
     setState(() {
       _localAutoPay = false;
     });
-    
+
     // Obtener el customerId del usuario autenticado
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthAuthenticated && authState.user.customerId != null) {
       final customerId = authState.user.customerId!.toString();
-      
+
       // Enviar evento para obtener el balance del cliente
       AppLogger.info('Solicitando balance para customerId: $customerId');
-      context.read<BillingBloc>().add(GetCustomerBalanceEvent(customerId: customerId));
+      context.read<BillingBloc>().add(
+        GetCustomerBalanceEvent(customerId: customerId),
+      );
     } else {
       AppLogger.navError('Error: Usuario no autenticado o sin customerId');
     }
@@ -121,9 +124,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).translate(
-              'checkoutSummary.userNotIdentified',
-            ),
+            AppLocalizations.of(
+              context,
+            ).translate('checkoutSummary.userNotIdentified'),
           ),
         ),
       );
@@ -137,9 +140,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).translate(
-              'checkoutSummary.invalidCustomerId',
-            ),
+            AppLocalizations.of(
+              context,
+            ).translate('checkoutSummary.invalidCustomerId'),
           ),
         ),
       );
@@ -153,12 +156,10 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
           builder: (context) => AlertDialog(
             backgroundColor: AppTheme.getCardColor(context),
             title: Text(
-              AppLocalizations.of(context).translate(
-                'checkoutSummary.confirmPayment',
-              ),
-              style: TextStyle(
-                color: AppTheme.getPrimaryTextColor(context),
-              ),
+              AppLocalizations.of(
+                context,
+              ).translate('checkoutSummary.confirmPayment'),
+              style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -186,9 +187,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                 ),
                 if (_localAutoPay)
                   Text(
-                    AppLocalizations.of(context).translate(
-                      'checkoutSummary.autoPayMessage',
-                    ),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('checkoutSummary.autoPayMessage'),
                     style: TextStyle(
                       color: AppTheme.getSecondaryTextColor(context),
                     ),
@@ -199,23 +200,19 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(
-                  AppLocalizations.of(context).translate(
-                    'checkoutSummary.cancel',
-                  ),
-                  style: TextStyle(
-                    color: AppTheme.getPrimaryColor(context),
-                  ),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('checkoutSummary.cancel'),
+                  style: TextStyle(color: AppTheme.getPrimaryColor(context)),
                 ),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
                 child: Text(
-                  AppLocalizations.of(context).translate(
-                    'checkoutSummary.confirm',
-                  ),
-                  style: TextStyle(
-                    color: AppTheme.getPrimaryColor(context),
-                  ),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('checkoutSummary.confirm'),
+                  style: TextStyle(color: AppTheme.getPrimaryColor(context)),
                 ),
               ),
             ],
@@ -273,31 +270,23 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
         builder: (context) => AlertDialog(
           backgroundColor: AppTheme.getCardColor(context),
           title: Text(
-            AppLocalizations.of(context).translate(
-              'checkoutSummary.paymentSuccess',
-            ),
-            style: TextStyle(
-              color: AppTheme.getPrimaryTextColor(context),
-            ),
+            AppLocalizations.of(
+              context,
+            ).translate('checkoutSummary.paymentSuccess'),
+            style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
           ),
           content: Text(
-            AppLocalizations.of(context).translate(
-              'checkoutSummary.paymentProcessed',
-            ),
-            style: TextStyle(
-              color: AppTheme.getSecondaryTextColor(context),
-            ),
+            AppLocalizations.of(
+              context,
+            ).translate('checkoutSummary.paymentProcessed'),
+            style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
-                AppLocalizations.of(context).translate(
-                  'checkoutSummary.ok',
-                ),
-                style: TextStyle(
-                  color: AppTheme.getPrimaryColor(context),
-                ),
+                AppLocalizations.of(context).translate('checkoutSummary.ok'),
+                style: TextStyle(color: AppTheme.getPrimaryColor(context)),
               ),
             ),
           ],
@@ -350,59 +339,11 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
   // Método para obtener el icono de la tarjeta según el token
   Widget _getCardIcon(String token) {
     // Determinar el tipo de tarjeta basado en el token
-    String cardType = 'visa'; // Por defecto
-
-    if (token.startsWith('4')) {
-      cardType = 'visa';
-    } else if (token.startsWith('5')) {
-      cardType = 'mastercard';
-    } else if (token.startsWith('3')) {
-      cardType = 'amex';
-    } else if (token.startsWith('6')) {
-      cardType = 'discover';
-    }
-
-    // Retornar el logo correspondiente
-    switch (cardType) {
-      case 'visa':
-        return Image.asset(
-          'assets/images/cards/visa.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.black87, size: 25),
-        );
-      case 'mastercard':
-        return Image.asset(
-          'assets/images/cards/mastercard.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.black87, size: 25),
-        );
-      case 'amex':
-        return Image.asset(
-          'assets/images/cards/amex.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.black87, size: 25),
-        );
-      case 'discover':
-        return Image.asset(
-          'assets/images/cards/discover.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.black87, size: 25),
-        );
-      default:
-        return const Icon(Icons.credit_card, color: Colors.black87, size: 25);
-    }
+    return Icon(
+      Icons.credit_card,
+      color: AppTheme.getPrimaryTextColor(context),
+      size: 25,
+    );
   }
 
   @override
@@ -443,9 +384,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).translate(
-                      'checkoutSummary.yourInvoice',
-                    ),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('checkoutSummary.yourInvoice'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 20,
@@ -454,9 +395,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    AppLocalizations.of(context).translate(
-                      'checkoutSummary.itemsList',
-                    ),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('checkoutSummary.itemsList'),
                     style: TextStyle(
                       color: AppTheme.getSecondaryTextColor(context),
                     ),
@@ -484,13 +425,17 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
-                                    color: AppTheme.getPrimaryTextColor(context),
+                                    color: AppTheme.getPrimaryTextColor(
+                                      context,
+                                    ),
                                   ),
                                 ),
                                 Text(
                                   service.type,
                                   style: TextStyle(
-                                    color: AppTheme.getSecondaryTextColor(context),
+                                    color: AppTheme.getSecondaryTextColor(
+                                      context,
+                                    ),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -515,9 +460,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   if (widget.selectedCard != null) ...[
                     const SizedBox(height: 16),
                     Text(
-                      AppLocalizations.of(context).translate(
-                        'checkoutSummary.paymentMethod',
-                      ),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('checkoutSummary.paymentMethod'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppTheme.getPrimaryTextColor(context),
@@ -547,9 +492,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   const Divider(),
                   const SizedBox(height: 16),
                   Text(
-                    AppLocalizations.of(context).translate(
-                      'checkoutSummary.accumulatedPoints',
-                    ),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('checkoutSummary.accumulatedPoints'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: AppTheme.getPrimaryTextColor(context),
@@ -566,9 +511,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                         ),
                       ),
                       Text(
-                        AppLocalizations.of(context).translate(
-                          'checkoutSummary.inPoints',
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.inPoints'),
                         style: TextStyle(
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
@@ -577,9 +522,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   ),
                   if (totalPoints > 0)
                     Text(
-                      AppLocalizations.of(context).translate(
-                        'checkoutSummary.pointsDeducted',
-                      ),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('checkoutSummary.pointsDeducted'),
                       style: TextStyle(
                         color: AppTheme.getSecondaryTextColor(context),
                         fontSize: 12,
@@ -587,9 +532,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                     ),
                   const SizedBox(height: 16),
                   Text(
-                    AppLocalizations.of(context).translate(
-                      'checkoutSummary.orderSummary',
-                    ),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('checkoutSummary.orderSummary'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: AppTheme.getPrimaryTextColor(context),
@@ -600,9 +545,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        AppLocalizations.of(context).translate(
-                          'checkoutSummary.subtotal',
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.subtotal'),
                         style: TextStyle(
                           color: AppTheme.getSecondaryTextColor(context),
                         ),
@@ -610,7 +555,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                       BlocConsumer<BillingBloc, BillingState>(
                         listener: (context, state) {
                           // Agregar logs para depuración
-                          AppLogger.info('BillingBloc state: ${state.runtimeType}');
+                          AppLogger.info(
+                            'BillingBloc state: ${state.runtimeType}',
+                          );
                           if (state is BillingLoaded) {
                             AppLogger.info('Balance cargado: ${state.balance}');
                           }
@@ -627,7 +574,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                             subtotalText = formatter.format(state.balance);
                             AppLogger.info('Mostrando balance: $subtotalText');
                           } else {
-                            AppLogger.info('Estado no es BillingLoaded o balance es null');
+                            AppLogger.info(
+                              'Estado no es BillingLoaded o balance es null',
+                            );
                           }
 
                           return Text(
@@ -644,9 +593,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        AppLocalizations.of(context).translate(
-                          'checkoutSummary.discount',
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.discount'),
                         style: TextStyle(
                           color: AppTheme.getSecondaryTextColor(context),
                         ),
@@ -664,9 +613,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        AppLocalizations.of(context).translate(
-                          'checkoutSummary.total',
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.total'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
@@ -676,9 +625,13 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                       BlocConsumer<BillingBloc, BillingState>(
                         listener: (context, state) {
                           // Agregar logs para depuración
-                          AppLogger.info('Total - BillingBloc state: ${state.runtimeType}');
+                          AppLogger.info(
+                            'Total - BillingBloc state: ${state.runtimeType}',
+                          );
                           if (state is BillingLoaded) {
-                            AppLogger.info('Total - Balance cargado: ${state.balance}');
+                            AppLogger.info(
+                              'Total - Balance cargado: ${state.balance}',
+                            );
                           }
                         },
                         builder: (context, state) {
@@ -691,9 +644,13 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                               symbol: '\$',
                             );
                             totalText = formatter.format(state.balance);
-                            AppLogger.info('Total - Mostrando balance: $totalText');
+                            AppLogger.info(
+                              'Total - Mostrando balance: $totalText',
+                            );
                           } else {
-                            AppLogger.info('Total - Estado no es BillingLoaded o balance es null');
+                            AppLogger.info(
+                              'Total - Estado no es BillingLoaded o balance es null',
+                            );
                           }
 
                           return Text(
@@ -715,9 +672,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        AppLocalizations.of(context).translate(
-                          'checkoutSummary.enableAutoPay',
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.enableAutoPay'),
                         style: TextStyle(
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
@@ -733,9 +690,9 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                   if (totalPoints > 0) ...[
                     const SizedBox(height: 16),
                     Text(
-                      AppLocalizations.of(context).translate(
-                        'checkoutSummary.availablePoints',
-                      ),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('checkoutSummary.availablePoints'),
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: AppTheme.getPrimaryTextColor(context),
@@ -769,20 +726,22 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                     builder: (context, state) {
                       // Verificar si el balance es cero
                       bool isBalanceZero = false;
-                      
+
                       if (state is BillingLoaded && state.balance != null) {
                         // Comprobar si el balance es cero o muy cercano a cero (para manejar errores de redondeo)
                         isBalanceZero = state.balance! <= 0.001;
-                        AppLogger.info('Balance para botón: ${state.balance}, isBalanceZero: $isBalanceZero');
+                        AppLogger.info(
+                          'Balance para botón: ${state.balance}, isBalanceZero: $isBalanceZero',
+                        );
                       }
-                      
+
                       // Si el balance es cero, no mostrar el botón
                       if (isBalanceZero) {
                         return Center(
                           child: Text(
-                            AppLocalizations.of(context).translate(
-                              'checkoutSummary.noPaymentNeeded',
-                            ),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('checkoutSummary.noPaymentNeeded'),
                             style: TextStyle(
                               color: AppTheme.getSuccessColor(context),
                               fontSize: 18,
@@ -791,20 +750,25 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                           ),
                         );
                       }
-                      
+
                       // Si hay balance a pagar, mostrar el botón
                       return SizedBox(
                         width: double.infinity,
                         child: OutlinedButton(
                           onPressed: isProcessing ? null : _processPayment,
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color: AppTheme.getSuccessColor(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                              context,
                             ),
+                            elevation: 5,
+                            padding: const EdgeInsets.symmetric(vertical: 18),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(32),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            side: BorderSide(
+                              color: AppTheme.getPrimaryColor(context),
+                              width: 2,
+                            ),
                           ),
                           child: isProcessing
                               ? SizedBox(
@@ -816,12 +780,15 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                                   ),
                                 )
                               : Text(
-                                  AppLocalizations.of(context).translate(
-                                    'checkoutSummary.makePayment',
-                                  ),
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('checkoutSummary.makePayment'),
                                   style: TextStyle(
-                                    color: AppTheme.getSuccessColor(context),
-                                    fontSize: 18,
+                                    color: AppTheme.getPrimaryTextButtonColor(
+                                      context,
+                                    ),
+                                    fontSize: responsiveFontSizesScreen
+                                        .buttonLarge(context),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),

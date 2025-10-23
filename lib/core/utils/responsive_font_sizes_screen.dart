@@ -144,6 +144,11 @@ class ResponsiveFontSizesScreen {
     return getResponsiveFontSize(context, minSize: 12.0, maxSize: 14.0);
   }
 
+  /// Tamaño para texto de cuerpo pequeño
+  double messageSmall(BuildContext context) {
+    return getResponsiveFontSize(context, minSize: 8.0, maxSize: 10.0);
+  }
+
   /// Tamaño para botones principales
   double buttonLarge(BuildContext context) {
     return getResponsiveFontSize(context, minSize: 16.0, maxSize: 18.0);

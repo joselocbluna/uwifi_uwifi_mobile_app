@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 
 import '../../../../../core/theme/app_theme.dart';
@@ -57,62 +58,11 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
 
   // Método para obtener el logo de la tarjeta según el token
   Widget _getCardLogo(String token) {
-    // Determinar el tipo de tarjeta basado en el token
-    // Esto es una simplificación, en una implementación real
-    // se debería usar un método más robusto para identificar el tipo de tarjeta
-    String cardType = 'visa'; // Por defecto
-
-    if (token.startsWith('4')) {
-      cardType = 'visa';
-    } else if (token.startsWith('5')) {
-      cardType = 'mastercard';
-    } else if (token.startsWith('3')) {
-      cardType = 'amex';
-    } else if (token.startsWith('6')) {
-      cardType = 'discover';
-    }
-
-    // Retornar el logo correspondiente
-    switch (cardType) {
-      case 'visa':
-        return Image.asset(
-          'assets/images/cards/visa.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.white, size: 25),
-        );
-      case 'mastercard':
-        return Image.asset(
-          'assets/images/cards/mastercard.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.white, size: 25),
-        );
-      case 'amex':
-        return Image.asset(
-          'assets/images/cards/amex.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.white, size: 25),
-        );
-      case 'discover':
-        return Image.asset(
-          'assets/images/cards/discover.png',
-          width: 40,
-          height: 25,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) =>
-              const Icon(Icons.credit_card, color: Colors.white, size: 25),
-        );
-      default:
-        return const Icon(Icons.credit_card, color: Colors.white, size: 25);
-    }
+    return Icon(
+      Icons.credit_card,
+      color: AppTheme.getInfoColor(context),
+      size: 25,
+    );
   }
 
   void _loadData() {
@@ -178,7 +128,9 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppLocalizations.of(context).translate('planCheckout.yourServices'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('planCheckout.yourServices'),
                   style: TextStyle(
                     color: AppTheme.getSecondaryTextColor(context),
                     fontSize: 16,
@@ -239,14 +191,18 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
-                                        color: AppTheme.getPrimaryTextColor(context),
+                                        color: AppTheme.getPrimaryTextColor(
+                                          context,
+                                        ),
                                       ),
                                     ),
                                     if (service.description.isNotEmpty)
                                       Text(
                                         service.description,
                                         style: TextStyle(
-                                          color: AppTheme.getSecondaryTextColor(context),
+                                          color: AppTheme.getSecondaryTextColor(
+                                            context,
+                                          ),
                                           fontSize: 14,
                                         ),
                                         maxLines: 2,
@@ -257,10 +213,15 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                                         service.type,
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: AppTheme.getPrimaryTextColor(context),
+                                          color: AppTheme.getPrimaryTextColor(
+                                            context,
+                                          ),
                                         ),
                                       ),
-                                      backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+                                      backgroundColor:
+                                          AppTheme.getSecondaryBackgroundColor(
+                                            context,
+                                          ),
                                       labelPadding: const EdgeInsets.symmetric(
                                         horizontal: 8,
                                       ),
@@ -272,22 +233,28 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                               Expanded(
                                 child: BlocBuilder<BillingBloc, BillingState>(
                                   builder: (context, state) {
-                                    String priceText = '\$${service.value.toStringAsFixed(2)}';
-                                    
-                                    if (state is BillingLoaded && state.balance != null) {
+                                    String priceText =
+                                        '\$${service.value.toStringAsFixed(2)}';
+
+                                    if (state is BillingLoaded &&
+                                        state.balance != null) {
                                       // Usar el balance real del cliente
                                       final formatter = NumberFormat.currency(
                                         symbol: '\$',
                                       );
-                                      priceText = formatter.format(state.balance);
+                                      priceText = formatter.format(
+                                        state.balance,
+                                      );
                                     }
-                                    
+
                                     return Text(
                                       priceText,
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
-                                        color: AppTheme.getPrimaryTextColor(context),
+                                        color: AppTheme.getPrimaryTextColor(
+                                          context,
+                                        ),
                                       ),
                                       textAlign: TextAlign.end,
                                     );
@@ -308,7 +275,9 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            AppLocalizations.of(context).translate('planCheckout.total'),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('planCheckout.total'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
@@ -317,16 +286,18 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                           ),
                           BlocBuilder<BillingBloc, BillingState>(
                             builder: (context, state) {
-                              String totalText = '\$${totalAmount.toStringAsFixed(2)}';
-                              
-                              if (state is BillingLoaded && state.balance != null) {
+                              String totalText =
+                                  '\$${totalAmount.toStringAsFixed(2)}';
+
+                              if (state is BillingLoaded &&
+                                  state.balance != null) {
                                 // Usar el balance real del cliente
                                 final formatter = NumberFormat.currency(
                                   symbol: '\$',
                                 );
                                 totalText = formatter.format(state.balance);
                               }
-                              
+
                               return Text(
                                 totalText,
                                 style: TextStyle(
@@ -344,7 +315,9 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                 } else {
                   return Center(
                     child: Text(
-                      AppLocalizations.of(context).translate('planCheckout.noServicesAvailable'),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('planCheckout.noServicesAvailable'),
                       style: TextStyle(
                         color: AppTheme.getSecondaryTextColor(context),
                       ),
@@ -355,7 +328,9 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
             ),
             const SizedBox(height: 32),
             Text(
-              AppLocalizations.of(context).translate('planCheckout.paymentOptions'),
+              AppLocalizations.of(
+                context,
+              ).translate('planCheckout.paymentOptions'),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
@@ -546,6 +521,8 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                                   const Duration(milliseconds: 300),
                                 );
 
+                                if (!context.mounted) return;
+
                                 // Intentar obtener las tarjetas nuevamente
                                 final updatedState = context
                                     .read<PaymentBloc>()
@@ -566,10 +543,14 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                             }
 
                             // Mostrar el modal de selección de tarjeta
+                            if (!context.mounted) return;
+
                             await showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
-                              backgroundColor: Colors.white,
+                              backgroundColor: AppTheme.getBackgroundColor(
+                                context,
+                              ),
                               shape: const RoundedRectangleBorder(
                                 borderRadius: BorderRadius.vertical(
                                   top: Radius.circular(25),
@@ -596,6 +577,7 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                             // Forzar actualización de la UI después de cerrar el modal
                             if (customerId != null) {
                               // Recargar las tarjetas para obtener los cambios
+                              if (!context.mounted) return;
                               context.read<PaymentBloc>().add(
                                 GetCreditCardsEvent(customerId),
                               );
@@ -616,25 +598,32 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                           },
                           icon: Icon(
                             Icons.sync_alt,
-                            color: AppTheme.getSuccessColor(context),
+                            color: AppTheme.getPrimaryTextButtonColor(context),
                           ),
                           label: Text(
-                            AppLocalizations.of(context).translate('planCheckout.changeCard'),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('planCheckout.changeCard'),
                             style: TextStyle(
-                              color: AppTheme.getSuccessColor(context),
+                              color: AppTheme.getPrimaryTextButtonColor(
+                                context,
+                              ),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color: AppTheme.getSuccessColor(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                              context,
                             ),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(18),
-                              ),
-                            ),
+                            elevation: 5,
                             padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            side: BorderSide(
+                              color: AppTheme.getPrimaryColor(context),
+                              width: 2,
+                            ),
                           ),
                         ),
                       ),
@@ -663,9 +652,13 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                AppLocalizations.of(context).translate('planCheckout.noPaymentMethods'),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planCheckout.noPaymentMethods'),
                                 style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                 ),
                               ),
                             ],
@@ -681,25 +674,32 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                           },
                           icon: Icon(
                             Icons.add,
-                            color: AppTheme.getSuccessColor(context),
+                            color: AppTheme.getPrimaryTextButtonColor(context),
                           ),
                           label: Text(
-                            AppLocalizations.of(context).translate('planCheckout.addCard'),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('planCheckout.addCard'),
                             style: TextStyle(
-                              color: AppTheme.getSuccessColor(context),
+                              color: AppTheme.getPrimaryTextButtonColor(
+                                context,
+                              ),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color: AppTheme.getSuccessColor(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                              context,
                             ),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(18),
-                              ),
-                            ),
+                            elevation: 5,
                             padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            side: BorderSide(
+                              color: AppTheme.getPrimaryColor(context),
+                              width: 2,
+                            ),
                           ),
                         ),
                       ),
@@ -759,7 +759,7 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
 
                   // Obtener la instancia actual del BillingBloc
                   final billingBloc = BlocProvider.of<BillingBloc>(context);
-                  
+
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => BlocProvider.value(
@@ -777,22 +777,26 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                     ),
                   );
                 },
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(
-                    color: AppTheme.getSuccessColor(context),
-                    width: 2,
-                  ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.getBackgroundPrimaryColor(context),
+                  elevation: 5,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(32),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  side: BorderSide(
+                    color: AppTheme.getPrimaryColor(context),
+                    width: 2,
+                  ),
                 ),
                 child: Text(
-                  AppLocalizations.of(context).translate('planCheckout.continueToCheckout'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('planCheckout.continueToCheckout'),
                   style: TextStyle(
-                    color: AppTheme.getSuccessColor(context),
+                    color: AppTheme.getPrimaryTextButtonColor(context),
                     fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                    fontSize: responsiveFontSizesScreen.buttonLarge(context),
                   ),
                 ),
               ),
