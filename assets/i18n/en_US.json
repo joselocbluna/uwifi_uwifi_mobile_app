@@ -292,7 +292,8 @@
       "billingCycleEndsSoon": "Your billing cycle ends soon",
       "loadingBillingInfo": "Loading billing information...",
       "billingCycleInfo": "Your billing cycle information",
-      "billingNote": "Please note that this may not align with the end of the calendar month."
+      "billingNote": "Please note that this may not align with the end of the calendar month.",
+      "autoPayError": "AutoPay could not be updated: User not identified"
     },
     "uwifiStore": {
       "title": "U-wifi Store",

@@ -27,22 +27,29 @@ class WalletPage extends StatefulWidget {
 
 class _WalletPageState extends State<WalletPage> {
   // Método para construir los círculos de puntos
-  Widget _buildPointCircle(String value, bool isActive, Color color) {
+  Widget _buildPointCircle(
+    String value,
+    bool isActive,
+    Color color,
+    BuildContext context,
+  ) {
     return Container(
       width: 60,
       height: 60,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isActive ? color : Colors.grey.shade600,
+        color: isActive ? color : AppTheme.getTertiaryColor(context),
         border: Border.all(
-          color: isActive ? Colors.teal.shade200 : Colors.grey.shade400,
+          color: isActive
+              ? AppTheme.getTealColor(context)
+              : AppTheme.getTertiaryColor(context),
           width: 4,
         ),
         boxShadow: [
           BoxShadow(
             color: isActive
-                ? Colors.teal.withValues(alpha: 0.3)
-                : Colors.transparent,
+                ? AppTheme.getTealColor(context).withValues(alpha: 0.3)
+                : AppTheme.getTrasnparentColor(context),
             blurRadius: 10,
             spreadRadius: 2,
           ),
@@ -51,10 +58,10 @@ class _WalletPageState extends State<WalletPage> {
       child: Center(
         child: Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppTheme.getInfoColor(context),
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: responsiveFontSizesScreen.bodyMedium(context),
           ),
         ),
       ),
@@ -357,10 +364,11 @@ class _WalletPageState extends State<WalletPage> {
                 if (state is WalletLoaded && state.customerPoints != null) {
                   // Get current user points from local storage as fallback
                   final localPoints = VideoCompletionHandler.currentUserPoints;
-                  
+
                   // Sum backend points with local points
-                  final totalPoints = state.customerPoints!.totalPointsEarned + localPoints;
-                  
+                  final totalPoints =
+                      state.customerPoints!.totalPointsEarned + localPoints;
+
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -517,7 +525,10 @@ class _WalletPageState extends State<WalletPage> {
                         left: 30,
                         width:
                             (MediaQuery.of(context).size.width - 76) * progress,
-                        child: Container(height: 4, color: Colors.teal),
+                        child: Container(
+                          height: 4,
+                          color: AppTheme.getTealColor(context),
+                        ),
                       ),
                       // Círculos de puntos
                       Row(
@@ -526,17 +537,26 @@ class _WalletPageState extends State<WalletPage> {
                           _buildPointCircle(
                             '\$10',
                             isFirstActive,
-                            isFirstActive ? Colors.teal : Colors.grey,
+                            isFirstActive
+                                ? AppTheme.getTealColor(context)
+                                : AppTheme.getDetailsGreyColor(context),
+                            context,
                           ),
                           _buildPointCircle(
                             '\$20',
                             isSecondActive,
-                            isSecondActive ? Colors.teal : Colors.grey,
+                            isSecondActive
+                                ? AppTheme.getTealColor(context)
+                                : AppTheme.getDetailsGreyColor(context),
+                            context,
                           ),
                           _buildPointCircle(
                             '\$38',
                             isThirdActive,
-                            isThirdActive ? Colors.teal : Colors.grey,
+                            isThirdActive
+                                ? AppTheme.getTealColor(context)
+                                : AppTheme.getDetailsGreyColor(context),
+                            context,
                           ),
                         ],
                       ),

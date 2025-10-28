@@ -291,7 +291,8 @@
       "billingCycleEndsSoon": "Tu ciclo de facturación termina pronto",
       "loadingBillingInfo": "Cargando información de facturación...",
       "billingCycleInfo": "Información de tu ciclo de facturación",
-      "billingNote": "Ten en cuenta que esto puede no coincidir con el final del mes calendario."
+      "billingNote": "Ten en cuenta que esto puede no coincidir con el final del mes calendario.",
+      "autoPayError": "No se pudo actualizar AutoPay: Usuario no identificado"
     },
     "uwifiStore": {
       "title": "Tienda U-wifi",

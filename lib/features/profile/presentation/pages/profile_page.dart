@@ -147,7 +147,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                       CircleAvatar(
                                         radius: 32,
                                         backgroundColor:
-                                            AppTheme.getSecondaryBackgroundColor(
+                                            AppTheme.getTertiaryBackgroundColor(
                                               context,
                                             ),
                                         child: Text(

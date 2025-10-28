@@ -175,11 +175,13 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
       } else {
         // Si no hay customerId, mostramos un error
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'No se pudo actualizar AutoPay: Usuario no identificado',
+              AppLocalizations.of(
+                context,
+              ).translate('myUwifiPlan.autoPayError'),
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: AppTheme.getErrorColor(context),
           ),
         );
       }
@@ -217,9 +219,22 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.grey.shade300, width: 1.2),
+                color: AppTheme.getCardColor(context),
+                gradient: AppTheme.getCardGradient(
+                  context,
+                ), // Gradiente para modo oscuro
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(
+                  color: AppTheme.getBorderColor(context),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.getCardColor(context).withAlpha(13),
+                    blurRadius: 5,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,8 +272,10 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                                   const SizedBox(height: 2),
                                   Text(
                                     service.type,
-                                    style: const TextStyle(
-                                      color: Colors.grey,
+                                    style: TextStyle(
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
                                       fontSize: 14,
                                     ),
                                   ),
@@ -335,17 +352,29 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                               ).withAlpha(25),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Text(
-                              AppLocalizations.of(
-                                context,
-                              ).translate('myUwifiPlan.active'),
-                              style: TextStyle(
-                                color: AppTheme.getPrimaryColor(context),
-                                fontSize: responsiveFontSizesScreen.bodySmall(
-                                  context,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.getSuccessColor(context),
+                                    shape: BoxShape.circle,
+                                  ),
                                 ),
-                                fontWeight: FontWeight.w600,
-                              ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('myUwifiPlan.active'),
+                                  style: TextStyle(
+                                    color: AppTheme.getPrimaryColor(context),
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodySmall(context),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           );
                         },
@@ -410,8 +439,10 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                               const Spacer(),
                               Text(
                                 dueDate,
-                                style: const TextStyle(
-                                  color: Colors.grey,
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                   fontSize: 15,
                                 ),
                               ),
@@ -470,7 +501,7 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                         },
                       ),
                       const Spacer(),
-                      OutlinedButton(
+                      ElevatedButton(
                         onPressed: () {
                           // Obtener el valor del servicio actual
                           List<ActiveService> activeServices =
@@ -490,12 +521,18 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                             ),
                           );
                         },
-                        style: OutlinedButton.styleFrom(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                            context,
+                          ),
+                          elevation: 5,
+                          padding: const EdgeInsets.all(10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
                           side: BorderSide(
                             color: AppTheme.getPrimaryColor(context),
-                          ),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(18)),
+                            width: 2,
                           ),
                         ),
                         child: Text(
@@ -503,7 +540,7 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                             context,
                           ).translate('myUwifiPlan.payNow'),
                           style: TextStyle(
-                            color: AppTheme.getPrimaryColor(context),
+                            color: AppTheme.getPrimaryTextButtonColor(context),
                             fontWeight: FontWeight.bold,
                           ),
                         ),

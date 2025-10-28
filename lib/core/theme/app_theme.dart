@@ -41,7 +41,7 @@ class AppTheme {
   static Color getAlternateColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFF262634) // Gris oscuro para modo oscuro
-        : const Color(0xFFD0D3D7); // Gris claro para modo claro
+        : Colors.white; // Gris claro para modo claro
   }
 
   static Color getTrasnparentColor(BuildContext context) {

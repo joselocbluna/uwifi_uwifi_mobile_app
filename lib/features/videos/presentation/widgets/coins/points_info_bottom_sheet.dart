@@ -302,7 +302,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
           BoxShadow(
             color: isActive
                 ? AppTheme.getTealColor(context).withValues(alpha: 0.3)
-                : Colors.transparent,
+                : AppTheme.getTrasnparentColor(context),
             blurRadius: 10,
             spreadRadius: 2,
           ),

@@ -37,7 +37,7 @@ class VideoInfoBottomSheet extends StatelessWidget {
 
     return showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppTheme.getTrasnparentColor(context),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -66,13 +66,16 @@ class VideoInfoBottomSheet extends StatelessWidget {
           Row(
             children: [
               // Logo/Avatar
-              _buildAvatar(),
+              _buildAvatar(context),
               const SizedBox(width: 12),
               // Title and subtitle
               Expanded(child: _buildHeaderContent()),
               // Close button
               IconButton(
-                icon: Icon(Icons.close, color: AppTheme.getSecondaryTextColor(context)),
+                icon: Icon(
+                  Icons.close,
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -96,12 +99,12 @@ class VideoInfoBottomSheet extends StatelessWidget {
   }
 
   // Widget to display the avatar/logo
-  Widget _buildAvatar() {
+  Widget _buildAvatar(BuildContext context) {
     return Container(
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: Colors.green,
+        color: AppTheme.getPrimaryColor(context),
         shape: BoxShape.circle,
         image: ad.thumbnailUrl != null
             ? DecorationImage(
@@ -114,8 +117,12 @@ class VideoInfoBottomSheet extends StatelessWidget {
               ),
       ),
       child: ad.thumbnailUrl == null
-          ? const Center(
-              child: Icon(Icons.play_arrow, color: Colors.white, size: 24),
+          ? Center(
+              child: Icon(
+                Icons.play_arrow,
+                color: AppTheme.getIconGreyColor(context),
+                size: 24,
+              ),
             )
           : null,
     );
@@ -150,11 +157,15 @@ class VideoInfoBottomSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(1),
                   decoration: BoxDecoration(
-                    color: AppTheme.getPrimaryTextColor(context),
+                    color: AppTheme.getPrimaryColor(context),
                     shape: BoxShape.circle,
                     border: Border.all(color: AppTheme.getCardColor(context)),
                   ),
-                  child: const Icon(Icons.check, color: Colors.white, size: 12),
+                  child: Icon(
+                    Icons.check,
+                    color: AppTheme.getAlternateColor(context),
+                    size: 12,
+                  ),
                 ),
               ],
             ),
@@ -224,7 +235,8 @@ class VideoInfoBottomSheet extends StatelessWidget {
         final mediaFileId = ad.id;
 
         // Registrar el click usando el caso de uso
-        final registerCustomerClicked = GetIt.instance<RegisterCustomerClicked>();
+        final registerCustomerClicked =
+            GetIt.instance<RegisterCustomerClicked>();
         final result = await registerCustomerClicked(
           RegisterCustomerClickedParams(
             mediaFileId: mediaFileId,
@@ -236,9 +248,8 @@ class VideoInfoBottomSheet extends StatelessWidget {
           (failure) => AppLogger.videoError(
             '❌ Error registering customer clicked: ${failure.message}',
           ),
-          (success) => AppLogger.videoInfo(
-            '✅ Customer clicked registered successfully',
-          ),
+          (success) =>
+              AppLogger.videoInfo('✅ Customer clicked registered successfully'),
         );
       } else {
         AppLogger.videoWarning(
@@ -298,9 +309,11 @@ class VideoInfoBottomSheet extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        AppLocalizations.of(context).translate('videos.videoInfo.loadingAd'),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('videos.videoInfo.loadingAd'),
                       ),
-                      backgroundColor: Colors.blue,
+                      backgroundColor: AppTheme.getPrimaryColor(context),
                       duration: const Duration(seconds: 1),
                     ),
                   );
@@ -312,7 +325,9 @@ class VideoInfoBottomSheet extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) => AdWebViewPage(
                           url: urlString,
-                          title: AppLocalizations.of(context).translate('videos.videoInfo.freeU'),
+                          title: AppLocalizations.of(
+                            context,
+                          ).translate('videos.videoInfo.freeU'),
                         ),
                       ),
                     );
@@ -344,10 +359,10 @@ class VideoInfoBottomSheet extends StatelessWidget {
                       SnackBar(
                         content: Text(
                           AppLocalizations.of(context)
-                            .translate('videos.videoInfo.urlError')
-                            .replaceAll('{error}', e.toString()),
+                              .translate('videos.videoInfo.urlError')
+                              .replaceAll('{error}', e.toString()),
                         ),
-                        backgroundColor: Colors.red,
+                        backgroundColor: AppTheme.getErrorColor(context),
                       ),
                     );
 
@@ -362,16 +377,26 @@ class VideoInfoBottomSheet extends StatelessWidget {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.getBackgroundPrimaryColor(context),
+                elevation: 5,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                side: BorderSide(
+                  color: AppTheme.getPrimaryColor(context),
+                  width: 2,
                 ),
               ),
               child: Text(
-                AppLocalizations.of(context).translate('videos.videoInfo.visitUrl'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                AppLocalizations.of(
+                  context,
+                ).translate('videos.videoInfo.visitUrl'),
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.buttonMedium(context),
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.getPrimaryTextButtonColor(context),
+                ),
               ),
             ),
           ),
