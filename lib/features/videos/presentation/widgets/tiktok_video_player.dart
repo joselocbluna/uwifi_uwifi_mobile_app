@@ -34,6 +34,7 @@ class _TikTokVideoPlayerState extends State<TikTokVideoPlayer>
   bool _isInitialized = false;
   bool _hasError = false;
   bool _hasFinished = false; // ✅ NUEVO: Evitar múltiples callbacks de fin
+  Duration? _finalPosition; // ✅ NUEVO: Guardar la posición final del video
 
   @override
   void initState() {
@@ -283,6 +284,7 @@ class _TikTokVideoPlayerState extends State<TikTokVideoPlayer>
               !_hasFinished &&
               mounted) {
             _hasFinished = true;
+            _finalPosition = currentController.value.position; // Guardar posición final
             AppLogger.videoInfo(
               '🏁 Video finished detected - Progress: ${(progress * 100).toStringAsFixed(1)}%',
             );
@@ -331,6 +333,10 @@ class _TikTokVideoPlayerState extends State<TikTokVideoPlayer>
           currentController.pause();
           _progressController.stop();
         } else {
+          // Si el video estaba terminado, ir a la posición final
+          if (_hasFinished && _finalPosition != null) {
+            currentController.seekTo(_finalPosition!);
+          }
           currentController.play();
           _startProgressAnimation();
         }

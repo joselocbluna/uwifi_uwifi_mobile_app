@@ -1074,7 +1074,19 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           AppLogger.videoInfo(
             '▶️ Reanudando video después de interacción con UI',
           );
-          _currentVideoController!.play();
+          // Verificar si el video está en su posición final
+          final position = _currentVideoController!.value.position;
+          final duration = _currentVideoController!.value.duration;
+          final isNearEnd = position >= duration - const Duration(milliseconds: 500);
+
+          if (isNearEnd) {
+            AppLogger.videoInfo(
+              '📌 Manteniendo video en posición final: ${position.inSeconds}s',
+            );
+            // No hacer nada, mantener el video en su posición final
+          } else {
+            _currentVideoController!.play();
+          }
         }
       } catch (e) {
         AppLogger.videoError('❌ Error al reanudar video: $e');
