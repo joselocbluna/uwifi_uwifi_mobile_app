@@ -128,7 +128,7 @@
     },
     "home": {
       "navigation": {
-        "freeU": "Free U",
+        "freeU": "FreeU",
         "home": "Inicio",
         "invite": "Invitar",
         "profile": "Perfil"
@@ -355,7 +355,7 @@
       "getSupport": "Obtener Soporte"
     },
     "navigation": {
-      "freeU": "Free U",
+      "freeU": "FreeU",
       "home": "Inicio",
       "invite": "Invitar",
       "profile": "Perfil"

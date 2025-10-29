@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
-import '../../pages/my_flutter_app_icons.dart';
+import 'nav_image_icon.dart';
 
 class FloatingNavigationBar extends StatelessWidget {
   final int currentIndex;
@@ -22,7 +22,7 @@ class FloatingNavigationBar extends StatelessWidget {
       decoration: BoxDecoration(
         // ✅ Fondo transparente para Videos, color del tema para otras pantallas
         color: currentIndex == 0
-            ? Colors.transparent
+            ? AppTheme.getTrasnparentColor(context)
             : AppTheme.getCardColor(context),
         boxShadow: currentIndex == 0
             ? [] // ✅ Sin sombra para Videos (transparente)
@@ -39,7 +39,8 @@ class FloatingNavigationBar extends StatelessWidget {
         children: [
           _buildNavItem(
             context: context,
-            icon: MyFlutterApp.u,
+            isImageIcon: true,
+            imagePath: 'assets/images/uwifi.png',
             label: AppLocalizations.of(context).translate('navigation.freeU'),
             index: 0,
             isSelected: currentIndex == 0,
@@ -72,10 +73,12 @@ class FloatingNavigationBar extends StatelessWidget {
 
   Widget _buildNavItem({
     required BuildContext context,
-    required IconData icon,
     required String label,
     required int index,
     required bool isSelected,
+    IconData? icon,
+    String? imagePath,
+    bool isImageIcon = false,
   }) {
     // ✅ Colores dinámicos según la pantalla actual
     final bool isVideoScreen = currentIndex == 0;
@@ -92,7 +95,7 @@ class FloatingNavigationBar extends StatelessWidget {
                         76,
                       ) // ✅ Más opaco para Videos
                     : AppTheme.getPrimaryColor(context).withAlpha(25))
-              : Colors.transparent,
+              : AppTheme.getTrasnparentColor(context),
           borderRadius: BorderRadius.circular(25),
         ),
         child: Column(
@@ -113,21 +116,26 @@ class FloatingNavigationBar extends StatelessWidget {
                       ],
                     )
                   : null,
-              child: Icon(
-                isSelected ? _getSelectedIcon(icon) : icon,
-                color: isVideoScreen
-                    ? (isSelected
-                          ? AppTheme.getInfoColor(context)
-                          : AppTheme.getInfoColor(
-                              context,
-                            ).withAlpha(230)) // ✅ Blancos para Videos
-                    : (isSelected
-                          ? AppTheme.getPrimaryColor(context)
-                          : AppTheme.getPrimaryTextColor(
-                              context,
-                            )), // ✅ Colores normales para otras pantallas
-                size: isSelected ? 35 : 28,
-              ),
+              child: isImageIcon
+                  ? NavImageIcon(
+                      imagePath: imagePath!,
+                      size: isSelected ? 35 : 28,
+                    )
+                  : Icon(
+                      isSelected ? _getSelectedIcon(icon!) : icon!,
+                      color: isVideoScreen
+                          ? (isSelected
+                                ? AppTheme.getInfoColor(context)
+                                : AppTheme.getInfoColor(
+                                    context,
+                                  ).withAlpha(230)) // ✅ Blancos para Videos
+                          : (isSelected
+                                ? AppTheme.getPrimaryColor(context)
+                                : AppTheme.getPrimaryTextColor(
+                                    context,
+                                  )), // ✅ Colores normales para otras pantallas
+                      size: isSelected ? 35 : 28,
+                    ),
             ),
             Container(
               decoration: isVideoScreen && !isSelected
@@ -171,8 +179,7 @@ class FloatingNavigationBar extends StatelessWidget {
 
   IconData _getSelectedIcon(IconData icon) {
     switch (icon) {
-      case MyFlutterApp.u:
-        return MyFlutterApp.u; // Tu ícono personalizado se mantiene igual
+      case Icons.home_outlined:
       case Icons.home_outlined:
         return Icons.home;
       case Icons.person_add_outlined:

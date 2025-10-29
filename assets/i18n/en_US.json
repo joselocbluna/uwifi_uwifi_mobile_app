@@ -129,7 +129,7 @@
     },
     "home": {
       "navigation": {
-        "freeU": "Free U",
+        "freeU": "FreeU",
         "home": "Home",
         "invite": "Invite",
         "profile": "Profile"
@@ -356,7 +356,7 @@
       "goToFreeU": "Go to "
     },
     "navigation": {
-      "freeU": "Free U",
+      "freeU": "FreeU",
       "home": "Home",
       "invite": "Invite",
       "profile": "Profile"

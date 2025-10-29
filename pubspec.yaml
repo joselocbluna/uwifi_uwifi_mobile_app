@@ -71,7 +71,3 @@ flutter:
     - assets/animations/lotties/
     - assets/splash/
 
-  fonts:
-    - family: MyFlutterApp
-      fonts:
-        - asset: assets/fonts/MyFlutterApp.ttf
