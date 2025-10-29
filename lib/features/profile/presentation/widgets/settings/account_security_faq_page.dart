@@ -1,61 +1,92 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+
 class AccountSecurityFaqPage extends StatelessWidget {
   const AccountSecurityFaqPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final faqs = [
+    final List<Map<String, String>> faqs = [
       {
-        'question': 'How do I change my password?',
-        'answer':
-            "It's simple. On the login screen, tap on the text that says 'Forgot your password?' A popup will appear asking for your email. Once you enter your email and tap continue, you'll receive an email with instructions to reset your password.",
+        'question': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.question1'),
+        'answer': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.answer1'),
       },
       {
-        'question': 'How can I update my personal information?',
-        'answer':
-            "At the moment, it's not possible to update your personal information through the app, except for adding or removing cards from your Wallet. If you need help changing any personal data, please contact the U-wifi team — we're always ready to assist you as quickly and helpfully as possible.",
+        'question': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.question2'),
+        'answer': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.answer2'),
       },
       {
-        'question': 'How do I run a speed test?',
-        'answer':
-            "On the Home screen, tap 'Connection Details' in the gateway card. At the top, you'll find the 'Speed Test' button.",
+        'question': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.question3'),
+        'answer': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.answer3'),
       },
       {
-        'question': 'Is my personal data safe in the app?',
-        'answer':
-            "Absolutely. Your personal data is securely stored on our servers. And don't worry about your payment data — we don't store credit card information. All payment data is handled by iPPay, who encrypts all information related to your payment methods.",
+        'question': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.question4'),
+        'answer': AppLocalizations.of(
+          context,
+        ).translate('accountSecurityFaq.faqs.answer4'),
       },
     ];
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Help Center',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(context).translate('accountSecurityFaq.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingMedium(context),
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getBackgroundColor(context),
         elevation: 0,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.lock_outline, size: 36, color: Colors.black87),
-                SizedBox(width: 12),
+                Icon(
+                  Icons.lock_outline,
+                  size: 36,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
+                const SizedBox(width: 12),
                 Text(
-                  'Account & Security',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('accountSecurityFaq.title'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: responsiveFontSizesScreen.headingMedium(context),
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
               ],
             ),
@@ -67,8 +98,8 @@ class AccountSecurityFaqPage extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final faq = faqs[index];
                   return _FaqAccordion(
-                    question: faq['question']!,
-                    answer: faq['answer']!,
+                    question: faq['question'] as String,
+                    answer: faq['answer'] as String,
                   );
                 },
               ),
@@ -98,11 +129,18 @@ class _FaqAccordionState extends State<_FaqAccordion> {
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F3F8),
+        color: AppTheme.getCardColor(context),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.getBoxShadowColor(context).withValues(alpha: 0.1),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
-        color: Colors.transparent,
+        color: AppTheme.getTrasnparentColor(context),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => setState(() => expanded = !expanded),
@@ -116,15 +154,18 @@ class _FaqAccordionState extends State<_FaqAccordion> {
                     Expanded(
                       child: Text(
                         widget.question,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                     ),
                     Icon(
                       expanded ? Icons.expand_less : Icons.expand_more,
-                      color: Colors.black54,
+                      color: AppTheme.getSecondaryTextColor(context),
                     ),
                   ],
                 ),
@@ -132,7 +173,10 @@ class _FaqAccordionState extends State<_FaqAccordion> {
                   const SizedBox(height: 8),
                   Text(
                     widget.answer,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                      color: AppTheme.getSecondaryTextColor(context),
+                    ),
                   ),
                 ],
               ],

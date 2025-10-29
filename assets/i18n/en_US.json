@@ -299,8 +299,10 @@
       "title": "U-wifi Store",
       "recommendedForYou": "Recommended for you",
       "seeAll": "See All",
-      "add": "Add",
-      "added": "Added ({quantity})",
+      "add": "Add to Cart",
+      "added": "In Cart ({quantity})",
+      "addToCart": "Add to Cart",
+      "inCart": "In Cart ({quantity})",
       "earnBonus": "Earn Bonus",
       "redeemPoints": "Redeem your points for exclusive rewards",
       "availableProducts": "Available Products",
@@ -309,7 +311,73 @@
       "ok": "OK",
       "boostSignal": "Boost Your Home Signal",
       "boostSignalDescription": "Find products to enhance your internet connection and ensure a strong signal throughout your home.",
-      "exploreProducts": "Explore Products"
+      "exploreProducts": "Explore Products",
+      "searchHint": "Search products...",
+      "categories": {
+        "giftCards": "Gift Cards",
+        "devices": "Devices",
+        "addons": "Add-ons"
+      },
+      "freeGiftCard": "Free Gift Card"
+      
+    },
+    "accountSecurityFaq": {
+      "title": "Account & Security",
+      "faqs": {
+        "question1": "How do I change my password?",
+        "answer1": "It's simple. On the login screen, tap on the text that says 'Forgot your password?' A popup will appear asking for your email. Once you enter your email and tap continue, you'll receive an email with instructions to reset your password.",
+        "question2": "How can I update my personal information?",
+        "answer2": "At the moment, it's not possible to update your personal information through the app, except for adding or removing cards from your Wallet. If you need help changing any personal data, please contact the U-wifi team — we're always ready to assist you as quickly and helpfully as possible.",
+        "question3": "How do I run a speed test?",
+        "answer3": "On the Home screen, tap 'Connection Details' in the gateway card. At the top, you'll find the 'Speed Test' button.",
+        "question4": "Is my personal data safe in the app?",
+        "answer4": "Absolutely. Your personal data is securely stored on our servers. And don't worry about your payment data — we don't store credit card information. All payment data is handled by iPPay, who encrypts all information related to your payment methods."
+      }
+    },
+    "helpCenter": {
+      "title": "Help Center",
+      "faqInfo": "Check out more information in the FAQs",
+      "contactUs": "Contact Us",
+      "categories": {
+        "accountSecurity": "Account\n& Security",
+        "connectionDevices": "Connection\n& Devices",
+        "videosRewards": "Videos\n& Rewards",
+        "pointsDiscounts": "Points\n& Discounts",
+        "affiliatesReferrals": "Affiliates\n& Referrals",
+        "appUsage": "App Usage",
+        "paymentsPlans": "Payments\n& Plans"
+      },
+      "contact": {
+        "callUs": "Call Us",
+        "tickets": "Tickets",
+        "emailUs": "Email Us",
+        "chatbot": {
+      "title": "U-Chatbot",
+      "conversation": "Conversation",
+      "emptyState": {
+        "noMessages": "No messages yet",
+        "startChatting": "Send a message to start chatting"
+      },
+      "input": {
+        "placeholder": "Ask a question",
+        "disclaimer": "Bot generated responses maybe inaccurate or misleading, Be sure to double check responses."
+      },
+      "status": {
+        "writing": "Writing..."
+      },
+      "actions": {
+        "clear": "Clear chat",
+        "close": "Close"
+      }
+    },
+        "callDialog": {
+          "title": "Call Customer Support",
+          "message": "Your phone will open to dial directly to the U-wifi service number",
+          "cancel": "Cancel",
+          "call": "Call"
+        },
+        "ticketsError": "Error accessing tickets"
+      }
     },
     "shoppingCart": {
       "title": "Shopping Cart",

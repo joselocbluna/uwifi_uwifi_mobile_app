@@ -20,7 +20,10 @@ class ShoppingCartPage extends StatelessWidget {
               backgroundColor: AppTheme.getBackgroundColor(context),
               elevation: 0,
               leading: IconButton(
-                icon: Icon(Icons.arrow_back, color: AppTheme.getPrimaryTextColor(context)),
+                icon: Icon(
+                  Icons.arrow_back,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               title: Text(
@@ -35,7 +38,9 @@ class ShoppingCartPage extends StatelessWidget {
             ),
             body: Center(
               child: Text(
-                AppLocalizations.of(context).translate('shoppingCart.emptyCart'),
+                AppLocalizations.of(
+                  context,
+                ).translate('shoppingCart.emptyCart'),
                 style: TextStyle(
                   fontSize: responsiveFontSizesScreen.headingSmall(context),
                   color: AppTheme.getSecondaryTextColor(context),
@@ -51,7 +56,10 @@ class ShoppingCartPage extends StatelessWidget {
             backgroundColor: AppTheme.getBackgroundColor(context),
             elevation: 0,
             leading: IconButton(
-              icon: Icon(Icons.arrow_back, color: AppTheme.getPrimaryTextColor(context)),
+              icon: Icon(
+                Icons.arrow_back,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
               onPressed: () => Navigator.of(context).pop(),
             ),
             title: Text(
@@ -67,7 +75,9 @@ class ShoppingCartPage extends StatelessWidget {
               TextButton(
                 onPressed: () => cart.clearCart(),
                 child: Text(
-                  AppLocalizations.of(context).translate('shoppingCart.clearAll'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('shoppingCart.clearAll'),
                   style: TextStyle(
                     color: AppTheme.getErrorColor(context),
                     fontWeight: FontWeight.bold,
@@ -89,8 +99,22 @@ class ShoppingCartPage extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 18),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(16),
+                      color: AppTheme.getCardColor(context),
+                      gradient: AppTheme.getCardGradient(
+                        context,
+                      ), // Gradiente para modo oscuro
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: AppTheme.getBorderColor(context),
+                        width: 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.getCardColor(context).withAlpha(13),
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
@@ -101,6 +125,12 @@ class ShoppingCartPage extends StatelessWidget {
                             width: 60,
                             height: 60,
                             fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Icon(
+                                Icons.error,
+                                color: AppTheme.getRedColor(context),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -152,9 +182,9 @@ class ShoppingCartPage extends StatelessWidget {
                           ],
                         ),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_outline,
-                            color: Colors.red,
+                            color: AppTheme.getRedColor(context),
                           ),
                           onPressed: () => cart.removeItem(index),
                         ),
@@ -167,17 +197,35 @@ class ShoppingCartPage extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 18),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(16),
+                    color: AppTheme.getCardColor(context),
+                    gradient: AppTheme.getCardGradient(
+                      context,
+                    ), // Gradiente para modo oscuro
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: AppTheme.getBorderColor(context),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.getCardColor(context).withAlpha(13),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).translate('shoppingCart.orderSummary'),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('shoppingCart.orderSummary'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
@@ -186,12 +234,18 @@ class ShoppingCartPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            AppLocalizations.of(context).translate('shoppingCart.subtotal'),
-                            style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('shoppingCart.subtotal'),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
                           ),
                           Text(
                             '\$${cart.subtotal.toStringAsFixed(2)}',
-                            style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
                           ),
                         ],
                       ),
@@ -199,12 +253,18 @@ class ShoppingCartPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            AppLocalizations.of(context).translate('shoppingCart.shipping'),
-                            style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('shoppingCart.shipping'),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
                           ),
                           Text(
                             '\$${cart.shipping.toStringAsFixed(2)}',
-                            style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
                           ),
                         ],
                       ),
@@ -212,12 +272,18 @@ class ShoppingCartPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            AppLocalizations.of(context).translate('shoppingCart.tax'),
-                            style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('shoppingCart.tax'),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
                           ),
                           Text(
                             '\$${cart.tax.toStringAsFixed(2)}',
-                            style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
                           ),
                         ],
                       ),
@@ -226,10 +292,14 @@ class ShoppingCartPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            AppLocalizations.of(context).translate('shoppingCart.total'),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('shoppingCart.total'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                                context,
+                              ),
                               color: AppTheme.getPrimaryTextColor(context),
                             ),
                           ),
@@ -238,7 +308,9 @@ class ShoppingCartPage extends StatelessWidget {
                             style: TextStyle(
                               color: AppTheme.getPrimaryColor(context),
                               fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                                context,
+                              ),
                             ),
                           ),
                         ],
@@ -255,25 +327,36 @@ class ShoppingCartPage extends StatelessWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            AppLocalizations.of(context).translate('shoppingCart.checkoutComingSoon'),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('shoppingCart.checkoutComingSoon'),
                           ),
                           backgroundColor: AppTheme.getPrimaryColor(context),
                         ),
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.getPrimaryColor(context),
-                      foregroundColor: AppTheme.getLightColor(context),
+                      backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                        context,
+                      ),
+                      elevation: 5,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: BorderSide(
+                        color: AppTheme.getPrimaryColor(context),
+                        width: 2,
+                      ),
                     ),
                     child: Text(
-                      AppLocalizations.of(context).translate('shoppingCart.continueCheckout'),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('shoppingCart.continueCheckout'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        color: AppTheme.getPrimaryTextButtonColor(context),
                       ),
                     ),
                   ),

@@ -177,16 +177,18 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppTheme.getCardColor(context),
-                      borderRadius: BorderRadius.circular(18),
+                      gradient: AppTheme.getCardGradient(
+                        context,
+                      ), // Gradiente para modo oscuro
+                      borderRadius: BorderRadius.circular(30),
                       border: Border.all(
                         color: AppTheme.getBorderColor(context),
+                        width: 2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.getBoxShadowColor(
-                            context,
-                          ).withValues(alpha: 0.1),
-                          blurRadius: 8,
+                          color: AppTheme.getCardColor(context).withAlpha(13),
+                          blurRadius: 5,
                           offset: const Offset(0, 2),
                         ),
                       ],
@@ -247,7 +249,7 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                                   ? AppTheme.getSuccessColor(context)
                                   : AppTheme.getBackgroundPrimaryColor(context),
                               foregroundColor: isInCart
-                                  ? AppTheme.getAlternateColor(context)
+                                  ? AppTheme.getPrimaryTextColor(context)
                                   : AppTheme.getPrimaryTextButtonColor(context),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18),
@@ -262,7 +264,21 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                               padding: const EdgeInsets.symmetric(vertical: 8),
                             ),
                             child: Text(
-                              isInCart ? 'In Cart ($quantity)' : 'Add to Cart',
+                              isInCart
+                                  ? AppLocalizations.of(context)
+                                        .translate('uwifiStore.inCart')
+                                        .replaceAll(
+                                          '{quantity}',
+                                          quantity.toString(),
+                                        )
+                                  : AppLocalizations.of(
+                                      context,
+                                    ).translate('uwifiStore.addToCart'),
+                              style: TextStyle(
+                                fontSize: responsiveFontSizesScreen.buttonSmall(
+                                  context,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -300,7 +316,7 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
           height: 120,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.green.shade400,
+            color: AppTheme.getTealColor(context),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -314,8 +330,8 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                       AppLocalizations.of(
                         context,
                       ).translate('uwifiStore.freeGiftCard'),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppTheme.getInfoColor(context),
                         fontWeight: FontWeight.bold,
                         fontSize: 22,
                       ),
@@ -323,8 +339,8 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                     const SizedBox(height: 8),
                     Text(
                       "\$${freeGiftCard['price']}",
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppTheme.getInfoColor(context),
                         fontWeight: FontWeight.bold,
                         fontSize: 28,
                       ),
@@ -332,7 +348,11 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                   ],
                 ),
               ),
-              const Icon(Icons.card_giftcard, color: Colors.white, size: 48),
+              Icon(
+                Icons.card_giftcard,
+                color: AppTheme.getInfoColor(context),
+                size: 48,
+              ),
             ],
           ),
         ),
@@ -394,8 +414,22 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                       width: 170,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(18),
+                        color: AppTheme.getCardColor(context),
+                        gradient: AppTheme.getCardGradient(
+                          context,
+                        ), // Gradiente para modo oscuro
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: AppTheme.getBorderColor(context),
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.getCardColor(context).withAlpha(13),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,27 +473,44 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                               onPressed: () => addToCart(product),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isInCart
-                                    ? Colors.green
-                                    : Colors.white,
+                                    ? AppTheme.getSuccessColor(context)
+                                    : AppTheme.getBackgroundPrimaryColor(
+                                        context,
+                                      ),
                                 foregroundColor: isInCart
-                                    ? Colors.white
-                                    : Colors.green,
+                                    ? AppTheme.getPrimaryTextColor(context)
+                                    : AppTheme.getPrimaryTextButtonColor(
+                                        context,
+                                      ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
-                                  side: const BorderSide(
-                                    color: Colors.green,
-                                    width: 1.5,
+                                  side: BorderSide(
+                                    color: isInCart
+                                        ? AppTheme.getSuccessColor(context)
+                                        : AppTheme.getPrimaryColor(context),
+                                    width: 2,
                                   ),
                                 ),
+                                elevation: 2,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 8,
                                 ),
-                                elevation: 0,
                               ),
                               child: Text(
                                 isInCart
-                                    ? 'In Cart ($quantity)'
-                                    : 'Add to Cart',
+                                    ? AppLocalizations.of(context)
+                                          .translate('uwifiStore.inCart')
+                                          .replaceAll(
+                                            '{quantity}',
+                                            quantity.toString(),
+                                          )
+                                    : AppLocalizations.of(
+                                        context,
+                                      ).translate('uwifiStore.addToCart'),
+                                style: TextStyle(
+                                  fontSize: responsiveFontSizesScreen
+                                      .buttonSmall(context),
+                                ),
                               ),
                             ),
                           ),
@@ -496,7 +547,7 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: addOns.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final addon = addOns[index];
             return Consumer<CartProvider>(
@@ -508,14 +559,18 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppTheme.getCardColor(context),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.getBorderColor(context)),
+                    gradient: AppTheme.getCardGradient(
+                      context,
+                    ), // Gradiente para modo oscuro
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: AppTheme.getBorderColor(context),
+                      width: 2,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.getBoxShadowColor(
-                          context,
-                        ).withValues(alpha: 0.1),
-                        blurRadius: 8,
+                        color: AppTheme.getCardColor(context).withAlpha(13),
+                        blurRadius: 5,
                         offset: const Offset(0, 2),
                       ),
                     ],
@@ -606,14 +661,21 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: isInCart
                               ? AppTheme.getSuccessColor(context)
-                              : AppTheme.getPrimaryColor(context),
+                              : AppTheme.getBackgroundPrimaryColor(context),
+                          foregroundColor: isInCart
+                              ? AppTheme.getPrimaryTextColor(context)
+                              : AppTheme.getPrimaryTextButtonColor(context),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(18),
+                            side: BorderSide(
+                              color: isInCart
+                                  ? AppTheme.getSuccessColor(context)
+                                  : AppTheme.getPrimaryColor(context),
+                              width: 2,
+                            ),
                           ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
+                          elevation: 2,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
                         ),
                         child: Text(
                           isInCart
@@ -626,6 +688,11 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                               : AppLocalizations.of(
                                   context,
                                 ).translate('uwifiStore.add'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.buttonSmall(
+                              context,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -789,21 +856,19 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                     colors: [
                       AppTheme.getPrimaryColor(context),
                       AppTheme.getSecondaryColor(context),
                     ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.getPrimaryColor(
-                        context,
-                      ).withValues(alpha: 0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      color: AppTheme.getBoxShadowColor(context),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
                     ),
                   ],
                 ),
@@ -836,18 +901,26 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                     ElevatedButton.icon(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.getAlternateColor(context),
-                        foregroundColor: AppTheme.getPrimaryTextColor(context),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                          context,
                         ),
+                        elevation: 5,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
                           vertical: 12,
                         ),
-                        elevation: 2,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        side: BorderSide(
+                          color: AppTheme.getPrimaryColor(context),
+                          width: 2,
+                        ),
                       ),
-                      icon: const Icon(Icons.arrow_right_alt),
+                      icon: Icon(
+                        Icons.arrow_right_alt,
+                        color: AppTheme.getPrimaryTextButtonColor(context),
+                      ),
                       label: Text(
                         AppLocalizations.of(
                           context,
@@ -857,6 +930,7 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                           fontSize: responsiveFontSizesScreen.bodyLarge(
                             context,
                           ),
+                          color: AppTheme.getPrimaryTextButtonColor(context),
                         ),
                       ),
                     ),
@@ -910,7 +984,7 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                             Icon(
                               cat['icon'],
                               color: selected
-                                  ? AppTheme.getAlternateColor(context)
+                                  ? AppTheme.getInfoColor(context)
                                   : AppTheme.getSecondaryTextColor(context),
                               size: 20,
                             ),
@@ -919,8 +993,8 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                               cat['label'],
                               style: TextStyle(
                                 color: selected
-                                    ? AppTheme.getAlternateColor(context)
-                                    : AppTheme.getPrimaryTextColor(context),
+                                    ? AppTheme.getInfoColor(context)
+                                    : AppTheme.getSecondaryTextColor(context),
                                 fontSize: responsiveFontSizesScreen.bodyMedium(
                                   context,
                                 ),

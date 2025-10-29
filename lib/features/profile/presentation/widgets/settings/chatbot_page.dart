@@ -4,6 +4,8 @@ import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../../../features/auth/presentation/bloc/auth_state.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -147,7 +149,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: Colors.green.shade100,
+              color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -162,12 +164,17 @@ class _ChatbotPageState extends State<ChatbotPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.green.shade50,
+              color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Text(
-              "Writing...",
-              style: TextStyle(color: Colors.black54),
+            child: Text(
+              AppLocalizations.of(
+                context,
+              ).translate('helpCenter.contact.chatbot.status.writing'),
+              style: TextStyle(
+                color: AppTheme.getSecondaryTextColor(context),
+                fontSize: responsiveFontSizesScreen.bodySmall(context),
+              ),
             ),
           ),
         ],
@@ -188,7 +195,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
           if (!message.isUser) ...[
             CircleAvatar(
               radius: 16,
-              backgroundColor: Colors.green.shade100,
+              backgroundColor: AppTheme.getPrimaryColor(
+                context,
+              ).withValues(alpha: 0.2),
               child: Image.asset(
                 'assets/images/homeimage/launcher.png',
                 width: 20,
@@ -205,15 +214,15 @@ class _ChatbotPageState extends State<ChatbotPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: message.isUser
-                    ? Colors.grey.shade200
-                    : Colors.green.shade50,
+                    ? AppTheme.getCardColor(context)
+                    : AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
                 message.text,
                 style: TextStyle(
                   fontSize: responsiveFontSizesScreen.bodyMedium(context),
-                  color: Colors.black87,
+                  color: AppTheme.getPrimaryTextColor(context),
                 ),
               ),
             ),
@@ -222,14 +231,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
             const SizedBox(width: 8),
             CircleAvatar(
               radius: 16,
-              backgroundColor: Colors.grey.shade400,
+              backgroundColor: AppTheme.getSecondaryColor(context),
               child: Text(
                 // Usar las iniciales del remitente o 'U' por defecto
                 message.senderInitials.isNotEmpty
                     ? message.senderInitials
                     : 'U',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppTheme.getPrimaryTextColor(context),
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -246,13 +255,19 @@ class _ChatbotPageState extends State<ChatbotPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text(
-          'U- Chatbot',
-          style: TextStyle(fontWeight: FontWeight.w500),
+        title: Text(
+          AppLocalizations.of(
+            context,
+          ).translate('helpCenter.contact.chatbot.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
         ),
         centerTitle: false,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getBackgroundColor(context),
+        foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 1,
         actions: [
           IconButton(
@@ -279,19 +294,24 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   vertical: 12,
                   horizontal: 16,
                 ),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Color(0xFFEEEEEE))),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: AppTheme.getBorderColor(context)),
+                  ),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
-                      'Conversation',
+                      AppLocalizations.of(
+                        context,
+                      ).translate('helpCenter.contact.chatbot.conversation'),
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
                         fontWeight: FontWeight.w500,
+                        color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                   ],
                 ),
               ),
@@ -321,22 +341,34 @@ class _ChatbotPageState extends State<ChatbotPage> {
                             Icon(
                               Icons.chat_bubble_outline,
                               size: 64,
-                              color: Colors.grey.withValues(alpha: 0.5),
+                              color: AppTheme.getSecondaryTextColor(
+                                context,
+                              ).withValues(alpha: 0.5),
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'No messages yet',
+                              AppLocalizations.of(context).translate(
+                                'helpCenter.contact.chatbot.emptyState.noMessages',
+                              ),
                               style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey.withValues(alpha: 0.8),
+                                fontSize: responsiveFontSizesScreen.bodyLarge(
+                                  context,
+                                ),
+                                color: AppTheme.getSecondaryTextColor(context),
                               ),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Send a message to start chatting',
+                              AppLocalizations.of(context).translate(
+                                'helpCenter.contact.chatbot.emptyState.startChatting',
+                              ),
                               style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey.withValues(alpha: 0.6),
+                                fontSize: responsiveFontSizesScreen.bodyMedium(
+                                  context,
+                                ),
+                                color: AppTheme.getSecondaryTextColor(
+                                  context,
+                                ).withValues(alpha: 0.8),
                               ),
                             ),
                           ],
@@ -374,26 +406,43 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   bottom: 24,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.getCardColor(context),
+                  gradient: AppTheme.getCardGradient(
+                    context,
+                  ), // Gradiente para modo oscuro
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(30),
+                    topRight: Radius.circular(30),
+                  ),
+                  border: Border.all(
+                    color: AppTheme.getBorderColor(context),
+                    width: 2,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withValues(alpha: 0.1),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, -1),
+                      color: AppTheme.getCardColor(context).withAlpha(13),
+                      blurRadius: 5,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: Column(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 8,
                       ),
                       child: Text(
-                        'Bot generated responses maybe inaccurate or misleading, Be sure to double check responses.',
-                        style: TextStyle(color: Colors.black54, fontSize: 12),
+                        AppLocalizations.of(context).translate(
+                          'helpCenter.contact.chatbot.input.disclaimer',
+                        ),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                          fontSize: responsiveFontSizesScreen.bodySmall(
+                            context,
+                          ),
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -403,16 +452,27 @@ class _ChatbotPageState extends State<ChatbotPage> {
                           child: Container(
                             margin: const EdgeInsets.only(left: 8),
                             decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
+                              color: AppTheme.getCardColor(context),
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: Colors.grey.shade300),
+                              border: Border.all(
+                                color: AppTheme.getBorderColor(context),
+                              ),
                             ),
                             child: TextField(
                               controller: _messageController,
-                              decoration: const InputDecoration(
-                                hintText: 'Ask a question',
+                              decoration: InputDecoration(
+                                hintText: AppLocalizations.of(context).translate(
+                                  'helpCenter.contact.chatbot.input.placeholder',
+                                ),
+                                hintStyle: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
+                                ),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                 ),
                               ),
@@ -425,11 +485,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: Colors.green,
+                            color: AppTheme.getPrimaryColor(context),
                             borderRadius: BorderRadius.circular(24),
                           ),
                           child: IconButton(
-                            icon: const Icon(Icons.send, color: Colors.white),
+                            icon: Icon(
+                              Icons.send,
+                              color: AppTheme.getInfoColor(context),
+                            ),
                             onPressed: _sendMessage,
                           ),
                         ),

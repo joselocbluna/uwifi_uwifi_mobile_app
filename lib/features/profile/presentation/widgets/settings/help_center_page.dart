@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../../injection_container.dart' as di;
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../support/presentation/bloc/tickets_list_bloc.dart';
@@ -52,29 +55,39 @@ class _HelpCenterPageState extends State<HelpCenterPage>
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Help Center',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(context).translate('helpCenter.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingMedium(context),
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getBackgroundColor(context),
         elevation: 0,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 8),
-            const Center(
+            Center(
               child: Text(
-                'Check out more information in the FAQs',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                AppLocalizations.of(context).translate('helpCenter.faqInfo'),
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                  fontWeight: FontWeight.w500,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -101,7 +114,9 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                 children: [
                   _HelpCategoryButton(
                     icon: Icons.lock_outline,
-                    label: 'Account\n& Security',
+                    label: AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.categories.accountSecurity'),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -110,60 +125,112 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                       );
                     },
                   ),
-                  const _HelpCategoryButton(
+                  _HelpCategoryButton(
                     icon: Icons.signal_cellular_alt,
-                    label: 'Connection\n& Devices',
+                    label: AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.categories.connectionDevices'),
                   ),
-                  const _HelpCategoryButton(
+                  _HelpCategoryButton(
                     icon: Icons.ondemand_video,
-                    label: 'Videos\n& Rewards',
+                    label: AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.categories.videosRewards'),
                   ),
-                  const _HelpCategoryButton(
+                  _HelpCategoryButton(
                     icon: Icons.emoji_events,
-                    label: 'Points\n& Discounts',
+                    label: AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.categories.pointsDiscounts'),
                   ),
-                  const _HelpCategoryButton(
+                  _HelpCategoryButton(
                     icon: Icons.handshake,
-                    label: 'Affiliates\n& Referrals',
+                    label: AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.categories.affiliatesReferrals'),
                   ),
-                  const _HelpCategoryButton(
+                  _HelpCategoryButton(
                     icon: Icons.settings,
-                    label: 'App Usage',
+                    label: AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.categories.appUsage'),
                   ),
-                  const _HelpCategoryButton(
+                  _HelpCategoryButton(
                     icon: Icons.credit_card,
-                    label: 'Payments\n& Plans',
+                    label: AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.categories.paymentsPlans'),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 30),
-            const Text(
-              'Contact Us',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            Text(
+              AppLocalizations.of(context).translate('helpCenter.contactUs'),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: responsiveFontSizesScreen.headingSmall(context),
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
             ),
             const SizedBox(height: 14),
             Column(
               children: [
                 _ContactOption(
                   icon: Icons.phone,
-                  label: 'Call Us',
+                  label: AppLocalizations.of(
+                    context,
+                  ).translate('helpCenter.contact.callUs'),
                   onTap: () async {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Call Customer Support'),
-                        content: const Text(
-                          'Your phone will open to dial directly to the U-wifi service number',
+                        backgroundColor: AppTheme.getCardColor(context),
+                        title: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('helpCenter.contact.callDialog.title'),
+                          style: TextStyle(
+                            color: AppTheme.getPrimaryTextColor(context),
+                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                              context,
+                            ),
+                          ),
+                        ),
+                        content: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('helpCenter.contact.callDialog.message'),
+                          style: TextStyle(
+                            color: AppTheme.getSecondaryTextColor(context),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
+                          ),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(false),
-                            child: const Text('Cancel'),
+                            child: Text(
+                              AppLocalizations.of(context).translate(
+                                'helpCenter.contact.callDialog.cancel',
+                              ),
+                              style: TextStyle(
+                                color: AppTheme.getSecondaryTextColor(context),
+                              ),
+                            ),
                           ),
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(true),
-                            child: const Text('Call'),
+                            child: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('helpCenter.contact.callDialog.call'),
+                              style: TextStyle(
+                                color: AppTheme.getPrimaryColor(context),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -179,7 +246,9 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                 const SizedBox(height: 10),
                 _ContactOption(
                   icon: Icons.confirmation_number_outlined,
-                  label: 'Tickets',
+                  label: AppLocalizations.of(
+                    context,
+                  ).translate('helpCenter.contact.tickets'),
                   onTap: () {
                     // Verificamos si podemos obtener el AuthBloc del contexto actual
                     try {
@@ -216,7 +285,9 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                 const SizedBox(height: 10),
                 _ContactOption(
                   icon: Icons.email_outlined,
-                  label: 'Email Us',
+                  label: AppLocalizations.of(
+                    context,
+                  ).translate('helpCenter.contact.emailUs'),
                   onTap: () async {
                     final uri = Uri(
                       scheme: 'mailto',
@@ -231,7 +302,9 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                 const SizedBox(height: 10),
                 _ContactOption(
                   icon: Icons.chat_bubble_outline,
-                  label: 'Chatbot',
+                  label: AppLocalizations.of(
+                    context,
+                  ).translate('helpCenter.contact.chatbot.title'),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -262,7 +335,7 @@ class _HelpCategoryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFE0E3E8),
+      color: AppTheme.getCardColor(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -271,15 +344,19 @@ class _HelpCategoryButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Row(
             children: [
-              Icon(icon, size: 28, color: Colors.black87),
+              Icon(
+                icon,
+                size: 28,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                    color: Colors.black87,
+                    fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                    color: AppTheme.getPrimaryTextColor(context),
                   ),
                   maxLines: 2,
                 ),
@@ -307,18 +384,31 @@ class _ContactOption extends StatelessWidget {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFE0E3E8),
+              color: AppTheme.getCardColor(context),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.getBoxShadowColor(
+                    context,
+                  ).withValues(alpha: 0.1),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
               borderRadius: BorderRadius.circular(12),
             ),
             padding: const EdgeInsets.all(10),
-            child: Icon(icon, color: Colors.black87, size: 22),
+            child: Icon(
+              icon,
+              color: AppTheme.getPrimaryTextColor(context),
+              size: 22,
+            ),
           ),
           const SizedBox(width: 14),
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 16,
-              color: Colors.black87,
+            style: TextStyle(
+              fontSize: responsiveFontSizesScreen.bodyLarge(context),
+              color: AppTheme.getPrimaryTextColor(context),
               fontWeight: FontWeight.w500,
             ),
           ),

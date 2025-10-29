@@ -298,8 +298,10 @@
       "title": "Tienda U-wifi",
       "recommendedForYou": "Recomendado para ti",
       "seeAll": "Ver Todo",
-      "add": "Agregar",
-      "added": "Agregado ({quantity})",
+      "add": "Agregar al Carrito",
+      "added": "En Carrito ({quantity})",
+      "addToCart": "Agregar al Carrito",
+      "inCart": "En Carrito ({quantity})",
       "earnBonus": "Ganar Bonificación",
       "redeemPoints": "Canjea tus puntos por recompensas exclusivas",
       "availableProducts": "Productos Disponibles",
@@ -308,7 +310,73 @@
       "ok": "OK",
       "boostSignal": "Mejora la Señal de tu Hogar",
       "boostSignalDescription": "Encuentra productos para mejorar tu conexión a internet y asegurar una señal fuerte en todo tu hogar.",
-      "exploreProducts": "Explorar Productos"
+      "exploreProducts": "Explorar Productos",
+      "searchHint": "Buscar productos...",
+      "categories": {
+        "giftCards": "Tarjetas de Regalo",
+        "devices": "Dispositivos",
+        "addons": "Add-ons"
+      },
+      "freeGiftCard": "Tarjeta de regalo gratuita"
+
+    },
+    "accountSecurityFaq": {
+      "title": "Cuenta y Seguridad",
+      "faqs": {
+        "question1": "¿Cómo cambio mi contraseña?",
+        "answer1": "Es simple. En la pantalla de inicio de sesión, toca el texto que dice '¿Olvidaste tu contraseña?' Aparecerá una ventana emergente solicitando tu correo electrónico. Una vez que ingreses tu correo y toques continuar, recibirás un correo con instrucciones para restablecer tu contraseña.",
+        "question2": "¿Cómo puedo actualizar mi información personal?",
+        "answer2": "Por el momento, no es posible actualizar tu información personal a través de la aplicación, excepto agregar o eliminar tarjetas de tu Billetera. Si necesitas ayuda para cambiar algún dato personal, comunícate con el equipo de U-wifi, siempre estamos listos para ayudarte de la manera más rápida y útil posible.",
+        "question3": "¿Cómo ejecuto una prueba de velocidad?",
+        "answer3": "En la pantalla de Inicio, toca 'Detalles de Conexión' en la tarjeta del gateway. En la parte superior, encontrarás el botón 'Prueba de Velocidad'.",
+        "question4": "¿Están seguros mis datos personales en la aplicación?",
+        "answer4": "Absolutamente. Tus datos personales se almacenan de forma segura en nuestros servidores. Y no te preocupes por tus datos de pago, no almacenamos información de tarjetas de crédito. Todos los datos de pago son manejados por iPPay, quien encripta toda la información relacionada con tus métodos de pago."
+      }
+    },
+    "helpCenter": {
+      "title": "Centro de Ayuda",
+      "faqInfo": "Consulta más información en las preguntas frecuentes",
+      "contactUs": "Contáctanos",
+      "categories": {
+        "accountSecurity": "Cuenta\ny Seguridad",
+        "connectionDevices": "Conexión\ny Dispositivos",
+        "videosRewards": "Videos\ny Recompensas",
+        "pointsDiscounts": "Puntos\ny Descuentos",
+        "affiliatesReferrals": "Afiliados\ny Referencias",
+        "appUsage": "Uso de la App",
+        "paymentsPlans": "Pagos\ny Planes"
+      },
+      "contact": {
+        "callUs": "Llámanos",
+        "tickets": "Tickets",
+        "emailUs": "Envíanos un Correo",
+        "chatbot": {
+      "title": "U-Chatbot",
+      "conversation": "Conversación",
+      "emptyState": {
+        "noMessages": "No hay mensajes aún",
+        "startChatting": "Envía un mensaje para comenzar a chatear"
+      },
+      "input": {
+        "placeholder": "Haz una pregunta",
+        "disclaimer": "Las respuestas generadas por el bot pueden ser inexactas o engañosas. Asegúrate de verificar las respuestas."
+      },
+      "status": {
+        "writing": "Escribiendo..."
+      },
+      "actions": {
+        "clear": "Limpiar chat",
+        "close": "Cerrar"
+      }
+    },
+        "callDialog": {
+          "title": "Llamar a Soporte",
+          "message": "Tu teléfono se abrirá para marcar directamente al número de servicio de U-wifi",
+          "cancel": "Cancelar",
+          "call": "Llamar"
+        },
+        "ticketsError": "Error al acceder a los tickets"
+      }
     },
     "shoppingCart": {
       "title": "Carrito de Compras",
