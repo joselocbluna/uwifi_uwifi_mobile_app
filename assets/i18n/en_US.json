@@ -175,6 +175,20 @@
       }
     },
     "invite": {
+      "steps": {
+        "step1": {
+          "title": "Share the link or QR code with a friend",
+          "description": "Send your unique referral link to friends and family"
+        },
+        "step2": {
+          "title": "Your friend joins U-wifi",
+          "description": "They sign up using your referral link"
+        },
+        "step3": {
+          "title": "Your friend will receive a discount on their plan! (Just like U)",
+          "description": "Both you and your friend get exclusive benefits"
+        }
+      },
       "linkShared": "Link shared successfully",
       "linkCopied": "Link copied to clipboard",
       "errorLoading": "Error loading invitations",

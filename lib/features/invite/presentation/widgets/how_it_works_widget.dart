@@ -30,9 +30,9 @@ class HowItWorksWidget extends StatelessWidget {
         Expanded(
           child: ListView.builder(
             padding: EdgeInsets.zero,
-            itemCount: InviteSteps.steps.length,
+            itemCount: InviteSteps.getSteps(context).length,
             itemBuilder: (context, index) {
-              return _buildStepCard(InviteSteps.steps[index]);
+              return _buildStepCard(InviteSteps.getSteps(context)[index]);
             },
           ),
         ),

@@ -1,4 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
+
+import '../../../../core/utils/app_localizations.dart';
 
 /// Entidad que representa un paso del proceso de invitación
 class InviteStep extends Equatable {
@@ -20,24 +23,24 @@ class InviteStep extends Equatable {
 
 /// Pasos predefinidos del proceso de invitación
 class InviteSteps {
-  static const List<InviteStep> steps = [
-    InviteStep(
-      stepNumber: 1,
-      title: 'Share the link or QR code with a friend',
-      description: 'Send your unique referral link to friends and family',
-      iconPath: 'assets/icons/share.png',
-    ),
-    InviteStep(
-      stepNumber: 2,
-      title: 'Your friend joins U-wifi',
-      description: 'They sign up using your referral link',
-      iconPath: 'assets/icons/join.png',
-    ),
-    InviteStep(
-      stepNumber: 3,
-      title: 'Your friend will receive a discount on their plan! (Just like U)',
-      description: 'Both you and your friend get exclusive benefits',
-      iconPath: 'assets/icons/discount.png',
-    ),
-  ];
+  static List<InviteStep> getSteps(BuildContext context) => [
+        InviteStep(
+          stepNumber: 1,
+          title: AppLocalizations.of(context).translate('invite.steps.step1.title'),
+          description: AppLocalizations.of(context).translate('invite.steps.step1.description'),
+          iconPath: 'assets/icons/share.png',
+        ),
+        InviteStep(
+          stepNumber: 2,
+          title: AppLocalizations.of(context).translate('invite.steps.step2.title'),
+          description: AppLocalizations.of(context).translate('invite.steps.step2.description'),
+          iconPath: 'assets/icons/join.png',
+        ),
+        InviteStep(
+          stepNumber: 3,
+          title: AppLocalizations.of(context).translate('invite.steps.step3.title'),
+          description: AppLocalizations.of(context).translate('invite.steps.step3.description'),
+          iconPath: 'assets/icons/discount.png',
+        ),
+      ];
 }
