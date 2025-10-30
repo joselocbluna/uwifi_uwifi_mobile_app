@@ -271,7 +271,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
         elevation: 1,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline),
+            icon: Icon(
+              Icons.delete_outline,
+              color: AppTheme.getRedColor(context),
+            ),
             onPressed: () {
               // Borrar todos los mensajes
               context.read<ChatbotBloc>().add(const ChatbotMessagesCleared());

@@ -5,11 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/presentation/widgets/loading_indicator.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../../injection_container.dart' as di;
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
-import '../../../../customer/presentation/bloc/customer_details_bloc.dart' as customer_bloc;
+import '../../../../customer/presentation/bloc/customer_details_bloc.dart'
+    as customer_bloc;
 import '../../../../support/domain/entities/support_ticket.dart';
 import '../../../../support/presentation/bloc/support_ticket_bloc.dart';
 import '../../../../support/presentation/bloc/support_ticket_event.dart';
@@ -42,10 +46,12 @@ class SubmitTicketPageProvider extends StatelessWidget {
   Widget build(BuildContext context) {
     // Intentamos obtener el AuthBloc del contexto actual primero
     // Si no está disponible, usamos la instancia del contenedor de inyección
-    final AuthBloc authBloc = BlocProvider.of<AuthBloc>(context, listen: false);
-    
-    AppLogger.navInfo('SubmitTicketPageProvider: Estado de AuthBloc: ${authBloc.state.runtimeType}');
-    
+    final AuthBloc authBloc = BlocProvider.of<AuthBloc>(context);
+
+    AppLogger.navInfo(
+      'SubmitTicketPageProvider: Estado de AuthBloc: ${authBloc.state.runtimeType}',
+    );
+
     return MultiBlocProvider(
       providers: [
         // Usamos el AuthBloc del contexto actual para mantener el estado de autenticación
@@ -77,16 +83,18 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
   void initState() {
     super.initState();
     _imagePicker = ImagePicker();
-    
+
     // Cargar los detalles del cliente si el usuario está autenticado
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authBloc = context.read<AuthBloc>();
       final authState = authBloc.state;
-      
+
       if (authState is AuthAuthenticated && authState.user.customerId != null) {
-        AppLogger.navInfo('Solicitando detalles del cliente al iniciar la página');
+        AppLogger.navInfo(
+          'Solicitando detalles del cliente al iniciar la página',
+        );
         final customerId = authState.user.customerId!;
-        
+
         // Creamos una instancia directa del evento FetchCustomerDetails
         final fetchEvent = FetchCustomerDetails(customerId);
         context.read<CustomerDetailsBloc>().add(fetchEvent);
@@ -132,14 +140,16 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                 String customerName;
                 final customerDetailsBloc = context.read<CustomerDetailsBloc>();
                 final customerState = customerDetailsBloc.state;
-                
+
                 if (customerState is CustomerDetailsLoaded) {
                   customerName = customerState.customerDetails.fullName;
                   AppLogger.navInfo('Usando nombre del cliente: $customerName');
                 } else {
                   customerName = user.name ?? user.email;
-                  AppLogger.navInfo('Usando nombre del usuario autenticado: $customerName');
-                  
+                  AppLogger.navInfo(
+                    'Usando nombre del usuario autenticado: $customerName',
+                  );
+
                   // Solicitar los detalles del cliente si no están cargados
                   if (customerState is! CustomerDetailsLoading) {
                     // Creamos una instancia directa del evento FetchCustomerDetails
@@ -177,11 +187,13 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                   CreateSupportTicketEvent(ticket),
                 );
               } catch (e) {
-                AppLogger.navError('Error creating ticket after file upload: $e');
+                AppLogger.navError(
+                  'Error creating ticket after file upload: $e',
+                );
                 if (!mounted) return;
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error: ${e.toString()}')),
+                );
                 setState(() {
                   _isUploading = false;
                 });
@@ -191,7 +203,14 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                 _isUploading = false;
               });
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Ticket submitted successfully')),
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('helpCenter.contact.tickets.submit.success'),
+                  ),
+                  backgroundColor: AppTheme.getSuccessColor(context),
+                ),
               );
 
               // Limpiar el formulario
@@ -208,9 +227,9 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
               setState(() {
                 _isUploading = false;
               });
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('Error: ${state.message}')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error: ${state.message}')),
+              );
             }
           },
         ),
@@ -221,16 +240,22 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
             icon: const Icon(Icons.arrow_back),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: const Text(
-            'Submit Ticket',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          title: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('helpCenter.contact.tickets.submit.title'),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: responsiveFontSizesScreen.headingSmall(context),
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
           ),
           centerTitle: true,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
+          backgroundColor: AppTheme.getBackgroundColor(context),
+          foregroundColor: AppTheme.getPrimaryTextColor(context),
           elevation: 0,
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.getBackgroundColor(context),
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
           child: Form(
@@ -238,17 +263,25 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Submit a Ticket',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                Text(
+                  AppLocalizations.of(
+                    context,
+                  ).translate('helpCenter.contact.tickets.submit.heading'),
+                  style: TextStyle(
+                    fontSize: responsiveFontSizesScreen.headingMedium(context),
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
                   controller: _titleController,
                   decoration: InputDecoration(
-                    hintText: 'Ticket Title',
+                    hintText: AppLocalizations.of(context).translate(
+                      'helpCenter.contact.tickets.submit.form.title.label',
+                    ),
                     filled: true,
-                    fillColor: const Color(0xFFF1F3F8),
+                    fillColor: AppTheme.getCardColor(context),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -258,8 +291,11 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                       vertical: 16,
                     ),
                   ),
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Please enter a title' : null,
+                  validator: (v) => v == null || v.isEmpty
+                      ? AppLocalizations.of(context).translate(
+                          'helpCenter.contact.tickets.submit.form.title.error',
+                        )
+                      : null,
                 ),
                 const SizedBox(height: 16),
                 BlocBuilder<TicketCategoryBloc, TicketCategoryState>(
@@ -277,7 +313,9 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                           children: [
                             Text(
                               'Error: ${state.message}',
-                              style: const TextStyle(color: Colors.red),
+                              style: TextStyle(
+                                color: AppTheme.getErrorColor(context),
+                              ),
                             ),
                             const SizedBox(height: 8),
                             OutlinedButton(
@@ -305,9 +343,11 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                         onChanged: (val) =>
                             setState(() => _selectedCategoryId = val),
                         decoration: InputDecoration(
-                          hintText: 'Issue type',
+                          hintText: AppLocalizations.of(context).translate(
+                            'helpCenter.contact.tickets.submit.form.category.label',
+                          ),
                           filled: true,
-                          fillColor: const Color(0xFFF1F3F8),
+                          fillColor: AppTheme.getCardColor(context),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -317,8 +357,11 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                             vertical: 16,
                           ),
                         ),
-                        validator: (v) =>
-                            v == null ? 'Please select an issue type' : null,
+                        validator: (v) => v == null
+                            ? AppLocalizations.of(context).translate(
+                                'helpCenter.contact.tickets.submit.form.category.error',
+                              )
+                            : null,
                       );
                     } else {
                       // Estado inicial, mostrar un dropdown vacío
@@ -328,7 +371,7 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                         decoration: InputDecoration(
                           hintText: 'Loading issue types...',
                           filled: true,
-                          fillColor: const Color(0xFFF1F3F8),
+                          fillColor: AppTheme.getCardColor(context),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -348,9 +391,11 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                   minLines: 4,
                   maxLines: 6,
                   decoration: InputDecoration(
-                    hintText: 'Description',
+                    hintText: AppLocalizations.of(context).translate(
+                      'helpCenter.contact.tickets.submit.form.description.label',
+                    ),
                     filled: true,
-                    fillColor: const Color(0xFFF1F3F8),
+                    fillColor: AppTheme.getCardColor(context),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -361,11 +406,21 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                     ),
                   ),
                   validator: (v) => v == null || v.isEmpty
-                      ? 'Please enter a description'
+                      ? AppLocalizations.of(context).translate(
+                          'helpCenter.contact.tickets.submit.form.description.error',
+                        )
                       : null,
                 ),
                 const SizedBox(height: 18),
-                const Text('Have a picture or screenshot? Upload it here!'),
+                Text(
+                  AppLocalizations.of(context).translate(
+                    'helpCenter.contact.tickets.submit.form.image.heading',
+                  ),
+                  style: TextStyle(
+                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                    color: AppTheme.getSecondaryTextColor(context),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 _selectedImage != null
                     ? Column(
@@ -386,13 +441,17 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                             children: [
                               TextButton.icon(
                                 onPressed: _removeImage,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline,
-                                  color: Colors.red,
+                                  color: AppTheme.getErrorColor(context),
                                 ),
-                                label: const Text(
-                                  'Remove',
-                                  style: TextStyle(color: Colors.red),
+                                label: Text(
+                                  AppLocalizations.of(context).translate(
+                                    'helpCenter.contact.tickets.submit.form.image.remove',
+                                  ),
+                                  style: TextStyle(
+                                    color: AppTheme.getErrorColor(context),
+                                  ),
                                 ),
                               ),
                             ],
@@ -405,9 +464,15 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                             child: OutlinedButton.icon(
                               onPressed: () => _pickImage(ImageSource.gallery),
                               icon: const Icon(Icons.photo_library_outlined),
-                              label: const Text('Gallery'),
+                              label: Text(
+                                AppLocalizations.of(context).translate(
+                                  'helpCenter.contact.tickets.submit.form.image.gallery',
+                                ),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Colors.grey),
+                                side: BorderSide(
+                                  color: AppTheme.getBorderColor(context),
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
@@ -415,8 +480,12 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                                   vertical: 16,
                                   horizontal: 18,
                                 ),
-                                foregroundColor: Colors.black87,
-                                backgroundColor: Colors.white,
+                                foregroundColor: AppTheme.getPrimaryTextColor(
+                                  context,
+                                ),
+                                backgroundColor: AppTheme.getBackgroundColor(
+                                  context,
+                                ),
                               ),
                             ),
                           ),
@@ -425,9 +494,15 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                             child: OutlinedButton.icon(
                               onPressed: () => _pickImage(ImageSource.camera),
                               icon: const Icon(Icons.add_a_photo_outlined),
-                              label: const Text('Camera'),
+                              label: Text(
+                                AppLocalizations.of(context).translate(
+                                  'helpCenter.contact.tickets.submit.form.image.camera',
+                                ),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Colors.grey),
+                                side: BorderSide(
+                                  color: AppTheme.getBorderColor(context),
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
@@ -435,8 +510,12 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                                   vertical: 16,
                                   horizontal: 18,
                                 ),
-                                foregroundColor: Colors.black87,
-                                backgroundColor: Colors.white,
+                                foregroundColor: AppTheme.getPrimaryTextColor(
+                                  context,
+                                ),
+                                backgroundColor: AppTheme.getBackgroundColor(
+                                  context,
+                                ),
                               ),
                             ),
                           ),
@@ -451,29 +530,42 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                 ElevatedButton(
                   onPressed: _isUploading ? null : _submitTicket,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                    backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                      context,
                     ),
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    elevation: 5,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    side: BorderSide(
+                      color: AppTheme.getPrimaryColor(context),
+                      width: 2,
                     ),
                   ),
                   child: _isUploading
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                              AppTheme.getPrimaryTextColor(context),
                             ),
                           ),
                         )
-                      : const Text('Submit Ticket'),
+                      : Text(
+                          AppLocalizations.of(context).translate(
+                            'helpCenter.contact.tickets.submit.form.submit',
+                          ),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.buttonMedium(
+                              context,
+                            ),
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.getPrimaryTextButtonColor(context),
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -517,9 +609,16 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
     }
 
     if (_selectedCategoryId == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please select a category')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('helpCenter.contact.tickets.submit.errors.category'),
+          ),
+          backgroundColor: AppTheme.getErrorColor(context),
+        ),
+      );
       return;
     }
 
@@ -528,10 +627,10 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
       AppLogger.navInfo('Verificando estado de autenticación');
       final authBloc = context.read<AuthBloc>();
       final authState = authBloc.state;
-      
+
       // Registrar el estado actual para depuración
       AppLogger.navInfo('Estado actual de AuthBloc: ${authState.runtimeType}');
-      
+
       if (authState is! AuthAuthenticated) {
         AppLogger.navError('Usuario no autenticado: ${authState.runtimeType}');
         throw Exception('Usuario no autenticado');
@@ -552,7 +651,7 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
         customerDetailsBloc.add(FetchCustomerDetails(customerId));
         // Continuamos con la información básica del usuario mientras se cargan los detalles
       }
-      
+
       // Determinar el nombre a mostrar (igual que en profile_page.dart)
       String customerName;
       final customerState = customerDetailsBloc.state;
@@ -561,7 +660,9 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
         AppLogger.navInfo('Usando nombre del cliente: $customerName');
       } else {
         customerName = user.name ?? user.email;
-        AppLogger.navInfo('Usando nombre del usuario autenticado: $customerName');
+        AppLogger.navInfo(
+          'Usando nombre del usuario autenticado: $customerName',
+        );
       }
 
       // 2. Obtener el nombre de la categoría seleccionada

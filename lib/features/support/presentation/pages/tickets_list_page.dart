@@ -1,10 +1,13 @@
+import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 
 import '../../../../core/presentation/widgets/loading_indicator.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../profile/presentation/widgets/settings/submit_ticket_page.dart';
@@ -46,13 +49,19 @@ class _TicketsListPageState extends State<TicketsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Tickets',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          AppLocalizations.of(
+            context,
+          ).translate('helpCenter.contact.tickets.title'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingMedium(context),
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.getBackgroundColor(context),
+        foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 0,
         actions: [
           // Toggle switch animado para ordenar tickets
@@ -60,9 +69,9 @@ class _TicketsListPageState extends State<TicketsListPage> {
             width: 150,
             margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: AppTheme.getCardColor(context),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey[300]!),
+              border: Border.all(color: AppTheme.getBorderColor(context)),
             ),
             child: AnimatedToggleSwitch<bool>.dual(
               current: _newestFirst,
@@ -72,11 +81,13 @@ class _TicketsListPageState extends State<TicketsListPage> {
               height: 38,
               borderWidth: 1.0,
               style: ToggleStyle(
-                borderColor: Colors.grey[300],
-                backgroundColor: Colors.grey[100]!,
-                borderRadius: BorderRadius.circular(10.0),
+                borderColor: AppTheme.getBorderColor(context),
+                backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+                borderRadius: BorderRadius.circular(
+                  10.0,
+                ), // Bordes más redondeados
                 indicatorBorderRadius: BorderRadius.circular(8.0),
-                indicatorColor: Colors.white,
+                indicatorColor: AppTheme.getCardColor(context),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black12,
@@ -94,27 +105,37 @@ class _TicketsListPageState extends State<TicketsListPage> {
                 child: Icon(
                   Icons.sort,
                   size: 20,
-                  color: Colors.grey[700],
+                  color: AppTheme.getSecondaryTextColor(context),
                 ),
               ),
               textBuilder: (value) => value
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8.0),
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
                       child: Text(
-                        'Newest',
+                        AppLocalizations.of(
+                          context,
+                        ).translate('helpCenter.contact.tickets.newestFirst'),
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: responsiveFontSizesScreen.bodyMedium(
+                            context,
+                          ),
                           fontWeight: FontWeight.w500,
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                     )
-                  : const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8.0),
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
                       child: Text(
-                        'Oldest',
+                        AppLocalizations.of(
+                          context,
+                        ).translate('helpCenter.contact.tickets.oldestFirst'),
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: responsiveFontSizesScreen.bodyMedium(
+                            context,
+                          ),
                           fontWeight: FontWeight.w500,
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                     ),
@@ -141,17 +162,41 @@ class _TicketsListPageState extends State<TicketsListPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline, size: 60, color: Colors.red),
+                  Icon(
+                    Icons.error_outline,
+                    size: 60,
+                    color: AppTheme.getErrorColor(context),
+                  ),
                   const SizedBox(height: 16),
                   Text(
-                    'Error: ${state.message}',
-                    style: const TextStyle(fontSize: 16),
+                    '${AppLocalizations.of(context).translate('helpCenter.contact.tickets.error.title')}: ${state.message}',
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: _loadTickets,
-                    child: const Text('Reintentar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                        context,
+                      ),
+                      elevation: 5,
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context).translate(
+                        'helpCenter.contact.tickets.error.retryButton',
+                      ),
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.buttonMedium(
+                          context,
+                        ),
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.getPrimaryTextButtonColor(context),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -188,16 +233,20 @@ class _TicketsListPageState extends State<TicketsListPage> {
             );
             // Si no podemos obtener el AuthBloc, mostramos un mensaje de error
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Error: No se pudo acceder a la información de autenticación',
+                  AppLocalizations.of(
+                    context,
+                  ).translate('helpCenter.contact.tickets.error.authError'),
+                  style: TextStyle(color: AppTheme.getInfoColor(context)),
                 ),
+                backgroundColor: AppTheme.getErrorColor(context),
               ),
             );
           }
         },
-        backgroundColor: Colors.green,
-        child: const Icon(Icons.add),
+        backgroundColor: AppTheme.getPrimaryColor(context),
+        child: Icon(Icons.add, color: AppTheme.getInfoColor(context)),
       ),
     );
   }
@@ -207,16 +256,31 @@ class _TicketsListPageState extends State<TicketsListPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.support_agent, size: 80, color: Colors.grey),
+          Icon(
+            Icons.support_agent,
+            size: 80,
+            color: AppTheme.getSecondaryTextColor(context),
+          ),
           const SizedBox(height: 16),
-          const Text(
-            'No tienes tickets activos',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            AppLocalizations.of(
+              context,
+            ).translate('helpCenter.contact.tickets.emptyState.title'),
+            style: TextStyle(
+              fontSize: responsiveFontSizesScreen.headingSmall(context),
+              fontWeight: FontWeight.bold,
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Crea un nuevo ticket para recibir ayuda',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
+          Text(
+            AppLocalizations.of(
+              context,
+            ).translate('helpCenter.contact.tickets.emptyState.description'),
+            style: TextStyle(
+              fontSize: responsiveFontSizesScreen.bodyLarge(context),
+              color: AppTheme.getSecondaryTextColor(context),
+            ),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -236,15 +300,42 @@ class _TicketsListPageState extends State<TicketsListPage> {
               } catch (e) {
                 AppLogger.navError('Error al navegar: $e');
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Error al crear ticket')),
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context).translate(
+                        'helpCenter.contact.tickets.error.createError',
+                      ),
+                      style: TextStyle(
+                        color: AppTheme.getSecondaryTextColor(context),
+                      ),
+                    ),
+                    backgroundColor: AppTheme.getErrorColor(context),
+                  ),
                 );
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
+              backgroundColor: AppTheme.getBackgroundPrimaryColor(context),
+              elevation: 5,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              side: BorderSide(
+                color: AppTheme.getPrimaryColor(context),
+                width: 2,
+              ),
             ),
-            child: const Text('Crear ticket'),
+            child: Text(
+              AppLocalizations.of(
+                context,
+              ).translate('helpCenter.contact.tickets.emptyState.createButton'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.buttonMedium(context),
+                fontWeight: FontWeight.w600,
+                color: AppTheme.getPrimaryTextButtonColor(context),
+              ),
+            ),
           ),
         ],
       ),
@@ -256,14 +347,18 @@ class _TicketsListPageState extends State<TicketsListPage> {
     final sortedTickets = List<SupportTicket>.from(tickets);
     sortedTickets.sort((a, b) {
       // Convertir las fechas de string a DateTime para comparar
-      final dateA = a.createdAt != null ? DateTime.parse(a.createdAt!) : DateTime(1970);
-      final dateB = b.createdAt != null ? DateTime.parse(b.createdAt!) : DateTime(1970);
-      
+      final dateA = a.createdAt != null
+          ? DateTime.parse(a.createdAt!)
+          : DateTime(1970);
+      final dateB = b.createdAt != null
+          ? DateTime.parse(b.createdAt!)
+          : DateTime(1970);
+
       // Si _newestFirst es true, ordenar de más reciente a más antiguo (b comparado con a)
       // Si _newestFirst es false, ordenar de más antiguo a más reciente (a comparado con b)
       return _newestFirst ? dateB.compareTo(dateA) : dateA.compareTo(dateB);
     });
-    
+
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: sortedTickets.length,
@@ -281,9 +376,11 @@ class _TicketCard extends StatelessWidget {
   const _TicketCard({required this.ticket});
 
   // Formatea la fecha para mostrarla en formato legible
-  String _formatDate(String? dateString) {
+  String _formatDate(BuildContext context, String? dateString) {
     if (dateString == null || dateString.isEmpty) {
-      return 'No date';
+      return AppLocalizations.of(
+        context,
+      ).translate('helpCenter.contact.tickets.ticket.noDate');
     }
 
     try {
@@ -303,23 +400,29 @@ class _TicketCard extends StatelessWidget {
 
     switch (ticket.status?.toLowerCase() ?? 'created') {
       case 'active':
-        statusColor = Colors.blue;
-        statusText = 'Active';
-        badgeColor = Colors.blue.shade100;
+        statusColor = AppTheme.getInfoColor(context);
+        statusText = AppLocalizations.of(
+          context,
+        ).translate('helpCenter.contact.tickets.ticket.status.active');
+        badgeColor = AppTheme.getInfoColor(context).withValues(alpha: 0.1);
         break;
       case 'in progress':
-        statusColor = Colors.orange;
-        statusText = 'In Progress';
-        badgeColor = Colors.orange.shade100;
+        statusColor = AppTheme.getWarningColor(context);
+        statusText = AppLocalizations.of(
+          context,
+        ).translate('helpCenter.contact.tickets.ticket.status.inProgress');
+        badgeColor = AppTheme.getWarningColor(context).withValues(alpha: 0.1);
         break;
       default:
-        statusColor = Colors.green;
-        statusText = 'Resolved';
-        badgeColor = Colors.green.shade100;
+        statusColor = AppTheme.getSuccessColor(context);
+        statusText = AppLocalizations.of(
+          context,
+        ).translate('helpCenter.contact.tickets.ticket.status.resolved');
+        badgeColor = AppTheme.getSuccessColor(context).withValues(alpha: 0.1);
     }
 
     // Formatear la fecha para mostrarla
-    String formattedDate = _formatDate(ticket.createdAt);
+    String formattedDate = _formatDate(context, ticket.createdAt);
 
     return GestureDetector(
       onTap: () {
@@ -333,9 +436,10 @@ class _TicketCard extends StatelessWidget {
       child: Card(
         margin: const EdgeInsets.only(bottom: 16),
         elevation: 0,
+        color: AppTheme.getCardColor(context),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Colors.grey.shade200),
+          side: BorderSide(color: AppTheme.getBorderColor(context)),
         ),
         child: IntrinsicHeight(
           child: Row(
@@ -366,7 +470,10 @@ class _TicketCard extends StatelessWidget {
                           Text(
                             '#${ticket.id ?? '000'}',
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
+                                context,
+                              ),
+                              color: AppTheme.getSecondaryTextColor(context),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -394,9 +501,12 @@ class _TicketCard extends StatelessWidget {
                       // Título
                       Text(
                         ticket.type,
-                        style: const TextStyle(
+                        style: TextStyle(
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -406,17 +516,25 @@ class _TicketCard extends StatelessWidget {
                           Icon(
                             Icons.person_outline,
                             size: 16,
-                            color: Colors.grey.shade600,
+                            color: AppTheme.getSecondaryTextColor(context),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             ticket.assignedTo != null &&
                                     ticket.assignedTo!.isNotEmpty
-                                ? 'Assigned to ${ticket.assignedTo}'
-                                : 'Waiting for Assignment',
+                                ? AppLocalizations.of(context)
+                                      .translate(
+                                        'helpCenter.contact.tickets.ticket.assignment.assigned',
+                                      )
+                                      .replaceAll('{name}', ticket.assignedTo!)
+                                : AppLocalizations.of(context).translate(
+                                    'helpCenter.contact.tickets.ticket.assignment.waiting',
+                                  ),
                             style: TextStyle(
-                              color: Colors.grey.shade600,
-                              fontSize: 14,
+                              color: AppTheme.getSecondaryTextColor(context),
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
+                                context,
+                              ),
                             ),
                           ),
                         ],
@@ -428,14 +546,16 @@ class _TicketCard extends StatelessWidget {
                           Icon(
                             Icons.calendar_today,
                             size: 16,
-                            color: Colors.grey.shade600,
+                            color: AppTheme.getSecondaryTextColor(context),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             formattedDate,
                             style: TextStyle(
-                              color: Colors.grey.shade600,
-                              fontSize: 14,
+                              color: AppTheme.getSecondaryTextColor(context),
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
+                                context,
+                              ),
                             ),
                           ),
                         ],

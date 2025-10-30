@@ -348,7 +348,70 @@
       },
       "contact": {
         "callUs": "Llámanos",
-        "tickets": "Tickets",
+        "tickets": {
+      "submit": {
+        "title": "Enviar Ticket",
+        "heading": "Enviar un Ticket",
+        "form": {
+          "title": {
+            "label": "Título del Ticket",
+            "error": "Por favor ingresa un título"
+          },
+          "category": {
+            "label": "Tipo de problema",
+            "loading": "Cargando tipos de problemas...",
+            "error": "Por favor selecciona un tipo de problema"
+          },
+          "description": {
+            "label": "Descripción",
+            "error": "Por favor ingresa una descripción"
+          },
+          "image": {
+            "heading": "¿Tienes una imagen o captura de pantalla? ¡Súbela aquí!",
+            "gallery": "Galería",
+            "camera": "Cámara",
+            "remove": "Eliminar",
+            "error": "Error al seleccionar imagen: {error}"
+          },
+          "submit": "Enviar Ticket"
+        },
+        "errors": {
+          "category": "Por favor selecciona una categoría",
+          "auth": "Usuario no autenticado",
+          "customerId": "No se encontró ID de cliente en el usuario autenticado",
+          "categoryNotFound": "Categoría no encontrada",
+          "categoriesNotLoaded": "Categorías no cargadas"
+        },
+        "success": "Ticket enviado exitosamente"
+      },
+          "title": "Tickets",
+          "emptyState": {
+            "title": "No se encontraron tickets",
+            "description": "No has creado ningún ticket.",
+            "createButton": "Crear un ticket"
+          },
+          "newestFirst": "Nuevos",
+          "oldestFirst": "Antiguos",
+          "error": {
+            "title ": "Error",
+            "description": "Ocurrió un error al cargar los tickets. Por favor, intenta de nuevo más tarde.",
+            "retryButton": "Reintentar",
+            "authError": "Usuario no identificado",
+            "createError": "Error al crear ticket"
+          },
+          "ticket": {
+            "noDate": "No hay fecha",
+            "status": {
+              "active": "Activo",
+              "inProgress": "En Progreso",
+              "resolved": "Resuelto"
+            },
+            "assignment": {
+              "assigned": "Asignado a {name}",
+              "waiting": "Esperando asignación"
+            }
+          }
+        },
         "emailUs": "Envíanos un Correo",
         "chatbot": {
       "title": "U-Chatbot",
@@ -374,8 +437,7 @@
           "message": "Tu teléfono se abrirá para marcar directamente al número de servicio de U-wifi",
           "cancel": "Cancelar",
           "call": "Llamar"
-        },
-        "ticketsError": "Error al acceder a los tickets"
+        }
       }
     },
     "shoppingCart": {

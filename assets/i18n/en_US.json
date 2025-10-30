@@ -349,7 +349,70 @@
       },
       "contact": {
         "callUs": "Call Us",
-        "tickets": "Tickets",
+        "tickets": {
+      "submit": {
+        "title": "Submit Ticket",
+        "heading": "Submit a Ticket",
+        "form": {
+          "title": {
+            "label": "Ticket Title",
+            "error": "Please enter a title"
+          },
+          "category": {
+            "label": "Issue type",
+            "loading": "Loading issue types...",
+            "error": "Please select an issue type"
+          },
+          "description": {
+            "label": "Description",
+            "error": "Please enter a description"
+          },
+          "image": {
+            "heading": "Have a picture or screenshot? Upload it here!",
+            "gallery": "Gallery",
+            "camera": "Camera",
+            "remove": "Remove",
+            "error": "Error selecting image: {error}"
+          },
+          "submit": "Submit Ticket"
+        },
+        "errors": {
+          "category": "Please select a category",
+          "auth": "User not authenticated",
+          "customerId": "Customer ID not found in authenticated user",
+          "categoryNotFound": "Category not found",
+          "categoriesNotLoaded": "Categories not loaded"
+        },
+        "success": "Ticket submitted successfully"
+      },
+          "title": "Tickets",
+          "emptyState": {
+            "title": "No tickets found",
+            "description": "You have not created any tickets yet.",
+            "createButton": "Create a ticket"
+          },
+          "newestFirst": "Newest",
+          "oldestFirst": "Oldest",
+          "error": {
+            "title ": "Error",
+            "description": "An error occurred while loading tickets. Please try again later.",
+            "retryButton": "Retry",
+            "authError": "User not identified",
+            "createError": "Error creating ticket"
+          },
+          "ticket": {
+            "noDate": "No date",
+            "status": {
+              "active": "Active",
+              "inProgress": "In Progress",
+              "resolved": "Resolved"
+            },
+            "assignment": {
+              "assigned": "Assigned to {name}",
+              "waiting": "Waiting for assignment"
+            }
+          }
+        },
         "emailUs": "Email Us",
         "chatbot": {
       "title": "U-Chatbot",
@@ -375,8 +438,7 @@
           "message": "Your phone will open to dial directly to the U-wifi service number",
           "cancel": "Cancel",
           "call": "Call"
-        },
-        "ticketsError": "Error accessing tickets"
+        }
       }
     },
     "shoppingCart": {

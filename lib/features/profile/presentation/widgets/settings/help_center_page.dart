@@ -248,7 +248,7 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                   icon: Icons.confirmation_number_outlined,
                   label: AppLocalizations.of(
                     context,
-                  ).translate('helpCenter.contact.tickets'),
+                  ).translate('helpCenter.contact.tickets.title'),
                   onTap: () {
                     // Verificamos si podemos obtener el AuthBloc del contexto actual
                     try {
