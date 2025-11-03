@@ -101,10 +101,10 @@ class FreeServiceCard extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: Icon(
-                      const IconData(0xe800, fontFamily: 'MyFlutterApp'),
-                      color: AppTheme.getPrimaryColor(context),
-                      size: 16,
+                    icon: Image.asset(
+                      'assets/images/uwifi.png',
+                      height: 16,
+                      width: 16,
                     ),
                     label: Text(
                       AppLocalizations.of(
