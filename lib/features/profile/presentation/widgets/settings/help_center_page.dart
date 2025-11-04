@@ -12,6 +12,12 @@ import '../../../../support/presentation/bloc/tickets_list_bloc.dart';
 import '../../../../support/presentation/pages/tickets_list_page.dart';
 import 'account_security_faq_page.dart';
 import 'chatbot_page.dart';
+import 'connection_devices_faq_page.dart';
+import 'videos_rewards_faq_page.dart';
+import 'points_discounts_faq_page.dart';
+import 'affiliates_referrals_faq_page.dart';
+import 'app_usage_faq_page.dart';
+import 'payments_plans_faq_page.dart';
 
 class HelpCenterPage extends StatefulWidget {
   const HelpCenterPage({super.key});
@@ -130,36 +136,78 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                     label: AppLocalizations.of(
                       context,
                     ).translate('helpCenter.categories.connectionDevices'),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const ConnectionDevicesFaqPage(),
+                        ),
+                      );
+                    },
                   ),
                   _HelpCategoryButton(
                     icon: Icons.ondemand_video,
                     label: AppLocalizations.of(
                       context,
                     ).translate('helpCenter.categories.videosRewards'),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const VideosRewardsFaqPage(),
+                        ),
+                      );
+                    },
                   ),
                   _HelpCategoryButton(
                     icon: Icons.emoji_events,
                     label: AppLocalizations.of(
                       context,
                     ).translate('helpCenter.categories.pointsDiscounts'),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const PointsDiscountsFaqPage(),
+                        ),
+                      );
+                    },
                   ),
                   _HelpCategoryButton(
                     icon: Icons.handshake,
                     label: AppLocalizations.of(
                       context,
                     ).translate('helpCenter.categories.affiliatesReferrals'),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AffiliatesReferralsFaqPage(),
+                        ),
+                      );
+                    },
                   ),
                   _HelpCategoryButton(
                     icon: Icons.settings,
                     label: AppLocalizations.of(
                       context,
                     ).translate('helpCenter.categories.appUsage'),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AppUsageFaqPage(),
+                        ),
+                      );
+                    },
                   ),
                   _HelpCategoryButton(
                     icon: Icons.credit_card,
                     label: AppLocalizations.of(
                       context,
                     ).translate('helpCenter.categories.paymentsPlans'),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const PaymentsPlansFaqPage(),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

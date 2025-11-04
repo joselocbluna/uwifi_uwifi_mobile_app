@@ -334,6 +334,92 @@
       "freeGiftCard": "Tarjeta de regalo gratuita"
 
     },
+    "paymentsPlansFaq": {
+      "title": "Pagos y Planes",
+      "faqs": {
+        "question1": "¿Cómo puedo pagar mi plan?",
+        "answer1": "En la pantalla de Inicio, verás la información de tu plan con la fecha de vencimiento y el total. Toca 'Pagar' para continuar. También puedes ir a Perfil > Mi Plan U-wifi.",
+        "question2": "¿Qué métodos de pago se aceptan?",
+        "answer2": "Actualmente aceptamos todas las tarjetas de crédito principales. Estamos trabajando constantemente para expandir nuestras opciones para tu conveniencia.",
+        "question3": "¿Dónde puedo ver mi próxima fecha de pago?",
+        "answer3": "La encontrarás en la pantalla de Inicio o en Perfil > Mi Plan U-wifi. También te enviaremos recordatorios y facturas por correo electrónico antes de tu fecha de vencimiento.",
+        "question4": "¿Puedo usar mis puntos para pagar parte o todo mi plan?",
+        "answer4": "¡Sí! Puedes acumular $10, $20 o hasta $38 en Puntos FREE U. ¡Acumula suficiente y paga parte o toda tu factura mensual! Verifica tu saldo en Perfil > Mi Billetera.",
+        "question5": "¿Cómo se aplican los descuentos al pagar?",
+        "answer5": "En la pantalla de pago, verás una opción para aplicar tus puntos (si están disponibles). Se deducirán $10, $20 o $38 dependiendo de tu saldo."
+      }
+    },
+    "appUsageFaq": {
+      "title": "Uso de la Aplicación",
+      "faqs": {
+        "question1": "¿Cómo navego por las secciones de la aplicación?",
+        "answer1": "¡Es fácil! Hemos diseñado la aplicación para que sea simple e intuitiva, con acceso rápido a cada función. Si alguna vez te atascas y no encuentras la respuesta en la sección de FAQ, no dudes en contactarnos, ¡estaremos encantados de ayudarte!",
+        "question2": "¿Dónde puedo encontrar mi historial de pagos?",
+        "answer2": "Ve a la pantalla de Inicio, toca en Detalles del Plan, y encontrarás tu historial de transacciones. Puedes ver las fechas y ordenarlas desde la más reciente hasta la más antigua.",
+        "question3": "¿Cómo puedo contactar al soporte?",
+        "answer3": "En Perfil > Configuración > Centro de Ayuda, encontrarás FAQs como esta. Pero también puedes enviarnos un correo electrónico, llamar a nuestra línea de soporte, o crear un ticket de soporte para que nuestro equipo pueda dar seguimiento y ayudarte con cualquier problema.",
+        "question4": "¿Puedo usar la aplicación en múltiples dispositivos?",
+        "answer4": "Sí, siempre y cuando inicies sesión con tu cuenta. Sin embargo, por razones de seguridad, recomendamos usarla solo en tu dispositivo principal. Usar múltiples dispositivos simultáneamente podría llevar a lecturas inexactas del uso de datos.",
+        "question5": "¿Hay una versión web de la aplicación?",
+        "answer5": "No por el momento, pero puedes visitar nuestro sitio web u-wifi.com para encontrar información relevante sobre nuestro servicio de internet y la aplicación."
+      }
+    },
+    "affiliatesReferralsFaq": {
+      "title": "Afiliados y Referencias",
+      "faqs": {
+        "question1": "¿Cuál es la diferencia entre afiliados y referencias?",
+        "answer1": "Los afiliados son usuarios en tu círculo que te ayudan a ganar puntos. Las referencias son nuevos usuarios que invitas y que se suscriben a U-wifi. ¡Ambos te ayudan a ganar recompensas!",
+        "question2": "¿Cómo agrego afiliados?",
+        "answer2": "En la sección Billetera, ve a 'Afiliados' y toca 'Agregar Afiliado'. Completa el formulario y toca Continuar. El usuario afiliado recibirá un correo electrónico con instrucciones de inicio de sesión. ¡Es gratis y fácil comenzar!",
+        "question3": "¿Los afiliados pueden ayudarme a ganar puntos?",
+        "answer3": "¡Sí! Cuando tus afiliados ven videos, ambos ganan puntos. Cuanto más activos estén, más rápido acumulas puntos.",
+        "question4": "¿Cómo refiero nuevos usuarios?",
+        "answer4": "Puedes referir a alguien compartiendo tu enlace personal de referencia o código QR. Deben registrarse y completar la compra de su servicio de internet a través de esa invitación. Una vez que lo hagan, ¡tanto tú como el usuario referido recibirán un mes gratis de servicio!"
+      }
+    },
+    "pointsDiscountsFaq": {
+      "title": "Puntos y Descuentos",
+      "faqs": {
+        "question1": "¿Cuál es la diferencia entre los Puntos FREE U y los Puntos Bonus?",
+        "answer1": "Los Puntos FREE U (hasta $38) pueden pagar tu plan mensual. Los Puntos Bonus (hasta $25) son extra: puedes usarlos para una tarjeta de regalo.",
+        "question2": "¿Dónde puedo verificar mi saldo de puntos?",
+        "answer2": "Ve a Perfil > Mi Billetera. Verás tus Puntos FREE U y Puntos Bonus.",
+        "question3": "¿Cómo uso mis puntos?",
+        "answer3": "Cuando sea momento de pagar, verás una opción para aplicar puntos. Actívala y el descuento disponible se aplicará automáticamente."
+      }
+    },
+    "videosRewardsFaq": {
+      "title": "Videos y Recompensas",
+      "faqs": {
+        "question1": "¿Cómo gano puntos viendo videos?",
+        "answer1": "Simplemente mira el video publicitario completo. Las visualizaciones parciales no generan puntos. ¡También puedes invitar a usuarios afiliados para ayudarte a ganar más rápido!",
+        "question2": "¿Los puntos tienen fecha de vencimiento?",
+        "answer2": "Sí. Los puntos se reinician al comienzo de tu próximo ciclo de facturación. Los Puntos FREE U (hasta $38) y los Puntos Bonus (hasta $25) deben usarse antes de esa fecha.",
+        "question3": "¿Cuántos puntos gano por video?",
+        "answer3": "Varía según la categoría del anuncio, su duración y el proveedor. ¡Pero todos los anuncios completados te dan puntos!",
+        "question4": "¿Puedo ver videos ilimitados?",
+        "answer4": "¡Sí! Después de alcanzar $38 en Puntos FREE U, continúas ganando hasta $25 en Puntos Bonus. Después de eso, deberás usarlos o esperar al reinicio.",
+        "question5": "¿Qué tipos de videos están disponibles?",
+        "answer5": "Ofrecemos categorías como Comida, Seguros, Deportes, Educación y más. El contenido puede cambiar con el tiempo, ¡así que sigue explorando!",
+        "question6": "¿Por qué no recibí puntos después de ver un video?",
+        "answer6": "Asegúrate de haber visto el video completo. A veces pueden ocurrir problemas técnicos. Si el problema continúa, contacta a soporte."
+      }
+    },
+    "connectionDevicesFaq": {
+      "title": "Conexión y Dispositivos",
+      "faqs": {
+        "question1": "¿Cómo sé si mi internet está activo?",
+        "answer1": "Puedes verlo fácilmente en la pantalla de Inicio. Junto al nombre de tu plan, encontrarás un indicador de color que dice 'Activo', 'Suspendido' o 'Cancelado'. También puedes encontrarlo en Perfil > Mi Plan U-wifi.",
+        "question2": "¿Cómo puedo ver qué dispositivos están conectados a mi red?",
+        "answer2": "Ve a Inicio > Detalles de Conexión. En la tarjeta superior que muestra tu gateway, toca 'Detalles de Conexión' para ver una lista de todos los dispositivos conectados.",
+        "question3": "¿Qué debo hacer si mi internet no funciona?",
+        "answer3": "Nuestros gateways tienen redundancia de señal. Si tu gateway pierde conexión, intentará cambiar a otra señal. Si eso no ayuda, desconecta el gateway por unos minutos y vuélvelo a conectar. ¿Aún sin internet? Contacta al soporte de U-wifi.",
+        "question4": "¿Cómo ejecuto una prueba de velocidad?",
+        "answer4": "En la pantalla de Inicio, toca 'Detalles de Conexión' en la tarjeta del gateway. En la parte superior, encontrarás el botón 'Prueba de Velocidad'.",
+        "question5": "¿Qué significan los resultados de la prueba de velocidad?",
+        "answer5": "La prueba de velocidad muestra tu velocidad actual de descarga y subida en Mbps. Estos valores pueden variar según el uso y la hora."
+      }
+    },
     "accountSecurityFaq": {
       "title": "Cuenta y Seguridad",
       "faqs": {

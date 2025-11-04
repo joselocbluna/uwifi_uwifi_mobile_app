@@ -335,6 +335,92 @@
       "freeGiftCard": "Free Gift Card"
       
     },
+    "paymentsPlansFaq": {
+      "title": "Payments & Plans",
+      "faqs": {
+        "question1": "How can I pay for my plan?",
+        "answer1": "On the Home screen, you'll see your plan info with due date and total. Tap 'Pay' to proceed. You can also go to Profile > My U-wifi Plan.",
+        "question2": "What payment methods are accepted?",
+        "answer2": "We currently accept all major credit cards. We're constantly working to expand our options for your convenience.",
+        "question3": "Where can I see my next payment date?",
+        "answer3": "You'll find it in the Home screen or in Profile > My U-wifi Plan. We'll also email you reminders and invoices before your due date.",
+        "question4": "Can I use my points to pay for part or all of my plan?",
+        "answer4": "Yes! You can collect $10, $20, or up to $38 in FREE U Points. Accumulate enough and pay part or all of your monthly bill! Check your balance in Profile > My Wallet.",
+        "question5": "How are discounts applied when paying?",
+        "answer5": "In the checkout screen, you'll see a toggle to apply your points (if available). $10, $20, or $38 will be deducted depending on your balance."
+      }
+    },
+    "appUsageFaq": {
+      "title": "App Usage",
+      "faqs": {
+        "question1": "How do I navigate through the app sections?",
+        "answer1": "It's easy! We've designed the app to be simple and intuitive, with quick access to every feature. If you ever get stuck and can't find the answer in the FAQ section, feel free to contact us — we're happy to help!",
+        "question2": "Where can I find my payment history?",
+        "answer2": "Go to the Home screen, tap on Plan Details, and you'll find your transaction history. You can view the dates and sort them from newest to oldest.",
+        "question3": "How can I contact support?",
+        "answer3": "In Profile > Settings > Help Center, you'll find FAQs like this one. But you can also send us an email, call our support line, or create a support ticket so our team can follow up and help you with any issue.",
+        "question4": "Can I use the app on multiple devices?",
+        "answer4": "Yes, as long as you log in with your account. However, for security reasons, we recommend using it only on your primary device. Using multiple devices simultaneously could lead to inaccurate data usage readings.",
+        "question5": "Is there a web version of the app?",
+        "answer5": "Not at the moment, but you can visit our website u-wifi.com to find relevant information about our internet service and app."
+      }
+    },
+    "affiliatesReferralsFaq": {
+      "title": "Affiliates & Referrals",
+      "faqs": {
+        "question1": "What's the difference between affiliates and referrals?",
+        "answer1": "Affiliates are users in your circle who help you earn points. Referrals are new users you invite who subscribe to U-wifi. Both help you earn rewards!",
+        "question2": "How do I add affiliates?",
+        "answer2": "In the Wallet section, go to 'Affiliates' and tap 'Add Affiliate.' Fill out the form and tap Continue. The affiliated user will receive an email with login instructions. It's free and easy to get started!",
+        "question3": "Can affiliates help me earn points?",
+        "answer3": "Yes! When your affiliates watch videos, you both earn points. The more active they are, the faster you accumulate points.",
+        "question4": "How do I refer new users?",
+        "answer4": "You can refer someone by sharing your personal referral link or QR code. They must sign up and complete the purchase of their internet service through that invitation. Once they do, both you and the referred user will receive one free month of service!"
+      }
+    },
+    "pointsDiscountsFaq": {
+      "title": "Points & Discounts",
+      "faqs": {
+        "question1": "What's the difference between FREE U Points and Bonus Points?",
+        "answer1": "FREE U Points (up to $38) can pay your monthly plan. Bonus Points (up to $25) are extra—you can use them for a gift card.",
+        "question2": "Where can I check my points balance?",
+        "answer2": "Go to Profile > My Wallet. You'll see your FREE U Points and Bonus Points.",
+        "question3": "How do I use my points?",
+        "answer3": "When it's time to pay, you'll see an option to apply points. Toggle it on, and the available discount will apply automatically."
+      }
+    },
+    "videosRewardsFaq": {
+      "title": "Videos & Rewards",
+      "faqs": {
+        "question1": "How do I earn points by watching videos?",
+        "answer1": "Simply watch the entire ad video. Partial views don't earn points. You can also invite affiliated users to help you earn faster!",
+        "question2": "Do points have an expiration date?",
+        "answer2": "Yes. Points reset at the beginning of your next billing cycle. FREE U Points (up to $38) and Bonus Points (up to $25) must be used before then.",
+        "question3": "How many points do I earn per video?",
+        "answer3": "It varies based on the ad's category, duration, and provider. But all completed ads give you points!",
+        "question4": "Can I watch unlimited videos?",
+        "answer4": "Yes! After reaching $38 in FREE U Points, you continue earning up to $25 in Bonus Points. After that, you'll need to use or wait for reset.",
+        "question5": "What types of videos are available?",
+        "answer5": "We offer categories like Food, Insurance, Sports, Education, and more. Content may change over time, so keep exploring!",
+        "question6": "Why didn't I receive points after watching a video?",
+        "answer6": "Make sure you watched the full video. Sometimes technical issues may occur. If the issue continues, contact support."
+      }
+    },
+    "connectionDevicesFaq": {
+      "title": "Connection & Devices",
+      "faqs": {
+        "question1": "How do I know if my internet is active?",
+        "answer1": "You can easily see this on the Home screen. Next to your plan name, you'll find a colored indicator that says 'Active,' 'Suspended,' or 'Canceled.' You can also find this in Profile > My U-wifi Plan.",
+        "question2": "How can I see which devices are connected to my network?",
+        "answer2": "Go to Home > Connection Details. In the top card showing your gateway, tap 'Connection Details' to view a list of all connected devices.",
+        "question3": "What should I do if my internet is not working?",
+        "answer3": "Our gateways have signal redundancy. If your gateway loses connection, it will try switching to another signal. If that doesn't help, unplug the gateway for a few minutes and plug it back in. Still no internet? Contact U-wifi support.",
+        "question4": "How do I run a speed test?",
+        "answer4": "On the Home screen, tap 'Connection Details' in the gateway card. At the top, you'll find the 'Speed Test' button.",
+        "question5": "What do the speed test results mean?",
+        "answer5": "The speed test shows your current download and upload speed in Mbps. These values may vary depending on usage and time."
+      }
+    },
     "accountSecurityFaq": {
       "title": "Account & Security",
       "faqs": {

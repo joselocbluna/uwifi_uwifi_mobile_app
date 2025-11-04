@@ -53,7 +53,7 @@ class AccountSecurityFaqPage extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          AppLocalizations.of(context).translate('accountSecurityFaq.title'),
+          AppLocalizations.of(context).translate('helpCenter.title'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: responsiveFontSizesScreen.headingMedium(context),
