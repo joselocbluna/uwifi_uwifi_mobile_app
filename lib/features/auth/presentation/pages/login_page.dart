@@ -279,10 +279,47 @@ class _LoginPageState extends State<LoginPage> {
         listener: (context, state) {
           if (state is AuthError) {
             AppLogger.authError('Login error: ${state.message}');
+            // Mostrar un Snackbar más informativo
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message),
-                backgroundColor: Theme.of(context).colorScheme.error,
+                content: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: AppTheme.getLightColor(context),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).translate('login.errorTitle'),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            state.message,
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.snackBarText(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                backgroundColor: AppTheme.getErrorColor(context),
+                duration: const Duration(seconds: 4),
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.all(8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             );
           }

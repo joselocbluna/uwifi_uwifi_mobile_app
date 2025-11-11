@@ -83,7 +83,8 @@
       "testAd": "Anuncio"
     },
     "login": {
-      "title": "Bienvenido a U!",
+      "title": "¡Bienvenido a U!",
+      "errorTitle": "Credenciales Inválidas",
       "subtitle": "Ingresa la información siguiente para acceder a tu cuenta.",
       "emailLabel": "Correo electrónico",
       "emailHint": "Ingresa tu correo",

@@ -41,8 +41,11 @@ password: Password
 user2: peteuwifitest@gmail.com
 password: Petepassword2!
 
-user2: donuwifitest@gmail.com
+user3: donuwifitest@gmail.com
 password: Donaldpassword2!
+
+user4: frank.befera@u-wifi.com
+password: Frankpassword
 
 ### Ruta de documentacion de API y tablas de Supabase
 

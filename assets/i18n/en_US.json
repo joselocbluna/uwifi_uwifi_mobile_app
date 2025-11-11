@@ -85,6 +85,7 @@
     },
     "login": {
       "title": "Welcome to U!",
+      "errorTitle": "Invalid Credentials",
       "subtitle": "Fill out the information below in order to access your account.",
       "emailLabel": "Email",
       "emailHint": "Enter your email",

@@ -430,29 +430,37 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: 3,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(
-                        Icons.list_alt,
-                        color: AppTheme.getSecondaryTextColor(context),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('planDetails.transactionHistory'),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: responsiveFontSizesScreen.bodyLarge(
-                            context,
-                          ),
-                          color: AppTheme.getPrimaryTextColor(context),
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.list_alt,
+                              color: AppTheme.getSecondaryTextColor(context),
+                              size: 20,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planDetails.transactionHistory'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(
+                                    context,
+                                  ),
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       // Toggle switch animado para ordenar transacciones
                       // Envolvemos el toggle en un Container para darle el tamaño deseado
                       Container(
@@ -770,7 +778,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
 
     if (transaction.transactionType.toLowerCase() == 'payment') {
       icon = Icons.payment;
-      iconColor = AppTheme.getInfoColor(context);
+      iconColor = AppTheme.getBlueColor(context);
     } else if (transaction.transactionType.toLowerCase() ==
         'recurring charge') {
       icon = Icons.attach_money;

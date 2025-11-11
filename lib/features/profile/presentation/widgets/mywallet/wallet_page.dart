@@ -344,11 +344,14 @@ class _WalletPageState extends State<WalletPage> {
         foregroundColor: AppTheme.getPrimaryTextColor(context),
       ),
       backgroundColor: AppTheme.getBackgroundColor(context),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  // Free Points Section
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context).translate('wallet.freePoints'),
@@ -737,8 +740,11 @@ class _WalletPageState extends State<WalletPage> {
                       ),
                     );
                   }
-                  return SizedBox(
-                    height: 250,
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.3,
+                      minHeight: 180,
+                    ),
                     child: CreditCardSwiper(
                       cards: cards,
                       onSetDefault: _setDefaultCard,
@@ -799,6 +805,9 @@ class _WalletPageState extends State<WalletPage> {
               },
             ),
             const SizedBox(height: 32),
+                ]),
+              ),
+            ),
           ],
         ),
       ),
