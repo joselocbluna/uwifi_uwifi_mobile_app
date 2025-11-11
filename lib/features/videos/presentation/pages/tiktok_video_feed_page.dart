@@ -244,7 +244,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       // Eliminamos el AppBar tradicional para usar uno personalizado superpuesto
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: AppTheme.getBackgroundColor(context),
+        backgroundColor: AppTheme.getBackgroundColorExplorer(context),
         elevation: 0, // Sin sombra
         title: Text(
           _currentCategoryIndex < _categoryNames.length
@@ -253,7 +253,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                     : _categoryNames[_currentCategoryIndex]
               : AppLocalizations.of(context).translate('videos.loading'),
           style: TextStyle(
-            color: AppTheme.getPrimaryTextColor(context),
+            color: AppTheme.getInfoColor(context),
             fontSize: responsiveFontSizesScreen.headingSmall(context),
             fontWeight: FontWeight.bold,
           ),

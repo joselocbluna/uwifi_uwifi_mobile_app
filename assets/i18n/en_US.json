@@ -76,7 +76,8 @@
       "incorrectCredentials": "Your login credentials are incorrect. Please try again.",
       "selectCountry": "Select Country",
       "searchCountry": "Search country",
-      "invalidPhoneNumber": "Please enter a valid phone number"
+      "invalidPhoneNumber": "Please enter a valid phone number",
+      "loadingConfiguration": "Loading configuration..."
     },
     "ads": {
       "niceJob": "Nice job!",
@@ -85,7 +86,7 @@
     },
     "login": {
       "title": "Welcome to U!",
-      "errorTitle": "Invalid Credentials",
+      "errorTitle": "Failed to login",
       "subtitle": "Fill out the information below in order to access your account.",
       "emailLabel": "Email",
       "emailHint": "Enter your email",

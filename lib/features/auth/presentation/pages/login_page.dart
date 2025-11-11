@@ -220,6 +220,16 @@ class _LoginPageState extends State<LoginPage> {
     return null;
   }
 
+  String _extractErrorMessage(String errorMessage) {
+    // Extraer el mensaje de error del formato "AuthenticationFailure(Exception: mensaje)"
+    final regex = RegExp(r'Exception:\s*(.+)\)');
+    final match = regex.firstMatch(errorMessage);
+    if (match != null && match.groupCount >= 1) {
+      return match.group(1)?.trim() ?? errorMessage;
+    }
+    return errorMessage;
+  }
+
   // Método para cargar el anuncio banner adaptativo
   void _loadBannerAd() {
     // Primero cargamos un banner estándar para asegurar que haya un anuncio
@@ -275,10 +285,15 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
       // Configurar para que el contenido se ajuste cuando aparece el teclado
       resizeToAvoidBottomInset: true,
-      body: BlocListener<AuthBloc, AuthState>(
+      body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
+          AppLogger.authInfo(
+            'BlocConsumer listener triggered with state: ${state.runtimeType}',
+          );
           if (state is AuthError) {
-            AppLogger.authError('Login error: ${state.message}');
+            AppLogger.authError(
+              'Login error detected in listener: ${state.message}',
+            );
             // Mostrar un Snackbar más informativo
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -295,17 +310,23 @@ class _LoginPageState extends State<LoginPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppLocalizations.of(context).translate('login.errorTitle'),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('login.errorTitle'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                                context,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            state.message,
+                            _extractErrorMessage(state.message),
                             style: TextStyle(
-                              fontSize: responsiveFontSizesScreen.snackBarText(context),
+                              fontSize: responsiveFontSizesScreen.snackBarText(
+                                context,
+                              ),
                             ),
                           ),
                         ],
@@ -314,7 +335,6 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                 ),
                 backgroundColor: AppTheme.getErrorColor(context),
-                duration: const Duration(seconds: 4),
                 behavior: SnackBarBehavior.floating,
                 margin: const EdgeInsets.all(8),
                 shape: RoundedRectangleBorder(
@@ -324,432 +344,426 @@ class _LoginPageState extends State<LoginPage> {
             );
           }
         },
-        child: BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) {
-            return SafeArea(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                // Añadir padding inferior para evitar que el teclado cubra el botón
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 80,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Header image
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: ClipRRect(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(20),
-                        ),
-                        child: Image.asset(
-                          'assets/images/login/cover.png',
-                          fit: BoxFit.cover,
-                          height: 170,
-                        ),
+        builder: (context, state) {
+          AppLogger.authInfo(
+            'BlocConsumer builder triggered with state: ${state.runtimeType}',
+          );
+          return SafeArea(
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              // Añadir padding inferior para evitar que el teclado cubra el botón
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom + 80,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Header image
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.all(Radius.circular(20)),
+                      child: Image.asset(
+                        'assets/images/login/cover.png',
+                        fit: BoxFit.cover,
+                        height: 170,
                       ),
                     ),
+                  ),
 
-                    Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              AppLocalizations.of(
+                  Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('login.title'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.headingMedium(
                                 context,
-                              ).translate('login.title'),
-                              style: TextStyle(
-                                fontSize: responsiveFontSizesScreen
-                                    .headingMedium(context),
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.getPrimaryTextColor(context),
                               ),
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.getPrimaryTextColor(context),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              AppLocalizations.of(
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('login.subtitle'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
-                              ).translate('login.subtitle'),
-                              style: TextStyle(
-                                fontSize: responsiveFontSizesScreen.bodyMedium(
-                                  context,
-                                ),
-                                color: AppTheme.getSubtitleTextColor(context),
                               ),
+                              color: AppTheme.getSubtitleTextColor(context),
                             ),
-                            const SizedBox(height: 32),
+                          ),
+                          const SizedBox(height: 32),
 
-                            // Email field
-                            TextFormField(
-                              controller: _emailController,
-                              keyboardType: TextInputType.emailAddress,
-                              autocorrect: false,
-                              onTap: _scrollToBottomOnFocus,
-                              onChanged: (value) {
-                                // Convertir automáticamente a minúsculas
-                                if (value != value.toLowerCase()) {
-                                  _emailController.value = TextEditingValue(
-                                    text: value.toLowerCase(),
-                                    selection: TextSelection.collapsed(
-                                      offset: value.toLowerCase().length,
-                                    ),
-                                  );
-                                }
-                              },
-                              validator: _validateEmail,
-                              style: TextStyle(
-                                fontSize: responsiveFontSizesScreen.inputText(
-                                  context,
-                                ),
-                                color: AppTheme.getPrimaryTextColor(context),
+                          // Email field
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            autocorrect: false,
+                            onTap: _scrollToBottomOnFocus,
+                            onChanged: (value) {
+                              // Convertir automáticamente a minúsculas
+                              if (value != value.toLowerCase()) {
+                                _emailController.value = TextEditingValue(
+                                  text: value.toLowerCase(),
+                                  selection: TextSelection.collapsed(
+                                    offset: value.toLowerCase().length,
+                                  ),
+                                );
+                              }
+                            },
+                            validator: _validateEmail,
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.inputText(
+                                context,
                               ),
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              ).translate('login.emailLabel'),
+                              labelStyle: TextStyle(
+                                fontSize: responsiveFontSizesScreen.labelMedium(
                                   context,
-                                ).translate('login.emailLabel'),
-                                labelStyle: TextStyle(
-                                  fontSize: responsiveFontSizesScreen
-                                      .labelMedium(context),
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
                                 ),
-                                hintText: AppLocalizations.of(
+                                color: AppTheme.getSecondaryTextColor(context),
+                              ),
+                              hintText: AppLocalizations.of(
+                                context,
+                              ).translate('login.emailHint'),
+                              hintStyle: TextStyle(
+                                fontSize: responsiveFontSizesScreen.bodySmall(
                                   context,
-                                ).translate('login.emailHint'),
-                                hintStyle: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
-                                  ),
-                                  color: AppTheme.getTextGreyColor(context),
                                 ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                color: AppTheme.getTextGreyColor(context),
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppTheme.getBorderColor(context),
                                 ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getBorderColor(context),
-                                  ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppTheme.getSuccessColor(context),
+                                  width: 2,
                                 ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getSuccessColor(context),
-                                    width: 2,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getErrorColor(context),
-                                  ),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getErrorColor(context),
-                                    width: 2,
-                                  ),
-                                ),
-                                errorStyle: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.errorText(
-                                    context,
-                                  ),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
                                   color: AppTheme.getErrorColor(context),
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 16,
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppTheme.getErrorColor(context),
+                                  width: 2,
                                 ),
                               ),
-                              enabled: state is! AuthLoading,
+                              errorStyle: TextStyle(
+                                fontSize: responsiveFontSizesScreen.errorText(
+                                  context,
+                                ),
+                                color: AppTheme.getErrorColor(context),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
                             ),
-                            const SizedBox(height: 16),
+                            enabled: state is! AuthLoading,
+                          ),
+                          const SizedBox(height: 16),
 
-                            // Password field
-                            TextFormField(
-                              controller: _passwordController,
-                              onTap: _scrollToBottomOnFocus,
-                              obscureText: !_isPasswordVisible,
-                              validator: _validatePassword,
-                              style: TextStyle(
-                                fontSize: responsiveFontSizesScreen.inputText(
-                                  context,
-                                ),
-                                color: AppTheme.getPrimaryTextColor(context),
+                          // Password field
+                          TextFormField(
+                            controller: _passwordController,
+                            onTap: _scrollToBottomOnFocus,
+                            obscureText: !_isPasswordVisible,
+                            validator: _validatePassword,
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.inputText(
+                                context,
                               ),
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              ).translate('login.passwordLabel'),
+                              labelStyle: TextStyle(
+                                fontSize: responsiveFontSizesScreen.labelMedium(
                                   context,
-                                ).translate('login.passwordLabel'),
-                                labelStyle: TextStyle(
-                                  fontSize: responsiveFontSizesScreen
-                                      .labelMedium(context),
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
                                 ),
-                                hintText: AppLocalizations.of(
+                                color: AppTheme.getSecondaryTextColor(context),
+                              ),
+                              hintText: AppLocalizations.of(
+                                context,
+                              ).translate('login.passwordHint'),
+                              hintStyle: TextStyle(
+                                fontSize: responsiveFontSizesScreen.bodySmall(
                                   context,
-                                ).translate('login.passwordHint'),
-                                hintStyle: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
-                                  ),
-                                  color: AppTheme.getTextGreyColor(context),
                                 ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                color: AppTheme.getTextGreyColor(context),
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppTheme.getBorderColor(context),
                                 ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getBorderColor(context),
-                                  ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppTheme.getSuccessColor(context),
+                                  width: 2,
                                 ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getSuccessColor(context),
-                                    width: 2,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getErrorColor(context),
-                                  ),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppTheme.getErrorColor(context),
-                                    width: 2,
-                                  ),
-                                ),
-                                errorStyle: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.errorText(
-                                    context,
-                                  ),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
                                   color: AppTheme.getErrorColor(context),
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 16,
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _isPasswordVisible
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                    color: AppTheme.getIconGreyColor(context),
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _isPasswordVisible = !_isPasswordVisible;
-                                    });
-                                  },
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppTheme.getErrorColor(context),
+                                  width: 2,
                                 ),
                               ),
-                              enabled: state is! AuthLoading,
-                            ),
-                            const SizedBox(height: 24),
-
-                            // Login button
-                            SizedBox(
-                              width: double.infinity,
-                              height: 50,
-                              child: ElevatedButton(
-                                onPressed: state is AuthLoading
-                                    ? null
-                                    : _handleLogin,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppTheme.getPrimaryColor(
-                                    context,
-                                  ),
-                                  foregroundColor: AppTheme.getBackgroundColor(
-                                    context,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(25),
-                                  ),
-                                  elevation: 0,
+                              errorStyle: TextStyle(
+                                fontSize: responsiveFontSizesScreen.errorText(
+                                  context,
                                 ),
-                                child: state is AuthLoading
-                                    ? SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                AppTheme.getBackgroundColor(
-                                                  context,
-                                                ),
-                                              ),
-                                        ),
-                                      )
-                                    : Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        ).translate('login.loginButton'),
-                                        style: TextStyle(
-                                          fontSize: responsiveFontSizesScreen
-                                              .buttonLarge(context),
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+                                color: AppTheme.getErrorColor(context),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _isPasswordVisible
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                  color: AppTheme.getIconGreyColor(context),
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _isPasswordVisible = !_isPasswordVisible;
+                                  });
+                                },
                               ),
                             ),
+                            enabled: state is! AuthLoading,
+                          ),
+                          const SizedBox(height: 24),
 
-                            // Biometric login button - usando Consumer para acceder al BiometricProvider
-                            Consumer<BiometricProvider>(
-                              builder: (context, biometricProvider, child) {
-                                // Crear un FutureBuilder para verificar si la biometría está habilitada
-                                return FutureBuilder<bool>(
-                                  future: _biometricAuthService
-                                      .isBiometricEnabled(),
-                                  builder: (context, snapshot) {
-                                    // Solo mostrar el botón si la biometría está disponible Y habilitada
-                                    final bool isEnabled =
-                                        snapshot.data ?? false;
-                                    if (!biometricProvider.isAvailable ||
-                                        !isEnabled) {
-                                      return const SizedBox.shrink();
-                                    }
-
-                                    return Column(
-                                      children: [
-                                        const SizedBox(height: 16),
-                                        SizedBox(
-                                          width: double.infinity,
-                                          height: 50,
-                                          child: OutlinedButton(
-                                            onPressed: state is AuthLoading
-                                                ? null
-                                                : _handleBiometricLogin,
-                                            style: OutlinedButton.styleFrom(
-                                              side: BorderSide(
-                                                color: AppTheme.getSuccessColor(
-                                                  context,
-                                                ),
-                                                width: 2,
-                                              ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(25),
+                          // Login button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: state is AuthLoading
+                                  ? null
+                                  : _handleLogin,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.getPrimaryColor(
+                                  context,
+                                ),
+                                foregroundColor: AppTheme.getBackgroundColor(
+                                  context,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(25),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: state is AuthLoading
+                                  ? SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              AppTheme.getBackgroundColor(
+                                                context,
                                               ),
                                             ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Text(
-                                                  '${AppLocalizations.of(context).translate('login.biometricLogin')} (${biometricProvider.biometricType})',
-                                                  style: TextStyle(
-                                                    color:
-                                                        AppTheme.getSuccessColor(
-                                                          context,
-                                                        ),
-                                                    fontSize:
-                                                        responsiveFontSizesScreen
-                                                            .buttonMedium(
-                                                              context,
-                                                            ),
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                biometricProvider.biometricType
-                                                        .contains('Face')
-                                                    ? Image.asset(
-                                                        'assets/images/login/face-id.png',
-                                                        height: 24,
-                                                        width: 24,
-                                                      )
-                                                    : Icon(
-                                                        Icons.fingerprint,
-                                                        color:
-                                                            AppTheme.getSuccessColor(
-                                                              context,
-                                                            ),
-                                                        size: 24,
-                                                      ),
-                                              ],
+                                      ),
+                                    )
+                                  : Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('login.loginButton'),
+                                      style: TextStyle(
+                                        fontSize: responsiveFontSizesScreen
+                                            .buttonLarge(context),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                            ),
+                          ),
+
+                          // Biometric login button - usando Consumer para acceder al BiometricProvider
+                          Consumer<BiometricProvider>(
+                            builder: (context, biometricProvider, child) {
+                              // Crear un FutureBuilder para verificar si la biometría está habilitada
+                              return FutureBuilder<bool>(
+                                future: _biometricAuthService
+                                    .isBiometricEnabled(),
+                                builder: (context, snapshot) {
+                                  // Solo mostrar el botón si la biometría está disponible Y habilitada
+                                  final bool isEnabled = snapshot.data ?? false;
+                                  if (!biometricProvider.isAvailable ||
+                                      !isEnabled) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return Column(
+                                    children: [
+                                      const SizedBox(height: 16),
+                                      SizedBox(
+                                        width: double.infinity,
+                                        height: 50,
+                                        child: OutlinedButton(
+                                          onPressed: state is AuthLoading
+                                              ? null
+                                              : _handleBiometricLogin,
+                                          style: OutlinedButton.styleFrom(
+                                            side: BorderSide(
+                                              color: AppTheme.getSuccessColor(
+                                                context,
+                                              ),
+                                              width: 2,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(25),
                                             ),
                                           ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                '${AppLocalizations.of(context).translate('login.biometricLogin')} (${biometricProvider.biometricType})',
+                                                style: TextStyle(
+                                                  color:
+                                                      AppTheme.getSuccessColor(
+                                                        context,
+                                                      ),
+                                                  fontSize:
+                                                      responsiveFontSizesScreen
+                                                          .buttonMedium(
+                                                            context,
+                                                          ),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              biometricProvider.biometricType
+                                                      .contains('Face')
+                                                  ? Image.asset(
+                                                      'assets/images/login/face-id.png',
+                                                      height: 24,
+                                                      width: 24,
+                                                    )
+                                                  : Icon(
+                                                      Icons.fingerprint,
+                                                      color:
+                                                          AppTheme.getSuccessColor(
+                                                            context,
+                                                          ),
+                                                      size: 24,
+                                                    ),
+                                            ],
+                                          ),
                                         ),
-                                      ],
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-
-                            const SizedBox(height: 24),
-                            // Forgot password
-                            Center(
-                              child: TextButton(
-                                onPressed: () {
-                                  _showForgotPasswordSheet(context);
+                                      ),
+                                    ],
+                                  );
                                 },
-                                child: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).translate('login.forgotPassword'),
-                                  style: TextStyle(
-                                    color: AppTheme.getSecondaryColor(context),
-                                    fontSize: responsiveFontSizesScreen
-                                        .bodyMedium(context),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
+                              );
+                            },
+                          ),
 
-                            // Ad banner
-                            const SizedBox(height: 24),
-                            // Banner de anuncios en la parte inferior
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.only(
-                                  bottom: 8,
-                                  top: 8,
+                          const SizedBox(height: 24),
+                          // Forgot password
+                          Center(
+                            child: TextButton(
+                              onPressed: () {
+                                _showForgotPasswordSheet(context);
+                              },
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('login.forgotPassword'),
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryColor(context),
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                alignment: Alignment.center,
-                                width:
-                                    // _isAdLoaded && _bannerAd != null
-                                    //     ? _bannerAd!.size.width.toDouble()
-                                    //     :
-                                    MediaQuery.of(context).size.width,
-                                height:
-                                    // _isAdLoaded && _bannerAd != null
-                                    //     ? _bannerAd!.size.height.toDouble() + 8
-                                    //     :
-                                    50 +
-                                    16, // Altura del banner de prueba + padding
-                                child:
-                                    // _isAdLoaded && _bannerAd != null
-                                    // ? AdWidget(ad: _bannerAd!)
-                                    // :
-                                    _buildTestAdBanner(context),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+
+                          // Ad banner
+                          const SizedBox(height: 24),
+                          // Banner de anuncios en la parte inferior
+                          Center(
+                            child: Container(
+                              padding: const EdgeInsets.only(bottom: 8, top: 8),
+                              alignment: Alignment.center,
+                              width:
+                                  // _isAdLoaded && _bannerAd != null
+                                  //     ? _bannerAd!.size.width.toDouble()
+                                  //     :
+                                  MediaQuery.of(context).size.width,
+                              height:
+                                  // _isAdLoaded && _bannerAd != null
+                                  //     ? _bannerAd!.size.height.toDouble() + 8
+                                  //     :
+                                  50 +
+                                  16, // Altura del banner de prueba + padding
+                              child:
+                                  // _isAdLoaded && _bannerAd != null
+                                  // ? AdWidget(ad: _bannerAd!)
+                                  // :
+                                  _buildTestAdBanner(context),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

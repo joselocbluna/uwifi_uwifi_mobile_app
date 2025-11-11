@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
 
 import '../../../../core/utils/app_logger.dart';
 import '../../../../injection_container.dart' as di;
@@ -26,6 +27,8 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
   final AuthService _authService = AuthService();
   String? _lastAuthenticatedUserId;
   int _refreshKey = 0;
+  final GlobalKey<State<LoginPage>> _loginPageKey =
+      GlobalKey<State<LoginPage>>();
 
   @override
   void initState() {
@@ -158,46 +161,29 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
         }
       },
       child: BlocBuilder<AuthBloc, AuthState>(
+        buildWhen: (previous, current) {
+          // Solo reconstruir cuando cambia entre autenticado y no autenticado
+          // No reconstruir para cambios entre estados no autenticados (Initial, Unauthenticated, Error, Loading)
+          final shouldRebuild =
+              (previous is AuthAuthenticated) != (current is AuthAuthenticated);
+          AppLogger.navInfo(
+            'buildWhen: previous=${previous.runtimeType}, current=${current.runtimeType}, shouldRebuild=$shouldRebuild',
+          );
+          return shouldRebuild;
+        },
         builder: (context, state) {
           AppLogger.navInfo('Building UI for state: ${state.runtimeType}');
-
-          if (state is AuthLoading) {
-            return const Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text('Verifying authentication...'),
-                  ],
-                ),
-              ),
-            );
-          }
 
           if (state is AuthAuthenticated) {
             return _buildAuthenticatedView(state);
           }
 
-          if (state is AuthUnauthenticated) {
-            AppLogger.navInfo('Showing login page');
-            return const LoginPage();
-          }
-
-          if (state is AuthError) {
-            return _buildErrorView(state);
-          }
-
-          // Estado inicial - mostrar login page por defecto
-          if (state is AuthInitial) {
-            AppLogger.navInfo('Initial state - showing login page');
-            return const LoginPage();
-          }
-
-          // Fallback - estado desconocido
-          AppLogger.navError('Unknown auth state: ${state.runtimeType}');
-          return const LoginPage();
+          // Para todos los estados no autenticados (Initial, Unauthenticated, Error, Loading)
+          // mostrar LoginPage con la misma key para mantener el estado
+          AppLogger.navInfo(
+            'Showing login page for state: ${state.runtimeType}',
+          );
+          return LoginPage(key: _loginPageKey);
         },
       ),
     );
@@ -213,14 +199,18 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
       future: _authService.hasCompletedOnboarding(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
+          return Scaffold(
             body: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Loading configuration...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('auth.loadingConfiguration'),
+                  ),
                 ],
               ),
             ),
@@ -258,14 +248,18 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
           future: _checkBundlesAndGetPage(state.user),
           builder: (context, pageSnapshot) {
             if (pageSnapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
+              return Scaffold(
                 body: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircularProgressIndicator(),
-                      SizedBox(height: 16),
-                      Text('Verificando configuración...'),
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('auth.loadingConfiguration'),
+                      ),
                     ],
                   ),
                 ),
@@ -276,46 +270,13 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
             return pageSnapshot.data ??
                 BlocProvider<ConnectionBloc>(
                   create: (_) => di.getIt<ConnectionBloc>(),
-                  child: HomePage(key: ValueKey('home_${state.loginTimestamp ?? 0}')),
+                  child: HomePage(
+                    key: ValueKey('home_${state.loginTimestamp ?? 0}'),
+                  ),
                 );
           },
         );
       },
-    );
-  }
-
-  Widget _buildErrorView(AuthError state) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Authentication error',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              state.message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                context.read<AuthBloc>().add(CheckAuthStatus());
-              },
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
