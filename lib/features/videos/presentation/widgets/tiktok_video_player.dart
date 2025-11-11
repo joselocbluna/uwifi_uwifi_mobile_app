@@ -372,8 +372,13 @@ class _TikTokVideoPlayerState extends State<TikTokVideoPlayer>
         return VideoPlayer(currentController);
       }
 
-      // Video completo
-      return VideoPlayer(currentController);
+      // Envolver el VideoPlayer en un AspectRatio para mantener las proporciones correctas
+      return Center(
+        child: AspectRatio(
+          aspectRatio: aspectRatio,
+          child: VideoPlayer(currentController),
+        ),
+      );
     } catch (e) {
       AppLogger.videoError('❌ Error building video player widget: $e');
       return const Center(

@@ -244,7 +244,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       // Eliminamos el AppBar tradicional para usar uno personalizado superpuesto
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: AppTheme.getBackgroundColorFreeU(context),
+        backgroundColor: AppTheme.getBackgroundColor(context),
         elevation: 0, // Sin sombra
         title: Text(
           _currentCategoryIndex < _categoryNames.length
@@ -253,7 +253,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                     : _categoryNames[_currentCategoryIndex]
               : AppLocalizations.of(context).translate('videos.loading'),
           style: TextStyle(
-            color: AppTheme.getLightColor(context),
+            color: AppTheme.getPrimaryTextColor(context),
             fontSize: responsiveFontSizesScreen.headingSmall(context),
             fontWeight: FontWeight.bold,
           ),
@@ -1077,7 +1077,8 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           // Verificar si el video está en su posición final
           final position = _currentVideoController!.value.position;
           final duration = _currentVideoController!.value.duration;
-          final isNearEnd = position >= duration - const Duration(milliseconds: 500);
+          final isNearEnd =
+              position >= duration - const Duration(milliseconds: 500);
 
           if (isNearEnd) {
             AppLogger.videoInfo(
