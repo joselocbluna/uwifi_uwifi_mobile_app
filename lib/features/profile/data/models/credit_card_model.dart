@@ -16,7 +16,9 @@ class CreditCardModel extends CreditCard {
   factory CreditCardModel.fromJson(Map<String, dynamic> json) {
     return CreditCardModel(
       id: json['credit_card_id'] as int,
-      cardHolder: json['card_holder'] as String,
+      cardHolder: json['card_holder'] == null
+          ? 'Unknown'
+          : json['card_holder'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
       expirationMonth: json['exp_month'] as String,
       expirationYear: json['exp_year'] as String,

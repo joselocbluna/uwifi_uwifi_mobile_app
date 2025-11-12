@@ -345,470 +345,500 @@ class _WalletPageState extends State<WalletPage> {
       ),
       backgroundColor: AppTheme.getBackgroundColor(context),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  // Free Points Section
-            const SizedBox(height: 8),
-            Text(
-              AppLocalizations.of(context).translate('wallet.freePoints'),
-              style: TextStyle(
-                fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                fontWeight: FontWeight.w500,
-                color: AppTheme.getPrimaryTextColor(context),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Free Points Section
+              const SizedBox(height: 8),
+              Text(
+                AppLocalizations.of(context).translate('wallet.freePoints'),
+                style: TextStyle(
+                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                  fontWeight: FontWeight.w500,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            BlocBuilder<WalletBloc, WalletState>(
-              builder: (context, state) {
-                if (state is WalletLoaded && state.customerPoints != null) {
-                  // Get current user points from local storage as fallback
-                  final localPoints = VideoCompletionHandler.currentUserPoints;
+              const SizedBox(height: 4),
+              BlocBuilder<WalletBloc, WalletState>(
+                builder: (context, state) {
+                  if (state is WalletLoaded && state.customerPoints != null) {
+                    // Get current user points from local storage as fallback
+                    final localPoints =
+                        VideoCompletionHandler.currentUserPoints;
 
-                  // Sum backend points with local points
-                  final totalPoints =
-                      state.customerPoints!.totalPointsEarned + localPoints;
+                    // Sum backend points with local points
+                    final totalPoints =
+                        state.customerPoints!.totalPointsEarned + localPoints;
 
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '$totalPoints',
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('wallet.points'),
-                          style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.bodyLarge(
-                              context,
-                            ),
-                            color: AppTheme.getPrimaryTextColor(context),
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '$totalPoints',
+                          style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
+                        const SizedBox(width: 6),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wallet.points'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                                context,
+                              ),
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  } else if (state is WalletLoading) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8.0),
+                        child: CircularProgressIndicator(),
                       ),
-                    ],
-                  );
-                } else if (state is WalletLoading) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.0),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                } else if (state is WalletError) {
-                  return Center(
-                    child: Text(
-                      'Error: ${state.message}',
-                      style: TextStyle(color: AppTheme.getErrorColor(context)),
-                    ),
-                  );
-                } else {
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '0',
+                    );
+                  } else if (state is WalletError) {
+                    return Center(
+                      child: Text(
+                        'Error: ${state.message}',
                         style: TextStyle(
-                          fontSize: responsiveFontSizesScreen.headingLarge(
-                            context,
-                          ),
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.getPrimaryTextColor(context),
+                          color: AppTheme.getErrorColor(context),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('wallet.points'),
+                    );
+                  } else {
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '0',
                           style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                            fontSize: responsiveFontSizesScreen.headingLarge(
                               context,
                             ),
+                            fontWeight: FontWeight.bold,
                             color: AppTheme.getPrimaryTextColor(context),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  ).translate('wallet.myAccumulated'),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                    color: AppTheme.getPrimaryTextColor(context),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Tooltip(
-                  message: AppLocalizations.of(
-                    context,
-                  ).translate('wallet.totalAccumulated'),
-                  child: Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: AppTheme.getSecondaryTextColor(context),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            BlocBuilder<WalletBloc, WalletState>(
-              builder: (context, state) {
-                // Calcular el progreso basado en los puntos del cliente
-                double progress = 0.0;
-                int totalPoints = 0;
-                bool isFirstActive = false;
-                bool isSecondActive = false;
-                bool isThirdActive = false;
-
-                if (state is WalletLoaded && state.customerPoints != null) {
-                  totalPoints = state.customerPoints!.totalPointsEarned;
-
-                  // Determinar qué círculos están activos basado en los puntos
-                  isFirstActive = totalPoints >= 1000;
-                  isSecondActive = totalPoints >= 2000;
-                  isThirdActive = totalPoints >= 4000;
-
-                  // Calcular el progreso para la línea
-                  if (totalPoints >= 4000) {
-                    progress = 1.0; // 100% de progreso
-                  } else if (totalPoints >= 2000) {
-                    // Entre $20 y $38 (2000 a 4000 puntos)
-                    progress = 0.5 + ((totalPoints - 2000) / 2000) * 0.5;
-                  } else if (totalPoints >= 1000) {
-                    // Entre $10 y $20 (1000 a 2000 puntos)
-                    progress = 0.25 + ((totalPoints - 1000) / 1000) * 0.25;
-                  } else {
-                    // Entre $0 y $10 (0 a 1000 puntos)
-                    progress = (totalPoints / 1000) * 0.25;
+                        const SizedBox(width: 6),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wallet.points'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                                context,
+                              ),
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
                   }
-                }
-
-                return Container(
-                  height: 80,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Línea de conexión (background)
-                      Positioned(
-                        left: 30,
-                        right: 30,
-                        child: Container(
-                          height: 4,
-                          color: Colors.grey.shade300,
-                        ),
-                      ),
-                      // Línea de progreso (foreground)
-                      Positioned(
-                        left: 30,
-                        width:
-                            (MediaQuery.of(context).size.width - 76) * progress,
-                        child: Container(
-                          height: 4,
-                          color: AppTheme.getTealColor(context),
-                        ),
-                      ),
-                      // Círculos de puntos
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildPointCircle(
-                            '\$10',
-                            isFirstActive,
-                            isFirstActive
-                                ? AppTheme.getTealColor(context)
-                                : AppTheme.getDetailsGreyColor(context),
-                            context,
-                          ),
-                          _buildPointCircle(
-                            '\$20',
-                            isSecondActive,
-                            isSecondActive
-                                ? AppTheme.getTealColor(context)
-                                : AppTheme.getDetailsGreyColor(context),
-                            context,
-                          ),
-                          _buildPointCircle(
-                            '\$38',
-                            isThirdActive,
-                            isThirdActive
-                                ? AppTheme.getTealColor(context)
-                                : AppTheme.getDetailsGreyColor(context),
-                            context,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 6),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  ).translate('wallet.meAndAffiliated'),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                    color: AppTheme.getPrimaryTextColor(context),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Tooltip(
-                  message: AppLocalizations.of(
-                    context,
-                  ).translate('wallet.affiliatedUsers'),
-                  child: Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: AppTheme.getSecondaryTextColor(context),
-                  ),
-                ),
-                const Spacer(),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pushNamed('/adduser');
-                  },
-                  icon: Icon(
-                    Icons.add,
-                    color: AppTheme.getPrimaryColor(context),
-                  ),
-                  label: Text(
-                    AppLocalizations.of(
-                      context,
-                    ).translate('wallet.affiliateButton'),
-                    style: TextStyle(color: AppTheme.getPrimaryColor(context)),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppTheme.getPrimaryColor(context)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            BlocBuilder<WalletBloc, WalletState>(
-              builder: (context, state) {
-                // Mostrar indicador de carga solo si no hay datos previos
-                if (state is WalletLoading && state.affiliatedUsers == null) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.0),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                }
-
-                // Obtener usuarios afiliados del estado actual
-                final users = state is WalletLoaded
-                    ? state.affiliatedUsers
-                    : state is WalletLoading && state.affiliatedUsers != null
-                    ? state.affiliatedUsers!
-                    : [];
-
-                if (users.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                },
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Flexible(
                     child: Text(
                       AppLocalizations.of(
                         context,
-                      ).translate('wallet.noAffiliated'),
-                      style: TextStyle(
-                        color: AppTheme.getSecondaryTextColor(context),
-                      ),
-                    ),
-                  );
-                }
-
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: users
-                        .map((user) => UserCircle.fromAffiliatedUser(user))
-                        .toList(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-            BlocBuilder<PaymentBloc, PaymentState>(
-              builder: (context, paymentState) {
-                // Obtener el número de tarjetas
-                int cardCount = 0;
-                if (paymentState is PaymentLoaded) {
-                  cardCount = paymentState.creditCards.length;
-                }
-
-                return Row(
-                  children: [
-                    Text(
-                      '${AppLocalizations.of(context).translate('wallet.paymentMethods')}${cardCount > 0 ? ' ($cardCount)' : ''}',
+                      ).translate('wallet.myAccumulated'),
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: responsiveFontSizesScreen.bodyLarge(context),
                         color: AppTheme.getPrimaryTextColor(context),
                       ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                     ),
-                    const Spacer(),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).pushNamed('/addcard');
-                      },
-                      icon: Icon(
-                        Icons.add,
-                        color: AppTheme.getPrimaryColor(context),
-                      ),
-                      label: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('wallet.addCardButton'),
-                        style: TextStyle(
-                          color: AppTheme.getPrimaryColor(context),
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: AppTheme.getPrimaryColor(context),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                      ),
+                  ),
+                  const SizedBox(width: 6),
+                  Tooltip(
+                    message: AppLocalizations.of(
+                      context,
+                    ).translate('wallet.totalAccumulated'),
+                    child: Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: AppTheme.getSecondaryTextColor(context),
                     ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-            BlocBuilder<PaymentBloc, PaymentState>(
-              builder: (context, state) {
-                if (state is PaymentLoading) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16.0),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                } else if (state is PaymentLoaded) {
-                  final cards = state.creditCards;
-                  if (cards.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16.0),
-                      child: Center(
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('wallet.noCards'),
-                          style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              BlocBuilder<WalletBloc, WalletState>(
+                builder: (context, state) {
+                  // Calcular el progreso basado en los puntos del cliente
+                  double progress = 0.0;
+                  int totalPoints = 0;
+                  bool isFirstActive = false;
+                  bool isSecondActive = false;
+                  bool isThirdActive = false;
+
+                  if (state is WalletLoaded && state.customerPoints != null) {
+                    totalPoints = state.customerPoints!.totalPointsEarned;
+
+                    // Determinar qué círculos están activos basado en los puntos
+                    isFirstActive = totalPoints >= 1000;
+                    isSecondActive = totalPoints >= 2000;
+                    isThirdActive = totalPoints >= 4000;
+
+                    // Calcular el progreso para la línea
+                    if (totalPoints >= 4000) {
+                      progress = 1.0; // 100% de progreso
+                    } else if (totalPoints >= 2000) {
+                      // Entre $20 y $38 (2000 a 4000 puntos)
+                      progress = 0.5 + ((totalPoints - 2000) / 2000) * 0.5;
+                    } else if (totalPoints >= 1000) {
+                      // Entre $10 y $20 (1000 a 2000 puntos)
+                      progress = 0.25 + ((totalPoints - 1000) / 1000) * 0.25;
+                    } else {
+                      // Entre $0 y $10 (0 a 1000 puntos)
+                      progress = (totalPoints / 1000) * 0.25;
+                    }
+                  }
+
+                  return Container(
+                    height: 80,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Línea de conexión (background)
+                        Positioned(
+                          left: 30,
+                          right: 30,
+                          child: Container(
+                            height: 4,
+                            color: Colors.grey.shade300,
+                          ),
+                        ),
+                        // Línea de progreso (foreground)
+                        Positioned(
+                          left: 30,
+                          width:
+                              (MediaQuery.of(context).size.width - 76) *
+                              progress,
+                          child: Container(
+                            height: 4,
+                            color: AppTheme.getTealColor(context),
+                          ),
+                        ),
+                        // Círculos de puntos
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildPointCircle(
+                              '\$10',
+                              isFirstActive,
+                              isFirstActive
+                                  ? AppTheme.getTealColor(context)
+                                  : AppTheme.getDetailsGreyColor(context),
                               context,
                             ),
+                            _buildPointCircle(
+                              '\$20',
+                              isSecondActive,
+                              isSecondActive
+                                  ? AppTheme.getTealColor(context)
+                                  : AppTheme.getDetailsGreyColor(context),
+                              context,
+                            ),
+                            _buildPointCircle(
+                              '\$38',
+                              isThirdActive,
+                              isThirdActive
+                                  ? AppTheme.getTealColor(context)
+                                  : AppTheme.getDetailsGreyColor(context),
+                              context,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 6),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wallet.meAndAffiliated'),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                                context,
+                              ),
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Tooltip(
+                          message: AppLocalizations.of(
+                            context,
+                          ).translate('wallet.affiliatedUsers'),
+                          child: Icon(
+                            Icons.info_outline,
+                            size: 18,
                             color: AppTheme.getSecondaryTextColor(context),
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pushNamed('/adduser');
+                    },
+                    icon: Icon(
+                      Icons.add,
+                      color: AppTheme.getPrimaryColor(context),
+                    ),
+                    label: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('wallet.affiliateButton'),
+                      style: TextStyle(
+                        color: AppTheme.getPrimaryColor(context),
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                        color: AppTheme.getPrimaryColor(context),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              BlocBuilder<WalletBloc, WalletState>(
+                builder: (context, state) {
+                  // Mostrar indicador de carga solo si no hay datos previos
+                  if (state is WalletLoading && state.affiliatedUsers == null) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8.0),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+
+                  // Obtener usuarios afiliados del estado actual
+                  final users = state is WalletLoaded
+                      ? state.affiliatedUsers
+                      : state is WalletLoading && state.affiliatedUsers != null
+                      ? state.affiliatedUsers!
+                      : [];
+
+                  if (users.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('wallet.noAffiliated'),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
                         ),
                       ),
                     );
                   }
-                  return ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: MediaQuery.of(context).size.height * 0.3,
-                      minHeight: 180,
-                    ),
-                    child: CreditCardSwiper(
-                      cards: cards,
-                      onSetDefault: _setDefaultCard,
-                      onDelete: _deleteCard,
+
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: users
+                          .map((user) => UserCircle.fromAffiliatedUser(user))
+                          .toList(),
                     ),
                   );
-                } else if (state is PaymentError) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: Center(
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.error_outline,
-                            color: AppTheme.getErrorColor(context),
-                            size: 48,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Error: ${state.message}',
-                            style: TextStyle(
-                              color: AppTheme.getErrorColor(context),
+                },
+              ),
+              const SizedBox(height: 24),
+              BlocBuilder<PaymentBloc, PaymentState>(
+                builder: (context, paymentState) {
+                  // Obtener el número de tarjetas
+                  int cardCount = 0;
+                  if (paymentState is PaymentLoaded) {
+                    cardCount = paymentState.creditCards.length;
+                  }
+
+                  return Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '${AppLocalizations.of(context).translate('wallet.paymentMethods')}${cardCount > 0 ? ' ($cardCount)' : ''}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                              context,
                             ),
-                            textAlign: TextAlign.center,
+                            color: AppTheme.getPrimaryTextColor(context),
                           ),
-                          const SizedBox(height: 8),
-                          ElevatedButton(
-                            onPressed: _loadCreditCards,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.getPrimaryColor(
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed('/addcard');
+                        },
+                        icon: Icon(
+                          Icons.add,
+                          color: AppTheme.getPrimaryColor(context),
+                        ),
+                        label: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wallet.addCardButton'),
+                          style: TextStyle(
+                            color: AppTheme.getPrimaryColor(context),
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
+                            color: AppTheme.getPrimaryColor(context),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              BlocBuilder<PaymentBloc, PaymentState>(
+                builder: (context, state) {
+                  if (state is PaymentLoading) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16.0),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  } else if (state is PaymentLoaded) {
+                    final cards = state.creditCards;
+                    if (cards.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        child: Center(
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wallet.noCards'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
                                 context,
                               ),
-                              foregroundColor: AppTheme.getLightColor(context),
-                            ),
-                            child: Text(
-                              AppLocalizations.of(
-                                context,
-                              ).translate('wallet.retryButton'),
+                              color: AppTheme.getSecondaryTextColor(context),
                             ),
                           ),
-                        ],
+                        ),
+                      );
+                    }
+                    return ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.3,
+                        minHeight: 180,
                       ),
-                    ),
-                  );
-                } else {
-                  return Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.asset(
-                        'assets/images/profile/CreditCardUI.png',
-                        width: double.infinity,
-                        height: 180,
-                        fit: BoxFit.cover,
+                      child: CreditCardSwiper(
+                        cards: cards,
+                        onSetDefault: _setDefaultCard,
+                        onDelete: _deleteCard,
                       ),
-                    ),
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: 32),
-                ]),
+                    );
+                  } else if (state is PaymentError) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16.0),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.error_outline,
+                              color: AppTheme.getErrorColor(context),
+                              size: 48,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Error: ${state.message}',
+                              style: TextStyle(
+                                color: AppTheme.getErrorColor(context),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            ElevatedButton(
+                              onPressed: _loadCreditCards,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.getPrimaryColor(
+                                  context,
+                                ),
+                                foregroundColor: AppTheme.getLightColor(
+                                  context,
+                                ),
+                              ),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('wallet.retryButton'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  } else {
+                    return Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset(
+                          'assets/images/profile/CreditCardUI.png',
+                          width: double.infinity,
+                          height: 180,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    );
+                  }
+                },
               ),
-            ),
-          ],
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
     );
