@@ -19,11 +19,53 @@ class ConnectionCard extends StatefulWidget {
   State<ConnectionCard> createState() => _ConnectionCardState();
 }
 
-class _ConnectionCardState extends State<ConnectionCard> {
+class _ConnectionCardState extends State<ConnectionCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
     _loadConnectionInfo();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    _slideAnimations = List.generate(3, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<Offset>(
+        begin: const Offset(0.5, 0), // Desde la derecha
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(3, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
   }
 
   void _loadConnectionInfo() {
@@ -34,6 +76,12 @@ class _ConnectionCardState extends State<ConnectionCard> {
       final customerId = authState.user.customerId!;
       context.read<ConnectionBloc>().add(GetConnectionInfoEvent(customerId));
     }
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   @override
@@ -58,21 +106,27 @@ class _ConnectionCardState extends State<ConnectionCard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Gateway image container
-          Container(
-            width: 80,
-            height: 140,
-            decoration: BoxDecoration(
-              color: AppTheme.getCardColor(context),
-              borderRadius: BorderRadius.circular(100),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(100),
-              child: Image.asset(
-                'assets/images/homeimage/realGateway.png',
-                fit: BoxFit.cover,
+          // Gateway image container - Animated
+          FadeTransition(
+            opacity: _fadeAnimations[0],
+            child: SlideTransition(
+              position: _slideAnimations[0],
+              child: Container(
                 width: 80,
                 height: 140,
+                decoration: BoxDecoration(
+                  color: AppTheme.getCardColor(context),
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(100),
+                  child: Image.asset(
+                    'assets/images/homeimage/realGateway.png',
+                    fit: BoxFit.cover,
+                    width: 80,
+                    height: 140,
+                  ),
+                ),
               ),
             ),
           ),
@@ -83,9 +137,13 @@ class _ConnectionCardState extends State<ConnectionCard> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Connection status and WiFi name
-              BlocBuilder<ConnectionBloc, connection_state.ConnectionState>(
-                builder: (context, state) {
+              // Connection status and WiFi name - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[1],
+                child: SlideTransition(
+                  position: _slideAnimations[1],
+                  child: BlocBuilder<ConnectionBloc, connection_state.ConnectionState>(
+                    builder: (context, state) {
                   // Determine connection status and WiFi name
                   String connectionStatus = AppLocalizations.of(
                     context,
@@ -217,13 +275,19 @@ class _ConnectionCardState extends State<ConnectionCard> {
                       ),
                     ],
                   );
-                },
+                    },
+                  ),
+                ),
               ),
 
               const SizedBox(height: 8),
 
-              // Details button
-              ElevatedButton(
+              // Details button - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[2],
+                child: SlideTransition(
+                  position: _slideAnimations[2],
+                  child: ElevatedButton(
                 onPressed: () {
                   // Get customer ID from authentication state
                   final authState = context.read<AuthBloc>().state;
@@ -259,6 +323,8 @@ class _ConnectionCardState extends State<ConnectionCard> {
                   style: TextStyle(
                     fontSize: responsiveFontSizesScreen.buttonSmall(context),
                     fontWeight: FontWeight.w600,
+                  ),
+                ),
                   ),
                 ),
               ),

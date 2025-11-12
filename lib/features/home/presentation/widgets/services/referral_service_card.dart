@@ -9,8 +9,66 @@ import '../../../../../core/utils/app_logger.dart';
 import '../../../../customer/presentation/bloc/customer_details_bloc.dart';
 import 'qr_referral_modal.dart';
 
-class ReferralServiceCard extends StatelessWidget {
+class ReferralServiceCard extends StatefulWidget {
   const ReferralServiceCard({super.key});
+
+  @override
+  State<ReferralServiceCard> createState() => _ReferralServiceCardState();
+}
+
+class _ReferralServiceCardState extends State<ReferralServiceCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    _slideAnimations = List.generate(2, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<Offset>(
+        begin: const Offset(0.5, 0), // Desde la derecha
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(2, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,33 +80,43 @@ class ReferralServiceCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Imagen animada de fondo
+          // Imagen animada de fondo - Animated
           Positioned(
             top: 0, // Alineada con el borde superior de la tarjeta
             bottom: 0, // Alineada con el borde inferior de la tarjeta
             right: 0, // Alineada con el borde derecho de la tarjeta
-            child: SizedBox(
-              width: 200, // Tamaño de la imagen
-              child: ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
-                ),
-                child: Opacity(
-                  opacity: 0.8, // Transparencia para que no tape completamente
-                  child: Image.asset(
-                    'assets/images/homeimage/metalgif.gif',
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
+            child: FadeTransition(
+              opacity: _fadeAnimations[0],
+              child: SlideTransition(
+                position: _slideAnimations[0],
+                child: SizedBox(
+                  width: 200, // Tamaño de la imagen
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
+                    ),
+                    child: Opacity(
+                      opacity: 0.8, // Transparencia para que no tape completamente
+                      child: Image.asset(
+                        'assets/images/homeimage/metalgif.gif',
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
 
-          // Contenido principal de la tarjeta (encima de la imagen)
-          Container(
+          // Contenido principal de la tarjeta (encima de la imagen) - Animated
+          FadeTransition(
+            opacity: _fadeAnimations[1],
+            child: SlideTransition(
+              position: _slideAnimations[1],
+              child: Container(
             padding: const EdgeInsets.only(top: 8, left: 16, bottom: 8),
             child: Row(
               children: [
@@ -184,6 +252,8 @@ class ReferralServiceCard extends StatelessWidget {
                 // Espacio para la imagen de fondo
                 const SizedBox(width: 80),
               ],
+            ),
+              ),
             ),
           ),
         ],

@@ -27,17 +27,64 @@ class SubscriptionCard extends StatefulWidget {
   State<SubscriptionCard> createState() => _SubscriptionCardState();
 }
 
-class _SubscriptionCardState extends State<SubscriptionCard> {
+class _SubscriptionCardState extends State<SubscriptionCard>
+    with SingleTickerProviderStateMixin {
   bool _isFirstLoad = true;
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
 
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
     // Intentar cargar datos después de que el widget se haya construido
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadBillingPeriod();
       _loadCustomerActiveServices();
     });
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    _slideAnimations = List.generate(3, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<Offset>(
+        begin: const Offset(0.5, 0), // Desde la derecha
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(3, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   void _loadBillingPeriod() {
@@ -134,9 +181,13 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
         ),
         child: Column(
           children: [
-            // Encabezado con icono y texto
-            Row(
-              children: [
+            // Encabezado con icono y texto - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[0],
+              child: SlideTransition(
+                position: _slideAnimations[0],
+                child: Row(
+                  children: [
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Container(
@@ -418,13 +469,19 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                     }
                   },
                 ),
-              ],
+                  ],
+                ),
+              ),
             ),
 
             const SizedBox(height: 8),
 
-            // Fecha de vencimiento y monto
-            SizedBox(
+            // Fecha de vencimiento y monto - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[1],
+              child: SlideTransition(
+                position: _slideAnimations[1],
+                child: SizedBox(
               width: double.infinity,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -521,15 +578,21 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                   ],
                 ),
               ),
+                ),
+              ),
             ),
 
             const SizedBox(height: 8),
 
-            // Botones de acción
-            Padding(
-              padding: const EdgeInsets.only(top: 4.0),
-              child: Row(
-                children: [
+            // Botones de acción - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[2],
+              child: SlideTransition(
+                position: _slideAnimations[2],
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Row(
+                    children: [
                   // Botón de detalles del plan
                   Expanded(
                     child: ElevatedButton(
@@ -628,7 +691,9 @@ class _SubscriptionCardState extends State<SubscriptionCard> {
                       ),
                     ),
                   ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
