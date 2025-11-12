@@ -36,7 +36,17 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
     AppLogger.navInfo('AuthWrapper initialized');
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AuthBloc>().add(CheckAuthStatus());
+      final currentState = context.read<AuthBloc>().state;
+      AppLogger.navInfo('AuthWrapper - Current AuthBloc state: ${currentState.runtimeType}');
+      
+      // Solo verificar el estado de autenticación si estamos en estado inicial
+      // Esto evita la doble verificación cuando el usuario ya está autenticado
+      if (currentState is AuthInitial) {
+        AppLogger.navInfo('AuthWrapper - Triggering CheckAuthStatus');
+        context.read<AuthBloc>().add(CheckAuthStatus());
+      } else {
+        AppLogger.navInfo('AuthWrapper - Skipping CheckAuthStatus, already in valid state');
+      }
     });
   }
 
