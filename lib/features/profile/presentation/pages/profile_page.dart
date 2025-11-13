@@ -88,14 +88,14 @@ class _ProfilePageState extends State<ProfilePage>
       setState(() {
         appName = info.appName;
         appVersion = info.version;
-        appBuild = '40';
+        appBuild = '41';
       });
     } catch (e) {
       // En caso de error, usar valores predeterminados
       setState(() {
         appName = 'U-wifi';
         appVersion = '1.0.0';
-        appBuild = '40';
+        appBuild = '41';
       });
     }
   }
@@ -173,60 +173,44 @@ class _ProfilePageState extends State<ProfilePage>
                                       horizontal: 16.0,
                                     ),
                                     child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.getCardColor(context),
-                                    gradient: AppTheme.getCardGradient(
-                                      context,
-                                    ), // Gradiente para modo oscuro
-                                    borderRadius: BorderRadius.circular(24),
-                                    border: Border.all(
-                                      color: AppTheme.getBorderColor(context),
-                                      width: 2,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppTheme.getCardColor(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(20),
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.getCardColor(context),
+                                        gradient: AppTheme.getCardGradient(
                                           context,
-                                        ).withAlpha(13),
-                                        blurRadius: 5,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 32,
-                                        backgroundColor:
-                                            AppTheme.getTertiaryBackgroundColor(
-                                              context,
-                                            ),
-                                        child: Text(
-                                          initials,
-                                          style: TextStyle(
-                                            fontSize: responsiveFontSizesScreen
-                                                .headingMedium(context),
-                                            fontWeight: FontWeight.bold,
-                                            color: AppTheme.getPrimaryTextColor(
-                                              context,
-                                            ),
+                                        ), // Gradiente para modo oscuro
+                                        borderRadius: BorderRadius.circular(24),
+                                        border: Border.all(
+                                          color: AppTheme.getBorderColor(
+                                            context,
                                           ),
+                                          width: 2,
                                         ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppTheme.getCardColor(
+                                              context,
+                                            ).withAlpha(13),
+                                            blurRadius: 5,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(width: 20),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              name,
+                                      child: Row(
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 32,
+                                            backgroundColor:
+                                                AppTheme.getTertiaryBackgroundColor(
+                                                  context,
+                                                ),
+                                            child: Text(
+                                              initials,
                                               style: TextStyle(
                                                 fontSize:
                                                     responsiveFontSizesScreen
-                                                        .headingSmall(context),
+                                                        .headingMedium(context),
                                                 fontWeight: FontWeight.bold,
                                                 color:
                                                     AppTheme.getPrimaryTextColor(
@@ -234,24 +218,48 @@ class _ProfilePageState extends State<ProfilePage>
                                                     ),
                                               ),
                                             ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              email,
-                                              style: TextStyle(
-                                                fontSize:
-                                                    responsiveFontSizesScreen
-                                                        .bodyMedium(context),
-                                                color:
-                                                    AppTheme.getSecondaryTextColor(
-                                                      context,
-                                                    ),
-                                              ),
+                                          ),
+                                          const SizedBox(width: 20),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  name,
+                                                  style: TextStyle(
+                                                    fontSize:
+                                                        responsiveFontSizesScreen
+                                                            .headingSmall(
+                                                              context,
+                                                            ),
+                                                    fontWeight: FontWeight.bold,
+                                                    color:
+                                                        AppTheme.getPrimaryTextColor(
+                                                          context,
+                                                        ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  email,
+                                                  style: TextStyle(
+                                                    fontSize:
+                                                        responsiveFontSizesScreen
+                                                            .bodyMedium(
+                                                              context,
+                                                            ),
+                                                    color:
+                                                        AppTheme.getSecondaryTextColor(
+                                                          context,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
                                     ),
                                   ),
                                 ),
@@ -263,44 +271,47 @@ class _ProfilePageState extends State<ProfilePage>
                                 child: SlideTransition(
                                   position: _slideAnimations[1],
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('profile.account'),
-                                style: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(
-                                    context,
-                                  ),
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              _ProfileOption(
-                                icon: Icons.account_balance_wallet_outlined,
-                                label: AppLocalizations.of(
-                                  context,
-                                ).translate('profile.wallet'),
-                                onTap: () {
-                                  Navigator.of(
-                                    context,
-                                  ).pushNamed(AppRouter.wallet);
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                              _ProfileOption(
-                                icon: Icons.storefront_outlined,
-                                label: AppLocalizations.of(
-                                  context,
-                                ).translate('profile.store'),
-                                onTap: () {
-                                  Navigator.of(
-                                    context,
-                                  ).pushNamed(AppRouter.uwifiStore);
-                                },
-                              ),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('profile.account'),
+                                        style: TextStyle(
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodyLarge(context),
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.getPrimaryTextColor(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _ProfileOption(
+                                        icon: Icons
+                                            .account_balance_wallet_outlined,
+                                        label: AppLocalizations.of(
+                                          context,
+                                        ).translate('profile.wallet'),
+                                        onTap: () {
+                                          Navigator.of(
+                                            context,
+                                          ).pushNamed(AppRouter.wallet);
+                                        },
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _ProfileOption(
+                                        icon: Icons.storefront_outlined,
+                                        label: AppLocalizations.of(
+                                          context,
+                                        ).translate('profile.store'),
+                                        onTap: () {
+                                          Navigator.of(
+                                            context,
+                                          ).pushNamed(AppRouter.uwifiStore);
+                                        },
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -312,47 +323,50 @@ class _ProfilePageState extends State<ProfilePage>
                                 child: SlideTransition(
                                   position: _slideAnimations[2],
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('profile.appSettings'),
-                                style: TextStyle(
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(
-                                    context,
-                                  ),
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              _ProfileOption(
-                                icon: Icons.wifi_tethering,
-                                label: AppLocalizations.of(
-                                  context,
-                                ).translate('profile.myPlan'),
-                                onTap: () {
-                                  Navigator.of(
-                                    context,
-                                  ).pushNamed(AppRouter.myUwifiPlan);
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                              _ProfileOption(
-                                icon: Icons.settings,
-                                label: AppLocalizations.of(
-                                  context,
-                                ).translate('profile.settings'),
-                                onTap: () {
-                                  showModalBottomSheet(
-                                    context: context,
-                                    isScrollControlled: true,
-                                    backgroundColor: Colors.transparent,
-                                    builder: (context) => const SettingsModal(),
-                                  );
-                                },
-                              ),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('profile.appSettings'),
+                                        style: TextStyle(
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodyLarge(context),
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.getPrimaryTextColor(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _ProfileOption(
+                                        icon: Icons.wifi_tethering,
+                                        label: AppLocalizations.of(
+                                          context,
+                                        ).translate('profile.myPlan'),
+                                        onTap: () {
+                                          Navigator.of(
+                                            context,
+                                          ).pushNamed(AppRouter.myUwifiPlan);
+                                        },
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _ProfileOption(
+                                        icon: Icons.settings,
+                                        label: AppLocalizations.of(
+                                          context,
+                                        ).translate('profile.settings'),
+                                        onTap: () {
+                                          showModalBottomSheet(
+                                            context: context,
+                                            isScrollControlled: true,
+                                            backgroundColor: Colors.transparent,
+                                            builder: (context) =>
+                                                const SettingsModal(),
+                                          );
+                                        },
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -364,37 +378,43 @@ class _ProfilePageState extends State<ProfilePage>
                                 child: SlideTransition(
                                   position: _slideAnimations[3],
                                   child: Center(
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      AppLocalizations.of(context)
-                                          .translate('profile.copyright')
-                                          .replaceAll('{appName}', appName)
-                                          .replaceAll('{version}', appVersion),
-                                      style: TextStyle(
-                                        color: AppTheme.getDetailsGreyColor(
-                                          context,
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          AppLocalizations.of(context)
+                                              .translate('profile.copyright')
+                                              .replaceAll('{appName}', appName)
+                                              .replaceAll(
+                                                '{version}',
+                                                appVersion,
+                                              ),
+                                          style: TextStyle(
+                                            color: AppTheme.getDetailsGreyColor(
+                                              context,
+                                            ),
+                                            fontSize: responsiveFontSizesScreen
+                                                .bodySmall(context),
+                                          ),
                                         ),
-                                        fontSize: responsiveFontSizesScreen
-                                            .bodySmall(context),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      AppLocalizations.of(context)
-                                          .translate('profile.testVersion')
-                                          .replaceAll('{version}', appVersion)
-                                          .replaceAll('{build}', appBuild),
-                                      style: TextStyle(
-                                        color: AppTheme.getDetailsGreyColor(
-                                          context,
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          AppLocalizations.of(context)
+                                              .translate('profile.testVersion')
+                                              .replaceAll(
+                                                '{version}',
+                                                appVersion,
+                                              )
+                                              .replaceAll('{build}', appBuild),
+                                          style: TextStyle(
+                                            color: AppTheme.getDetailsGreyColor(
+                                              context,
+                                            ),
+                                            fontSize: responsiveFontSizesScreen
+                                                .bodySmall(context),
+                                          ),
                                         ),
-                                        fontSize: responsiveFontSizesScreen
-                                            .bodySmall(context),
-                                      ),
+                                      ],
                                     ),
-                                  ],
-                                ),
                                   ),
                                 ),
                               ),
@@ -406,36 +426,39 @@ class _ProfilePageState extends State<ProfilePage>
                                   position: _slideAnimations[4],
                                   child: Center(
                                     child: SizedBox(
-                                  width: 180,
-                                  child: OutlinedButton(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppTheme.getErrorColor(
-                                        context,
+                                      width: 180,
+                                      child: OutlinedButton(
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor:
+                                              AppTheme.getErrorColor(context),
+                                          side: BorderSide(
+                                            color: AppTheme.getErrorColor(
+                                              context,
+                                            ),
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 14,
+                                          ),
+                                        ),
+                                        onPressed: () {
+                                          _showLogoutDialog(context);
+                                        },
+                                        child: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate('profile.logoutButton'),
+                                          style: TextStyle(
+                                            fontSize: responsiveFontSizesScreen
+                                                .bodyLarge(context),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
                                       ),
-                                      side: BorderSide(
-                                        color: AppTheme.getErrorColor(context),
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(24),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      _showLogoutDialog(context);
-                                    },
-                                    child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).translate('profile.logoutButton'),
-                                      style: TextStyle(
-                                        fontSize: responsiveFontSizesScreen
-                                            .bodyLarge(context),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
                                     ),
                                   ),
                                 ),

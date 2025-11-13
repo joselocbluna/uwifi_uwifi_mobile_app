@@ -68,6 +68,7 @@ class LoadingView extends StatelessWidget {
                   style: TextStyle(
                     color: textColor ?? AppTheme.getTitleTextColor(context),
                     fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                    fontWeight: FontWeight.w500,
                   ),
                   textAlign: TextAlign.center,
                 ),
