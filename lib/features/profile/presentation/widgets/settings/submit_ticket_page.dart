@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../../core/presentation/widgets/loading_indicator.dart';
+import '../../../../../core/presentation/widgets/loading_view.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
@@ -303,7 +303,7 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                     if (state is TicketCategoryLoading) {
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16.0),
-                        child: Center(child: LoadingIndicator()),
+                        child: Center(child: LoadingView()),
                       );
                     } else if (state is TicketCategoryError) {
                       return Padding(
@@ -544,15 +544,10 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                     ),
                   ),
                   child: _isUploading
-                      ? SizedBox(
+                      ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppTheme.getPrimaryTextColor(context),
-                            ),
-                          ),
+                          child: LoadingView(),
                         )
                       : Text(
                           AppLocalizations.of(context).translate(

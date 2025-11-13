@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
@@ -771,13 +772,10 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                             ),
                           ),
                           child: isProcessing
-                              ? SizedBox(
+                              ? const SizedBox(
                                   height: 20,
                                   width: 20,
-                                  child: CircularProgressIndicator(
-                                    color: AppTheme.getSuccessColor(context),
-                                    strokeWidth: 2,
-                                  ),
+                                  child: LoadingView(),
                                 )
                               : Text(
                                   AppLocalizations.of(

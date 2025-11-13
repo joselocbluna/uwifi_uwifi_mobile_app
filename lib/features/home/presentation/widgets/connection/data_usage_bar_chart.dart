@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 
 import '../../../../../core/theme/app_theme.dart';
@@ -54,11 +55,7 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
     return BlocBuilder<TrafficBloc, TrafficState>(
       builder: (context, state) {
         if (state is TrafficLoading) {
-          return Center(
-            child: CircularProgressIndicator(
-              color: AppTheme.getPrimaryColor(context),
-            ),
-          );
+          return const Center(child: LoadingView());
         } else if (state is TrafficLoaded) {
           final trafficData = state.trafficData;
 

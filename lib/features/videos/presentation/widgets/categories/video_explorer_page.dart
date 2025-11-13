@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
@@ -535,10 +536,7 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(
-                  color: AppTheme.getInfoColor(context),
-                  strokeWidth: 2,
-                ),
+                const LoadingView(),
                 const SizedBox(height: 16),
                 Builder(
                   builder: (context) => Text(

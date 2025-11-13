@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/ad_manager.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
@@ -600,18 +601,10 @@ class _LoginPageState extends State<LoginPage> {
                                 elevation: 0,
                               ),
                               child: state is AuthLoading
-                                  ? SizedBox(
+                                  ? const SizedBox(
                                       height: 20,
                                       width: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              AppTheme.getBackgroundColor(
-                                                context,
-                                              ),
-                                            ),
-                                      ),
+                                      child: LoadingView(),
                                     )
                                   : Text(
                                       AppLocalizations.of(

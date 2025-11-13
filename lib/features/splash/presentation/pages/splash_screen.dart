@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -138,24 +139,20 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Widget _buildLoadingWidget() {
-    return Center(
-      child: CircularProgressIndicator(
-        color: AppTheme.getPrimaryColor(context),
-      ),
-    );
+    return const Center(child: LoadingView());
   }
 
   Widget _buildErrorWidget() {
     // Inicializar la instancia de ResponsiveFontSizesScreen
     final responsiveFontSizes = ResponsiveFontSizesScreen();
-    
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Image.asset('assets/images/login/uwifi_logo.png', height: 120),
           const SizedBox(height: 20),
-          CircularProgressIndicator(color: AppTheme.getPrimaryColor(context)),
+          const LoadingView(),
           const SizedBox(height: 16),
           Text(
             context.tr('app.title'),

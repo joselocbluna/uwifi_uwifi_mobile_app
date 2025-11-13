@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 
@@ -163,11 +164,7 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                       BlocBuilder<ServiceBloc, ServiceState>(
                         builder: (context, state) {
                           if (state is ServiceLoading) {
-                            return Center(
-                              child: CircularProgressIndicator(
-                                color: AppTheme.getPrimaryColor(context),
-                              ),
-                            );
+                            return const Center(child: LoadingView());
                           } else if (state is ServiceLoaded &&
                               state.services.isNotEmpty) {
                             // Calcular el total
@@ -382,11 +379,7 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                             'Construyendo UI con estado PaymentBloc: ${state.runtimeType}',
                           );
                           if (state is PaymentLoading) {
-                            return Center(
-                              child: CircularProgressIndicator(
-                                color: AppTheme.getPrimaryColor(context),
-                              ),
-                            );
+                            return const Center(child: LoadingView());
                           } else if (state is PaymentLoaded &&
                               state.creditCards.isNotEmpty) {
                             // Encontrar la tarjeta predeterminada
@@ -793,107 +786,108 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                       const SizedBox(height: 18),
                       Center(
                         child: OutlinedButton(
-                        onPressed: () {
-                          // Obtener los servicios del ServiceBloc
-                          final serviceState = context
-                              .read<ServiceBloc>()
-                              .state;
+                          onPressed: () {
+                            // Obtener los servicios del ServiceBloc
+                            final serviceState = context
+                                .read<ServiceBloc>()
+                                .state;
 
-                          // Registrar información sobre los servicios para depuración
-                          if (serviceState is ServiceLoaded &&
-                              serviceState.services.isNotEmpty) {
-                            AppLogger.info(
-                              'Número de servicios a procesar: ${serviceState.services.length}',
-                            );
-
-                            // Calcular el monto total para el log (solo para depuración)
-                            double totalAmount = 0;
-                            for (var service in serviceState.services) {
-                              totalAmount += service.value;
+                            // Registrar información sobre los servicios para depuración
+                            if (serviceState is ServiceLoaded &&
+                                serviceState.services.isNotEmpty) {
                               AppLogger.info(
-                                'Servicio: ${service.name}, Valor: \$${service.value.toStringAsFixed(2)}',
+                                'Número de servicios a procesar: ${serviceState.services.length}',
+                              );
+
+                              // Calcular el monto total para el log (solo para depuración)
+                              double totalAmount = 0;
+                              for (var service in serviceState.services) {
+                                totalAmount += service.value;
+                                AppLogger.info(
+                                  'Servicio: ${service.name}, Valor: \$${service.value.toStringAsFixed(2)}',
+                                );
+                              }
+
+                              AppLogger.info(
+                                'Monto total calculado: \$${totalAmount.toStringAsFixed(2)}',
+                              );
+                            } else {
+                              AppLogger.info(
+                                'No hay servicios disponibles o estado no cargado',
                               );
                             }
 
-                            AppLogger.info(
-                              'Monto total calculado: \$${totalAmount.toStringAsFixed(2)}',
-                            );
-                          } else {
-                            AppLogger.info(
-                              'No hay servicios disponibles o estado no cargado',
-                            );
-                          }
+                            // Obtener la tarjeta predeterminada del PaymentBloc
+                            final paymentState = context
+                                .read<PaymentBloc>()
+                                .state;
+                            CreditCard? defaultCard;
 
-                          // Obtener la tarjeta predeterminada del PaymentBloc
-                          final paymentState = context
-                              .read<PaymentBloc>()
-                              .state;
-                          CreditCard? defaultCard;
-
-                          if (paymentState is PaymentLoaded &&
-                              paymentState.creditCards.isNotEmpty) {
-                            try {
-                              defaultCard = paymentState.creditCards.firstWhere(
-                                (card) => card.isDefault,
-                              );
-                            } catch (e) {
-                              // Si no hay tarjeta predeterminada, usar la primera
-                              defaultCard = paymentState.creditCards.first;
+                            if (paymentState is PaymentLoaded &&
+                                paymentState.creditCards.isNotEmpty) {
+                              try {
+                                defaultCard = paymentState.creditCards
+                                    .firstWhere((card) => card.isDefault);
+                              } catch (e) {
+                                // Si no hay tarjeta predeterminada, usar la primera
+                                defaultCard = paymentState.creditCards.first;
+                              }
                             }
-                          }
 
-                          // Obtener la instancia actual del BillingBloc
-                          final billingBloc = BlocProvider.of<BillingBloc>(
-                            context,
-                          );
+                            // Obtener la instancia actual del BillingBloc
+                            final billingBloc = BlocProvider.of<BillingBloc>(
+                              context,
+                            );
 
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => BlocProvider.value(
-                                // Usar la instancia existente del BillingBloc
-                                value: billingBloc,
-                                child: CheckoutSummaryPage(
-                                  services:
-                                      serviceState is ServiceLoaded &&
-                                          serviceState.services.isNotEmpty
-                                      ? serviceState.services
-                                      : [],
-                                  selectedCard: defaultCard,
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => BlocProvider.value(
+                                  // Usar la instancia existente del BillingBloc
+                                  value: billingBloc,
+                                  child: CheckoutSummaryPage(
+                                    services:
+                                        serviceState is ServiceLoaded &&
+                                            serviceState.services.isNotEmpty
+                                        ? serviceState.services
+                                        : [],
+                                    selectedCard: defaultCard,
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.getBackgroundPrimaryColor(
-                            context,
-                          ),
-                          elevation: 5,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 18,
-                            horizontal: 18,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(32),
-                          ),
-                          side: BorderSide(
-                            color: AppTheme.getPrimaryColor(context),
-                            width: 2,
-                          ),
-                        ),
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('planCheckout.continueToCheckout'),
-                          style: TextStyle(
-                            color: AppTheme.getPrimaryTextButtonColor(context),
-                            fontWeight: FontWeight.bold,
-                            fontSize: responsiveFontSizesScreen.buttonLarge(
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.getBackgroundPrimaryColor(
                               context,
                             ),
+                            elevation: 5,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 18,
+                              horizontal: 18,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(32),
+                            ),
+                            side: BorderSide(
+                              color: AppTheme.getPrimaryColor(context),
+                              width: 2,
+                            ),
+                          ),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('planCheckout.continueToCheckout'),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextButtonColor(
+                                context,
+                              ),
+                              fontWeight: FontWeight.bold,
+                              fontSize: responsiveFontSizesScreen.buttonLarge(
+                                context,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
                       ),
                     ],
                   ),

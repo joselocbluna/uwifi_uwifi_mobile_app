@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
@@ -192,9 +193,7 @@ class _WalletPageState extends State<WalletPage> {
                           backgroundColor: AppTheme.getCardColor(context),
                           content: Row(
                             children: [
-                              CircularProgressIndicator(
-                                color: AppTheme.getPrimaryColor(context),
-                              ),
+                              const LoadingView(),
                               const SizedBox(width: 20),
                               Text(
                                 AppLocalizations.of(
@@ -281,9 +280,7 @@ class _WalletPageState extends State<WalletPage> {
                           backgroundColor: AppTheme.getCardColor(context),
                           content: Row(
                             children: [
-                              CircularProgressIndicator(
-                                color: AppTheme.getPrimaryColor(context),
-                              ),
+                              const LoadingView(),
                               const SizedBox(width: 20),
                               Text(
                                 AppLocalizations.of(
@@ -404,7 +401,7 @@ class _WalletPageState extends State<WalletPage> {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 8.0),
-                        child: CircularProgressIndicator(),
+                        child: LoadingView(),
                       ),
                     );
                   } else if (state is WalletError) {
@@ -649,7 +646,7 @@ class _WalletPageState extends State<WalletPage> {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 8.0),
-                        child: CircularProgressIndicator(),
+                        child: LoadingView(),
                       ),
                     );
                   }
@@ -747,7 +744,7 @@ class _WalletPageState extends State<WalletPage> {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 16.0),
-                        child: CircularProgressIndicator(),
+                        child: LoadingView(),
                       ),
                     );
                   } else if (state is PaymentLoaded) {

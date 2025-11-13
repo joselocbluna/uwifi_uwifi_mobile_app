@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
@@ -184,14 +185,7 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: AppTheme.getInfoColor(
-                          context,
-                        ).withValues(alpha: 0.54),
-                        strokeWidth: 2,
-                      ),
-                    ),
+                    child: const Center(child: LoadingView()),
                   ),
                   errorWidget: (context, url, error) => Container(
                     decoration: BoxDecoration(

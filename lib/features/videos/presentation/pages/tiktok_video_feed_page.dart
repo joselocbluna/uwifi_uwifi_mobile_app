@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -304,11 +305,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           child: BlocBuilder<VideosBloc, VideosState>(
             builder: (context, state) {
               if (state is VideosLoading) {
-                return Center(
-                  child: CircularProgressIndicator(
-                    color: AppTheme.getLightColor(context),
-                  ),
-                );
+                return const Center(child: LoadingView());
               }
 
               if (state is VideosError) {
@@ -479,13 +476,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                         width: 16,
                                         height: 16,
                                         margin: const EdgeInsets.only(right: 8),
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                AppTheme.getLightColor(context),
-                                              ),
-                                        ),
+                                        child: const LoadingView(),
                                       )
                                     else
                                       Icon(

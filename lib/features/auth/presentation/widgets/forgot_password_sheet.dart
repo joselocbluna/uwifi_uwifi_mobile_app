@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
@@ -59,7 +60,9 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).translate('forgotPassword.emailRequired'),
+            AppLocalizations.of(
+              context,
+            ).translate('forgotPassword.emailRequired'),
             style: TextStyle(
               fontSize: responsiveFontSizesScreen.snackBarText(context),
             ),
@@ -98,7 +101,9 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                AppLocalizations.of(context).translate('forgotPassword.successMessage'),
+                AppLocalizations.of(
+                  context,
+                ).translate('forgotPassword.successMessage'),
                 style: TextStyle(
                   fontSize: responsiveFontSizesScreen.snackBarText(context),
                 ),
@@ -187,16 +192,22 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
 
                     // Title
                     Text(
-                      AppLocalizations.of(context).translate('forgotPassword.title'),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('forgotPassword.title'),
                       style: TextStyle(
-                        fontSize: responsiveFontSizesScreen.headingMedium(context),
+                        fontSize: responsiveFontSizesScreen.headingMedium(
+                          context,
+                        ),
                         fontWeight: FontWeight.bold,
                         color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      AppLocalizations.of(context).translate('forgotPassword.subtitle'),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('forgotPassword.subtitle'),
                       style: TextStyle(
                         fontSize: responsiveFontSizesScreen.bodyMedium(context),
                         color: AppTheme.getSubtitleTextColor(context),
@@ -214,9 +225,13 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
                         color: AppTheme.getPrimaryTextColor(context),
                       ),
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).translate('forgotPassword.emailLabel'),
+                        labelText: AppLocalizations.of(
+                          context,
+                        ).translate('forgotPassword.emailLabel'),
                         labelStyle: TextStyle(
-                          fontSize: responsiveFontSizesScreen.labelMedium(context),
+                          fontSize: responsiveFontSizesScreen.labelMedium(
+                            context,
+                          ),
                           color: AppTheme.getSecondaryTextColor(context),
                         ),
                         border: OutlineInputBorder(
@@ -256,28 +271,30 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
                                 ? null
                                 : _handleResetPassword,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.getPrimaryColor(context),
-                              foregroundColor: AppTheme.getBackgroundColor(context),
+                              backgroundColor: AppTheme.getPrimaryColor(
+                                context,
+                              ),
+                              foregroundColor: AppTheme.getBackgroundColor(
+                                context,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(25),
                               ),
                               elevation: 0,
                             ),
                             child: state is ResetPasswordLoading
-                                ? SizedBox(
+                                ? const SizedBox(
                                     height: 20,
                                     width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        AppTheme.getBackgroundColor(context),
-                                      ),
-                                    ),
+                                    child: LoadingView(),
                                   )
                                 : Text(
-                                    AppLocalizations.of(context).translate('forgotPassword.changePasswordButton'),
+                                    AppLocalizations.of(context).translate(
+                                      'forgotPassword.changePasswordButton',
+                                    ),
                                     style: TextStyle(
-                                      fontSize: responsiveFontSizesScreen.buttonLarge(context),
+                                      fontSize: responsiveFontSizesScreen
+                                          .buttonLarge(context),
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

@@ -2,7 +2,4 @@
 // Barrel export file for all progress indicator widgets
 
 export 'progress_style_selector.dart';
-export 'video_progress_indicator.dart';
-export 'video_progress_indicator_gaming.dart';
 export 'video_progress_indicator_minimal.dart';
-export 'video_progress_indicator_neumorphism.dart';

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/providers/biometric_provider.dart';
 import '../../../../../core/providers/locale_provider.dart';
@@ -264,7 +265,7 @@ class _SettingsModalState extends State<SettingsModal> {
                           child: const Center(
                             child: Padding(
                               padding: EdgeInsets.all(16.0),
-                              child: CircularProgressIndicator(),
+                              child: LoadingView(),
                             ),
                           ),
                         );

@@ -725,5 +725,8 @@
       "network5GInfo": "This one is faster but has a shorter range. It's perfect for streaming, gaming, or using the internet near the router.",
       "ok": "Ok",
       "serialNumberError": "Could not obtain the gateway serial number"
+    },
+    "loading": {
+      "title": "Loading..."
     }
   }

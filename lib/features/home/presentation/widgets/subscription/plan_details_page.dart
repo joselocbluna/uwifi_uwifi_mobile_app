@@ -2,6 +2,7 @@ import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
@@ -557,7 +558,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                         return const Center(
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 16.0),
-                            child: CircularProgressIndicator(),
+                            child: LoadingView(),
                           ),
                         );
                       } else if (state is TransactionLoaded) {
@@ -715,7 +716,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                           return const Center(
                             child: Padding(
                               padding: EdgeInsets.symmetric(vertical: 16.0),
-                              child: CircularProgressIndicator(),
+                              child: LoadingView(),
                             ),
                           );
                         }

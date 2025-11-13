@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/presentation/widgets/loading_indicator.dart';
+import '../../../../core/presentation/widgets/loading_view.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
@@ -151,7 +151,7 @@ class _TicketsListPageState extends State<TicketsListPage> {
       body: BlocBuilder<TicketsListBloc, TicketsListState>(
         builder: (context, state) {
           if (state is TicketsListLoading) {
-            return const Center(child: LoadingIndicator());
+            return const Center(child: LoadingView());
           } else if (state is TicketsListLoaded) {
             if (state.tickets.isEmpty) {
               return _buildEmptyState();

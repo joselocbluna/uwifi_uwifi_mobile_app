@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
@@ -174,12 +175,7 @@ class VideoGridWidget extends StatelessWidget {
         child: Center(
           child: Column(
             children: [
-              Builder(
-                builder: (context) => CircularProgressIndicator(
-                  color: AppTheme.getInfoColor(context),
-                  strokeWidth: 2,
-                ),
-              ),
+              const LoadingView(),
               const SizedBox(height: 8),
               Builder(
                 builder: (context) => Text(
@@ -365,12 +361,7 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard>
                         fit: BoxFit.cover,
                         placeholder: (context, url) => Container(
                           color: AppTheme.getTertiaryColor(context),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: AppTheme.getInfoColor(context),
-                              strokeWidth: 2,
-                            ),
-                          ),
+                          child: const Center(child: LoadingView()),
                         ),
                         errorWidget: (context, url, error) => Container(
                           color: AppTheme.getTertiaryColor(context),

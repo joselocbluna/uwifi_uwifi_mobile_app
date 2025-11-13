@@ -724,5 +724,8 @@
       "paymentProcessed": "Tu pago ha sido procesado correctamente.",
       "ok": "OK",
       "error": "Error: {message}"
+    },
+    "loading": {
+      "title": "Cargando..."
     }
   }

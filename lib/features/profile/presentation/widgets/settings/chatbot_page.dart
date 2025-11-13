@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
@@ -333,7 +334,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     if (state.status == ChatbotStatus.initial ||
                         (state.status == ChatbotStatus.loading &&
                             state.messages.isEmpty)) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(child: LoadingView());
                     }
 
                     if (state.messages.isEmpty) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -151,12 +152,7 @@ class _LoginFormState extends State<LoginForm> {
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
-                            ),
-                          ),
+                          child: LoadingView(),
                         )
                       : Text(
                           context.tr('auth.loginButton'),

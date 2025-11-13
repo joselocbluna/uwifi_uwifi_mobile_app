@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
@@ -151,7 +152,13 @@ class _InvitePageState extends State<InvitePage>
             },
             builder: (context, state) {
               if (state is InviteLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return Center(
+                  child: LoadingView(
+                    message: AppLocalizations.of(
+                      context,
+                    ).translate('loading.title'),
+                  ),
+                );
               } else if (state is InviteLoaded) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -206,10 +213,13 @@ class _InvitePageState extends State<InvitePage>
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        AppLocalizations.of(context).translate('invite.errorLoading'),
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: AppTheme.getPrimaryTextColor(context),
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('invite.errorLoading'),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
@@ -246,7 +256,9 @@ class _InvitePageState extends State<InvitePage>
                           foregroundColor: AppTheme.getBackgroundColor(context),
                         ),
                         child: Text(
-                          AppLocalizations.of(context).translate('invite.retryButton'),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('invite.retryButton'),
                         ),
                       ),
                     ],
@@ -255,7 +267,7 @@ class _InvitePageState extends State<InvitePage>
               }
 
               // Estado inicial
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: LoadingView());
             },
           ),
         ),
@@ -268,17 +280,12 @@ class _InvitePageState extends State<InvitePage>
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              Icons.check_circle,
-              color: AppTheme.getLightColor(context),
-            ),
+            Icon(Icons.check_circle, color: AppTheme.getLightColor(context)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: TextStyle(
-                  color: AppTheme.getLightColor(context),
-                ),
+                style: TextStyle(color: AppTheme.getLightColor(context)),
               ),
             ),
           ],
@@ -295,17 +302,12 @@ class _InvitePageState extends State<InvitePage>
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              Icons.error,
-              color: AppTheme.getLightColor(context),
-            ),
+            Icon(Icons.error, color: AppTheme.getLightColor(context)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: TextStyle(
-                  color: AppTheme.getLightColor(context),
-                ),
+                style: TextStyle(color: AppTheme.getLightColor(context)),
               ),
             ),
           ],

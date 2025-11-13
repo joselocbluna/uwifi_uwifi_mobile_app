@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -103,12 +104,7 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
         body: Stack(
           children: [
             WebViewWidget(controller: _controller),
-            if (_isLoading)
-              Center(
-                child: CircularProgressIndicator(
-                  color: AppTheme.getPrimaryColor(context),
-                ),
-              ),
+            if (_isLoading) const Center(child: LoadingView()),
           ],
         ),
       ),

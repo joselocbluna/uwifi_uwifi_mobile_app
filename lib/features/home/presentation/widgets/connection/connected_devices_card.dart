@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 
 import '../../../../../core/utils/app_localizations.dart';
@@ -244,11 +245,10 @@ class _LoadingView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Center(
-          child: SizedBox(
-            height: 24,
-            width: 24,
-            child: CircularProgressIndicator(strokeWidth: 2),
+        Center(
+          child: LoadingView(
+            size: 50,
+            message: AppLocalizations.of(context).translate('loading.title'),
           ),
         ),
         const SizedBox(height: 12),

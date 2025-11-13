@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 
 import '../../../../core/utils/app_logger.dart';
@@ -37,15 +38,19 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final currentState = context.read<AuthBloc>().state;
-      AppLogger.navInfo('AuthWrapper - Current AuthBloc state: ${currentState.runtimeType}');
-      
+      AppLogger.navInfo(
+        'AuthWrapper - Current AuthBloc state: ${currentState.runtimeType}',
+      );
+
       // Solo verificar el estado de autenticación si estamos en estado inicial
       // Esto evita la doble verificación cuando el usuario ya está autenticado
       if (currentState is AuthInitial) {
         AppLogger.navInfo('AuthWrapper - Triggering CheckAuthStatus');
         context.read<AuthBloc>().add(CheckAuthStatus());
       } else {
-        AppLogger.navInfo('AuthWrapper - Skipping CheckAuthStatus, already in valid state');
+        AppLogger.navInfo(
+          'AuthWrapper - Skipping CheckAuthStatus, already in valid state',
+        );
       }
     });
   }
@@ -214,7 +219,7 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const CircularProgressIndicator(),
+                  const LoadingView(),
                   const SizedBox(height: 16),
                   Text(
                     AppLocalizations.of(
@@ -263,7 +268,7 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const CircularProgressIndicator(),
+                      const LoadingView(),
                       const SizedBox(height: 16),
                       Text(
                         AppLocalizations.of(

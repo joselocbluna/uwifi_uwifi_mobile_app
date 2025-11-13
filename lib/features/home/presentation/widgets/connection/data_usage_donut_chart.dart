@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 
 import '../../bloc/data_usage_bloc.dart';
@@ -83,7 +84,7 @@ class DataUsageDonutChart extends StatelessWidget {
     return BlocBuilder<DataUsageBloc, DataUsageState>(
       builder: (context, state) {
         if (state is DataUsageLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: LoadingView());
         } else if (state is DataUsageLoaded) {
           // Convertir bytes a GB para mostrar
           final downloadGB = state.dataUsage.monthlyRx / (1024 * 1024 * 1024);

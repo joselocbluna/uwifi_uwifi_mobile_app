@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../core/utils/app_logger.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -91,14 +92,7 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
           // Botón de refresh
           IconButton(
             icon: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+                ? const SizedBox(width: 20, height: 20, child: LoadingView())
                 : const Icon(Icons.refresh),
             onPressed: _isLoading ? null : _refreshDeliveryStatus,
           ),
@@ -128,7 +122,10 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                           side: const BorderSide(color: Colors.green),
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12.0,
+                            vertical: 10.0,
+                          ),
                           child: Row(
                             children: [
                               const Icon(
@@ -187,7 +184,7 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                             return const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(32.0),
-                                child: CircularProgressIndicator(),
+                                child: LoadingView(),
                               ),
                             );
                           } else if (state is CustomerOrderLoaded) {

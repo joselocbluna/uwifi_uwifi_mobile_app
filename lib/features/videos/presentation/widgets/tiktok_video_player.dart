@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/utils/app_logger.dart';
@@ -284,7 +285,8 @@ class _TikTokVideoPlayerState extends State<TikTokVideoPlayer>
               !_hasFinished &&
               mounted) {
             _hasFinished = true;
-            _finalPosition = currentController.value.position; // Guardar posición final
+            _finalPosition =
+                currentController.value.position; // Guardar posición final
             AppLogger.videoInfo(
               '🏁 Video finished detected - Progress: ${(progress * 100).toStringAsFixed(1)}%',
             );
@@ -350,9 +352,7 @@ class _TikTokVideoPlayerState extends State<TikTokVideoPlayer>
   Widget _buildVideoPlayerWithFormat() {
     final currentController = _controller;
     if (currentController == null || !currentController.value.isInitialized) {
-      return const Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      );
+      return const Center(child: LoadingView());
     }
 
     try {
@@ -480,7 +480,7 @@ class _TikTokVideoPlayerState extends State<TikTokVideoPlayer>
             )
           else
             // Mostrar loading mientras se carga el video
-            const Center(child: CircularProgressIndicator(color: Colors.white)),
+            const Center(child: LoadingView()),
 
           // Indicador de reproducción/pausa en el centro
           if (_isInitialized &&
