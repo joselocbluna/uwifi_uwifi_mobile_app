@@ -6,21 +6,76 @@ import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../domain/entities/invite_step.dart';
 
 /// Widget que muestra cómo funciona el proceso de invitación
-class HowItWorksWidget extends StatelessWidget {
+class HowItWorksWidget extends StatefulWidget {
   const HowItWorksWidget({super.key});
+
+  @override
+  State<HowItWorksWidget> createState() => _HowItWorksWidgetState();
+}
+
+class _HowItWorksWidgetState extends State<HowItWorksWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0.3, 0),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOut,
+      ),
+    );
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Título de la sección
-        Text(
+        // Título de la sección - Animated
+        FadeTransition(
+          opacity: _fadeAnimation,
+          child: SlideTransition(
+            position: _slideAnimation,
+            child: Text(
           AppLocalizations.of(context).translate('invite.howItWorks.title'),
           style: TextStyle(
             fontSize: responsiveFontSizesScreen.headingSmall(context),
             fontWeight: FontWeight.bold,
             color: AppTheme.getPrimaryTextColor(context),
+          ),
+            ),
           ),
         ),
 

@@ -13,8 +13,62 @@ class UwifiStorePage extends StatefulWidget {
   State<UwifiStorePage> createState() => _UwifiStorePageState();
 }
 
-class _UwifiStorePageState extends State<UwifiStorePage> {
+class _UwifiStorePageState extends State<UwifiStorePage>
+    with SingleTickerProviderStateMixin {
   int selectedCategory = 0;
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
   List<Map<String, dynamic>> _getCategories(BuildContext context) {
     return [
       {
@@ -808,8 +862,12 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search bar
-              Container(
+              // Search bar - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[0],
+                child: SlideTransition(
+                  position: _slideAnimations[0],
+                  child: Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
@@ -848,9 +906,15 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                     ),
                   ],
                 ),
+                  ),
+                ),
               ),
-              // Promo banner
-              Container(
+              // Promo banner - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[1],
+                child: SlideTransition(
+                  position: _slideAnimations[1],
+                  child: Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(bottom: 18),
                 padding: const EdgeInsets.all(18),
@@ -936,9 +1000,15 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                     ),
                   ],
                 ),
+                  ),
+                ),
               ),
-              // Categories
-              SizedBox(
+              // Categories - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[2],
+                child: SlideTransition(
+                  position: _slideAnimations[2],
+                  child: SizedBox(
                 height: 48,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
@@ -1007,10 +1077,18 @@ class _UwifiStorePageState extends State<UwifiStorePage> {
                     );
                   },
                 ),
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
-              // Contenido según la categoría seleccionada
-              _buildCategoryContent(),
+              // Contenido según la categoría seleccionada - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[3],
+                child: SlideTransition(
+                  position: _slideAnimations[3],
+                  child: _buildCategoryContent(),
+                ),
+              ),
               const SizedBox(height: 48),
             ],
           ),

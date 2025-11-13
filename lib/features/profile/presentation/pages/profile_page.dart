@@ -20,16 +20,65 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePageState extends State<ProfilePage>
+    with SingleTickerProviderStateMixin {
   // Variables para almacenar la información de la aplicación
   String appName = '';
   String appVersion = '';
   String appBuild = '';
 
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
     _loadAppInfo();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(5, (index) {
+      final start = initialDelay + (index * 0.12);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(5, (index) {
+      final start = initialDelay + (index * 0.12);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación inmediatamente
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   // Función para cargar la información de la aplicación
@@ -114,12 +163,16 @@ class _ProfilePageState extends State<ProfilePage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Header
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16.0,
-                                ),
-                                child: Container(
+                              // Header - Animated
+                              FadeTransition(
+                                opacity: _fadeAnimations[0],
+                                child: SlideTransition(
+                                  position: _slideAnimations[0],
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16.0,
+                                    ),
+                                    child: Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(20),
                                   decoration: BoxDecoration(
@@ -199,9 +252,19 @@ class _ProfilePageState extends State<ProfilePage> {
                                       ),
                                     ],
                                   ),
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 32),
+                              // Account section - Animated
+                              FadeTransition(
+                                opacity: _fadeAnimations[1],
+                                child: SlideTransition(
+                                  position: _slideAnimations[1],
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
                               Text(
                                 AppLocalizations.of(
                                   context,
@@ -238,7 +301,19 @@ class _ProfilePageState extends State<ProfilePage> {
                                   ).pushNamed(AppRouter.uwifiStore);
                                 },
                               ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                               const SizedBox(height: 28),
+                              // App Settings section - Animated
+                              FadeTransition(
+                                opacity: _fadeAnimations[2],
+                                child: SlideTransition(
+                                  position: _slideAnimations[2],
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
                               Text(
                                 AppLocalizations.of(
                                   context,
@@ -278,8 +353,17 @@ class _ProfilePageState extends State<ProfilePage> {
                                   );
                                 },
                               ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                               const SizedBox(height: 36),
-                              Center(
+                              // Footer with copyright - Animated
+                              FadeTransition(
+                                opacity: _fadeAnimations[3],
+                                child: SlideTransition(
+                                  position: _slideAnimations[3],
+                                  child: Center(
                                 child: Column(
                                   children: [
                                     Text(
@@ -311,10 +395,17 @@ class _ProfilePageState extends State<ProfilePage> {
                                     ),
                                   ],
                                 ),
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: 24),
-                              Center(
-                                child: SizedBox(
+                              // Logout button - Animated
+                              FadeTransition(
+                                opacity: _fadeAnimations[4],
+                                child: SlideTransition(
+                                  position: _slideAnimations[4],
+                                  child: Center(
+                                    child: SizedBox(
                                   width: 180,
                                   child: OutlinedButton(
                                     style: OutlinedButton.styleFrom(
@@ -343,6 +434,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                             .bodyLarge(context),
                                         fontWeight: FontWeight.w600,
                                       ),
+                                    ),
+                                  ),
                                     ),
                                   ),
                                 ),

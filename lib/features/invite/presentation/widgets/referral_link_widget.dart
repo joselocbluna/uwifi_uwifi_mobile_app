@@ -12,7 +12,7 @@ import '../bloc/invite_bloc.dart';
 import '../bloc/invite_event.dart';
 
 /// Widget para mostrar y compartir el enlace de referido
-class ReferralLinkWidget extends StatelessWidget {
+class ReferralLinkWidget extends StatefulWidget {
   final String referralLink;
   final String referralCode;
 
@@ -21,6 +21,64 @@ class ReferralLinkWidget extends StatelessWidget {
     required this.referralCode,
     super.key,
   });
+
+  @override
+  State<ReferralLinkWidget> createState() => _ReferralLinkWidgetState();
+}
+
+class _ReferralLinkWidgetState extends State<ReferralLinkWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    _slideAnimations = List.generate(3, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<Offset>(
+        begin: const Offset(0.5, 0), // Desde la derecha
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(3, (index) {
+      final start = index * 0.15;
+      final end = start + 0.5;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +102,12 @@ class ReferralLinkWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Título y contenedor del enlace en una sola fila
-          Row(
+          // Título y contenedor del enlace en una sola fila - Animated
+          FadeTransition(
+            opacity: _fadeAnimations[0],
+            child: SlideTransition(
+              position: _slideAnimations[0],
+              child: Row(
             children: [
               Text(
                 AppLocalizations.of(
@@ -75,7 +137,7 @@ class ReferralLinkWidget extends StatelessWidget {
 
                   context.read<InviteBloc>().add(
                     CopyReferralLinkEvent(
-                      referralLink,
+                      widget.referralLink,
                       customerDetails: customerDetails,
                     ),
                   );
@@ -94,12 +156,18 @@ class ReferralLinkWidget extends StatelessWidget {
                 ),
               ),
             ],
+              ),
+            ),
           ),
 
           const SizedBox(height: 10),
 
-          // Contenedor del enlace
-          Container(
+          // Contenedor del enlace - Animated
+          FadeTransition(
+            opacity: _fadeAnimations[1],
+            child: SlideTransition(
+              position: _slideAnimations[1],
+              child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: AppTheme.getSecondaryBackgroundColor(context),
@@ -107,19 +175,25 @@ class ReferralLinkWidget extends StatelessWidget {
               border: Border.all(color: AppTheme.getBorderColor(context)),
             ),
             child: Text(
-              referralLink,
+              widget.referralLink,
               style: TextStyle(
                 fontSize: responsiveFontSizesScreen.bodySmall(context),
                 color: AppTheme.getSecondaryTextColor(context),
               ),
               overflow: TextOverflow.ellipsis,
             ),
+              ),
+            ),
           ),
 
           const SizedBox(height: 12),
 
-          // Botones de acción
-          Row(
+          // Botones de acción - Animated
+          FadeTransition(
+            opacity: _fadeAnimations[2],
+            child: SlideTransition(
+              position: _slideAnimations[2],
+              child: Row(
             children: [
               // Botón Share Link
               Expanded(
@@ -136,7 +210,7 @@ class ReferralLinkWidget extends StatelessWidget {
 
                     context.read<InviteBloc>().add(
                       ShareReferralLinkEvent(
-                        referralLink,
+                        widget.referralLink,
                         customerDetails: customerDetails,
                       ),
                     );
@@ -189,6 +263,8 @@ class ReferralLinkWidget extends StatelessWidget {
                 ),
               ),
             ],
+              ),
+            ),
           ),
         ],
       ),
@@ -196,7 +272,7 @@ class ReferralLinkWidget extends StatelessWidget {
   }
 
   void _showQRCodeDialog(BuildContext context) {
-    context.read<InviteBloc>().add(GenerateQRCodeEvent(referralLink));
+    context.read<InviteBloc>().add(GenerateQRCodeEvent(widget.referralLink));
 
     showDialog(
       context: context,
@@ -237,7 +313,7 @@ class ReferralLinkWidget extends StatelessWidget {
                     border: Border.all(color: AppTheme.getBorderColor(context)),
                   ),
                   child: QrImageView(
-                    data: referralLink,
+                    data: widget.referralLink,
                     size: 200.0,
                     backgroundColor: AppTheme.getLightColor(context),
                   ),

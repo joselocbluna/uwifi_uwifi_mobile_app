@@ -22,13 +22,59 @@ class InvitePage extends StatefulWidget {
   State<InvitePage> createState() => _InvitePageState();
 }
 
-class _InvitePageState extends State<InvitePage> {
+class _InvitePageState extends State<InvitePage>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
 
     // First load customer details to ensure we have the sharedLinkId
     _loadCustomerDetails();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(3, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(3, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   void _loadCustomerDetails() {
@@ -88,7 +134,10 @@ class _InvitePageState extends State<InvitePage> {
           // Luego mostramos la UI basada en InviteBloc
           child: BlocConsumer<InviteBloc, InviteState>(
             listener: (context, state) {
-              if (state is InviteShared) {
+              if (state is InviteLoaded) {
+                // Iniciar animación cuando los datos se carguen
+                _animationController.forward();
+              } else if (state is InviteShared) {
                 _showSuccessSnackBar(
                   AppLocalizations.of(context).translate('invite.linkShared'),
                 );
@@ -109,19 +158,39 @@ class _InvitePageState extends State<InvitePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Header with gradient - más compacto
-                      const InviteHeaderWidget(),
-                      const SizedBox(height: 16),
-
-                      // Referral link widget
-                      ReferralLinkWidget(
-                        referralLink: state.referral.referralLink,
-                        referralCode: state.referral.referralCode,
+                      // Header with gradient - más compacto - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[0],
+                        child: SlideTransition(
+                          position: _slideAnimations[0],
+                          child: const InviteHeaderWidget(),
+                        ),
                       ),
                       const SizedBox(height: 16),
 
-                      // "How it works" section - en un Expanded para que se adapte al espacio disponible
-                      const Expanded(child: HowItWorksWidget()),
+                      // Referral link widget - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[1],
+                        child: SlideTransition(
+                          position: _slideAnimations[1],
+                          child: ReferralLinkWidget(
+                            referralLink: state.referral.referralLink,
+                            referralCode: state.referral.referralCode,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // "How it works" section - en un Expanded para que se adapte al espacio disponible - Animated
+                      Expanded(
+                        child: FadeTransition(
+                          opacity: _fadeAnimations[2],
+                          child: SlideTransition(
+                            position: _slideAnimations[2],
+                            child: const HowItWorksWidget(),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 );
