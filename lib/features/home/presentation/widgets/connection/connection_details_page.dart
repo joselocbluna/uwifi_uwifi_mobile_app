@@ -25,13 +25,21 @@ class ConnectionDetailsPage extends StatefulWidget {
   State<ConnectionDetailsPage> createState() => _ConnectionDetailsPageState();
 }
 
-class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
+class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
+    with SingleTickerProviderStateMixin {
   bool showLast3Months = false;
   DateTime? lastToggleTime;
+
+  // Animation controllers
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
 
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
+    
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthAuthenticated) {
       final user = authState.user;
@@ -56,6 +64,49 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
     }
   }
 
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(3, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(3, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -78,8 +129,12 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
           padding: const EdgeInsets.symmetric(vertical: 16.0),
           child: Column(
             children: [
-              // Header with image, status, name and Settings button
-              Container(
+              // Header with image, status, name and Settings button - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[0],
+                child: SlideTransition(
+                  position: _slideAnimations[0],
+                  child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -259,9 +314,15 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                     ),
                   ],
                 ),
+                  ),
+                ),
               ),
-              // Card de Data Usage
-              Container(
+              // Card de Data Usage - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[1],
+                child: SlideTransition(
+                  position: _slideAnimations[1],
+                  child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -496,9 +557,17 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage> {
                         : const DataUsageDonutChart(),
                   ],
                 ),
+                  ),
+                ),
               ),
-              // Card de dispositivos conectados
-              const ConnectedDevicesCard(),
+              // Card de dispositivos conectados - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[2],
+                child: SlideTransition(
+                  position: _slideAnimations[2],
+                  child: const ConnectedDevicesCard(),
+                ),
+              ),
               const SizedBox(height: 16),
             ],
           ),

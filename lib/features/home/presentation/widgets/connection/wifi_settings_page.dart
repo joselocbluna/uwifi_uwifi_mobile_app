@@ -19,7 +19,8 @@ class WifiSettingsPage extends StatefulWidget {
   State<WifiSettingsPage> createState() => _WifiSettingsPageState();
 }
 
-class _WifiSettingsPageState extends State<WifiSettingsPage> {
+class _WifiSettingsPageState extends State<WifiSettingsPage>
+    with SingleTickerProviderStateMixin {
   // Controllers for text fields in dialogs
   final TextEditingController _newSsidController = TextEditingController();
   final TextEditingController _confirmSsidController = TextEditingController();
@@ -33,19 +34,63 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
   bool _showWifi24GPassword = false;
   bool _showWifi5GPassword = false;
 
+  // Animation controllers
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
   @override
   void dispose() {
     _newSsidController.dispose();
     _confirmSsidController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
     _loadConnectionInfo();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente principal
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
   }
 
   void _loadConnectionInfo() {
@@ -74,12 +119,19 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
         child: Column(
           children: [
             const SizedBox(height: 16),
-            Center(
-              child: Image.asset(
+            // Router image - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[0],
+              child: SlideTransition(
+                position: _slideAnimations[0],
+                child: Center(
+                  child: Image.asset(
                 'assets/router.png',
                 height: 200,
                 width: 200,
                 fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -131,30 +183,47 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
 
                 return Column(
                   children: [
-                    // 2.4 GHz
-                    _wifiCard(
-                      context,
-                      title: '2.4 GHz',
-                      networkName: wifi24GName,
-                      password: wifi24GPassword,
+                    // 2.4 GHz - Animated
+                    FadeTransition(
+                      opacity: _fadeAnimations[1],
+                      child: SlideTransition(
+                        position: _slideAnimations[1],
+                        child: _wifiCard(
+                          context,
+                          title: '2.4 GHz',
+                          networkName: wifi24GName,
+                          password: wifi24GPassword,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    // 5 GHz
-                    _wifiCard(
-                      context,
-                      title: '5 GHz',
-                      networkName: wifi5GName,
-                      password: wifi5GPassword,
+                    // 5 GHz - Animated
+                    FadeTransition(
+                      opacity: _fadeAnimations[2],
+                      child: SlideTransition(
+                        position: _slideAnimations[2],
+                        child: _wifiCard(
+                          context,
+                          title: '5 GHz',
+                          networkName: wifi5GName,
+                          password: wifi5GPassword,
+                        ),
+                      ),
                     ),
                   ],
                 );
               },
             ),
             const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
+            // Buttons - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[3],
+              child: SlideTransition(
+                position: _slideAnimations[3],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    children: [
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () {
@@ -226,6 +295,8 @@ class _WifiSettingsPageState extends State<WifiSettingsPage> {
                     ),
                   ),
                 ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 24),

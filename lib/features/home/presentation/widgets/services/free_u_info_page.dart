@@ -5,8 +5,68 @@ import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
-class FreeUInfoPage extends StatelessWidget {
+class FreeUInfoPage extends StatefulWidget {
   const FreeUInfoPage({super.key});
+
+  @override
+  State<FreeUInfoPage> createState() => _FreeUInfoPageState();
+}
+
+class _FreeUInfoPageState extends State<FreeUInfoPage>
+    with SingleTickerProviderStateMixin {
+  // Animation controllers
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +122,12 @@ class FreeUInfoPage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 55),
-                  // Texto principal más grande y en negrita
-                  Text(
+                  // Texto principal más grande y en negrita - Animated
+                  FadeTransition(
+                    opacity: _fadeAnimations[0],
+                    child: SlideTransition(
+                      position: _slideAnimations[0],
+                      child: Text(
                     AppLocalizations.of(
                       context,
                     ).translate('freeUInfo.mainTitle'),
@@ -73,10 +137,16 @@ class FreeUInfoPage extends StatelessWidget {
                       color: AppTheme.getPrimaryTextColor(context),
                       fontWeight: FontWeight.bold,
                     ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 15),
-                  // Tarjeta glassmorphism
-                  _GlassCard(
+                  // Tarjeta glassmorphism 1 - Animated
+                  FadeTransition(
+                    opacity: _fadeAnimations[1],
+                    child: SlideTransition(
+                      position: _slideAnimations[1],
+                      child: _GlassCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -143,10 +213,16 @@ class FreeUInfoPage extends StatelessWidget {
                         ),
                       ],
                     ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
-                  // Tarjeta glassmorphism 2
-                  _GlassCard(
+                  // Tarjeta glassmorphism 2 - Animated
+                  FadeTransition(
+                    opacity: _fadeAnimations[2],
+                    child: SlideTransition(
+                      position: _slideAnimations[2],
+                      child: _GlassCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -182,10 +258,16 @@ class FreeUInfoPage extends StatelessWidget {
                         ]),
                       ],
                     ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 32),
-                  // Botón de acción
-                  ElevatedButton(
+                  // Botón de acción - Animated
+                  FadeTransition(
+                    opacity: _fadeAnimations[3],
+                    child: SlideTransition(
+                      position: _slideAnimations[3],
+                      child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.getBackgroundPrimaryColor(
@@ -231,6 +313,8 @@ class FreeUInfoPage extends StatelessWidget {
                         ],
                       ),
                     ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 32),
                 ],
@@ -252,10 +336,10 @@ class _GlassCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: AppTheme.getCardColor(context).withOpacity(0.18),
+        color: AppTheme.getCardColor(context).withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppTheme.getCardColor(context).withOpacity(0.3),
+          color: AppTheme.getCardColor(context).withValues(alpha: 0.3),
         ),
         boxShadow: [
           BoxShadow(

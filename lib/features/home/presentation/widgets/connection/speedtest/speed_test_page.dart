@@ -14,7 +14,8 @@ class SpeedTestPage extends StatefulWidget {
   State<SpeedTestPage> createState() => _SpeedTestPageState();
 }
 
-class _SpeedTestPageState extends State<SpeedTestPage> {
+class _SpeedTestPageState extends State<SpeedTestPage>
+    with SingleTickerProviderStateMixin {
   bool isAdvanced = false;
 
   // Variables para almacenar los resultados del test de velocidad
@@ -27,6 +28,60 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
   String? ipAddress;
   String? ispName;
   String? asnName;
+
+  // Animation controllers
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(2, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(2, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   // Método para reiniciar la prueba de velocidad
   void resetSpeedTest() {
@@ -60,10 +115,15 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
       body: Column(
         children: [
           const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
-              children: [
+          // Toggle buttons - Animated
+          FadeTransition(
+            opacity: _fadeAnimations[0],
+            child: SlideTransition(
+              position: _slideAnimations[0],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Row(
+                  children: [
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => setState(() => isAdvanced = false),
@@ -118,10 +178,21 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
                   ),
                 ),
               ],
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Expanded(child: isAdvanced ? _advancedTestView() : _speedTestView()),
+          // Test view - Animated
+          Expanded(
+            child: FadeTransition(
+              opacity: _fadeAnimations[1],
+              child: SlideTransition(
+                position: _slideAnimations[1],
+                child: isAdvanced ? _advancedTestView() : _speedTestView(),
+              ),
+            ),
+          ),
         ],
       ),
     );

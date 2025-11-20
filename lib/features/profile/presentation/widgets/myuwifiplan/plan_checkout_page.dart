@@ -50,11 +50,61 @@ class _PlanPayNowPageContent extends StatefulWidget {
   State<_PlanPayNowPageContent> createState() => _PlanPayNowPageContentState();
 }
 
-class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
+class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
+    with SingleTickerProviderStateMixin {
+  // Animation controllers
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
     _loadData();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(3, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(3, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   // Método para obtener el logo de la tarjeta según el token
@@ -132,8 +182,12 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Encabezado de servicios
-                      Row(
+                      // Encabezado de servicios - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[0],
+                        child: SlideTransition(
+                          position: _slideAnimations[0],
+                          child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
@@ -157,11 +211,17 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                             ),
                           ),
                         ],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
 
-                      // Lista de servicios
-                      BlocBuilder<ServiceBloc, ServiceState>(
+                      // Lista de servicios - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[1],
+                        child: SlideTransition(
+                          position: _slideAnimations[1],
+                          child: BlocBuilder<ServiceBloc, ServiceState>(
                         builder: (context, state) {
                           if (state is ServiceLoading) {
                             return const Center(child: LoadingView());
@@ -353,8 +413,18 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                             );
                           }
                         },
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 32),
+                      // Payment options section - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[2],
+                        child: SlideTransition(
+                          position: _slideAnimations[2],
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                       Text(
                         AppLocalizations.of(
                           context,
@@ -886,6 +956,10 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent> {
                                 context,
                               ),
                             ),
+                          ),
+                        ),
+                      ),
+                            ],
                           ),
                         ),
                       ),

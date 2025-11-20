@@ -30,15 +30,22 @@ class CheckoutSummaryPage extends StatefulWidget {
   State<CheckoutSummaryPage> createState() => _CheckoutSummaryPageState();
 }
 
-class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
+class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
+    with SingleTickerProviderStateMixin {
   late CreditCard selectedCard;
   bool _localAutoPay = false;
   bool isProcessing = false;
   int totalPoints = 0;
 
+  // Animation controllers
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
     selectedCard = widget.selectedCard!;
     // Verificar los servicios recibidos
     AppLogger.info(
@@ -62,6 +69,49 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
 
     // Cargar el estado de AutoPay
     _loadCustomerDetails();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   // Método para cargar los datos de wallet (puntos acumulados)
@@ -374,13 +424,18 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Column(
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppTheme.getCardColor(context),
-                borderRadius: BorderRadius.circular(24),
-              ),
+            // Invoice container - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[0],
+              child: SlideTransition(
+                position: _slideAnimations[0],
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppTheme.getCardColor(context),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -795,6 +850,8 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage> {
                     },
                   ),
                 ],
+              ),
+                ),
               ),
             ),
             const Spacer(),

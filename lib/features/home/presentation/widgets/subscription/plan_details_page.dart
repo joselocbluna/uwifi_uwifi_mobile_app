@@ -31,16 +31,24 @@ class PlanDetailsPage extends StatefulWidget {
   State<PlanDetailsPage> createState() => _PlanDetailsPageState();
 }
 
-class _PlanDetailsPageState extends State<PlanDetailsPage> {
+class _PlanDetailsPageState extends State<PlanDetailsPage>
+    with SingleTickerProviderStateMixin {
   // Estado para controlar el orden de las transacciones
   bool _newestFirst = true;
 
   // Variable para controlar la expansión de la sección de usuarios
   bool _isUserGroupExpanded = false;
 
+  // Animation controllers
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
+
   @override
   void initState() {
     super.initState();
+    _setupAnimations();
+    
     // Cargar datos después de que el widget se haya construido
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadTransactionHistory();
@@ -48,6 +56,49 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
       _loadBillingPeriod();
       _loadCustomerActiveServices();
     });
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    const initialDelay = 0.1; // 100ms delay inicial
+    _slideAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3), // Desde abajo
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _fadeAnimations = List.generate(4, (index) {
+      final start = initialDelay + (index * 0.13);
+      final end = start + 0.33;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    // Iniciar la animación
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   void _loadTransactionHistory() {
@@ -172,8 +223,12 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Tarjeta de plan activo
-            Container(
+            // Tarjeta de plan activo - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[0],
+              child: SlideTransition(
+                position: _slideAnimations[0],
+                child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppTheme.getCardColor(context),
@@ -405,10 +460,16 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                   ),
                 ],
               ),
+                ),
+              ),
             ),
             const SizedBox(height: 18),
-            // Transaction History
-            Container(
+            // Transaction History - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[1],
+              child: SlideTransition(
+                position: _slideAnimations[1],
+                child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppTheme.getCardColor(context),
@@ -653,10 +714,16 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                   ),
                 ],
               ),
+                ),
+              ),
             ),
             const SizedBox(height: 24),
-            // My user group
-            Container(
+            // My user group - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[2],
+              child: SlideTransition(
+                position: _slideAnimations[2],
+                child: Container(
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -765,6 +832,8 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
                     ),
                 ],
               ),
+                ),
+              ),
             ),
           ],
         ),
@@ -857,8 +926,8 @@ class _PlanDetailsPageState extends State<PlanDetailsPage> {
             backgroundColor: AppTheme.getSecondaryTextColor(context),
             child: Text(
               initials,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: AppTheme.getInfoColor(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
