@@ -47,12 +47,57 @@ class _MyUwifiPlanPageContent extends StatefulWidget {
       _MyUwifiPlanPageContentState();
 }
 
-class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
+class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late List<Animation<Offset>> _slideAnimations;
+  late List<Animation<double>> _fadeAnimations;
   // Ya no necesitamos el getter autoPayEnabled porque usamos BlocBuilder
 
   @override
   void initState() {
     super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear 3 animaciones escalonadas (una para cada sección principal)
+    _slideAnimations = List.generate(
+      3,
+      (index) => Tween<Offset>(
+        begin: const Offset(0, 0.3),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(
+            index * 0.2,
+            0.4 + (index * 0.2),
+            curve: Curves.easeOut,
+          ),
+        ),
+      ),
+    );
+
+    _fadeAnimations = List.generate(
+      3,
+      (index) => Tween<double>(
+        begin: 0.0,
+        end: 1.0,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(
+            index * 0.2,
+            0.4 + (index * 0.2),
+            curve: Curves.easeIn,
+          ),
+        ),
+      ),
+    );
+
+    _animationController.forward();
     // Delay to ensure the widget is fully built before accessing BLOCs
     Future.microtask(() {
       _loadBillingData();
@@ -189,6 +234,12 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
   }
 
   @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -214,8 +265,12 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Card principal del plan
-            Container(
+            // Card principal del plan - Animated
+            FadeTransition(
+              opacity: _fadeAnimations[0],
+              child: SlideTransition(
+                position: _slideAnimations[0],
+                child: Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -550,7 +605,17 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                 ],
               ),
             ),
+              ),
+            ),
+            // Billing Cycle Section - Animated
             const SizedBox(height: 28),
+            FadeTransition(
+              opacity: _fadeAnimations[1],
+              child: SlideTransition(
+                position: _slideAnimations[1],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
             BlocBuilder<BillingBloc, BillingState>(
               builder: (context, state) {
                 if (state is BillingLoaded) {
@@ -608,12 +673,23 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent> {
                 }
               },
             ),
+                  ],
+                ),
+              ),
+            ),
+            // Billing Note Section - Animated
             const SizedBox(height: 6),
-            Text(
-              AppLocalizations.of(context).translate('myUwifiPlan.billingNote'),
-              style: TextStyle(
-                color: AppTheme.getSecondaryTextColor(context),
-                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+            FadeTransition(
+              opacity: _fadeAnimations[2],
+              child: SlideTransition(
+                position: _slideAnimations[2],
+                child: Text(
+                  AppLocalizations.of(context).translate('myUwifiPlan.billingNote'),
+                  style: TextStyle(
+                    color: AppTheme.getSecondaryTextColor(context),
+                    fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                  ),
+                ),
               ),
             ),
           ],
