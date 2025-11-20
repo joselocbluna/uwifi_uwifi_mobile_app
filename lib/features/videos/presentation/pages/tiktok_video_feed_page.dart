@@ -14,6 +14,8 @@ import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../injection_container.dart' as di;
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../home/presentation/bloc/service_bloc.dart';
+import '../../../home/presentation/bloc/service_event.dart';
 import '../../../profile/presentation/bloc/wallet_bloc.dart';
 import '../../../profile/presentation/bloc/wallet_event.dart';
 import '../../../profile/presentation/bloc/wallet_state.dart';
@@ -227,6 +229,10 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
         // Load wallet data with the customer ID
         context.read<WalletBloc>().add(
           GetCustomerPointsEvent(customerId: customerId),
+        );
+        // Load services to get base price
+        context.read<ServiceBloc>().add(
+          GetCustomerActiveServicesEvent(customerId: customerId),
         );
       } else {
         AppLogger.videoError(

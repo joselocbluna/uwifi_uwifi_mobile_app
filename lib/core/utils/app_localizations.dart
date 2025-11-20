@@ -65,6 +65,17 @@ class AppLocalizations {
     return translation;
   }
 
+  // Método para obtener una traducción con parámetros nombrados
+  String translateWithNamedParams(String key, Map<String, String> params) {
+    String translation = translate(key);
+    
+    params.forEach((paramKey, paramValue) {
+      translation = translation.replaceAll('{$paramKey}', paramValue);
+    });
+    
+    return translation;
+  }
+
   // Método estático para inicializar las traducciones
   static Future<AppLocalizations> loadTranslations(Locale locale) async {
     AppLocalizations localizations = AppLocalizations(locale);
@@ -81,5 +92,9 @@ extension TranslateX on BuildContext {
   
   String trParams(String key, List<String> params) {
     return AppLocalizations.of(this).translateWithParams(key, params);
+  }
+
+  String trNamed(String key, Map<String, String> params) {
+    return AppLocalizations.of(this).translateWithNamedParams(key, params);
   }
 }

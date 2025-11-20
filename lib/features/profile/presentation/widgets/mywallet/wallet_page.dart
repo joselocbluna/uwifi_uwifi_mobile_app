@@ -8,6 +8,9 @@ import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
+import '../../../../home/presentation/bloc/service_bloc.dart';
+import '../../../../home/presentation/bloc/service_event.dart';
+import '../../../../home/presentation/bloc/service_state.dart';
 import '../../../../videos/presentation/pages/video_completion_handler.dart';
 import '../../../domain/entities/credit_card.dart';
 import '../../bloc/payment_bloc.dart';
@@ -72,11 +75,12 @@ class _WalletPageState extends State<WalletPage> {
   @override
   void initState() {
     super.initState();
-    // Cargar usuarios afiliados, tarjetas y puntos después de que el widget se haya construido
+    // Cargar usuarios afiliados, tarjetas, puntos y servicios después de que el widget se haya construido
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadAffiliatedUsers();
       _loadCreditCards();
       _loadCustomerPoints();
+      _loadServices();
     });
   }
 
@@ -136,6 +140,27 @@ class _WalletPageState extends State<WalletPage> {
         );
         context.read<PaymentBloc>().add(
           GetCreditCardsEvent(user.customerId.toString()),
+        );
+      } else {
+        AppLogger.navError('Error: El usuario no tiene customerId asignado');
+      }
+    }
+  }
+
+  void _loadServices() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      final user = authState.user;
+
+      // Verificar si el usuario tiene customerId
+      if (user.customerId != null) {
+        AppLogger.navInfo(
+          'Cargando servicios para customerId: ${user.customerId}',
+        );
+        context.read<ServiceBloc>().add(
+          GetCustomerActiveServicesEvent(
+            customerId: user.customerId.toString(),
+          ),
         );
       } else {
         AppLogger.navError('Error: El usuario no tiene customerId asignado');
@@ -500,7 +525,7 @@ class _WalletPageState extends State<WalletPage> {
                     if (totalPoints >= 4000) {
                       progress = 1.0; // 100% de progreso
                     } else if (totalPoints >= 2000) {
-                      // Entre $20 y $38 (2000 a 4000 puntos)
+                      // Entre $20 y precio maximo (2000 a 4000 puntos)
                       progress = 0.5 + ((totalPoints - 2000) / 2000) * 0.5;
                     } else if (totalPoints >= 1000) {
                       // Entre $10 y $20 (1000 a 2000 puntos)
@@ -538,34 +563,58 @@ class _WalletPageState extends State<WalletPage> {
                           ),
                         ),
                         // Círculos de puntos
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            _buildPointCircle(
-                              '\$10',
-                              isFirstActive,
-                              isFirstActive
-                                  ? AppTheme.getTealColor(context)
-                                  : AppTheme.getDetailsGreyColor(context),
-                              context,
-                            ),
-                            _buildPointCircle(
-                              '\$20',
-                              isSecondActive,
-                              isSecondActive
-                                  ? AppTheme.getTealColor(context)
-                                  : AppTheme.getDetailsGreyColor(context),
-                              context,
-                            ),
-                            _buildPointCircle(
-                              '\$38',
-                              isThirdActive,
-                              isThirdActive
-                                  ? AppTheme.getTealColor(context)
-                                  : AppTheme.getDetailsGreyColor(context),
-                              context,
-                            ),
-                          ],
+                        BlocBuilder<ServiceBloc, ServiceState>(
+                          builder: (context, serviceState) {
+                            // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
+                            double basePrice = 45.0; // Valor por defecto
+
+                            if (serviceState is ServiceLoaded &&
+                                serviceState.services.isNotEmpty) {
+                              // Buscar el servicio con serviceId = 1 (U-Wifi Internet)
+                              try {
+                                final baseService = serviceState.services
+                                    .firstWhere(
+                                      (service) => service.serviceId == 1,
+                                    );
+                                basePrice = baseService.value;
+                              } catch (e) {
+                                // Si no se encuentra el servicio con ID 1, usar el valor por defecto
+                                AppLogger.navInfo(
+                                  'Servicio base no encontrado, usando valor por defecto: \$basePrice',
+                                );
+                              }
+                            }
+
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildPointCircle(
+                                  '\$10',
+                                  isFirstActive,
+                                  isFirstActive
+                                      ? AppTheme.getTealColor(context)
+                                      : AppTheme.getDetailsGreyColor(context),
+                                  context,
+                                ),
+                                _buildPointCircle(
+                                  '\$20',
+                                  isSecondActive,
+                                  isSecondActive
+                                      ? AppTheme.getTealColor(context)
+                                      : AppTheme.getDetailsGreyColor(context),
+                                  context,
+                                ),
+                                _buildPointCircle(
+                                  '\$${basePrice.toStringAsFixed(0)}',
+                                  isThirdActive,
+                                  isThirdActive
+                                      ? AppTheme.getTealColor(context)
+                                      : AppTheme.getDetailsGreyColor(context),
+                                  context,
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

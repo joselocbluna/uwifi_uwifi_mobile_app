@@ -1,15 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
+import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../home/presentation/bloc/service_bloc.dart';
+import '../../../../home/presentation/bloc/service_state.dart';
 
 class VideosRewardsFaqPage extends StatelessWidget {
   const VideosRewardsFaqPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, String>> faqs = [
+    return BlocBuilder<ServiceBloc, ServiceState>(
+      builder: (context, serviceState) {
+        // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
+        double basePrice = 45.0; // Valor por defecto
+
+        if (serviceState is ServiceLoaded &&
+            serviceState.services.isNotEmpty) {
+          // Buscar el servicio con serviceId = 1 (U-Wifi Internet)
+          try {
+            final baseService = serviceState.services.firstWhere(
+              (service) => service.serviceId == 1,
+            );
+            basePrice = baseService.value;
+          } catch (e) {
+            // Si no se encuentra el servicio con ID 1, usar el valor por defecto
+            AppLogger.navInfo(
+              'Servicio base no encontrado en FAQs, usando valor por defecto: \$basePrice',
+            );
+          }
+        }
+
+        // Parámetro para reemplazar {basePrice} en las traducciones
+        final priceParam = {
+          'basePrice': '\$${basePrice.toStringAsFixed(0)}'
+        };
+
+        final List<Map<String, String>> faqs = [
       {
         'question': AppLocalizations.of(
           context,
@@ -24,7 +54,7 @@ class VideosRewardsFaqPage extends StatelessWidget {
         ).translate('videosRewardsFaq.faqs.question2'),
         'answer': AppLocalizations.of(
           context,
-        ).translate('videosRewardsFaq.faqs.answer2'),
+        ).translateWithNamedParams('videosRewardsFaq.faqs.answer2', priceParam),
       },
       {
         'question': AppLocalizations.of(
@@ -40,7 +70,7 @@ class VideosRewardsFaqPage extends StatelessWidget {
         ).translate('videosRewardsFaq.faqs.question4'),
         'answer': AppLocalizations.of(
           context,
-        ).translate('videosRewardsFaq.faqs.answer4'),
+        ).translateWithNamedParams('videosRewardsFaq.faqs.answer4', priceParam),
       },
       {
         'question': AppLocalizations.of(
@@ -123,6 +153,8 @@ class VideosRewardsFaqPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

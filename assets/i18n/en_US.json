@@ -347,9 +347,9 @@
         "question3": "Where can I see my next payment date?",
         "answer3": "You'll find it in the Home screen or in Profile > My U-wifi Plan. We'll also email you reminders and invoices before your due date.",
         "question4": "Can I use my points to pay for part or all of my plan?",
-        "answer4": "Yes! You can collect $10, $20, or up to $38 in FREE U Points. Accumulate enough and pay part or all of your monthly bill! Check your balance in Profile > My Wallet.",
+        "answer4": "Yes! You can collect $10, $20, or up to {basePrice} in FREE U Points. Accumulate enough and pay part or all of your monthly bill! Check your balance in Profile > My Wallet.",
         "question5": "How are discounts applied when paying?",
-        "answer5": "In the checkout screen, you'll see a toggle to apply your points (if available). $10, $20, or $38 will be deducted depending on your balance."
+        "answer5": "In the checkout screen, you'll see a toggle to apply your points (if available). $10, $20, or {basePrice} will be deducted depending on your balance."
       }
     },
     "appUsageFaq": {
@@ -384,7 +384,7 @@
       "title": "Points & Discounts",
       "faqs": {
         "question1": "What's the difference between FREE U Points and Bonus Points?",
-        "answer1": "FREE U Points (up to $38) can pay your monthly plan. Bonus Points (up to $25) are extra—you can use them for a gift card.",
+        "answer1": "FREE U Points (up to {basePrice}) can pay your monthly plan. Bonus Points (up to $25) are extra—you can use them for a gift card.",
         "question2": "Where can I check my points balance?",
         "answer2": "Go to Profile > My Wallet. You'll see your FREE U Points and Bonus Points.",
         "question3": "How do I use my points?",
@@ -397,11 +397,11 @@
         "question1": "How do I earn points by watching videos?",
         "answer1": "Simply watch the entire ad video. Partial views don't earn points. You can also invite affiliated users to help you earn faster!",
         "question2": "Do points have an expiration date?",
-        "answer2": "Yes. Points reset at the beginning of your next billing cycle. FREE U Points (up to $38) and Bonus Points (up to $25) must be used before then.",
+        "answer2": "Yes. Points reset at the beginning of your next billing cycle. FREE U Points (up to {basePrice}) and Bonus Points (up to $25) must be used before then.",
         "question3": "How many points do I earn per video?",
         "answer3": "It varies based on the ad's category, duration, and provider. But all completed ads give you points!",
         "question4": "Can I watch unlimited videos?",
-        "answer4": "Yes! After reaching $38 in FREE U Points, you continue earning up to $25 in Bonus Points. After that, you'll need to use or wait for reset.",
+        "answer4": "Yes! After reaching {basePrice} in FREE U Points, you continue earning up to $25 in Bonus Points. After that, you'll need to use or wait for reset.",
         "question5": "What types of videos are available?",
         "answer5": "We offer categories like Food, Insurance, Sports, Education, and more. Content may change over time, so keep exploring!",
         "question6": "Why didn't I receive points after watching a video?",
@@ -584,7 +584,7 @@
       },
       "pointsInfo": "Each ad you watch adds points to your account, which you can check anytime in the \"U Wallet\" section.",
       "resetInfo1": "Your points reset at the beginning of your service cycle (not the calendar month).",
-      "resetInfo2": "If you reach a milestone ($10, $20 or the max $38), that amount will automatically be applied as a discount on your next payment.",
+      "resetInfo2": "If you reach a milestone ($10, $20 or the max {basePrice}), that amount will automatically be applied as a discount on your next payment.",
       "goToFreeU": "Go to "
     },
     "navigation": {

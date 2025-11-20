@@ -1,9 +1,13 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
+import '../../bloc/service_bloc.dart';
+import '../../bloc/service_state.dart';
 
 class FreeUInfoPage extends StatefulWidget {
   const FreeUInfoPage({super.key});
@@ -248,14 +252,42 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                           ],
                         ),
                         const SizedBox(height: 5),
-                        _NumberedList([
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.resetInfo1'),
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.resetInfo2'),
-                        ]),
+                        BlocBuilder<ServiceBloc, ServiceState>(
+                          builder: (context, serviceState) {
+                            // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
+                            double basePrice = 45.0; // Valor por defecto
+
+                            if (serviceState is ServiceLoaded &&
+                                serviceState.services.isNotEmpty) {
+                              // Buscar el servicio con serviceId = 1 (U-Wifi Internet)
+                              try {
+                                final baseService = serviceState.services.firstWhere(
+                                  (service) => service.serviceId == 1,
+                                );
+                                basePrice = baseService.value;
+                              } catch (e) {
+                                // Si no se encuentra el servicio con ID 1, usar el valor por defecto
+                                AppLogger.navInfo(
+                                  'Servicio base no encontrado en FreeUInfo, usando valor por defecto: \$basePrice',
+                                );
+                              }
+                            }
+
+                            // Parámetro para reemplazar {basePrice} en las traducciones
+                            final priceParam = {
+                              'basePrice': '\$${basePrice.toStringAsFixed(0)}'
+                            };
+
+                            return _NumberedList([
+                              AppLocalizations.of(
+                                context,
+                              ).translate('freeUInfo.resetInfo1'),
+                              AppLocalizations.of(
+                                context,
+                              ).translateWithNamedParams('freeUInfo.resetInfo2', priceParam),
+                            ]);
+                          },
+                        ),
                       ],
                     ),
                       ),

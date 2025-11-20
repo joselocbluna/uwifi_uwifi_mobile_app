@@ -5,6 +5,8 @@ import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../../features/home/presentation/bloc/service_bloc.dart';
+import '../../../../../features/home/presentation/bloc/service_state.dart';
 import '../../../../../features/profile/presentation/bloc/wallet_bloc.dart';
 import '../../../../../features/profile/presentation/bloc/wallet_state.dart';
 import '../../../domain/entities/ad.dart';
@@ -216,7 +218,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
     if (userPoints >= 4000) {
       progress = 1.0; // 100% de progreso
     } else if (userPoints >= 2000) {
-      // Entre $20 y $38 (2000 a 4000 puntos)
+      // Entre $20 y precio maximo (2000 a 4000 puntos)
       progress = 0.5 + ((userPoints - 2000) / 2000) * 0.5;
     } else if (userPoints >= 1000) {
       // Entre $10 y $20 (1000 a 2000 puntos)
@@ -245,34 +247,57 @@ class PointsInfoBottomSheet extends StatelessWidget {
             child: Container(height: 4, color: AppTheme.getTealColor(context)),
           ),
           // Círculos de puntos
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildPointCircle(
-                '\$10',
-                isFirstActive,
-                isFirstActive
-                    ? AppTheme.getTealColor(context)
-                    : AppTheme.getDetailsGreyColor(context),
-                context,
-              ),
-              _buildPointCircle(
-                '\$20',
-                isSecondActive,
-                isSecondActive
-                    ? AppTheme.getTealColor(context)
-                    : AppTheme.getDetailsGreyColor(context),
-                context,
-              ),
-              _buildPointCircle(
-                '\$38',
-                isThirdActive,
-                isThirdActive
-                    ? AppTheme.getTealColor(context)
-                    : AppTheme.getDetailsGreyColor(context),
-                context,
-              ),
-            ],
+          BlocBuilder<ServiceBloc, ServiceState>(
+            builder: (context, serviceState) {
+              // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
+              double basePrice = 45.0; // Valor por defecto
+
+              if (serviceState is ServiceLoaded &&
+                  serviceState.services.isNotEmpty) {
+                // Buscar el servicio con serviceId = 1 (U-Wifi Internet)
+                try {
+                  final baseService = serviceState.services.firstWhere(
+                    (service) => service.serviceId == 1,
+                  );
+                  basePrice = baseService.value;
+                } catch (e) {
+                  // Si no se encuentra el servicio con ID 1, usar el valor por defecto
+                  AppLogger.videoInfo(
+                    'Servicio base no encontrado, usando valor por defecto: \$basePrice',
+                  );
+                }
+              }
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildPointCircle(
+                    '\$10',
+                    isFirstActive,
+                    isFirstActive
+                        ? AppTheme.getTealColor(context)
+                        : AppTheme.getDetailsGreyColor(context),
+                    context,
+                  ),
+                  _buildPointCircle(
+                    '\$20',
+                    isSecondActive,
+                    isSecondActive
+                        ? AppTheme.getTealColor(context)
+                        : AppTheme.getDetailsGreyColor(context),
+                    context,
+                  ),
+                  _buildPointCircle(
+                    '\$${basePrice.toStringAsFixed(0)}',
+                    isThirdActive,
+                    isThirdActive
+                        ? AppTheme.getTealColor(context)
+                        : AppTheme.getDetailsGreyColor(context),
+                    context,
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

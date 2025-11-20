@@ -19,6 +19,7 @@ import 'features/auth/presentation/bloc/reset_password_bloc.dart';
 import 'features/customer/presentation/bloc/customer_details_bloc.dart';
 import 'features/customer/presentation/widgets/customer_details_listener.dart';
 import 'features/home/presentation/bloc/data_usage_bloc.dart';
+import 'features/home/presentation/bloc/service_bloc.dart';
 import 'features/home/presentation/bloc/traffic_bloc.dart';
 import 'features/home/presentation/bloc/transaction_bloc.dart';
 import 'features/invite/presentation/bloc/invite_bloc.dart';
@@ -153,6 +154,13 @@ class MyApp extends StatelessWidget {
         // Add CustomerDetailsBloc for the customer details feature
         BlocProvider<CustomerDetailsBloc>(
           create: (_) => di.getIt<CustomerDetailsBloc>(),
+        ),
+        // Add ServiceBloc for the service prices feature
+        BlocProvider<ServiceBloc>(
+          create: (_) {
+            AppLogger.navInfo('Creating global ServiceBloc instance');
+            return di.getIt<ServiceBloc>();
+          },
         ),
       ],
       child: MultiProvider(
