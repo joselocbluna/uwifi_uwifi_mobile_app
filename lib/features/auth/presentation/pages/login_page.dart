@@ -602,9 +602,9 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               child: state is AuthLoading
                                   ? const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: LoadingView(),
+                                      height: 90,
+                                      width: 90,
+                                      child: LoadingView(size: 50),
                                     )
                                   : Text(
                                       AppLocalizations.of(
