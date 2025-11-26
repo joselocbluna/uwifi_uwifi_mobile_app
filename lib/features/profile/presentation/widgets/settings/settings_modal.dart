@@ -241,6 +241,11 @@ class _SettingsModalState extends State<SettingsModal> {
                                   );
                               await localeProvider.setLanguageFromDropdown(val);
                               AppLogger.navInfo('Language changed to: $val');
+                              
+                              // Cerrar el modal después de cambiar el idioma
+                              if (mounted) {
+                                Navigator.of(context).pop();
+                              }
                             }
                           },
                         ),

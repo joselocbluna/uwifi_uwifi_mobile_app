@@ -2,6 +2,10 @@
     "app": {
       "title": "U-WIFI"
     },
+    "common": {
+      "loading": "Loading...",
+      "comingSoon": "Coming Soon"
+    },
     "auth": {
       "login": "Login",
       "username": "Email Address",
@@ -218,12 +222,27 @@
       "appSettings": "App Settings",
       "myPlan": "My U-Wifi Plan",
       "settings": "Settings",
+      "appInfo": "App Info",
       "copyright": "© 2025 {appName}. All rights reserved. | Version {version}",
       "testVersion": "Test Version: {version} ({build})",
       "logoutButton": "Log Out",
       "logoutTitle": "Log Out",
       "logoutMessage": "Are you sure you want to log out?",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "appInfoPage": {
+        "version": "Version",
+        "build": "Build",
+        "buildDate": "Build Date",
+        "deviceInfo": "Device Information",
+        "device": "Device",
+        "operatingSystem": "Operating System",
+        "legalInfo": "Legal Information",
+        "license": "License",
+        "valueLicense": "Proprietary",
+        "copyright": "Copyright",
+        "termsAndConditions": "Terms and Conditions",
+        "privacyPolicy": "Privacy Policy"
+      }
     },
     "videos": {
       "all": "All",

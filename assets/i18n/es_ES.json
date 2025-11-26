@@ -2,6 +2,10 @@
     "app": {
       "title": "U-WIFI"
     },
+    "common": {
+      "loading": "Cargando...",
+      "comingSoon": "Próximamente"
+    },
     "auth": {
       "login": "Iniciar Sesión",
       "username": "Correo Electrónico",
@@ -217,12 +221,27 @@
       "appSettings": "Configuración de la App",
       "myPlan": "Mi Plan U-Wifi",
       "settings": "Configuración",
+      "appInfo": "Información de la App",
       "copyright": "© 2025 {appName}. Todos los derechos reservados. | Versión {version}",
       "testVersion": "Versión de Prueba: {version} ({build})",
       "logoutButton": "Cerrar Sesión",
       "logoutTitle": "Cerrar Sesión",
       "logoutMessage": "¿Estás seguro de que quieres cerrar sesión?",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "appInfoPage": {
+        "version": "Versión",
+        "build": "Build",
+        "buildDate": "Fecha de Compilación",
+        "deviceInfo": "Información del Dispositivo",
+        "device": "Dispositivo",
+        "operatingSystem": "Sistema Operativo",
+        "legalInfo": "Información Legal",
+        "license": "Licencia",
+        "valueLicense": "Propietario",
+        "copyright": "Copyright",
+        "termsAndConditions": "Términos y Condiciones",
+        "privacyPolicy": "Política de Privacidad"
+      }
     },
     "videos": {
       "all": "Todos",

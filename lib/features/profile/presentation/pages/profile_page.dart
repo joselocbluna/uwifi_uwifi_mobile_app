@@ -353,6 +353,18 @@ class _ProfilePageState extends State<ProfilePage>
                                       ),
                                       const SizedBox(height: 12),
                                       _ProfileOption(
+                                        icon: Icons.info,
+                                        label: AppLocalizations.of(
+                                          context,
+                                        ).translate('profile.appInfo'),
+                                        onTap: () {
+                                          Navigator.of(
+                                            context,
+                                          ).pushNamed('/appinfo');
+                                        },
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _ProfileOption(
                                         icon: Icons.settings,
                                         label: AppLocalizations.of(
                                           context,
@@ -372,53 +384,6 @@ class _ProfilePageState extends State<ProfilePage>
                                 ),
                               ),
                               const SizedBox(height: 36),
-                              // Footer with copyright - Animated
-                              FadeTransition(
-                                opacity: _fadeAnimations[3],
-                                child: SlideTransition(
-                                  position: _slideAnimations[3],
-                                  child: Center(
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('profile.copyright')
-                                              .replaceAll('{appName}', appName)
-                                              .replaceAll(
-                                                '{version}',
-                                                appVersion,
-                                              ),
-                                          style: TextStyle(
-                                            color: AppTheme.getDetailsGreyColor(
-                                              context,
-                                            ),
-                                            fontSize: responsiveFontSizesScreen
-                                                .bodySmall(context),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('profile.testVersion')
-                                              .replaceAll(
-                                                '{version}',
-                                                appVersion,
-                                              )
-                                              .replaceAll('{build}', appBuild),
-                                          style: TextStyle(
-                                            color: AppTheme.getDetailsGreyColor(
-                                              context,
-                                            ),
-                                            fontSize: responsiveFontSizesScreen
-                                                .bodySmall(context),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 24),
                               // Logout button - Animated
                               FadeTransition(
                                 opacity: _fadeAnimations[4],
