@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../core/utils/app_logger.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -22,14 +26,21 @@ class ModemDeliveryProgressPage extends StatefulWidget {
       _ModemDeliveryProgressPageState();
 }
 
-class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
+class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage>
+    with SingleTickerProviderStateMixin {
   late CustomerOrderBloc _customerOrderBloc;
+  late AnimationController _animationController;
+  late List<Animation<double>> _fadeAnimations;
+  late List<Animation<Offset>> _slideAnimations;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     AppLogger.navInfo('ModemDeliveryProgressPage initialized');
+
+    // Configurar animaciones
+    _setupAnimations();
 
     // Inicializar el bloc
     final supabase = Supabase.instance.client;
@@ -43,8 +54,45 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
     _getCurrentUser();
   }
 
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    _fadeAnimations = List.generate(3, (index) {
+      final start = 0.1 + (index * 0.15);
+      final end = start + 0.4;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    _slideAnimations = List.generate(3, (index) {
+      final start = 0.1 + (index * 0.15);
+      final end = start + 0.4;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    // Iniciar animaciones
+    _animationController.forward();
+  }
+
   @override
   void dispose() {
+    _animationController.dispose();
     _customerOrderBloc.close();
     super.dispose();
   }
@@ -75,16 +123,39 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
     }
   }
 
+  // Método para obtener la fecha estimada de entrega (3 días después de hoy)
+  String _getEstimatedDeliveryDate(BuildContext context) {
+    final now = DateTime.now();
+    final estimatedDate = now.add(const Duration(days: 3));
+
+    // Obtener el locale actual de la app
+    final locale = Localizations.localeOf(context);
+    final languageCode = '${locale.languageCode}_${locale.countryCode}';
+
+    // Formato: "Month Day, Year" para inglés (e.g., "September 15, 2025")
+    // Formato: "Day de Month de Year" para español (e.g., "15 de septiembre de 2025")
+    if (languageCode.startsWith('es')) {
+      return DateFormat('d \'de\' MMMM \'de\' y', 'es').format(estimatedDate);
+    } else {
+      return DateFormat('MMMM d, y', 'en').format(estimatedDate);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final responsiveFontSize = ResponsiveFontSizesScreen();
+
     return Scaffold(
+      backgroundColor: AppTheme.getBackgroundColor(context),
       appBar: AppBar(
-        title: const Text(
-          'Gateway Tracking',
+        backgroundColor: AppTheme.getBackgroundColor(context),
+        elevation: 0,
+        title: Text(
+          AppLocalizations.of(context).translate('modemDelivery.title'),
           style: TextStyle(
-            fontSize: 24,
+            fontSize: responsiveFontSize.headingMedium(context),
             fontWeight: FontWeight.bold,
-            color: Colors.green,
+            color: AppTheme.getPrimaryColor(context),
           ),
         ),
         centerTitle: true,
@@ -92,14 +163,29 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
           // Botón de refresh
           IconButton(
             icon: _isLoading
-                ? const SizedBox(width: 20, height: 20, child: LoadingView())
-                : const Icon(Icons.refresh),
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppTheme.getPrimaryColor(context),
+                      ),
+                    ),
+                  )
+                : Icon(Icons.refresh, color: AppTheme.getPrimaryColor(context)),
             onPressed: _isLoading ? null : _refreshDeliveryStatus,
+            tooltip: AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.refresh'),
           ),
           // Botón de logout
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.red),
+            icon: Icon(Icons.logout, color: AppTheme.getErrorColor(context)),
             onPressed: _showLogoutConfirmationDialog,
+            tooltip: AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.logout'),
           ),
         ],
       ),
@@ -114,136 +200,236 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Tarjeta con fecha estimada de entrega
-                      Card(
-                        elevation: 3,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          side: const BorderSide(color: Colors.green),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12.0,
-                            vertical: 10.0,
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.calendar_today,
-                                color: Colors.green,
-                                size: 22,
+                      // Tarjeta con fecha estimada de entrega - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[0],
+                        child: SlideTransition(
+                          position: _slideAnimations[0],
+                          child: Card(
+                            elevation: 2,
+                            color: AppTheme.getCardColor(context),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: AppTheme.getPrimaryColor(context),
+                                width: 1.5,
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Estimated Delivery Date',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Row(
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16.0,
+                                vertical: 12.0,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.calendar_today,
+                                    color: AppTheme.getPrimaryColor(context),
+                                    size: 24,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
-                                          'September 15, 2025', // Fecha placeholder
+                                        Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate(
+                                            'modemDelivery.estimatedDelivery',
+                                          ),
                                           style: TextStyle(
-                                            fontSize: 16,
+                                            fontSize: responsiveFontSize
+                                                .bodyMedium(context),
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.green,
+                                            color: AppTheme.getPrimaryTextColor(
+                                              context,
+                                            ),
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          '(9:00 AM - 5:00 PM)',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey[600],
-                                            fontStyle: FontStyle.italic,
-                                          ),
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              _getEstimatedDeliveryDate(
+                                                context,
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: responsiveFontSize
+                                                    .titleMedium(context),
+                                                fontWeight: FontWeight.bold,
+                                                color: AppTheme.getPrimaryColor(
+                                                  context,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              ).translate(
+                                                'modemDelivery.deliveryTime',
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: responsiveFontSize
+                                                    .bodySmall(context),
+                                                color:
+                                                    AppTheme.getSecondaryTextColor(
+                                                      context,
+                                                    ),
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(height: 16),
 
-                      // Timeline vertical con los pasos de entrega usando BlocBuilder
-                      BlocBuilder<CustomerOrderBloc, CustomerOrderState>(
-                        bloc: _customerOrderBloc,
-                        builder: (context, state) {
-                          if (state is CustomerOrderLoading) {
-                            return const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(32.0),
-                                child: LoadingView(),
+                      // Timeline vertical con los pasos de entrega usando BlocBuilder - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[1],
+                        child: SlideTransition(
+                          position: _slideAnimations[1],
+                          child:
+                              BlocBuilder<
+                                CustomerOrderBloc,
+                                CustomerOrderState
+                              >(
+                                bloc: _customerOrderBloc,
+                                builder: (context, state) {
+                                  if (state is CustomerOrderLoading) {
+                                    return const Center(
+                                      child: Padding(
+                                        padding: EdgeInsets.all(32.0),
+                                        child: LoadingView(),
+                                      ),
+                                    );
+                                  } else if (state is CustomerOrderLoaded) {
+                                    return OrderTrackerWidget(
+                                      order: state.order,
+                                    );
+                                  } else if (state is CustomerOrderError) {
+                                    return Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(32.0),
+                                        child: Column(
+                                          children: [
+                                            Icon(
+                                              Icons.error_outline,
+                                              color: AppTheme.getErrorColor(
+                                                context,
+                                              ),
+                                              size: 48,
+                                            ),
+                                            const SizedBox(height: 16),
+                                            Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              ).translateWithParams(
+                                                'modemDelivery.error.message',
+                                                [state.message],
+                                              ),
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: AppTheme.getErrorColor(
+                                                  context,
+                                                ),
+                                                fontSize: responsiveFontSize
+                                                    .bodyMedium(context),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            ElevatedButton(
+                                              onPressed: _refreshDeliveryStatus,
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    AppTheme.getPrimaryColor(
+                                                      context,
+                                                    ),
+                                                foregroundColor:
+                                                    AppTheme.getInfoColor(
+                                                      context,
+                                                    ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 24,
+                                                      vertical: 12,
+                                                    ),
+                                              ),
+                                              child: Text(
+                                                AppLocalizations.of(
+                                                  context,
+                                                ).translate(
+                                                  'modemDelivery.error.retry',
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: responsiveFontSize
+                                                      .buttonMedium(context),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  } else {
+                                    // Estado inicial o desconocido
+                                    return _buildPlaceholderTimeline(
+                                      context,
+                                      responsiveFontSize,
+                                    );
+                                  }
+                                },
                               ),
-                            );
-                          } else if (state is CustomerOrderLoaded) {
-                            return OrderTrackerWidget(order: state.order);
-                          } else if (state is CustomerOrderError) {
-                            return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(32.0),
-                                child: Column(
-                                  children: [
-                                    const Icon(
-                                      Icons.error_outline,
-                                      color: Colors.red,
-                                      size: 48,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      'Error: ${state.message}',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(color: Colors.red),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    ElevatedButton(
-                                      onPressed: _refreshDeliveryStatus,
-                                      child: const Text('Retry'),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          } else {
-                            // Estado inicial o desconocido
-                            return _buildPlaceholderTimeline();
-                          }
-                        },
+                        ),
                       ),
 
                       const SizedBox(height: 16),
 
-                      // Botón "I received my gateway"
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                        child: ElevatedButton(
-                          onPressed: () {
-                            _showReceivedGatewayDialog();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
+                      // Botón "I received my gateway" - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[2],
+                        child: SlideTransition(
+                          position: _slideAnimations[2],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 32.0,
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          child: const Text(
-                            'I received my gateway',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
+                            child: ElevatedButton(
+                              onPressed: _showReceivedGatewayDialog,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.getPrimaryColor(
+                                  context,
+                                ),
+                                foregroundColor: AppTheme.getInfoColor(context),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                elevation: 3,
+                              ),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('modemDelivery.receivedButton'),
+                                style: TextStyle(
+                                  fontSize: responsiveFontSize.buttonMedium(
+                                    context,
+                                  ),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -251,17 +437,28 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
 
                       const SizedBox(height: 10),
 
-                      // Texto "I have not received my gateway yet"
-                      Center(
-                        child: TextButton(
-                          onPressed: () {
-                            _showNotReceivedGatewayDialog();
-                          },
-                          child: const Text(
-                            'I have not received my gateway yet',
-                            style: TextStyle(
-                              decoration: TextDecoration.underline,
-                              fontSize: 16,
+                      // Texto "I have not received my gateway yet" - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[2],
+                        child: SlideTransition(
+                          position: _slideAnimations[2],
+                          child: Center(
+                            child: TextButton(
+                              onPressed: _showNotReceivedGatewayDialog,
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('modemDelivery.notReceivedButton'),
+                                style: TextStyle(
+                                  decoration: TextDecoration.underline,
+                                  fontSize: responsiveFontSize.bodyMedium(
+                                    context,
+                                  ),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -279,35 +476,54 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
   }
 
   // Widget para mostrar un timeline de placeholder mientras se carga
-  Widget _buildPlaceholderTimeline() {
+  Widget _buildPlaceholderTimeline(
+    BuildContext context,
+    ResponsiveFontSizesScreen responsiveFontSize,
+  ) {
     // Definición de los pasos del tracking según el mockup
     final List<Map<String, dynamic>> trackingSteps = [
       {
-        'title': 'Order Placed',
+        'title': AppLocalizations.of(
+          context,
+        ).translate('modemDelivery.steps.orderPlaced'),
         'icon': Icons.check_circle_outline,
         'status': 'completed',
       },
       {
-        'title': 'Waiting for Equipment Assignment',
+        'title': AppLocalizations.of(
+          context,
+        ).translate('modemDelivery.steps.waitingEquipment'),
         'icon': Icons.settings,
         'status': 'completed',
       },
       {
-        'title': 'Waiting for Packaging',
+        'title': AppLocalizations.of(
+          context,
+        ).translate('modemDelivery.steps.waitingPackaging'),
         'icon': Icons.inventory_2_outlined,
         'status': 'completed',
       },
       {
-        'title': 'Waiting for Delivery',
+        'title': AppLocalizations.of(
+          context,
+        ).translate('modemDelivery.steps.waitingDelivery'),
         'icon': Icons.local_shipping_outlined,
         'status': 'completed',
       },
       {
-        'title': 'On the Way',
+        'title': AppLocalizations.of(
+          context,
+        ).translate('modemDelivery.steps.onTheWay'),
         'icon': Icons.directions_bus_outlined,
         'status': 'active',
       },
-      {'title': 'Delivered', 'icon': Icons.home_outlined, 'status': 'pending'},
+      {
+        'title': AppLocalizations.of(
+          context,
+        ).translate('modemDelivery.steps.delivered'),
+        'icon': Icons.home_outlined,
+        'status': 'pending',
+      },
     ];
 
     return Column(
@@ -319,14 +535,14 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
         Color circleColor;
         switch (step['status']) {
           case 'completed':
-            circleColor = Colors.green;
+            circleColor = AppTheme.getPrimaryColor(context);
             break;
           case 'active':
-            circleColor = Colors.green;
+            circleColor = AppTheme.getPrimaryColor(context);
             break;
           case 'pending':
           default:
-            circleColor = Colors.grey.shade300;
+            circleColor = AppTheme.getDetailsGreyColor(context);
             break;
         }
 
@@ -343,7 +559,11 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                     color: circleColor,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(step['icon'], color: Colors.white, size: 30),
+                  child: Icon(
+                    step['icon'],
+                    color: AppTheme.getInfoColor(context),
+                    size: 30,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 // Texto del paso
@@ -353,13 +573,13 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                     child: Text(
                       step['title'],
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: responsiveFontSize.bodyMedium(context),
                         fontWeight: step['status'] == 'active'
                             ? FontWeight.bold
                             : FontWeight.normal,
                         color: step['status'] == 'pending'
-                            ? Colors.grey
-                            : Colors.black87,
+                            ? AppTheme.getSecondaryTextColor(context)
+                            : AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
                   ),
@@ -374,8 +594,8 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
                   height: 40,
                   width: 2,
                   color: step['status'] == 'pending'
-                      ? Colors.grey.shade300
-                      : Colors.green,
+                      ? AppTheme.getDetailsGreyColor(context)
+                      : AppTheme.getPrimaryColor(context),
                 ),
               ),
           ],
@@ -422,24 +642,65 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
 
   // Método para mostrar el diálogo de confirmación de logout
   void _showLogoutConfirmationDialog() {
+    final responsiveFontSize = ResponsiveFontSizesScreen();
+
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Logout'),
-          content: const Text('Are you sure you want to logout?'),
+          backgroundColor: AppTheme.getCardColor(context),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.dialogs.logout.title'),
+            style: TextStyle(
+              fontSize: responsiveFontSize.dialogTitle(context),
+              fontWeight: FontWeight.bold,
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
+          ),
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.dialogs.logout.message'),
+            style: TextStyle(
+              fontSize: responsiveFontSize.dialogContent(context),
+              color: AppTheme.getSecondaryTextColor(context),
+            ),
+          ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('modemDelivery.dialogs.logout.cancel'),
+                style: TextStyle(
+                  fontSize: responsiveFontSize.buttonMedium(context),
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
+              ),
             ),
             TextButton(
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 _logout();
               },
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: const Text('Logout'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.getErrorColor(context),
+              ),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('modemDelivery.dialogs.logout.confirm'),
+                style: TextStyle(
+                  fontSize: responsiveFontSize.buttonMedium(context),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -454,26 +715,65 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
 
   // Método para mostrar el diálogo de confirmación de recepción del gateway
   void _showReceivedGatewayDialog() {
+    final responsiveFontSize = ResponsiveFontSizesScreen();
+
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Did You Receive Your Gateway?'),
-          content: const Text(
-            'Please confirm if you have received your package so we can complete the delivery process and grant you access to the app.',
+          backgroundColor: AppTheme.getCardColor(context),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.dialogs.received.title'),
+            style: TextStyle(
+              fontSize: responsiveFontSize.dialogTitle(context),
+              fontWeight: FontWeight.bold,
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
+          ),
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.dialogs.received.message'),
+            style: TextStyle(
+              fontSize: responsiveFontSize.dialogContent(context),
+              color: AppTheme.getSecondaryTextColor(context),
+            ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('modemDelivery.dialogs.received.cancel'),
+                style: TextStyle(
+                  fontSize: responsiveFontSize.buttonMedium(context),
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
+              ),
             ),
             TextButton(
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 _handleGatewayReceived();
               },
-              style: TextButton.styleFrom(foregroundColor: Colors.blue),
-              child: const Text('Confirm'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.getPrimaryColor(context),
+              ),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('modemDelivery.dialogs.received.confirm'),
+                style: TextStyle(
+                  fontSize: responsiveFontSize.buttonMedium(context),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -483,10 +783,10 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
 
   // Método para manejar la confirmación de recepción del gateway
   void _handleGatewayReceived() {
-    // Verificar si el estado actual es "Delivered"
+    // Verificar si el estado actual es "Order Finished"
     final state = _customerOrderBloc.state;
     if (state is CustomerOrderLoaded &&
-        state.order.orderStatus.lastStatus == 'Delivered') {
+        state.order.orderStatus.lastStatus == 'Order Finished') {
       // Redirigir al usuario a la página principal
       Navigator.pushReplacement(
         context,
@@ -494,39 +794,89 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
       );
     } else {
       // Mostrar mensaje de que aún no está entregado
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Your gateway is not marked as delivered yet. Please wait for delivery confirmation.',
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(
+                context,
+              ).translate('modemDelivery.snackbar.notDelivered'),
+              style: TextStyle(
+                fontSize: ResponsiveFontSizesScreen().snackBarText(context),
+              ),
+            ),
+            backgroundColor: AppTheme.getWarningColor(context),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
-          backgroundColor: Colors.orange,
-        ),
-      );
+        );
+      }
     }
   }
 
   // Método para mostrar el diálogo cuando el usuario no ha recibido el gateway
   void _showNotReceivedGatewayDialog() {
+    final responsiveFontSize = ResponsiveFontSizesScreen();
+
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('We\'re Sorry to Hear That'),
-          content: const Text(
-            'We\'re sorry your package hasn\'t arrived yet. By clicking "Confirm," you\'ll be connected directly to our support team by phone. We\'re here to help and will do our best to resolve the issue as quickly as possible.',
+          backgroundColor: AppTheme.getCardColor(context),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.dialogs.notReceived.title'),
+            style: TextStyle(
+              fontSize: responsiveFontSize.dialogTitle(context),
+              fontWeight: FontWeight.bold,
+              color: AppTheme.getPrimaryTextColor(context),
+            ),
+          ),
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('modemDelivery.dialogs.notReceived.message'),
+            style: TextStyle(
+              fontSize: responsiveFontSize.dialogContent(context),
+              color: AppTheme.getSecondaryTextColor(context),
+            ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('modemDelivery.dialogs.notReceived.cancel'),
+                style: TextStyle(
+                  fontSize: responsiveFontSize.buttonMedium(context),
+                  color: AppTheme.getSecondaryTextColor(context),
+                ),
+              ),
             ),
             TextButton(
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 _callSupportTeam();
               },
-              style: TextButton.styleFrom(foregroundColor: Colors.blue),
-              child: const Text('Confirm'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.getPrimaryColor(context),
+              ),
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('modemDelivery.dialogs.notReceived.confirm'),
+                style: TextStyle(
+                  fontSize: responsiveFontSize.buttonMedium(context),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -550,11 +900,20 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage> {
       AppLogger.navError('Error launching phone call: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Error launching phone call. Please contact support manually.',
+              AppLocalizations.of(
+                context,
+              ).translate('modemDelivery.snackbar.callError'),
+              style: TextStyle(
+                fontSize: ResponsiveFontSizesScreen().snackBarText(context),
+              ),
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: AppTheme.getErrorColor(context),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }

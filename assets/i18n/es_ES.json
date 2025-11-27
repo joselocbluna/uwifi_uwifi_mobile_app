@@ -746,5 +746,51 @@
     },
     "loading": {
       "title": "Cargando..."
+    },
+    "modemDelivery": {
+      "title": "Seguimiento de Gateway",
+      "estimatedDelivery": "Fecha Estimada de Entrega",
+      "deliveryTime": "(9:00 AM - 5:00 PM)",
+      "refresh": "Actualizar",
+      "logout": "Cerrar Sesión",
+      "receivedButton": "Recibí mi gateway",
+      "notReceivedButton": "Aún no he recibido mi gateway",
+      "steps": {
+        "orderPlaced": "Pedido Realizado",
+        "waitingEquipment": "Esperando Asignación de Equipo",
+        "waitingPackaging": "Esperando Empaquetado",
+        "waitingDelivery": "Esperando Entrega",
+        "onTheWay": "En Camino",
+        "delivered": "Entregado"
+      },
+      "error": {
+        "title": "Error",
+        "message": "Error: {message}",
+        "retry": "Reintentar"
+      },
+      "dialogs": {
+        "logout": {
+          "title": "Cerrar Sesión",
+          "message": "¿Estás seguro de que quieres cerrar sesión?",
+          "cancel": "Cancelar",
+          "confirm": "Cerrar Sesión"
+        },
+        "received": {
+          "title": "¿Recibiste tu Gateway?",
+          "message": "Por favor confirma si has recibido tu paquete para que podamos completar el proceso de entrega y darte acceso a la aplicación.",
+          "cancel": "Cancelar",
+          "confirm": "Confirmar"
+        },
+        "notReceived": {
+          "title": "Lamentamos Escuchar Eso",
+          "message": "Lamentamos que tu paquete aún no haya llegado. Al hacer clic en \"Confirmar\", te conectarás directamente con nuestro equipo de soporte por teléfono. Estamos aquí para ayudarte y haremos todo lo posible para resolver el problema lo más rápido posible.",
+          "cancel": "Cancelar",
+          "confirm": "Confirmar"
+        }
+      },
+      "snackbar": {
+        "notDelivered": "Tu gateway aún no está marcado como entregado. Por favor espera la confirmación de entrega.",
+        "callError": "Error al iniciar la llamada telefónica. Por favor contacta al soporte manualmente."
+      }
     }
   }

@@ -747,5 +747,51 @@
     },
     "loading": {
       "title": "Loading..."
+    },
+    "modemDelivery": {
+      "title": "Gateway Tracking",
+      "estimatedDelivery": "Estimated Delivery Date",
+      "deliveryTime": "(9:00 AM - 5:00 PM)",
+      "refresh": "Refresh",
+      "logout": "Logout",
+      "receivedButton": "I received my gateway",
+      "notReceivedButton": "I have not received my gateway yet",
+      "steps": {
+        "orderPlaced": "Order Placed",
+        "waitingEquipment": "Waiting for Equipment Assignment",
+        "waitingPackaging": "Waiting for Packaging",
+        "waitingDelivery": "Waiting for Delivery",
+        "onTheWay": "On the Way",
+        "delivered": "Delivered"
+      },
+      "error": {
+        "title": "Error",
+        "message": "Error: {message}",
+        "retry": "Retry"
+      },
+      "dialogs": {
+        "logout": {
+          "title": "Logout",
+          "message": "Are you sure you want to logout?",
+          "cancel": "Cancel",
+          "confirm": "Logout"
+        },
+        "received": {
+          "title": "Did You Receive Your Gateway?",
+          "message": "Please confirm if you have received your package so we can complete the delivery process and grant you access to the app.",
+          "cancel": "Cancel",
+          "confirm": "Confirm"
+        },
+        "notReceived": {
+          "title": "We're Sorry to Hear That",
+          "message": "We're sorry your package hasn't arrived yet. By clicking \"Confirm,\" you'll be connected directly to our support team by phone. We're here to help and will do our best to resolve the issue as quickly as possible.",
+          "cancel": "Cancel",
+          "confirm": "Confirm"
+        }
+      },
+      "snackbar": {
+        "notDelivered": "Your gateway is not marked as delivered yet. Please wait for delivery confirmation.",
+        "callError": "Error launching phone call. Please contact support manually."
+      }
     }
   }

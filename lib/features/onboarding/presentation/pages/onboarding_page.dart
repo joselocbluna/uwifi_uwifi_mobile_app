@@ -123,12 +123,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
       // Verificar si el usuario tiene bundles (módem)
       if (widget.user != null) {
-        AppLogger.onboardingInfo('Checking bundles for user: ${widget.user!.id}');
+        AppLogger.onboardingInfo(
+          'Checking bundles for user: ${widget.user!.id}',
+        );
         final modemDeliveryService = ModemDeliveryService();
-        
+
         // Verificar bundles y redirigir según corresponda
         await modemDeliveryService.checkBundlesAndRedirect(
-          context, 
+          context,
           widget.user!,
         );
         return; // La redirección ya se hizo en el servicio
@@ -192,37 +194,55 @@ class _OnboardingPageState extends State<OnboardingPage> {
               // Contenido dinámico basado en el índice
               switch (index) {
                 case 0:
-                  final userName = widget.user?.name != null ? ' ${widget.user!.name}' : '';
+                  final userName = widget.user?.name != null
+                      ? ' ${widget.user!.name}'
+                      : '';
                   return OnboardingContent(
-                    title: AppLocalizations.of(context).translate('onboarding.page1.title'),
-                    description: AppLocalizations.of(context).translateWithParams(
-                      'onboarding.page1.description',
-                      [userName],
-                    ),
+                    title: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page1.title'),
+                    description: AppLocalizations.of(context)
+                        .translateWithParams('onboarding.page1.description', [
+                          userName,
+                        ]),
                     imagePath: "assets/images/onboarding/logouwifi.png",
-                    buttonText: AppLocalizations.of(context).translate('onboarding.page1.button'),
+                    buttonText: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page1.button'),
                     backgroundColor: AppTheme.getPrimaryColor(context),
                     onButtonPressed: _nextPage,
                     currentPage: _currentPage,
                   );
                 case 1:
                   return OnboardingContent(
-                    title: AppLocalizations.of(context).translate('onboarding.page2.title'),
-                    description: AppLocalizations.of(context).translate('onboarding.page2.description'),
+                    title: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page2.title'),
+                    description: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page2.description'),
                     imagePath: "", // Eliminar la imagen para dejar más espacio
                     backgroundColor: AppTheme.getPrimaryColor(context),
-                    buttonText: AppLocalizations.of(context).translate('onboarding.page2.button'),
+                    buttonText: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page2.button'),
                     onButtonPressed: _nextPage,
                     currentPage: _currentPage,
                     showImage: false, // No mostrar la imagen en esta pantalla
                   );
                 case 2:
                   return OnboardingContent(
-                    title: AppLocalizations.of(context).translate('onboarding.page3.title'),
-                    description: AppLocalizations.of(context).translate('onboarding.page3.description'),
+                    title: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page3.title'),
+                    description: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page3.description'),
                     imagePath: "",
                     backgroundColor: AppTheme.getPrimaryColor(context),
-                    buttonText: AppLocalizations.of(context).translate('onboarding.page3.button'),
+                    buttonText: AppLocalizations.of(
+                      context,
+                    ).translate('onboarding.page3.button'),
                     onButtonPressed: _nextPage,
                     currentPage: _currentPage,
                     showImage: false,
@@ -242,7 +262,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 child: TextButton(
                   onPressed: _skipOnboarding,
                   style: TextButton.styleFrom(
-                    backgroundColor: AppTheme.getCardColor(context).withOpacity(0.9),
+                    backgroundColor: AppTheme.getCardColor(
+                      context,
+                    ).withValues(alpha: 0.9),
                     foregroundColor: AppTheme.getSecondaryTextColor(context),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,

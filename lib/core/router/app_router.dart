@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../features/auth/domain/entities/user.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
-import '../../features/profile/presentation/bloc/payment_bloc.dart';
 import '../../features/auth/presentation/widgets/auth_wrapper_widget.dart';
+import '../../features/delivery/presentation/pages/modem_delivery_progress_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../features/profile/presentation/bloc/payment_bloc.dart';
+import '../../features/profile/presentation/pages/app_info_page.dart';
 import '../../features/profile/presentation/widgets/myuwifiplan/my_uwifi_plan_page.dart';
 import '../../features/profile/presentation/widgets/mywallet/add_card_page.dart';
 import '../../features/profile/presentation/widgets/mywallet/add_user_page.dart';
@@ -15,8 +17,6 @@ import '../../features/profile/presentation/widgets/mywallet/wallet_page.dart';
 import '../../features/profile/presentation/widgets/uwifistore/product_details_page.dart';
 import '../../features/profile/presentation/widgets/uwifistore/shopping_cart_page.dart';
 import '../../features/profile/presentation/widgets/uwifistore/uwifi_store_page.dart';
-import '../../features/delivery/presentation/pages/modem_delivery_progress_page.dart';
-import '../../features/profile/presentation/pages/app_info_page.dart';
 
 class AppRouter {
   static const String root = '/';
@@ -53,12 +53,8 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => MultiBlocProvider(
             providers: [
-              BlocProvider.value(
-                value: BlocProvider.of<PaymentBloc>(context),
-              ),
-              BlocProvider.value(
-                value: BlocProvider.of<AuthBloc>(context),
-              ),
+              BlocProvider.value(value: BlocProvider.of<PaymentBloc>(context)),
+              BlocProvider.value(value: BlocProvider.of<AuthBloc>(context)),
             ],
             child: const AddCardPage(),
           ),
@@ -73,7 +69,9 @@ class AppRouter {
       case shoppingCart:
         return MaterialPageRoute(builder: (_) => const ShoppingCartPage());
       case modemDeliveryProgress:
-        return MaterialPageRoute(builder: (_) => const ModemDeliveryProgressPage());
+        return MaterialPageRoute(
+          builder: (_) => const ModemDeliveryProgressPage(),
+        );
       case myUwifiPlan:
         return MaterialPageRoute(builder: (_) => const MyUwifiPlanPage());
       case appInfo:
