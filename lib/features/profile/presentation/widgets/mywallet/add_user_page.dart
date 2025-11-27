@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:uwifiapp/features/profile/presentation/bloc/affiliate_bloc.dart';
@@ -15,9 +18,13 @@ class AddUserPage extends StatefulWidget {
   State<AddUserPage> createState() => _AddUserPageState();
 }
 
-class _AddUserPageState extends State<AddUserPage> {
+class _AddUserPageState extends State<AddUserPage>
+    with SingleTickerProviderStateMixin {
   final formKey = GlobalKey<FormState>();
   bool isProcessing = false;
+  late AnimationController _animationController;
+  late List<Animation<double>> _fadeAnimations;
+  late List<Animation<Offset>> _slideAnimations;
 
   // Controllers for text fields
   final nameController = TextEditingController();
@@ -26,7 +33,50 @@ class _AddUserPageState extends State<AddUserPage> {
   final phoneController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+  }
+
+  void _setupAnimations() {
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    // Crear animaciones escalonadas para cada componente
+    _fadeAnimations = List.generate(6, (index) {
+      final start = 0.1 + (index * 0.1);
+      final end = start + 0.3;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    _slideAnimations = List.generate(6, (index) {
+      final start = 0.1 + (index * 0.1);
+      final end = start + 0.3;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    // Iniciar animaciones
+    _animationController.forward();
+  }
+
+  @override
   void dispose() {
+    _animationController.dispose();
     // Release controllers when the widget is destroyed
     nameController.dispose();
     lastNameController.dispose();
@@ -38,45 +88,61 @@ class _AddUserPageState extends State<AddUserPage> {
   // Validators for each field
   String? validateName(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter a name';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.nameRequired');
     }
     if (value.length < 2) {
-      return 'Name must be at least 2 characters';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.nameMinLength');
     }
     return null;
   }
 
   String? validateLastName(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter a last name';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.lastNameRequired');
     }
     if (value.length < 2) {
-      return 'Last name must be at least 2 characters';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.lastNameMinLength');
     }
     return null;
   }
 
   String? validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter an email';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.emailRequired');
     }
     // Regular expression to validate email
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     if (!emailRegex.hasMatch(value)) {
-      return 'Please enter a valid email';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.emailInvalid');
     }
     return null;
   }
 
   String? validatePhone(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter a phone number';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.phoneRequired');
     }
     // Validate that it only contains numbers, spaces, hyphens and parentheses
     // and has at least 10 numeric digits
     final cleanValue = value.replaceAll(RegExp(r'[\s\-\(\)]'), '');
     if (cleanValue.length < 10 || !RegExp(r'^[0-9]+$').hasMatch(cleanValue)) {
-      return 'Please enter a valid phone number (min. 10 digits)';
+      return AppLocalizations.of(
+        context,
+      ).translate('addUser.validation.phoneInvalid');
     }
     return null;
   }
@@ -87,23 +153,43 @@ class _AddUserPageState extends State<AddUserPage> {
       final authState = context.read<AuthBloc>().state;
       if (authState is! AuthAuthenticated ||
           authState.user.customerId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo identificar al usuario'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('addUser.errors.userNotIdentified'),
+              ),
+              backgroundColor: AppTheme.getErrorColor(context),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
         return;
       }
 
       final customerId = authState.user.customerId!;
       if (customerId <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('ID de cliente inválido'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('addUser.errors.invalidCustomerId'),
+              ),
+              backgroundColor: AppTheme.getErrorColor(context),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
         return;
       }
 
@@ -130,28 +216,34 @@ class _AddUserPageState extends State<AddUserPage> {
 
   @override
   Widget build(BuildContext context) {
+    final responsiveFontSize = ResponsiveFontSizesScreen();
+
     return BlocProvider(
       create: (_) => di.getIt<AffiliateBloc>(),
       child: Builder(
         builder: (context) => Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppTheme.getBackgroundColor(context),
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black87),
+              icon: Icon(
+                Icons.arrow_back,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            title: const Text(
-              'New affiliated user',
+            title: Text(
+              AppLocalizations.of(context).translate('addUser.title'),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: Colors.black87,
+                fontSize: responsiveFontSize.headingSmall(context),
+                color: AppTheme.getPrimaryTextColor(context),
               ),
             ),
             centerTitle: true,
           ),
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.getBackgroundColor(context),
           body: BlocConsumer<AffiliateBloc, AffiliateState>(
             listener: (context, state) {
               if (state is AffiliateLoading) {
@@ -162,26 +254,49 @@ class _AddUserPageState extends State<AddUserPage> {
                 setState(() {
                   isProcessing = false;
                 });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(state.message),
-                    backgroundColor: Colors.green,
-                  ),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        state.message.isNotEmpty
+                            ? state.message
+                            : AppLocalizations.of(
+                                context,
+                              ).translate('addUser.success.invitationSent'),
+                      ),
+                      backgroundColor: AppTheme.getSuccessColor(context),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                }
                 Future.delayed(const Duration(seconds: 2), () {
-                  if (!mounted) return;
+                  if (!context.mounted) return;
                   Navigator.of(context).pop();
                 });
               } else if (state is AffiliateError) {
                 setState(() {
                   isProcessing = false;
                 });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Error: ${state.message}'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context).translateWithParams(
+                          'addUser.errors.invitationError',
+                          [state.message],
+                        ),
+                      ),
+                      backgroundColor: AppTheme.getErrorColor(context),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                }
               }
             },
             builder: (context, state) {
@@ -195,20 +310,44 @@ class _AddUserPageState extends State<AddUserPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const SizedBox(height: 60),
-                            const Text(
-                              'Add a new affiliate',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
+                            FadeTransition(
+                              opacity: _fadeAnimations[0],
+                              child: SlideTransition(
+                                position: _slideAnimations[0],
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('addUser.heading'),
+                                  style: TextStyle(
+                                    fontSize: responsiveFontSize.headingMedium(
+                                      context,
+                                    ),
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.getPrimaryTextColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
-                              'Fill in the information to send an invitation',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.black54,
+                            FadeTransition(
+                              opacity: _fadeAnimations[0],
+                              child: SlideTransition(
+                                position: _slideAnimations[0],
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('addUser.subtitle'),
+                                  style: TextStyle(
+                                    fontSize: responsiveFontSize.bodyLarge(
+                                      context,
+                                    ),
+                                    color: AppTheme.getSecondaryTextColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 32),
@@ -216,75 +355,123 @@ class _AddUserPageState extends State<AddUserPage> {
                               key: formKey,
                               child: Column(
                                 children: [
-                                  _ModernInputField(
-                                    icon: Icons.person,
-                                    hintText: 'Name',
-                                    controller: nameController,
-                                    validator: validateName,
+                                  FadeTransition(
+                                    opacity: _fadeAnimations[1],
+                                    child: SlideTransition(
+                                      position: _slideAnimations[1],
+                                      child: _ModernInputField(
+                                        icon: Icons.person,
+                                        hintText: AppLocalizations.of(
+                                          context,
+                                        ).translate('addUser.fields.name'),
+                                        controller: nameController,
+                                        validator: validateName,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(height: 14),
-                                  _ModernInputField(
-                                    icon: Icons.person,
-                                    hintText: 'Last Name',
-                                    controller: lastNameController,
-                                    validator: validateLastName,
+                                  FadeTransition(
+                                    opacity: _fadeAnimations[2],
+                                    child: SlideTransition(
+                                      position: _slideAnimations[2],
+                                      child: _ModernInputField(
+                                        icon: Icons.person,
+                                        hintText: AppLocalizations.of(
+                                          context,
+                                        ).translate('addUser.fields.lastName'),
+                                        controller: lastNameController,
+                                        validator: validateLastName,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(height: 14),
-                                  _ModernInputField(
-                                    icon: Icons.email_outlined,
-                                    hintText: 'Email',
-                                    keyboardType: TextInputType.emailAddress,
-                                    controller: emailController,
-                                    validator: validateEmail,
+                                  FadeTransition(
+                                    opacity: _fadeAnimations[3],
+                                    child: SlideTransition(
+                                      position: _slideAnimations[3],
+                                      child: _ModernInputField(
+                                        icon: Icons.email_outlined,
+                                        hintText: AppLocalizations.of(
+                                          context,
+                                        ).translate('addUser.fields.email'),
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        controller: emailController,
+                                        validator: validateEmail,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(height: 14),
-                                  _ModernInputField(
-                                    icon: Icons.phone,
-                                    hintText: 'Phone number',
-                                    keyboardType: TextInputType.phone,
-                                    controller: phoneController,
-                                    validator: validatePhone,
+                                  FadeTransition(
+                                    opacity: _fadeAnimations[4],
+                                    child: SlideTransition(
+                                      position: _slideAnimations[4],
+                                      child: _ModernInputField(
+                                        icon: Icons.phone,
+                                        hintText: AppLocalizations.of(
+                                          context,
+                                        ).translate('addUser.fields.phone'),
+                                        keyboardType: TextInputType.phone,
+                                        controller: phoneController,
+                                        validator: validatePhone,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(height: 28),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: ElevatedButton(
-                                      onPressed: isProcessing
-                                          ? null
-                                          : _handleSubmit,
-                                      style: ElevatedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 16,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            24,
-                                          ),
-                                        ),
-                                        elevation: 2,
-                                        backgroundColor: Colors.green,
-                                        foregroundColor: Colors.white,
-                                      ),
-                                      child: isProcessing
-                                          ? const SizedBox(
-                                              height: 20,
-                                              width: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                      Color
-                                                    >(Colors.white),
-                                              ),
-                                            )
-                                          : const Text(
-                                              'Send Invitation',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 17,
-                                                fontWeight: FontWeight.w600,
-                                              ),
+                                  FadeTransition(
+                                    opacity: _fadeAnimations[5],
+                                    child: SlideTransition(
+                                      position: _slideAnimations[5],
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: ElevatedButton(
+                                          onPressed: isProcessing
+                                              ? null
+                                              : _handleSubmit,
+                                          style: ElevatedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
                                             ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(24),
+                                            ),
+                                            elevation: 3,
+                                            backgroundColor:
+                                                AppTheme.getPrimaryColor(
+                                                  context,
+                                                ),
+                                            foregroundColor:
+                                                AppTheme.getInfoColor(context),
+                                          ),
+                                          child: isProcessing
+                                              ? SizedBox(
+                                                  height: 20,
+                                                  width: 20,
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                          Color
+                                                        >(
+                                                          AppTheme.getInfoColor(
+                                                            context,
+                                                          ),
+                                                        ),
+                                                  ),
+                                                )
+                                              : Text(
+                                                  AppLocalizations.of(
+                                                    context,
+                                                  ).translate('addUser.button'),
+                                                  style: TextStyle(
+                                                    fontSize: responsiveFontSize
+                                                        .buttonLarge(context),
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -322,17 +509,31 @@ class _ModernInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final responsiveFontSize = ResponsiveFontSizesScreen();
+
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
       validator: validator,
       autovalidateMode: AutovalidateMode.onUserInteraction,
+      style: TextStyle(
+        fontSize: responsiveFontSize.bodyMedium(context),
+        color: AppTheme.getPrimaryTextColor(context),
+      ),
       decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: Colors.green),
+        prefixIcon: Icon(icon, color: AppTheme.getPrimaryColor(context)),
         hintText: hintText,
         labelText: hintText,
+        hintStyle: TextStyle(
+          fontSize: responsiveFontSize.bodyMedium(context),
+          color: AppTheme.getSecondaryTextColor(context),
+        ),
+        labelStyle: TextStyle(
+          fontSize: responsiveFontSize.bodyMedium(context),
+          color: AppTheme.getPrimaryColor(context),
+        ),
         filled: true,
-        fillColor: const Color(0xFFF5F5F5),
+        fillColor: AppTheme.getCardColor(context),
         contentPadding: const EdgeInsets.symmetric(
           vertical: 16,
           horizontal: 16,
@@ -340,6 +541,32 @@ class _ModernInputField extends StatelessWidget {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: AppTheme.getDetailsGreyColor(context)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(
+            color: AppTheme.getPrimaryColor(context),
+            width: 2,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: AppTheme.getErrorColor(context)),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(
+            color: AppTheme.getErrorColor(context),
+            width: 2,
+          ),
+        ),
+        errorStyle: TextStyle(
+          fontSize: responsiveFontSize.errorText(context),
+          color: AppTheme.getErrorColor(context),
         ),
       ),
     );

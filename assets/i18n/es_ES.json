@@ -792,5 +792,65 @@
         "notDelivered": "Tu gateway aún no está marcado como entregado. Por favor espera la confirmación de entrega.",
         "callError": "Error al iniciar la llamada telefónica. Por favor contacta al soporte manualmente."
       }
+    },
+    "addUser": {
+      "title": "Nuevo usuario afiliado",
+      "heading": "Agregar un nuevo afiliado",
+      "subtitle": "Completa la información para enviar una invitación",
+      "fields": {
+        "name": "Nombre",
+        "lastName": "Apellido",
+        "email": "Correo electrónico",
+        "phone": "Número de teléfono"
+      },
+      "validation": {
+        "nameRequired": "Por favor ingresa un nombre",
+        "nameMinLength": "El nombre debe tener al menos 2 caracteres",
+        "lastNameRequired": "Por favor ingresa un apellido",
+        "lastNameMinLength": "El apellido debe tener al menos 2 caracteres",
+        "emailRequired": "Por favor ingresa un correo electrónico",
+        "emailInvalid": "Por favor ingresa un correo electrónico válido",
+        "phoneRequired": "Por favor ingresa un número de teléfono",
+        "phoneInvalid": "Por favor ingresa un número de teléfono válido (mín. 10 dígitos)"
+      },
+      "button": "Enviar Invitación",
+      "errors": {
+        "userNotIdentified": "No se pudo identificar al usuario",
+        "invalidCustomerId": "ID de cliente inválido",
+        "invitationError": "Error: {message}"
+      },
+      "success": {
+        "invitationSent": "Invitación enviada exitosamente"
+      }
+    },
+    "addCard": {
+      "title": "Agregar nueva Tarjeta de Crédito",
+      "subtitle": "Por favor completa el formulario",
+      "fields": {
+        "cardHolder": "Titular de la Tarjeta",
+        "cardNumber": "Número de Tarjeta",
+        "expMonth": "Mes Exp",
+        "expYear": "Año Exp",
+        "cvv": "CVV"
+      },
+      "validation": {
+        "cardHolderRequired": "Por favor ingresa el nombre del titular",
+        "cardNumberInvalid": "Por favor ingresa un número de tarjeta válido",
+        "monthRequired": "Requerido",
+        "monthInvalid": "Inválido",
+        "yearRequired": "Requerido",
+        "cvvInvalid": "CVV inválido"
+      },
+      "button": "Guardar Tarjeta",
+      "loading": "Guardando tarjeta...",
+      "errors": {
+        "noCustomerId": "Error: No se pudo obtener el ID del cliente",
+        "savingError": "Error: {message}"
+      },
+      "success": {
+        "title": "Éxito",
+        "message": "¡Tarjeta agregada exitosamente!",
+        "button": "OK"
+      }
     }
   }

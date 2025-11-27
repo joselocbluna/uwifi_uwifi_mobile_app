@@ -793,5 +793,65 @@
         "notDelivered": "Your gateway is not marked as delivered yet. Please wait for delivery confirmation.",
         "callError": "Error launching phone call. Please contact support manually."
       }
+    },
+    "addUser": {
+      "title": "New affiliated user",
+      "heading": "Add a new affiliate",
+      "subtitle": "Fill in the information to send an invitation",
+      "fields": {
+        "name": "Name",
+        "lastName": "Last Name",
+        "email": "Email",
+        "phone": "Phone number"
+      },
+      "validation": {
+        "nameRequired": "Please enter a name",
+        "nameMinLength": "Name must be at least 2 characters",
+        "lastNameRequired": "Please enter a last name",
+        "lastNameMinLength": "Last name must be at least 2 characters",
+        "emailRequired": "Please enter an email",
+        "emailInvalid": "Please enter a valid email",
+        "phoneRequired": "Please enter a phone number",
+        "phoneInvalid": "Please enter a valid phone number (min. 10 digits)"
+      },
+      "button": "Send Invitation",
+      "errors": {
+        "userNotIdentified": "Could not identify the user",
+        "invalidCustomerId": "Invalid customer ID",
+        "invitationError": "Error: {message}"
+      },
+      "success": {
+        "invitationSent": "Invitation sent successfully"
+      }
+    },
+    "addCard": {
+      "title": "Add the new Credit Card",
+      "subtitle": "Please fill the form below",
+      "fields": {
+        "cardHolder": "Card Holder",
+        "cardNumber": "Card Number",
+        "expMonth": "Exp Month",
+        "expYear": "Exp Year",
+        "cvv": "CVV"
+      },
+      "validation": {
+        "cardHolderRequired": "Please enter card holder name",
+        "cardNumberInvalid": "Please enter a valid card number",
+        "monthRequired": "Required",
+        "monthInvalid": "Invalid",
+        "yearRequired": "Required",
+        "cvvInvalid": "Invalid CVV"
+      },
+      "button": "Save Card",
+      "loading": "Saving card...",
+      "errors": {
+        "noCustomerId": "Error: Could not obtain customer ID",
+        "savingError": "Error: {message}"
+      },
+      "success": {
+        "title": "Success",
+        "message": "Card added successfully!",
+        "button": "OK"
+      }
     }
   }
