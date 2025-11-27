@@ -56,7 +56,19 @@ class _HomePageState extends State<HomePage> {
     _pages = [
       // ✅ Nueva página de videos ultra optimizada y modular
       const TikTokVideoFeedPage(),
-      const HomeContent(),
+      HomeContent(
+        onNavigateToVideos: () {
+          // Navegar a la página de videos (índice 0)
+          setState(() {
+            _currentIndex = 0;
+          });
+          _pageController.animateToPage(
+            0,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        },
+      ),
       const InvitePage(),
       const ProfilePage(),
     ];

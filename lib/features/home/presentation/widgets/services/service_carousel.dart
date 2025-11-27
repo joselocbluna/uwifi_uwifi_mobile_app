@@ -5,7 +5,9 @@ import 'free_service_card.dart';
 import 'referral_service_card.dart';
 
 class ServiceCarousel extends StatefulWidget {
-  const ServiceCarousel({super.key});
+  final VoidCallback? onNavigateToVideos;
+  
+  const ServiceCarousel({super.key, this.onNavigateToVideos});
 
   @override
   State<ServiceCarousel> createState() => _ServiceCarouselState();
@@ -44,7 +46,10 @@ class _ServiceCarouselState extends State<ServiceCarousel> {
                     _currentPage = index;
                   });
                 },
-                children: const [FreeServiceCard(), ReferralServiceCard()],
+                children: [
+                  FreeServiceCard(onNavigateToVideos: widget.onNavigateToVideos),
+                  const ReferralServiceCard(),
+                ],
               ),
             );
           },

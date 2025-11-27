@@ -11,7 +11,9 @@ import 'services/service_carousel.dart';
 import 'subscription/subscription_card.dart';
 
 class HomeContent extends StatefulWidget {
-  const HomeContent({super.key});
+  final VoidCallback? onNavigateToVideos;
+  
+  const HomeContent({super.key, this.onNavigateToVideos});
 
   @override
   State<HomeContent> createState() => _HomeContentState();
@@ -110,7 +112,10 @@ class _HomeContentState extends State<HomeContent>
               const SizedBox(height: 16),
 
               // Services carousel (Free Service and Referral) - Animated
-              _buildAnimatedWidget(index: 2, child: const ServiceCarousel()),
+              _buildAnimatedWidget(
+                index: 2,
+                child: ServiceCarousel(onNavigateToVideos: widget.onNavigateToVideos),
+              ),
 
               // Space for navigation bar
               const SizedBox(height: 130),

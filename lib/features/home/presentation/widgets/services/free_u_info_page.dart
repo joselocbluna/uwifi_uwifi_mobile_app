@@ -300,7 +300,11 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                     child: SlideTransition(
                       position: _slideAnimations[3],
                       child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      AppLogger.navInfo('Cerrando FreeUInfoPage y navegando a videos (índice 0)');
+                      // Cerrar la página actual y retornar el índice de videos
+                      Navigator.of(context).pop(0); // Retornar índice 0 (TikTokVideoFeedPage)
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.getBackgroundPrimaryColor(
                         context,

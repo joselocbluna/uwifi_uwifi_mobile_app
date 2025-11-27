@@ -6,7 +6,9 @@ import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'free_u_info_page.dart';
 
 class FreeServiceCard extends StatefulWidget {
-  const FreeServiceCard({super.key});
+  final VoidCallback? onNavigateToVideos;
+  
+  const FreeServiceCard({super.key, this.onNavigateToVideos});
 
   @override
   State<FreeServiceCard> createState() => _FreeServiceCardState();
@@ -162,12 +164,17 @@ class _FreeServiceCardState extends State<FreeServiceCard>
                 Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
+                    onPressed: () async {
+                      final result = await Navigator.of(context).push<int>(
                         MaterialPageRoute(
                           builder: (context) => const FreeUInfoPage(),
                         ),
                       );
+                      
+                      // Si el resultado es 0, navegar a la página de videos
+                      if (result == 0 && widget.onNavigateToVideos != null) {
+                        widget.onNavigateToVideos!();
+                      }
                     },
                     icon: Image.asset(
                       'assets/images/uwifi.png',
