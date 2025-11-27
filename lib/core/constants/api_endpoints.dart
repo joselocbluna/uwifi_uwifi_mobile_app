@@ -5,7 +5,7 @@ class ApiEndpoints {
   static const String zequenceBaseUrl =
       'https://control-dev.zequenze.com/api/v1';
   static const String airflowBaseUrl = 'https://db.u-wifi.com/uapi';
-  static const String inviteBaseUrl = 'https://db.u-wifi.com/invite';
+  static const String inviteBaseUrl = 'https://ecom.u-wifi.com/paymentForm';
 
   // Auth endpoints
   static const String resetPassword = '$baseUrl/uwifi_customer_reset_password';

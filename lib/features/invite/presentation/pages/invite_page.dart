@@ -160,7 +160,7 @@ class _InvitePageState extends State<InvitePage>
                   ),
                 );
               } else if (state is InviteLoaded) {
-                return Padding(
+                return SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,16 +188,15 @@ class _InvitePageState extends State<InvitePage>
                       ),
                       const SizedBox(height: 16),
 
-                      // "How it works" section - en un Expanded para que se adapte al espacio disponible - Animated
-                      Expanded(
-                        child: FadeTransition(
-                          opacity: _fadeAnimations[2],
-                          child: SlideTransition(
-                            position: _slideAnimations[2],
-                            child: const HowItWorksWidget(),
-                          ),
+                      // "How it works" section - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[2],
+                        child: SlideTransition(
+                          position: _slideAnimations[2],
+                          child: const HowItWorksWidget(),
                         ),
                       ),
+                      const SizedBox(height: 150),
                     ],
                   ),
                 );

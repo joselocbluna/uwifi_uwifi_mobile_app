@@ -82,15 +82,7 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
         const SizedBox(height: 12),
 
         // Lista de pasos en rectángulos separados
-        Expanded(
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            itemCount: InviteSteps.getSteps(context).length,
-            itemBuilder: (context, index) {
-              return _buildStepCard(InviteSteps.getSteps(context)[index]);
-            },
-          ),
-        ),
+        ...InviteSteps.getSteps(context).map((step) => _buildStepCard(step)),
       ],
     );
   }

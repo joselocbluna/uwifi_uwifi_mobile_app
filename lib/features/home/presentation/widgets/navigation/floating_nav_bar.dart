@@ -87,7 +87,7 @@ class FloatingNavigationBar extends StatelessWidget {
       onTap: () => onTap(index),
       child: Container(
         width: 80,
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
           color: isSelected
               ? (isVideoScreen

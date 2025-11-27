@@ -109,17 +109,21 @@ class _ReferralLinkWidgetState extends State<ReferralLinkWidget>
               position: _slideAnimations[0],
               child: Row(
             children: [
-              Text(
-                AppLocalizations.of(
-                  context,
-                ).translate('invite.referralLink.title'),
-                style: TextStyle(
-                  fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.getPrimaryTextColor(context),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(
+                    context,
+                  ).translate('invite.referralLink.title'),
+                  style: TextStyle(
+                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               // Botón de copiar
               GestureDetector(
                 onTap: () {

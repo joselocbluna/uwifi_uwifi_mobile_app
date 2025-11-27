@@ -28,7 +28,7 @@ class InviteDemoData {
     return ReferralModel(
       id: userId ?? 'demo-user-id',
       referralCode: userCode,
-      referralLink: '${ApiEndpoints.inviteBaseUrl}/$userCode',
+      referralLink: '${ApiEndpoints.inviteBaseUrl}?linkShared=$userCode',
       userId: customerId ?? 0,
       totalReferrals: _getRandomReferrals(),
       totalEarnings: _getRandomEarnings(),
@@ -43,7 +43,7 @@ class InviteDemoData {
       ReferralModel(
         id: 'demo-1',
         referralCode: 'DEMO001',
-        referralLink: '${ApiEndpoints.inviteBaseUrl}/DEMO001',
+        referralLink: '${ApiEndpoints.inviteBaseUrl}?linkShared=DEMO001',
         userId: 1,
         totalReferrals: 5,
         totalEarnings: 25.50,
@@ -53,7 +53,7 @@ class InviteDemoData {
       ReferralModel(
         id: 'demo-2',
         referralCode: 'DEMO002',
-        referralLink: '${ApiEndpoints.inviteBaseUrl}/DEMO002',
+        referralLink: '${ApiEndpoints.inviteBaseUrl}?linkShared=DEMO002',
         userId: 2,
         totalReferrals: 12,
         totalEarnings: 60.00,
@@ -63,7 +63,7 @@ class InviteDemoData {
       ReferralModel(
         id: 'demo-3',
         referralCode: 'DEMO003',
-        referralLink: '${ApiEndpoints.inviteBaseUrl}/DEMO003',
+        referralLink: '${ApiEndpoints.inviteBaseUrl}?linkShared=DEMO003',
         userId: 3,
         totalReferrals: 0,
         totalEarnings: 0.0,

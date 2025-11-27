@@ -96,41 +96,45 @@ class _InviteHeaderWidgetState extends State<InviteHeaderWidget>
             child: SlideTransition(
               position: _slideAnimations[0],
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Image.asset(
                     'assets/images/homeimage/UserMetalic.png',
-                    width: 80,
-                    height: 80,
+                    width: 70,
+                    height: 70,
                     fit: BoxFit.contain,
                   ),
-                  const SizedBox(width: 16),
-                  Column(
-                    children: [
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('invite.header.bringFriend'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppTheme.getLightColor(context),
-                          fontSize: responsiveFontSizesScreen.titleSmall(context),
-                          fontWeight: FontWeight.w600,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('invite.header.bringFriend'),
+                          style: TextStyle(
+                            color: AppTheme.getLightColor(context),
+                            fontSize: responsiveFontSizesScreen.titleSmall(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('invite.header.getDiscounts'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppTheme.getLightColor(context),
-                          fontSize: responsiveFontSizesScreen.titleMedium(context),
-                          fontWeight: FontWeight.bold,
+                        const SizedBox(height: 4),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('invite.header.getDiscounts'),
+                          style: TextStyle(
+                            color: AppTheme.getLightColor(context),
+                            fontSize: responsiveFontSizesScreen.titleMedium(context),
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),

@@ -97,7 +97,8 @@ class _ReferralServiceCardState extends State<ReferralServiceCard>
                       bottomRight: Radius.circular(20),
                     ),
                     child: Opacity(
-                      opacity: 0.8, // Transparencia para que no tape completamente
+                      opacity:
+                          0.8, // Transparencia para que no tape completamente
                       child: Image.asset(
                         'assets/images/homeimage/metalgif.gif',
                         fit: BoxFit.cover,
@@ -117,142 +118,145 @@ class _ReferralServiceCardState extends State<ReferralServiceCard>
             child: SlideTransition(
               position: _slideAnimations[1],
               child: Container(
-            padding: const EdgeInsets.only(top: 8, left: 16, bottom: 8),
-            child: Row(
-              children: [
-                // Contenido del lado izquierdo
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Título con imagen UserMetalic
-                      Row(
+                padding: const EdgeInsets.only(top: 8, left: 16, bottom: 8),
+                child: Row(
+                  children: [
+                    // Contenido del lado izquierdo
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Image.asset(
-                            'assets/images/homeimage/UserMetalic.png',
-                            height: 35,
-                            fit: BoxFit.contain,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.carousel.referralService'),
-                            style: TextStyle(
-                              color: AppTheme.getLightColor(context),
-                              fontSize: responsiveFontSizesScreen.bodyMedium(
-                                context,
+                          // Título con imagen UserMetalic
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/images/homeimage/UserMetalic.png',
+                                height: 35,
+                                fit: BoxFit.contain,
                               ),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Texto descriptivo
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('home.carousel.referralServiceDescription'),
-                        style: TextStyle(
-                          color: AppTheme.getLightColor(context),
-                          fontSize: responsiveFontSizesScreen.bodySmall(
-                            context,
-                          ),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Botón QR Code (justificado a la izquierda)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: OutlinedButton.icon(
-                          onPressed: () {
-                            // Obtener los detalles del cliente actuales
-                            final customerState = context
-                                .read<CustomerDetailsBloc>()
-                                .state;
-                            String referralLink;
-
-                            if (customerState is CustomerDetailsLoaded &&
-                                customerState
-                                    .customerDetails
-                                    .sharedLinkId
-                                    .isNotEmpty) {
-                              // Usar el sharedLinkId del cliente para generar el enlace
-                              final sharedLinkId =
-                                  customerState.customerDetails.sharedLinkId;
-                              referralLink =
-                                  '${ApiEndpoints.inviteBaseUrl}/$sharedLinkId';
-
-                              AppLogger.navInfo(
-                                'ReferralServiceCard: Usando sharedLinkId para QR - $sharedLinkId',
-                              );
-                            } else {
-                              // Enlace de fallback si no hay sharedLinkId disponible
-                              referralLink =
-                                  '${ApiEndpoints.inviteBaseUrl}/DEMO001';
-
-                              AppLogger.navInfo(
-                                'ReferralServiceCard: Usando enlace de fallback para QR',
-                              );
-                            }
-
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: AppTheme.getBackgroundColor(
-                                context,
-                              ),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(24),
+                              const SizedBox(width: 8),
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.carousel.referralService'),
+                                style: TextStyle(
+                                  color: AppTheme.getLightColor(context),
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              builder: (context) =>
-                                  QrReferralModal(referralLink: referralLink),
-                            );
-                          },
-                          icon: Icon(
-                            Icons.qr_code_rounded,
-                            color: AppTheme.getPrimaryColor(context),
-                            size: 16,
+                            ],
                           ),
-                          label: Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.carousel.qrCode'),
+
+                          const SizedBox(height: 8),
+
+                          // Texto descriptivo
+                          Text(
+                            AppLocalizations.of(context).translate(
+                              'home.carousel.referralServiceDescription',
+                            ),
                             style: TextStyle(
+                              color: AppTheme.getLightColor(context),
                               fontSize: responsiveFontSizesScreen.bodySmall(
                                 context,
                               ),
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.getPrimaryColor(context),
-                            side: BorderSide(
-                              color: AppTheme.getPrimaryColor(context),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
+
+                          const SizedBox(height: 8),
+
+                          // Botón QR Code (justificado a la izquierda)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                // Obtener los detalles del cliente actuales
+                                final customerState = context
+                                    .read<CustomerDetailsBloc>()
+                                    .state;
+                                String referralLink;
+
+                                if (customerState is CustomerDetailsLoaded &&
+                                    customerState
+                                        .customerDetails
+                                        .sharedLinkId
+                                        .isNotEmpty) {
+                                  // Usar el sharedLinkId del cliente para generar el enlace
+                                  final sharedLinkId = customerState
+                                      .customerDetails
+                                      .sharedLinkId;
+                                  referralLink =
+                                      '${ApiEndpoints.inviteBaseUrl}?linkShared=$sharedLinkId';
+
+                                  AppLogger.navInfo(
+                                    'ReferralServiceCard: Usando sharedLinkId para QR - $sharedLinkId',
+                                  );
+                                } else {
+                                  // Enlace de fallback si no hay sharedLinkId disponible
+                                  referralLink =
+                                      '${ApiEndpoints.inviteBaseUrl}?linkShared=DEMO001';
+
+                                  AppLogger.navInfo(
+                                    'ReferralServiceCard: Usando enlace de fallback para QR',
+                                  );
+                                }
+
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: AppTheme.getBackgroundColor(
+                                    context,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(24),
+                                    ),
+                                  ),
+                                  builder: (context) => QrReferralModal(
+                                    referralLink: referralLink,
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                Icons.qr_code_rounded,
+                                color: AppTheme.getPrimaryColor(context),
+                                size: 16,
+                              ),
+                              label: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.carousel.qrCode'),
+                                style: TextStyle(
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppTheme.getPrimaryColor(
+                                  context,
+                                ),
+                                side: BorderSide(
+                                  color: AppTheme.getPrimaryColor(context),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    // Espacio para la imagen de fondo
+                    const SizedBox(width: 80),
+                  ],
                 ),
-                // Espacio para la imagen de fondo
-                const SizedBox(width: 80),
-              ],
-            ),
               ),
             ),
           ),

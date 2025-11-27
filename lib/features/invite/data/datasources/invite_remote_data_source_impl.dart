@@ -124,7 +124,8 @@ class InviteRemoteDataSourceImpl implements InviteRemoteDataSource {
 
       // Generar código único
       final referralCode = _generateUniqueCode(user.id);
-      final referralLink = '${ApiEndpoints.inviteBaseUrl}/$referralCode';
+      final referralLink =
+          '${ApiEndpoints.inviteBaseUrl}?linkShared=$referralCode';
 
       final referralData = {
         'user_id': user.id,
