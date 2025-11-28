@@ -367,6 +367,70 @@ class _SettingsModalState extends State<SettingsModal> {
                     },
                   ),
                   const SizedBox(height: 16),
+                  // Update Password Option
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.getBackgroundColor(context),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.lock_outline,
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context).translate(
+                                  'settings.updatePassword',
+                                ),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: responsiveFontSizesScreen.bodyLarge(
+                                    context,
+                                  ),
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                AppLocalizations.of(context).translate(
+                                  'settings.changeYourPassword',
+                                ),
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen
+                                      .bodyMedium(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(
+                            Icons.arrow_forward_ios,
+                            size: 18,
+                            color: AppTheme.getSecondaryTextColor(context),
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            Navigator.of(context).pushNamed('/update-password');
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       vertical: 14,

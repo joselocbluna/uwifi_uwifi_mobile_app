@@ -587,8 +587,39 @@
       "english": "English",
       "spanish": "Español",
       "enableBiometric": "Enable biometric login",
+      "updatePassword": "Update Password",
+      "changeYourPassword": "Change your password",
       "helpCenter": "Help Center",
       "getSupport": "Get Support"
+    },
+    "updatePassword": {
+      "title": "Update Password",
+      "subtitle": "Please enter your current and new password",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm New Password",
+      "requirements": "Password must contain:",
+      "minLength": "At least 8 characters",
+      "uppercase": "One uppercase letter",
+      "number": "One number",
+      "specialChar": "One special character",
+      "button": "Update Password",
+      "validation": {
+        "currentRequired": "Current password is required",
+        "newRequired": "New password is required",
+        "confirmRequired": "Please confirm your password",
+        "passwordsNotMatch": "Passwords do not match",
+        "weakPassword": "Password does not meet requirements"
+      },
+      "success": "Password updated successfully",
+      "errors": {
+        "currentPasswordEmpty": "Current password cannot be empty",
+        "newPasswordEmpty": "New password cannot be empty",
+        "passwordTooShort": "Password must be at least 8 characters long",
+        "userNotFound": "User not found",
+        "incorrectCurrentPassword": "Current password is incorrect",
+        "updateFailed": "Failed to update password: {message}"
+      }
     },
     "freeUInfo": {
       "mainTitle": "Turn your time into savings. Start watching, start earning, and pay less every month!",

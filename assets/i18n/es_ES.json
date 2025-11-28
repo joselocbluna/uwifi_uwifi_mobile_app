@@ -602,8 +602,39 @@
       "english": "English",
       "spanish": "Español",
       "enableBiometric": "Habilitar inicio biométrico",
+      "updatePassword": "Actualizar Contraseña",
+      "changeYourPassword": "Cambia tu contraseña",
       "helpCenter": "Centro de Ayuda",
       "getSupport": "Obtener Soporte"
+    },
+    "updatePassword": {
+      "title": "Actualizar Contraseña",
+      "subtitle": "Por favor ingresa tu contraseña actual y la nueva",
+      "currentPassword": "Contraseña Actual",
+      "newPassword": "Nueva Contraseña",
+      "confirmPassword": "Confirmar Nueva Contraseña",
+      "requirements": "La contraseña debe contener:",
+      "minLength": "Al menos 8 caracteres",
+      "uppercase": "Una letra mayúscula",
+      "number": "Un número",
+      "specialChar": "Un carácter especial",
+      "button": "Actualizar Contraseña",
+      "validation": {
+        "currentRequired": "La contraseña actual es requerida",
+        "newRequired": "La nueva contraseña es requerida",
+        "confirmRequired": "Por favor confirma tu contraseña",
+        "passwordsNotMatch": "Las contraseñas no coinciden",
+        "weakPassword": "La contraseña no cumple los requisitos"
+      },
+      "success": "Contraseña actualizada exitosamente",
+      "errors": {
+        "currentPasswordEmpty": "La contraseña actual no puede estar vacía",
+        "newPasswordEmpty": "La nueva contraseña no puede estar vacía",
+        "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
+        "userNotFound": "Usuario no encontrado",
+        "incorrectCurrentPassword": "La contraseña actual es incorrecta",
+        "updateFailed": "Error al actualizar la contraseña: {message}"
+      }
     },
     "navigation": {
       "freeU": "FreeU",

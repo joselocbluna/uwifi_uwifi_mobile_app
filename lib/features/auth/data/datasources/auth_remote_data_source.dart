@@ -14,6 +14,11 @@ abstract class AuthRemoteDataSource {
   Future<bool> isUserLoggedIn();
   Future<void> resetPassword(String email);
   Future<UserModel?> getUserByEmail(String email);
+  Future<bool> updatePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -260,6 +265,53 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'Error al buscar usuario con email: $email. Error: $e',
       );
       return null;
+    }
+  }
+
+  @override
+  Future<bool> updatePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      AppLogger.authInfo('Actualizando contraseña para usuario: $userId');
+
+      // Preparar los parámetros para la función RPC
+      final params = {
+        'user_id': userId,
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      };
+
+      // Llamar a la función RPC de Supabase
+      final response = await supabaseClient.rpc(
+        'update_user_password',
+        params: params,
+      );
+
+      AppLogger.authInfo('Contraseña actualizada exitosamente');
+      return response as bool? ?? true;
+    } on PostgrestException catch (e) {
+      AppLogger.authError('Error de Postgres al actualizar contraseña: ${e.message}');
+      
+      // Mapear códigos de error de la función
+      if (e.message.contains('CURRENT_PASSWORD_EMPTY')) {
+        throw Exception('CURRENT_PASSWORD_EMPTY');
+      } else if (e.message.contains('NEW_PASSWORD_EMPTY')) {
+        throw Exception('NEW_PASSWORD_EMPTY');
+      } else if (e.message.contains('PASSWORD_TOO_SHORT')) {
+        throw Exception('PASSWORD_TOO_SHORT');
+      } else if (e.message.contains('USER_NOT_FOUND')) {
+        throw Exception('USER_NOT_FOUND');
+      } else if (e.message.contains('INCORRECT_CURRENT_PASSWORD')) {
+        throw Exception('INCORRECT_CURRENT_PASSWORD');
+      } else {
+        throw Exception('UPDATE_PASSWORD_FAILED: ${e.message}');
+      }
+    } catch (e) {
+      AppLogger.authError('Error al actualizar contraseña: $e');
+      throw Exception('UPDATE_PASSWORD_FAILED: $e');
     }
   }
 }

@@ -10,6 +10,7 @@ import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/profile/presentation/bloc/payment_bloc.dart';
 import '../../features/profile/presentation/pages/app_info_page.dart';
+import '../../features/profile/presentation/pages/update_password_page.dart';
 import '../../features/profile/presentation/widgets/myuwifiplan/my_uwifi_plan_page.dart';
 import '../../features/profile/presentation/widgets/mywallet/add_card_page.dart';
 import '../../features/profile/presentation/widgets/mywallet/add_user_page.dart';
@@ -32,6 +33,7 @@ class AppRouter {
   static const String myUwifiPlan = '/myuwifiplan';
   static const String modemDeliveryProgress = '/modem-delivery-progress';
   static const String appInfo = '/appinfo';
+  static const String updatePassword = '/update-password';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -76,6 +78,8 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const MyUwifiPlanPage());
       case appInfo:
         return MaterialPageRoute(builder: (_) => const AppInfoPage());
+      case updatePassword:
+        return MaterialPageRoute(builder: (_) => const UpdatePasswordPage());
       default:
         return MaterialPageRoute(
           builder: (_) =>

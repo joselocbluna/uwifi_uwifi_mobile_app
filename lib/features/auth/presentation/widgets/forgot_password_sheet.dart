@@ -283,11 +283,7 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet>
                               elevation: 0,
                             ),
                             child: state is ResetPasswordLoading
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: LoadingView(),
-                                  )
+                                ? const SizedBox(child: LoadingView(size: 50))
                                 : Text(
                                     AppLocalizations.of(context).translate(
                                       'forgotPassword.changePasswordButton',
