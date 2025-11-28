@@ -80,8 +80,8 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
                 children: [
                   Icon(
                     Icons.info_outline,
+                    color: AppTheme.getSecondaryTextColor(context),
                     size: 48,
-                    color: AppTheme.getInfoColor(context),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -96,9 +96,9 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    AppLocalizations.of(
-                      context,
-                    ).translate('dataUsageChart.noDataMessage'),
+                    AppLocalizations.of(context).translate(
+                      'dataUsageChart.noDataAvailableReasonLast3Months',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppTheme.getSecondaryTextColor(context),

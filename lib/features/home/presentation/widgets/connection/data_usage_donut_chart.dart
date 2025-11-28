@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
 
 import '../../bloc/data_usage_bloc.dart';
 import '../../bloc/data_usage_event.dart';
@@ -179,12 +180,31 @@ class DataUsageDonutChart extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.error_outline,
-                  color: AppTheme.getErrorColor(context),
+                  Icons.info_outline,
+                  color: AppTheme.getSecondaryTextColor(context),
                   size: 48,
                 ),
                 const SizedBox(height: 16),
-                Text('Error: ${state.message}'),
+                Text(
+                  AppLocalizations.of(
+                    context,
+                  ).translate('connectionDetails.noDataAvailable'),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context).translate(
+                    'connectionDetails.noDataAvailableReasonThisMonth',
+                  ),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppTheme.getSecondaryTextColor(context),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () {
@@ -193,14 +213,36 @@ class DataUsageDonutChart extends StatelessWidget {
                       const GetDataUsageEvent(customerId: 'customer_id'),
                     );
                   },
-                  child: const Text('Reintentar'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.getPrimaryColor(context),
+                    foregroundColor: AppTheme.getInfoColor(context),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('connectionDetails.retry'),
+                  ),
                 ),
               ],
             ),
           );
         } else {
           // Estado inicial o desconocido
-          return const Center(child: Text('No hay datos disponibles'));
+          return Center(
+            child: Text(
+              AppLocalizations.of(
+                context,
+              ).translate('connectionDetails.noDataAvailable'),
+              style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
+            ),
+          );
         }
       },
     );

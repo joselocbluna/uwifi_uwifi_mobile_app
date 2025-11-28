@@ -626,13 +626,16 @@
       "ok": "Ok",
       "thisMonth": "This Month",
       "last3Months": "Last 3 Months",
-      "couldNotGetCustomerId": "Could not get customer ID"
+      "couldNotGetCustomerId": "Could not get customer ID",
+      "noDataAvailable": "No data available",
+      "noDataAvailableReasonThisMonth": "No data usage records were found for the billing month.",
+      "retry": "Retry"
     },
     "dataUsageChart": {
       "download": "Download",
       "upload": "Upload",
       "noDataAvailable": "No data available",
-      "noDataMessage": "No data available",
+      "noDataAvailableReasonLast3Months": "No data usage records were found for the last 3 months.",
       "retry": "Retry",
       "error": "Error: {message}",
       "noData": "No data available"

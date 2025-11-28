@@ -625,13 +625,16 @@
       "ok": "Ok",
       "thisMonth": "Este Mes",
       "last3Months": "Últimos 3 Meses",
-      "couldNotGetCustomerId": "No se pudo obtener el ID del cliente"
+      "couldNotGetCustomerId": "No se pudo obtener el ID del cliente",
+      "noDataAvailable": "No hay datos disponibles",
+      "noDataAvailableReasonThisMonth": "No se encontraron registros de uso de datos para el mes de facturación.",
+      "retry": "Reintentar"
     },
     "dataUsageChart": {
       "download": "Descarga",
       "upload": "Subida",
       "noDataAvailable": "No hay datos de tráfico disponibles",
-      "noDataMessage": "No se encontraron registros de uso de datos para los últimos 3 meses",
+      "noDataAvailableReasonLast3Months": "No se encontraron registros de uso de datos para los últimos 3 meses",
       "retry": "Reintentar",
       "error": "Error: {message}",
       "noData": "No hay datos disponibles"
