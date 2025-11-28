@@ -43,9 +43,14 @@ class ChatbotPage extends StatefulWidget {
   State<ChatbotPage> createState() => _ChatbotPageState();
 }
 
-class _ChatbotPageState extends State<ChatbotPage> {
+class _ChatbotPageState extends State<ChatbotPage>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  late AnimationController _animationController;
+  late Animation<double> _headerFadeAnimation;
+  late Animation<Offset> _headerSlideAnimation;
+  late Animation<Offset> _inputSlideAnimation;
 
   // Iniciales del usuario para mostrar en el avatar
   String _userInitials = 'U';
@@ -53,6 +58,41 @@ class _ChatbotPageState extends State<ChatbotPage> {
   @override
   void initState() {
     super.initState();
+
+    // Inicializar animaciones
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+
+    _headerFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+      ),
+    );
+
+    _headerSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, -0.3),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOutCubic),
+      ),
+    );
+
+    _inputSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, 1.0),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.3, 0.8, curve: Curves.easeOutCubic),
+      ),
+    );
+
+    _animationController.forward();
 
     // Obtener las iniciales del usuario desde el AuthBloc
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -103,6 +143,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
   @override
   void dispose() {
+    _animationController.dispose();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -292,31 +333,38 @@ class _ChatbotPageState extends State<ChatbotPage> {
         child: SafeArea(
           child: Column(
             children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 16,
-                ),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: AppTheme.getBorderColor(context)),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('helpCenter.contact.chatbot.conversation'),
-                      style: TextStyle(
-                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.getPrimaryTextColor(context),
+              // Header con animación
+              FadeTransition(
+                opacity: _headerFadeAnimation,
+                child: SlideTransition(
+                  position: _headerSlideAnimation,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: AppTheme.getBorderColor(context)),
                       ),
                     ),
-                    const Spacer(),
-                  ],
+                    child: Row(
+                      children: [
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('helpCenter.contact.chatbot.conversation'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                        const Spacer(),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               Expanded(
@@ -402,14 +450,17 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   },
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.only(
-                  left: 8,
-                  right: 8,
-                  top: 8,
-                  bottom: 24,
-                ),
-                decoration: BoxDecoration(
+              // Input area con animación
+              SlideTransition(
+                position: _inputSlideAnimation,
+                child: Container(
+                  padding: const EdgeInsets.only(
+                    left: 8,
+                    right: 8,
+                    top: 8,
+                    bottom: 24,
+                  ),
+                  decoration: BoxDecoration(
                   color: AppTheme.getCardColor(context),
                   gradient: AppTheme.getCardGradient(
                     context,
@@ -503,6 +554,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
                       ],
                     ),
                   ],
+                ),
                 ),
               ),
             ],

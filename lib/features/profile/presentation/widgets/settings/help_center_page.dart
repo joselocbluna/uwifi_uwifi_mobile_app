@@ -31,13 +31,15 @@ class _HelpCenterPageState extends State<HelpCenterPage>
   late AnimationController _controller;
   late Animation<double> _opacityAnim;
   late Animation<Offset> _slideAnim;
+  late List<Animation<double>> _contactFadeAnimations;
+  late List<Animation<Offset>> _contactSlideAnimations;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 1200),
     );
     _opacityAnim = Tween<double>(
       begin: 0,
@@ -47,6 +49,33 @@ class _HelpCenterPageState extends State<HelpCenterPage>
       begin: const Offset(0, 0.15),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    // Animaciones escalonadas para Contact Us (título + 4 opciones = 5 items)
+    _contactFadeAnimations = List.generate(5, (index) {
+      final start = 0.3 + (index * 0.1);
+      final end = start + 0.3;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    _contactSlideAnimations = List.generate(5, (index) {
+      final start = 0.3 + (index * 0.1);
+      final end = start + 0.3;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
     _controller.forward();
   }
 
@@ -213,18 +242,30 @@ class _HelpCenterPageState extends State<HelpCenterPage>
               ),
             ),
             const SizedBox(height: 30),
-            Text(
-              AppLocalizations.of(context).translate('helpCenter.contactUs'),
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: responsiveFontSizesScreen.headingSmall(context),
-                color: AppTheme.getPrimaryTextColor(context),
+            // Título "Contact Us" con animación
+            FadeTransition(
+              opacity: _contactFadeAnimations[0],
+              child: SlideTransition(
+                position: _contactSlideAnimations[0],
+                child: Text(
+                  AppLocalizations.of(context).translate('helpCenter.contactUs'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: responsiveFontSizesScreen.headingSmall(context),
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 14),
             Column(
               children: [
-                _ContactOption(
+                // Call Us - Animación 1
+                FadeTransition(
+                  opacity: _contactFadeAnimations[1],
+                  child: SlideTransition(
+                    position: _contactSlideAnimations[1],
+                    child: _ContactOption(
                   icon: Icons.phone,
                   label: AppLocalizations.of(
                     context,
@@ -290,10 +331,17 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                       }
                     }
                   },
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
-                _ContactOption(
-                  icon: Icons.confirmation_number_outlined,
+                // Tickets - Animación 2
+                FadeTransition(
+                  opacity: _contactFadeAnimations[2],
+                  child: SlideTransition(
+                    position: _contactSlideAnimations[2],
+                    child: _ContactOption(
+                      icon: Icons.confirmation_number_outlined,
                   label: AppLocalizations.of(
                     context,
                   ).translate('helpCenter.contact.tickets.title'),
@@ -328,11 +376,18 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                         ),
                       );
                     }
-                  },
+                    },
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
-                _ContactOption(
-                  icon: Icons.email_outlined,
+                // Email Us - Animación 3
+                FadeTransition(
+                  opacity: _contactFadeAnimations[3],
+                  child: SlideTransition(
+                    position: _contactSlideAnimations[3],
+                    child: _ContactOption(
+                      icon: Icons.email_outlined,
                   label: AppLocalizations.of(
                     context,
                   ).translate('helpCenter.contact.emailUs'),
@@ -345,11 +400,18 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                     if (await canLaunchUrl(uri)) {
                       await launchUrl(uri);
                     }
-                  },
+                    },
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
-                _ContactOption(
-                  icon: Icons.chat_bubble_outline,
+                // Chatbot - Animación 4
+                FadeTransition(
+                  opacity: _contactFadeAnimations[4],
+                  child: SlideTransition(
+                    position: _contactSlideAnimations[4],
+                    child: _ContactOption(
+                      icon: Icons.chat_bubble_outline,
                   label: AppLocalizations.of(
                     context,
                   ).translate('helpCenter.contact.chatbot.title'),
@@ -359,7 +421,9 @@ class _HelpCenterPageState extends State<HelpCenterPage>
                         builder: (context) => const ChatbotPageWrapper(),
                       ),
                     );
-                  },
+                    },
+                    ),
+                  ),
                 ),
               ],
             ),

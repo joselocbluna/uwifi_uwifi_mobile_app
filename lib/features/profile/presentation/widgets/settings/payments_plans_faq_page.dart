@@ -8,8 +8,80 @@ import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../home/presentation/bloc/service_bloc.dart';
 import '../../../../home/presentation/bloc/service_state.dart';
 
-class PaymentsPlansFaqPage extends StatelessWidget {
+class PaymentsPlansFaqPage extends StatefulWidget {
   const PaymentsPlansFaqPage({super.key});
+
+  @override
+  State<PaymentsPlansFaqPage> createState() => _PaymentsPlansFaqPageState();
+}
+
+class _PaymentsPlansFaqPageState extends State<PaymentsPlansFaqPage>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _titleFadeAnimation;
+  late Animation<Offset> _titleSlideAnimation;
+  late List<Animation<double>> _faqFadeAnimations;
+  late List<Animation<Offset>> _faqSlideAnimations;
+  final int _faqCount = 5;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+
+    _titleFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.3, curve: Curves.easeOut),
+      ),
+    );
+
+    _titleSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
+      ),
+    );
+
+    _faqFadeAnimations = List.generate(_faqCount, (index) {
+      final start = 0.2 + (index * 0.08);
+      final end = start + 0.3;
+      return Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+
+    _faqSlideAnimations = List.generate(_faqCount, (index) {
+      final start = 0.2 + (index * 0.08);
+      final end = start + 0.3;
+      return Tween<Offset>(
+        begin: const Offset(0, 0.3),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: Interval(start, end, curve: Curves.easeOutCubic),
+        ),
+      );
+    });
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,25 +180,31 @@ class PaymentsPlansFaqPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.credit_card,
-                  size: 36,
-                  color: AppTheme.getPrimaryTextColor(context),
+            FadeTransition(
+              opacity: _titleFadeAnimation,
+              child: SlideTransition(
+                position: _titleSlideAnimation,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.credit_card,
+                      size: 36,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('paymentsPlansFaq.title'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: responsiveFontSizesScreen.headingMedium(context),
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  ).translate('paymentsPlansFaq.title'),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: responsiveFontSizesScreen.headingMedium(context),
-                    color: AppTheme.getPrimaryTextColor(context),
-                  ),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: 18),
             Expanded(
@@ -135,9 +213,15 @@ class PaymentsPlansFaqPage extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final faq = faqs[index];
-                  return _FaqAccordion(
-                    question: faq['question'] as String,
-                    answer: faq['answer'] as String,
+                  return FadeTransition(
+                    opacity: _faqFadeAnimations[index],
+                    child: SlideTransition(
+                      position: _faqSlideAnimations[index],
+                      child: _FaqAccordion(
+                        question: faq['question'] as String,
+                        answer: faq['answer'] as String,
+                      ),
+                    ),
                   );
                 },
               ),

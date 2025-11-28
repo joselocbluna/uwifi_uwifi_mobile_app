@@ -70,7 +70,8 @@ class SubmitTicketPageProvider extends StatelessWidget {
   }
 }
 
-class _SubmitTicketPageState extends State<SubmitTicketPage> {
+class _SubmitTicketPageState extends State<SubmitTicketPage>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
@@ -78,11 +79,39 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
   late ImagePicker _imagePicker;
   XFile? _selectedImage;
   bool _isUploading = false;
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
     _imagePicker = ImagePicker();
+
+    // Inicializar animaciones
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOut,
+      ),
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+
+    _animationController.forward();
 
     // Cargar los detalles del cliente si el usuario está autenticado
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -100,6 +129,14 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
         context.read<CustomerDetailsBloc>().add(fetchEvent);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    _titleController.dispose();
+    _descController.dispose();
+    super.dispose();
   }
 
   @override
@@ -258,7 +295,11 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
         backgroundColor: AppTheme.getBackgroundColor(context),
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          child: Form(
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: SlideTransition(
+              position: _slideAnimation,
+              child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -563,6 +604,8 @@ class _SubmitTicketPageState extends State<SubmitTicketPage> {
                         ),
                 ),
               ],
+            ),
+              ),
             ),
           ),
         ),
