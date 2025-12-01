@@ -53,6 +53,7 @@ class VideoCompletionHandler {
     int? customPoints,
     int? secondsWatched,
     bool isComplete = true,
+    bool showAnimation = true, // ✅ NUEVO: Controlar si se muestra la animación
   }) async {
     AppLogger.videoInfo(
       '🚨 DIAGNÓSTICO: Iniciando handleVideoCompletion para video "${video.title}" (ID: ${video.id} - Duración en segundos: ${video.metadata?.durationSeconds})',
@@ -82,57 +83,66 @@ class VideoCompletionHandler {
         '🎉 Video completed: "${video.title}" - Points registered in backend: $pointsToAdd',
       );
 
-      // Pequeña pausa para asegurar que el contexto esté listo
-      // Esto es crucial para el primer video
-      await Future.delayed(const Duration(milliseconds: 300));
+      // ✅ NUEVO: Solo mostrar animación si showAnimation es true
+      if (showAnimation && pointsToAdd > 0) {
+        // Pequeña pausa para asegurar que el contexto esté listo
+        // Esto es crucial para el primer video
+        await Future.delayed(const Duration(milliseconds: 300));
 
-      // Verificar si el contexto sigue siendo válido
-      if (!context.mounted) {
-        AppLogger.videoError(
-          '❌ DIAGNÓSTICO: Contexto no válido antes de mostrar animación',
-        );
-        onAnimationComplete?.call();
-        return;
-      }
+        // Verificar si el contexto sigue siendo válido
+        if (!context.mounted) {
+          AppLogger.videoError(
+            '❌ DIAGNÓSTICO: Contexto no válido antes de mostrar animación',
+          );
+          onAnimationComplete?.call();
+          return;
+        }
 
-      // Mostrar animación de puntos ganados
-      AppLogger.videoInfo(
-        '🚨 DIAGNÓSTICO: Mostrando animación de puntos ganados',
-      );
-
-      // Usar un timeout para evitar bloqueos
-      bool animationStarted = false;
-
-      try {
-        // Intentar mostrar la animación
-        await _showPointsEarnedAnimation(context, pointsToAdd).timeout(
-          const Duration(seconds: 5),
-          onTimeout: () {
-            AppLogger.videoWarning(
-              '⚠️ DIAGNÓSTICO: Timeout al mostrar animación',
-            );
-            if (!animationStarted) {
-              onAnimationComplete?.call();
-            }
-            return null;
-          },
+        // Mostrar animación de puntos ganados
+        AppLogger.videoInfo(
+          '🚨 DIAGNÓSTICO: Mostrando animación de puntos ganados',
         );
 
-        animationStarted = true;
-        AppLogger.videoInfo('🚨 DIAGNÓSTICO: Animación completada con éxito');
-      } catch (animError) {
-        AppLogger.videoError(
-          '❌ DIAGNÓSTICO: Error al mostrar animación: $animError',
-        );
+        // Usar un timeout para evitar bloqueos
+        bool animationStarted = false;
+
+        try {
+          // Intentar mostrar la animación
+          await _showPointsEarnedAnimation(context, pointsToAdd).timeout(
+            const Duration(seconds: 5),
+            onTimeout: () {
+              AppLogger.videoWarning(
+                '⚠️ DIAGNÓSTICO: Timeout al mostrar animación',
+              );
+              if (!animationStarted) {
+                onAnimationComplete?.call();
+              }
+              return null;
+            },
+          );
+
+          animationStarted = true;
+          AppLogger.videoInfo('🚨 DIAGNÓSTICO: Animación completada con éxito');
+        } catch (animError) {
+          AppLogger.videoError(
+            '❌ DIAGNÓSTICO: Error al mostrar animación: $animError',
+          );
+          if (!animationStarted) {
+            onAnimationComplete?.call();
+          }
+        }
+
+        // Solo llamar al callback si la animación no se ha iniciado correctamente
         if (!animationStarted) {
+          AppLogger.videoInfo(
+            '🚨 DIAGNÓSTICO: Llamando al callback porque la animación no se inició',
+          );
           onAnimationComplete?.call();
         }
-      }
-
-      // Solo llamar al callback si la animación no se ha iniciado correctamente
-      if (!animationStarted) {
+      } else {
+        // Si no se muestra animación, llamar al callback inmediatamente
         AppLogger.videoInfo(
-          '🚨 DIAGNÓSTICO: Llamando al callback porque la animación no se inició',
+          '🚨 DIAGNÓSTICO: Sin animación (showAnimation=$showAnimation, points=$pointsToAdd) - llamando callback',
         );
         onAnimationComplete?.call();
       }

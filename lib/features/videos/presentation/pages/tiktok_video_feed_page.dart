@@ -91,6 +91,10 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
   // Modo aleatorio activado por defecto
   final bool _isRandomMode = false;
 
+  // Variables para trackear visualizaciones parciales
+  int? _previousVideoIndex;
+  Ad? _previousVideo;
+
   @override
   void initState() {
     super.initState();
@@ -572,6 +576,42 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                       scrollDirection: Axis.vertical,
                       itemCount: videos.length,
                       onPageChanged: (index) async {
+                        // ✅ NUEVO: Registrar visualización parcial del video anterior
+                        if (_previousVideoIndex != null && 
+                            _previousVideo != null && 
+                            _previousVideoIndex != index) {
+                          
+                          // Obtener segundos vistos del video anterior
+                          int secondsWatched = 0;
+                          if (_currentVideoController != null && 
+                              _currentVideoController!.value.isInitialized) {
+                            secondsWatched = _currentVideoController!.value.position.inSeconds;
+                          }
+                          
+                          // Solo registrar si vio al menos 1 segundo
+                          if (secondsWatched > 0) {
+                            AppLogger.videoInfo(
+                              '📊 Registrando visualización PARCIAL: "${_previousVideo!.title}" - ${secondsWatched}s vistos',
+                            );
+                            
+                            // Registrar visualización parcial (sin puntos, is_complete=false)
+                            await VideoCompletionHandler.handleVideoCompletion(
+                              context,
+                              _previousVideo!,
+                              customPoints: 0, // Sin puntos para videos parciales
+                              secondsWatched: secondsWatched,
+                              isComplete: false, // Video NO completado
+                              showAnimation: false, // No mostrar animación
+                            );
+                          }
+                        }
+                        
+                        // Actualizar video anterior para el próximo cambio
+                        _previousVideoIndex = index;
+                        if (index < videos.length) {
+                          _previousVideo = videos[index];
+                        }
+
                         setState(() {
                           _currentIndex = index;
                         });
