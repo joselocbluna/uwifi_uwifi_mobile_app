@@ -192,7 +192,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   app_links: 76b66b60cc809390ca1ad69bfd66b998d2387ac7
   connectivity_plus: 481668c94744c30c53b8895afb39159d1e619bdf
-  device_info_plus: 21fcca2080fbcd348be798aa36c3e5ed849eefbe
+  device_info_plus: 71ffc6ab7634ade6267c7a93088ed7e4f74e5896
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
   flutter_credit_card: 75489579678755891ccb1ddcc13415defcea4f01
   flutter_internet_speed_test: 98dbd644b812483e43436eaf16c30510da62716a
