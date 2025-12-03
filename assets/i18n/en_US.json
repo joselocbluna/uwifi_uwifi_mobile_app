@@ -366,9 +366,9 @@
         "question3": "Where can I see my next payment date?",
         "answer3": "You'll find it in the Home screen or in Profile > My U-wifi Plan. We'll also email you reminders and invoices before your due date.",
         "question4": "Can I use my points to pay for part or all of my plan?",
-        "answer4": "Yes! You can collect $10, $20, or up to {basePrice} in FREE U Points. Accumulate enough and pay part or all of your monthly bill! Check your balance in Profile > My Wallet.",
+        "answer4": "Yes! You can collect $10, $20, $30 or up to {basePrice} in FREE U Points. Accumulate enough and pay part or all of your monthly bill! Check your balance in Profile > My Wallet.",
         "question5": "How are discounts applied when paying?",
-        "answer5": "In the checkout screen, you'll see a toggle to apply your points (if available). $10, $20, or {basePrice} will be deducted depending on your balance."
+        "answer5": "In the checkout screen, you'll see a toggle to apply your points (if available). $10, $20, $30 or {basePrice} will be deducted depending on your balance."
       }
     },
     "appUsageFaq": {
@@ -640,7 +640,7 @@
       },
       "pointsInfo": "Each ad you watch adds points to your account, which you can check anytime in the \"U Wallet\" section.",
       "resetInfo1": "Your points reset at the beginning of your service cycle (not the calendar month).",
-      "resetInfo2": "If you reach a milestone ($10, $20 or the max {basePrice}), that amount will automatically be applied as a discount on your next payment.",
+      "resetInfo2": "If you reach a milestone ($10, $20, $30 or the max {basePrice}), that amount will automatically be applied as a discount on your next payment.",
       "goToFreeU": "Go to "
     },
     "navigation": {

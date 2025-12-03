@@ -585,27 +585,31 @@ class _WalletPageState extends State<WalletPage>
                     bool isFirstActive = false;
                     bool isSecondActive = false;
                     bool isThirdActive = false;
+                    bool isFourthActive = false;
 
                     if (state is WalletLoaded && state.customerPoints != null) {
                       totalPoints = state.customerPoints!.totalPointsEarned;
 
                       // Determinar qué círculos están activos basado en los puntos
-                      isFirstActive = totalPoints >= 1000;
-                      isSecondActive = totalPoints >= 2000;
-                      isThirdActive = totalPoints >= 4000;
+                      isFirstActive = totalPoints >= 1000;   // $10
+                      isSecondActive = totalPoints >= 2000;  // $20
+                      isThirdActive = totalPoints >= 3000;   // $30
+                      isFourthActive = totalPoints >= 4000;  // Precio máximo
 
-                      // Calcular el progreso para la línea
-                      if (totalPoints >= 4000) {
+                      // Calcular el progreso para la línea (solo después de $20)
+                      // ✅ NUEVO: La línea solo se muestra después de alcanzar $20 (2000 puntos)
+                      if (totalPoints < 2000) {
+                        progress = 0.0; // Sin progreso visible hasta $20
+                      } else if (totalPoints >= 4000) {
                         progress = 1.0; // 100% de progreso
+                      } else if (totalPoints >= 3000) {
+                        // Entre $30 y precio máximo (3000 a 4000 puntos)
+                        // Mapear de 0.66 a 1.0 (desde $20 hasta el final)
+                        progress = 0.66 + ((totalPoints - 3000) / 1000) * 0.34;
                       } else if (totalPoints >= 2000) {
-                        // Entre $20 y precio maximo (2000 a 4000 puntos)
-                        progress = 0.5 + ((totalPoints - 2000) / 2000) * 0.5;
-                      } else if (totalPoints >= 1000) {
-                        // Entre $10 y $20 (1000 a 2000 puntos)
-                        progress = 0.25 + ((totalPoints - 1000) / 1000) * 0.25;
-                      } else {
-                        // Entre $0 y $10 (0 a 1000 puntos)
-                        progress = (totalPoints / 1000) * 0.25;
+                        // Entre $20 y $30 (2000 a 3000 puntos)
+                        // Mapear de 0.0 a 0.66 (comienza en $20)
+                        progress = ((totalPoints - 2000) / 1000) * 0.66;
                       }
                     }
 
@@ -679,9 +683,17 @@ class _WalletPageState extends State<WalletPage>
                                     context,
                                   ),
                                   _buildPointCircle(
-                                    '\$${basePrice.toStringAsFixed(0)}',
+                                    '\$30',
                                     isThirdActive,
                                     isThirdActive
+                                        ? AppTheme.getTealColor(context)
+                                        : AppTheme.getDetailsGreyColor(context),
+                                    context,
+                                  ),
+                                  _buildPointCircle(
+                                    '\$${basePrice.toStringAsFixed(0)}',
+                                    isFourthActive,
+                                    isFourthActive
                                         ? AppTheme.getTealColor(context)
                                         : AppTheme.getDetailsGreyColor(context),
                                     context,

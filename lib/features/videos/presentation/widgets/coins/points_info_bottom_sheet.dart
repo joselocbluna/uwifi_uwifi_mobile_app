@@ -208,24 +208,28 @@ class PointsInfoBottomSheet extends StatelessWidget {
     bool isFirstActive = false;
     bool isSecondActive = false;
     bool isThirdActive = false;
+    bool isFourthActive = false;
 
     // Determinar qué círculos están activos basado en los puntos
-    isFirstActive = userPoints >= 1000;
-    isSecondActive = userPoints >= 2000;
-    isThirdActive = userPoints >= 4000;
+    isFirstActive = userPoints >= 1000;   // $10
+    isSecondActive = userPoints >= 2000;  // $20
+    isThirdActive = userPoints >= 3000;   // $30
+    isFourthActive = userPoints >= 4000;  // Precio máximo
 
-    // Calcular el progreso para la línea
-    if (userPoints >= 4000) {
+    // Calcular el progreso para la línea (solo después de $20)
+    // ✅ NUEVO: La línea solo se muestra después de alcanzar $20 (2000 puntos)
+    if (userPoints < 2000) {
+      progress = 0.0; // Sin progreso visible hasta $20
+    } else if (userPoints >= 4000) {
       progress = 1.0; // 100% de progreso
+    } else if (userPoints >= 3000) {
+      // Entre $30 y precio máximo (3000 a 4000 puntos)
+      // Mapear de 0.66 a 1.0 (desde $20 hasta el final)
+      progress = 0.66 + ((userPoints - 3000) / 1000) * 0.34;
     } else if (userPoints >= 2000) {
-      // Entre $20 y precio maximo (2000 a 4000 puntos)
-      progress = 0.5 + ((userPoints - 2000) / 2000) * 0.5;
-    } else if (userPoints >= 1000) {
-      // Entre $10 y $20 (1000 a 2000 puntos)
-      progress = 0.25 + ((userPoints - 1000) / 1000) * 0.25;
-    } else {
-      // Entre $0 y $10 (0 a 1000 puntos)
-      progress = (userPoints / 1000) * 0.25;
+      // Entre $20 y $30 (2000 a 3000 puntos)
+      // Mapear de 0.0 a 0.66 (comienza en $20)
+      progress = ((userPoints - 2000) / 1000) * 0.66;
     }
 
     return Container(
@@ -288,9 +292,17 @@ class PointsInfoBottomSheet extends StatelessWidget {
                     context,
                   ),
                   _buildPointCircle(
-                    '\$${basePrice.toStringAsFixed(0)}',
+                    '\$30',
                     isThirdActive,
                     isThirdActive
+                        ? AppTheme.getTealColor(context)
+                        : AppTheme.getDetailsGreyColor(context),
+                    context,
+                  ),
+                  _buildPointCircle(
+                    '\$${basePrice.toStringAsFixed(0)}',
+                    isFourthActive,
+                    isFourthActive
                         ? AppTheme.getTealColor(context)
                         : AppTheme.getDetailsGreyColor(context),
                     context,
