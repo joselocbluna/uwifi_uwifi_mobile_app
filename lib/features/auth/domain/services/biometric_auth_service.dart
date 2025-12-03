@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:local_auth/local_auth.dart';
@@ -63,6 +64,16 @@ class BiometricAuthService {
     }
   }
 
+  /// Obtiene el email guardado para autenticación biométrica
+  Future<String?> getSavedBiometricEmail() async {
+    try {
+      return await _preferencesService.getBiometricUserEmail();
+    } catch (e) {
+      AppLogger.authError('Error getting saved biometric email: $e');
+      return null;
+    }
+  }
+
   Future<List<BiometricType>> getAvailableBiometrics() async {
     try {
       final availableBiometrics = await _localAuth.getAvailableBiometrics();
@@ -74,7 +85,7 @@ class BiometricAuthService {
     }
   }
 
-  Future<bool> authenticate() async {
+  Future<bool> authenticate({BuildContext? context}) async {
     try {
       // Verificar primero si la biometría está habilitada
       final isEnabled = await isBiometricEnabled();
@@ -88,7 +99,7 @@ class BiometricAuthService {
       // Si tenemos acceso al BiometricProvider, usarlo para autenticar
       if (_biometricProvider != null) {
         final authenticated = await _biometricProvider.authenticate(
-          reason: 'Autentícate para acceder a tu cuenta',
+          context: context,
         );
 
         if (authenticated) {

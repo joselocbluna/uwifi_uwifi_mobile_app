@@ -422,9 +422,57 @@ class _SettingsModalState extends State<SettingsModal> {
                             size: 18,
                             color: AppTheme.getSecondaryTextColor(context),
                           ),
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            Navigator.of(context).pushNamed('/update-password');
+                          onPressed: () async {
+                            // ✅ Verificar si la biometría está habilitada
+                            final biometricProvider = Provider.of<BiometricProvider>(
+                              context,
+                              listen: false,
+                            );
+
+                            // Si la biometría está disponible y habilitada, requerir autenticación
+                            if (biometricProvider.isAvailable && 
+                                biometricProvider.isEnabled) {
+                              AppLogger.authInfo(
+                                'Biometric authentication required for password update',
+                              );
+
+                              // Solicitar autenticación biométrica
+                              final authenticated = await biometricProvider.authenticate(
+                                context: context,
+                              );
+
+                              if (!authenticated) {
+                                // Si la autenticación falla, mostrar mensaje y no continuar
+                                AppLogger.authWarning(
+                                  'Biometric authentication failed for password update',
+                                );
+                                
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        AppLocalizations.of(context).translate(
+                                          'settings.biometricAuthRequired',
+                                        ),
+                                      ),
+                                      backgroundColor: AppTheme.getErrorColor(context),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                }
+                                return; // No continuar si la autenticación falla
+                              }
+
+                              AppLogger.authInfo(
+                                'Biometric authentication successful for password update',
+                              );
+                            }
+
+                            // Si la autenticación fue exitosa o no se requiere, continuar
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pushNamed('/update-password');
+                            }
                           },
                         ),
                       ],

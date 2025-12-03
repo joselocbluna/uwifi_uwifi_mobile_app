@@ -1,7 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/biometric_preferences_service.dart';
+import '../utils/app_localizations.dart';
 import '../utils/app_logger.dart';
 
 class BiometricProvider extends ChangeNotifier {
@@ -88,7 +93,7 @@ class BiometricProvider extends ChangeNotifier {
       if (enable) {
         // If we're enabling, verify authentication first
         AppLogger.authInfo('Requesting biometric authentication to enable');
-        final authenticated = await authenticate();
+        final authenticated = await authenticate(customReason: 'Authenticate to enable biometric login');
         
         if (!authenticated) {
           AppLogger.authWarning('Biometric authentication failed when enabling');
@@ -132,20 +137,53 @@ class BiometricProvider extends ChangeNotifier {
 
   // Authenticate using biometrics
   Future<bool> authenticate({
-    String reason = 'Authenticate to continue',
+    BuildContext? context,
+    String? customReason,
   }) async {
     try {
       if (!_isAvailable) return false;
 
+      // ✅ Mensaje localizado según plataforma
+      String localizedReason;
+      if (customReason != null) {
+        localizedReason = customReason;
+      } else if (context != null) {
+        if (Platform.isIOS) {
+          localizedReason = AppLocalizations.of(context).translate(
+            'settings.biometricAuthIOS',
+          );
+        } else {
+          localizedReason = AppLocalizations.of(context).translate(
+            'settings.biometricAuthAndroid',
+          );
+        }
+      } else {
+        localizedReason = 'Authenticate to continue';
+      }
+
       final authenticated = await _localAuth.authenticate(
-        localizedReason: reason,
+        localizedReason: localizedReason,
         options: const AuthenticationOptions(
           stickyAuth: true,
-          biometricOnly: true,
+          biometricOnly: false, // ✅ Permite patrón/PIN como alternativa
         ),
       );
 
       return authenticated;
+    } on PlatformException catch (e) {
+      // ✅ Manejo de errores específicos
+      AppLogger.authError('Biometric authentication error: ${e.code} - ${e.message}');
+      
+      if (e.code == auth_error.notAvailable) {
+        AppLogger.authWarning('Biometric authentication not available');
+      } else if (e.code == auth_error.notEnrolled) {
+        AppLogger.authWarning('No biometric authentication enrolled');
+      } else if (e.code == auth_error.lockedOut ||
+          e.code == auth_error.permanentlyLockedOut) {
+        AppLogger.authWarning('Biometric authentication locked out');
+      }
+      
+      return false;
     } catch (e) {
       AppLogger.navError('Error during biometric authentication: $e');
       return false;

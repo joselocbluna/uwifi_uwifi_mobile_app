@@ -45,6 +45,54 @@ class _LoginPageState extends State<LoginPage> {
     // Configurar listeners para los campos de texto
     _emailController.addListener(_scrollToBottomOnFocus);
     _passwordController.addListener(_scrollToBottomOnFocus);
+
+    // ❌ DESHABILITADO: Login automático con biometría (intrusivo)
+    // El usuario debe hacer clic en el botón "Login with biometrics" manualmente
+    // _attemptBiometricLoginOnStart();
+  }
+
+  /// Intenta realizar login biométrico automáticamente al iniciar la app
+  Future<void> _attemptBiometricLoginOnStart() async {
+    // Esperar a que el widget esté completamente montado
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+
+      try {
+        // ✅ Usar el BiometricProvider para verificar si está habilitado
+        final biometricProvider = context.read<BiometricProvider>();
+        
+        // Verificar si la biometría está disponible y habilitada
+        if (!biometricProvider.isAvailable || !biometricProvider.isEnabled) {
+          AppLogger.authInfo('Biometric authentication not enabled, skipping auto-login');
+          return;
+        }
+
+        // Verificar si hay un email guardado para biometría
+        final savedEmail = await _biometricAuthService.getSavedBiometricEmail();
+        
+        if (savedEmail == null || savedEmail.isEmpty) {
+          AppLogger.authWarning('No saved email for biometric authentication');
+          return;
+        }
+
+        AppLogger.authInfo('Attempting automatic biometric login for: $savedEmail');
+
+        // Mostrar diálogo de autenticación biométrica automáticamente
+        final authenticated = await biometricProvider.authenticate(
+          context: context,
+        );
+
+        if (authenticated && mounted) {
+          AppLogger.authInfo('Automatic biometric authentication successful');
+          // Disparar el evento de login biométrico
+          context.read<AuthBloc>().add(BiometricLoginRequested());
+        } else {
+          AppLogger.authWarning('Automatic biometric authentication failed or cancelled');
+        }
+      } catch (e) {
+        AppLogger.authError('Error during automatic biometric login: $e');
+      }
+    });
   }
 
   void _scrollToBottomOnFocus() {
@@ -622,82 +670,79 @@ class _LoginPageState extends State<LoginPage> {
                           // Biometric login button - usando Consumer para acceder al BiometricProvider
                           Consumer<BiometricProvider>(
                             builder: (context, biometricProvider, child) {
-                              // Crear un FutureBuilder para verificar si la biometría está habilitada
-                              return FutureBuilder<bool>(
-                                future: _biometricAuthService
-                                    .isBiometricEnabled(),
-                                builder: (context, snapshot) {
-                                  // Solo mostrar el botón si la biometría está disponible Y habilitada
-                                  final bool isEnabled = snapshot.data ?? false;
-                                  if (!biometricProvider.isAvailable ||
-                                      !isEnabled) {
-                                    return const SizedBox.shrink();
-                                  }
+                              // ✅ CORREGIDO: Usar directamente el estado del provider
+                              // Solo mostrar el botón si la biometría está disponible Y habilitada
+                              if (!biometricProvider.isAvailable ||
+                                  !biometricProvider.isEnabled) {
+                                return const SizedBox.shrink();
+                              }
 
-                                  return Column(
-                                    children: [
-                                      const SizedBox(height: 16),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        height: 50,
-                                        child: OutlinedButton(
-                                          onPressed: state is AuthLoading
-                                              ? null
-                                              : _handleBiometricLogin,
-                                          style: OutlinedButton.styleFrom(
-                                            side: BorderSide(
-                                              color: AppTheme.getSuccessColor(
-                                                context,
-                                              ),
-                                              width: 2,
+                              return Column(
+                                children: [
+                                  const SizedBox(height: 16),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 50,
+                                    child: OutlinedButton(
+                                      onPressed: state is AuthLoading
+                                          ? null
+                                          : _handleBiometricLogin,
+                                      style: OutlinedButton.styleFrom(
+                                        side: BorderSide(
+                                          color: AppTheme.getSuccessColor(
+                                            context,
+                                          ),
+                                          width: 2,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(25),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'login.biometricLogin',
                                             ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(25),
+                                            style: TextStyle(
+                                              color:
+                                                  AppTheme.getSuccessColor(
+                                                    context,
+                                                  ),
+                                              fontSize:
+                                                  responsiveFontSizesScreen
+                                                      .buttonMedium(
+                                                        context,
+                                                      ),
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                '${AppLocalizations.of(context).translate('login.biometricLogin')} (${biometricProvider.biometricType})',
-                                                style: TextStyle(
+                                          const SizedBox(width: 8),
+                                          biometricProvider.biometricType
+                                                  .contains('Face')
+                                              ? Image.asset(
+                                                  'assets/images/login/face-id.png',
+                                                  height: 24,
+                                                  width: 24,
+                                                )
+                                              : Icon(
+                                                  Icons.fingerprint,
                                                   color:
                                                       AppTheme.getSuccessColor(
                                                         context,
                                                       ),
-                                                  fontSize:
-                                                      responsiveFontSizesScreen
-                                                          .buttonMedium(
-                                                            context,
-                                                          ),
-                                                  fontWeight: FontWeight.w600,
+                                                  size: 24,
                                                 ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              biometricProvider.biometricType
-                                                      .contains('Face')
-                                                  ? Image.asset(
-                                                      'assets/images/login/face-id.png',
-                                                      height: 24,
-                                                      width: 24,
-                                                    )
-                                                  : Icon(
-                                                      Icons.fingerprint,
-                                                      color:
-                                                          AppTheme.getSuccessColor(
-                                                            context,
-                                                          ),
-                                                      size: 24,
-                                                    ),
-                                            ],
-                                          ),
-                                        ),
+                                        ],
                                       ),
-                                    ],
-                                  );
-                                },
+                                    ),
+                                  ),
+                                ],
                               );
                             },
                           ),
