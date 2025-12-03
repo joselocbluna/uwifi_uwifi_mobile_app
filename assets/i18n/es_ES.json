@@ -857,7 +857,8 @@
       "errors": {
         "userNotIdentified": "No se pudo identificar al usuario",
         "invalidCustomerId": "ID de cliente inválido",
-        "invitationError": "Error: {message}"
+        "invitationError": "Error: {0}",
+        "signupFailedHint": "Valida que la cuenta del usuario ingresado no exista ya como afiliado"
       },
       "success": {
         "invitationSent": "Invitación enviada exitosamente"

@@ -858,7 +858,8 @@
       "errors": {
         "userNotIdentified": "Could not identify the user",
         "invalidCustomerId": "Invalid customer ID",
-        "invitationError": "Error: {message}"
+        "invitationError": "Error: {0}",
+        "signupFailedHint": "Please verify that the user's account does not already exist as an affiliate"
       },
       "success": {
         "invitationSent": "Invitation sent successfully"

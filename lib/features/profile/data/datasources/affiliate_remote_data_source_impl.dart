@@ -43,8 +43,13 @@ class AffiliateRemoteDataSourceImpl implements AffiliateRemoteDataSource {
         return const Right(true);
       } else {
         final responseBody = jsonDecode(response.body);
-        final errorMessage = responseBody['message'] ?? 'Unknown error';
-        AppLogger.error('Error sending affiliate invitation: $errorMessage');
+        // Intentar obtener el mensaje de error de diferentes claves posibles
+        final errorMessage = responseBody['Error'] ?? 
+                             responseBody['error'] ?? 
+                             responseBody['message'] ?? 
+                             responseBody['Message'] ?? 
+                             'Unknown error';
+        AppLogger.error('Error sending affiliate invitation: $errorMessage (Status: ${response.statusCode})');
         return Left(ServerFailure(errorMessage));
       }
     } catch (e) {

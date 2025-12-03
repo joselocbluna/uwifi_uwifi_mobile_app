@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
@@ -148,7 +149,7 @@ class _AddUserPageState extends State<AddUserPage>
   }
 
   // Method to handle form submission
-  void _handleSubmit() {
+  void _handleSubmit(BuildContext context) {
     if (formKey.currentState!.validate()) {
       final authState = context.read<AuthBloc>().state;
       if (authState is! AuthAuthenticated ||
@@ -281,19 +282,31 @@ class _AddUserPageState extends State<AddUserPage>
                   isProcessing = false;
                 });
                 if (mounted) {
+                  // Construir el mensaje de error
+                  String errorMessage = AppLocalizations.of(context)
+                      .translateWithParams('addUser.errors.invitationError', [
+                        state.message,
+                      ]);
+
+                  // Agregar mensaje de ayuda si el error es "Signup failed"
+                  if (state.message.toLowerCase().contains('signup failed')) {
+                    final hintMessage = AppLocalizations.of(
+                      context,
+                    ).translate('addUser.errors.signupFailedHint');
+                    errorMessage = '$errorMessage\n\n$hintMessage';
+                  }
+
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        AppLocalizations.of(context).translateWithParams(
-                          'addUser.errors.invitationError',
-                          [state.message],
-                        ),
-                      ),
+                      content: Text(errorMessage),
                       backgroundColor: AppTheme.getErrorColor(context),
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
+                      duration: const Duration(
+                        seconds: 5,
+                      ), // Más tiempo para leer
                     ),
                   );
                 }
@@ -414,6 +427,9 @@ class _AddUserPageState extends State<AddUserPage>
                                         keyboardType: TextInputType.phone,
                                         controller: phoneController,
                                         validator: validatePhone,
+                                        inputFormatters: [
+                                          PhoneInputFormatter(),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -427,7 +443,7 @@ class _AddUserPageState extends State<AddUserPage>
                                         child: ElevatedButton(
                                           onPressed: isProcessing
                                               ? null
-                                              : _handleSubmit,
+                                              : () => _handleSubmit(context),
                                           style: ElevatedButton.styleFrom(
                                             padding: const EdgeInsets.symmetric(
                                               vertical: 16,
@@ -492,12 +508,60 @@ class _AddUserPageState extends State<AddUserPage>
   }
 }
 
+// Formateador personalizado para números de teléfono en formato (XXX) XXX-XXXX
+class PhoneInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // Obtener solo los dígitos
+    final digitsOnly = newValue.text.replaceAll(RegExp(r'\D'), '');
+
+    // Limitar a 10 dígitos
+    final limitedDigits = digitsOnly.substring(
+      0,
+      digitsOnly.length > 10 ? 10 : digitsOnly.length,
+    );
+
+    // Construir el texto formateado
+    String formatted = '';
+
+    if (limitedDigits.isNotEmpty) {
+      // Agregar paréntesis para los primeros 3 dígitos
+      formatted =
+          '(${limitedDigits.substring(0, limitedDigits.length > 3 ? 3 : limitedDigits.length)}';
+
+      if (limitedDigits.length >= 3) {
+        formatted += ') ';
+        // Agregar los siguientes 3 dígitos
+        formatted += limitedDigits.substring(
+          3,
+          limitedDigits.length > 6 ? 6 : limitedDigits.length,
+        );
+
+        if (limitedDigits.length >= 6) {
+          formatted += '-';
+          // Agregar los últimos 4 dígitos
+          formatted += limitedDigits.substring(6);
+        }
+      }
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
 class _ModernInputField extends StatelessWidget {
   final IconData icon;
   final String hintText;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final TextEditingController? controller;
+  final List<TextInputFormatter>? inputFormatters;
 
   const _ModernInputField({
     required this.icon,
@@ -505,6 +569,7 @@ class _ModernInputField extends StatelessWidget {
     this.keyboardType,
     this.validator,
     this.controller,
+    this.inputFormatters,
   });
 
   @override
@@ -515,6 +580,7 @@ class _ModernInputField extends StatelessWidget {
       controller: controller,
       keyboardType: keyboardType,
       validator: validator,
+      inputFormatters: inputFormatters,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       style: TextStyle(
         fontSize: responsiveFontSize.bodyMedium(context),
