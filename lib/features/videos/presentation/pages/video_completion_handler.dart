@@ -123,6 +123,12 @@ class VideoCompletionHandler {
 
           animationStarted = true;
           AppLogger.videoInfo('🚨 DIAGNÓSTICO: Animación completada con éxito');
+          
+          // ✅ CORRECCIÓN: Llamar al callback cuando la animación se completa exitosamente
+          AppLogger.videoInfo(
+            '🚨 DIAGNÓSTICO: Llamando onAnimationComplete después de animación exitosa',
+          );
+          onAnimationComplete?.call();
         } catch (animError) {
           AppLogger.videoError(
             '❌ DIAGNÓSTICO: Error al mostrar animación: $animError',
@@ -130,14 +136,6 @@ class VideoCompletionHandler {
           if (!animationStarted) {
             onAnimationComplete?.call();
           }
-        }
-
-        // Solo llamar al callback si la animación no se ha iniciado correctamente
-        if (!animationStarted) {
-          AppLogger.videoInfo(
-            '🚨 DIAGNÓSTICO: Llamando al callback porque la animación no se inició',
-          );
-          onAnimationComplete?.call();
         }
       } else {
         // Si no se muestra animación, llamar al callback inmediatamente

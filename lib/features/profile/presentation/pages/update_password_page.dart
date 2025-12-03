@@ -106,37 +106,37 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
 
   String? _validateCurrentPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return AppLocalizations.of(context).translate(
-        'updatePassword.validation.currentRequired',
-      );
+      return AppLocalizations.of(
+        context,
+      ).translate('updatePassword.validation.currentRequired');
     }
     return null;
   }
 
   String? _validateNewPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return AppLocalizations.of(context).translate(
-        'updatePassword.validation.newRequired',
-      );
+      return AppLocalizations.of(
+        context,
+      ).translate('updatePassword.validation.newRequired');
     }
     if (!_isPasswordValid) {
-      return AppLocalizations.of(context).translate(
-        'updatePassword.validation.weakPassword',
-      );
+      return AppLocalizations.of(
+        context,
+      ).translate('updatePassword.validation.weakPassword');
     }
     return null;
   }
 
   String? _validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return AppLocalizations.of(context).translate(
-        'updatePassword.validation.confirmRequired',
-      );
+      return AppLocalizations.of(
+        context,
+      ).translate('updatePassword.validation.confirmRequired');
     }
     if (value != _newPasswordController.text) {
-      return AppLocalizations.of(context).translate(
-        'updatePassword.validation.passwordsNotMatch',
-      );
+      return AppLocalizations.of(
+        context,
+      ).translate('updatePassword.validation.passwordsNotMatch');
     }
     return null;
   }
@@ -153,9 +153,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).translate(
-                'updatePassword.errors.userNotFound',
-              ),
+              AppLocalizations.of(
+                context,
+              ).translate('updatePassword.errors.userNotFound'),
             ),
             backgroundColor: AppTheme.getErrorColor(context),
             behavior: SnackBarBehavior.floating,
@@ -175,7 +175,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
     });
 
     try {
-      AppLogger.authInfo('Iniciando actualización de contraseña para usuario: $userId');
+      AppLogger.authInfo(
+        'Iniciando actualización de contraseña para usuario: $userId',
+      );
 
       // Obtener el data source
       final authDataSource = di.getIt<AuthRemoteDataSource>();
@@ -194,9 +196,7 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).translate(
-                'updatePassword.success',
-              ),
+              AppLocalizations.of(context).translate('updatePassword.success'),
             ),
             backgroundColor: AppTheme.getSuccessColor(context),
             behavior: SnackBarBehavior.floating,
@@ -215,7 +215,7 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
       }
     } catch (e) {
       AppLogger.authError('Error al actualizar contraseña: $e');
-      
+
       if (mounted) {
         // Mapear el código de error a la traducción correspondiente
         String errorKey;
@@ -239,10 +239,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
           SnackBar(
             content: Text(
               errorKey == 'updatePassword.errors.updateFailed'
-                  ? AppLocalizations.of(context).translateWithParams(
-                      errorKey,
-                      [errorMessage],
-                    )
+                  ? AppLocalizations.of(
+                      context,
+                    ).translateWithParams(errorKey, [errorMessage])
                   : AppLocalizations.of(context).translate(errorKey),
             ),
             backgroundColor: AppTheme.getErrorColor(context),
@@ -296,9 +295,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                   child: SlideTransition(
                     position: _slideAnimations[0],
                     child: Text(
-                      AppLocalizations.of(context).translate(
-                        'updatePassword.subtitle',
-                      ),
+                      AppLocalizations.of(
+                        context,
+                      ).translate('updatePassword.subtitle'),
                       style: TextStyle(
                         fontSize: responsiveFontSize.bodyLarge(context),
                         color: AppTheme.getSecondaryTextColor(context),
@@ -315,9 +314,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                     position: _slideAnimations[1],
                     child: _buildPasswordField(
                       controller: _currentPasswordController,
-                      label: AppLocalizations.of(context).translate(
-                        'updatePassword.currentPassword',
-                      ),
+                      label: AppLocalizations.of(
+                        context,
+                      ).translate('updatePassword.currentPassword'),
                       obscureText: _obscureCurrentPassword,
                       onToggleVisibility: () {
                         setState(() {
@@ -337,9 +336,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                     position: _slideAnimations[2],
                     child: _buildPasswordField(
                       controller: _newPasswordController,
-                      label: AppLocalizations.of(context).translate(
-                        'updatePassword.newPassword',
-                      ),
+                      label: AppLocalizations.of(
+                        context,
+                      ).translate('updatePassword.newPassword'),
                       obscureText: _obscureNewPassword,
                       onToggleVisibility: () {
                         setState(() {
@@ -359,9 +358,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                     position: _slideAnimations[3],
                     child: _buildPasswordField(
                       controller: _confirmPasswordController,
-                      label: AppLocalizations.of(context).translate(
-                        'updatePassword.confirmPassword',
-                      ),
+                      label: AppLocalizations.of(
+                        context,
+                      ).translate('updatePassword.confirmPassword'),
                       obscureText: _obscureConfirmPassword,
                       onToggleVisibility: () {
                         setState(() {
@@ -392,9 +391,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppLocalizations.of(context).translate(
-                              'updatePassword.requirements',
-                            ),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('updatePassword.requirements'),
                             style: TextStyle(
                               fontSize: responsiveFontSize.bodyMedium(context),
                               fontWeight: FontWeight.w600,
@@ -403,27 +402,27 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                           ),
                           const SizedBox(height: 12),
                           _buildRequirement(
-                            AppLocalizations.of(context).translate(
-                              'updatePassword.minLength',
-                            ),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('updatePassword.minLength'),
                             _hasMinLength,
                           ),
                           _buildRequirement(
-                            AppLocalizations.of(context).translate(
-                              'updatePassword.uppercase',
-                            ),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('updatePassword.uppercase'),
                             _hasUppercase,
                           ),
                           _buildRequirement(
-                            AppLocalizations.of(context).translate(
-                              'updatePassword.number',
-                            ),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('updatePassword.number'),
                             _hasNumber,
                           ),
                           _buildRequirement(
-                            AppLocalizations.of(context).translate(
-                              'updatePassword.specialChar',
-                            ),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('updatePassword.specialChar'),
                             _hasSpecialChar,
                           ),
                         ],
@@ -443,13 +442,18 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                       child: ElevatedButton(
                         onPressed: _isProcessing ? null : _handleUpdatePassword,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.getPrimaryColor(context),
-                          foregroundColor: AppTheme.getInfoColor(context),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
+                          backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                            context,
                           ),
-                          elevation: 3,
+                          elevation: 5,
+                          padding: const EdgeInsets.all(16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          side: BorderSide(
+                            color: AppTheme.getPrimaryColor(context),
+                            width: 2,
+                          ),
                         ),
                         child: _isProcessing
                             ? SizedBox(
@@ -463,14 +467,17 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
                                 ),
                               )
                             : Text(
-                                AppLocalizations.of(context).translate(
-                                  'updatePassword.button',
-                                ),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('updatePassword.button'),
                                 style: TextStyle(
+                                  color: AppTheme.getPrimaryTextButtonColor(
+                                    context,
+                                  ),
                                   fontSize: responsiveFontSize.buttonLarge(
                                     context,
                                   ),
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                       ),
@@ -506,7 +513,7 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
         labelText: label,
         labelStyle: TextStyle(
           fontSize: responsiveFontSize.bodyMedium(context),
-          color: AppTheme.getPrimaryColor(context),
+          color: AppTheme.getSecondaryTextColor(context),
         ),
         filled: true,
         fillColor: AppTheme.getCardColor(context),
@@ -516,9 +523,7 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: AppTheme.getDetailsGreyColor(context),
-          ),
+          borderSide: BorderSide(color: AppTheme.getDetailsGreyColor(context)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -529,9 +534,7 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: AppTheme.getErrorColor(context),
-          ),
+          borderSide: BorderSide(color: AppTheme.getErrorColor(context)),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -546,7 +549,9 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
         ),
         suffixIcon: IconButton(
           icon: Icon(
-            obscureText ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            obscureText
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
             color: AppTheme.getSecondaryTextColor(context),
           ),
           onPressed: onToggleVisibility,

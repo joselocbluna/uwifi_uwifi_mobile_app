@@ -63,6 +63,11 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
   // Key para forzar recreación del PageView
   Key _pageViewKey = UniqueKey();
 
+  // ✅ NUEVO: Control de auto-play de videos
+  int _autoPlayCount = 0; // Contador de videos reproducidos automáticamente
+  static const int _maxAutoPlayVideos = 5; // Límite de auto-play
+  bool _isAutoAdvancing = false; // Flag para detectar si el cambio es automático
+
   // Variables para la navegación entre categorías
   List<String> _categoryIds = [];
   List<String> _categoryNames = [];
@@ -576,6 +581,19 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                       scrollDirection: Axis.vertical,
                       itemCount: videos.length,
                       onPageChanged: (index) async {
+                        // ✅ NUEVO: Resetear contador si es swipe manual
+                        if (!_isAutoAdvancing) {
+                          AppLogger.videoInfo(
+                            '👆 Swipe manual detectado - Reseteando contador de auto-play',
+                          );
+                          _autoPlayCount = 0;
+                        } else {
+                          AppLogger.videoInfo(
+                            '🤖 Cambio automático - Manteniendo contador: $_autoPlayCount',
+                          );
+                          _isAutoAdvancing = false; // Resetear flag
+                        }
+
                         // ✅ NUEVO: Registrar visualización parcial del video anterior
                         if (_previousVideoIndex != null && 
                             _previousVideo != null && 
@@ -927,16 +945,30 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           currentVideo, // Pasar el video completo con sus puntos específicos
           onAnimationComplete: () {
             AppLogger.videoInfo('🌟 onAnimationComplete callback ejecutado');
-            // No avanzar automáticamente al siguiente video
-            // El usuario debe hacer swipe manualmente para continuar
+            
+            // ✅ NUEVO: Auto-avance con límite de 5 videos
+            _autoPlayCount++;
             AppLogger.videoInfo(
-              '🛑 Video terminado. Esperando interacción del usuario para continuar',
+              '📊 Auto-play count: $_autoPlayCount/$_maxAutoPlayVideos',
             );
 
-            // Pausar el video actual para indicar visualmente que ha terminado
-            if (_currentVideoController != null &&
-                _currentVideoController!.value.isPlaying) {
-              _currentVideoController!.pause();
+            if (_autoPlayCount < _maxAutoPlayVideos) {
+              // Aún no hemos llegado al límite, avanzar automáticamente
+              AppLogger.videoInfo(
+                '▶️ Auto-avanzando al siguiente video ($_autoPlayCount/$_maxAutoPlayVideos)',
+              );
+              _advanceToNextVideo();
+            } else {
+              // Llegamos al límite, pausar y esperar interacción del usuario
+              AppLogger.videoInfo(
+                '🛑 Límite de auto-play alcanzado ($_maxAutoPlayVideos videos). Esperando interacción del usuario.',
+              );
+
+              // Pausar el video actual para indicar visualmente que ha terminado
+              if (_currentVideoController != null &&
+                  _currentVideoController!.value.isPlaying) {
+                _currentVideoController!.pause();
+              }
             }
           },
           customPoints: currentVideo.metadata?.points ?? currentVideo.points,
@@ -947,6 +979,28 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       // Eliminamos el else que llamaba a _advanceToNextVideo
       // para que nunca avance automáticamente
     });
+  }
+
+  /// ✅ NUEVO: Avanzar automáticamente al siguiente video
+  void _advanceToNextVideo() {
+    AppLogger.videoInfo('⏭️ Avanzando al siguiente video automáticamente');
+    
+    // Verificar que hay un siguiente video
+    final videosBloc = context.read<VideosBloc>();
+    final state = videosBloc.state;
+    
+    if (state is VideosLoaded && _currentIndex < state.videos.length - 1) {
+      // Marcar que el siguiente cambio es automático
+      _isAutoAdvancing = true;
+      
+      // Avanzar al siguiente video usando el PageController
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      AppLogger.videoInfo('⚠️ No hay más videos para avanzar automáticamente');
+    }
   }
 
   // Handle manual video selection
