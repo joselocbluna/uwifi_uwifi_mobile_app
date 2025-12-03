@@ -12,4 +12,13 @@ abstract class TrafficRepository {
     String startDate,
     String endDate,
   );
+
+  /// Obtiene los datos de tráfico con fallback a gateway_information_daily
+  /// si el RPC no devuelve datos
+  Future<Either<Failure, List<TrafficData>>> getTrafficInformationWithFallback(
+    String customerId,
+    String startDate,
+    String endDate,
+    String? serialNumber,
+  );
 }

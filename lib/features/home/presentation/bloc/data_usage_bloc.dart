@@ -1,19 +1,26 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../domain/entities/data_usage.dart';
 import '../../domain/usecases/get_data_usage.dart';
+import '../../domain/usecases/get_data_usage_with_fallback.dart';
 import 'data_usage_event.dart';
 import 'data_usage_state.dart';
 
 class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
   final GetDataUsage getDataUsage;
+  final GetDataUsageWithFallback getDataUsageWithFallback;
   
   // Cache para mantener la información entre recargas
   DataUsage? _cachedDataUsage;
   String? _lastCustomerId;
   DateTime? _lastFetchTime;
 
-  DataUsageBloc({required this.getDataUsage}) : super(DataUsageInitial()) {
+  DataUsageBloc({
+    required this.getDataUsage,
+    required this.getDataUsageWithFallback,
+  }) : super(DataUsageInitial()) {
     on<GetDataUsageEvent>(_onGetDataUsage);
     on<ResetDataUsageEvent>(_onResetDataUsage);
     on<ForceRefreshDataUsageEvent>(_onForceRefreshDataUsage);
@@ -46,8 +53,20 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
     
     AppLogger.navInfo('Obteniendo datos de uso para el cliente: ${event.customerId}');
     
-    final params = CustomerIdParams(customerId: event.customerId);
-    final result = await getDataUsage(params);
+    // ✅ NUEVO: Usar fallback si se proporciona serialNumber
+    final Either<Failure, DataUsage> result;
+    if (event.serialNumber != null && event.serialNumber!.isNotEmpty) {
+      AppLogger.navInfo('🔄 Usando método con fallback (serialNumber: ${event.serialNumber})');
+      final params = DataUsageWithFallbackParams(
+        customerId: event.customerId,
+        serialNumber: event.serialNumber,
+      );
+      result = await getDataUsageWithFallback(params);
+    } else {
+      AppLogger.navInfo('📡 Usando método estándar (sin fallback)');
+      final params = CustomerIdParams(customerId: event.customerId);
+      result = await getDataUsage(params);
+    }
     
     result.fold(
       (failure) {

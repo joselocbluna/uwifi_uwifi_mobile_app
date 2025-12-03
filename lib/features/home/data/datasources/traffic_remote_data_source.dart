@@ -9,4 +9,13 @@ abstract class TrafficRemoteDataSource {
     String startDate,
     String endDate,
   );
+
+  /// Obtiene información de tráfico con fallback a gateway_information_daily
+  /// si el RPC no devuelve datos
+  Future<List<TrafficDataModel>> getTrafficInformationWithFallback(
+    String customerId,
+    String startDate,
+    String endDate,
+    String serialNumber,
+  );
 }

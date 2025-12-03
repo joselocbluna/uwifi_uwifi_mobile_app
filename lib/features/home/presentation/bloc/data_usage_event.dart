@@ -4,16 +4,20 @@ abstract class DataUsageEvent extends Equatable {
   const DataUsageEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class GetDataUsageEvent extends DataUsageEvent {
   final String customerId;
+  final String? serialNumber; // ✅ NUEVO: Para fallback
 
-  const GetDataUsageEvent({required this.customerId});
+  const GetDataUsageEvent({
+    required this.customerId,
+    this.serialNumber,
+  });
 
   @override
-  List<Object> get props => [customerId];
+  List<Object?> get props => [customerId, serialNumber];
 }
 
 class ResetDataUsageEvent extends DataUsageEvent {}

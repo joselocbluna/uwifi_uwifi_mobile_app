@@ -74,8 +74,10 @@ import 'features/home/domain/usecases/get_customer_active_services.dart';
 import 'features/home/domain/usecases/get_customer_balance.dart';
 import 'features/home/domain/usecases/get_customer_bundle.dart';
 import 'features/home/domain/usecases/get_data_usage.dart';
+import 'features/home/domain/usecases/get_data_usage_with_fallback.dart';
 import 'features/home/domain/usecases/get_gateway_info.dart';
 import 'features/home/domain/usecases/get_traffic_information.dart';
+import 'features/home/domain/usecases/get_traffic_information_with_fallback.dart';
 import 'features/home/domain/usecases/get_transaction_history.dart';
 import 'features/home/domain/usecases/reboot_gateway.dart';
 import 'features/home/domain/usecases/update_automatic_charge.dart';
@@ -497,13 +499,21 @@ Future<void> init() async {
 
   //! Features - Data Usage
   // Blocs
-  getIt.registerFactory(() => DataUsageBloc(getDataUsage: getIt()));
+  getIt.registerFactory(() => DataUsageBloc(
+        getDataUsage: getIt(),
+        getDataUsageWithFallback: getIt(),
+      ));
 
-  getIt.registerFactory(() => TrafficBloc(getTrafficInformation: getIt()));
+  getIt.registerFactory(() => TrafficBloc(
+        getTrafficInformation: getIt(),
+        getTrafficInformationWithFallback: getIt(),
+      ));
 
   // Use cases
   getIt.registerLazySingleton(() => GetDataUsage(getIt()));
+  getIt.registerLazySingleton(() => GetDataUsageWithFallback(getIt()));
   getIt.registerLazySingleton(() => GetTrafficInformation(getIt()));
+  getIt.registerLazySingleton(() => GetTrafficInformationWithFallback(getIt()));
 
   // Repositories
   getIt.registerLazySingleton<GatewayRepository>(
@@ -518,7 +528,10 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<GatewayRemoteDataSource>(
-    () => GatewayRemoteDataSourceImpl(client: getIt()),
+    () => GatewayRemoteDataSourceImpl(
+      client: getIt(),
+      supabaseClient: getIt<SupabaseClient>(), // Cliente principal (public schema)
+    ),
   );
 
   getIt.registerLazySingleton<TrafficRemoteDataSource>(

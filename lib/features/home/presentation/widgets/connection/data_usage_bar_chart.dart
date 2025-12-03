@@ -8,6 +8,8 @@ import 'package:uwifiapp/core/utils/app_logger.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
+import '../../bloc/connection_bloc.dart';
+import '../../bloc/connection_state.dart' as connection_state;
 import '../../bloc/traffic_bloc.dart';
 import '../../bloc/traffic_event.dart';
 import '../../bloc/traffic_state.dart';
@@ -22,13 +24,29 @@ class DataUsageBarChart extends StatefulWidget {
 }
 
 class _DataUsageBarChartState extends State<DataUsageBarChart> {
+  String? _serialNumber; // ✅ NUEVO: Para almacenar el serialNumber
+  bool _initialLoadDone = false; // ✅ NUEVO: Para controlar la carga inicial
+
   @override
   void initState() {
     super.initState();
-    _loadTrafficData();
+    // ✅ Verificar si ConnectionBloc ya tiene el serialNumber
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final connectionState = context.read<ConnectionBloc>().state;
+      if (connectionState is connection_state.ConnectionLoaded &&
+          connectionState.gatewayInfo.serialNumber != null &&
+          !_initialLoadDone) {
+        AppLogger.navInfo(
+          '🔄 [BAR CHART] initState: ConnectionBloc ya tiene serialNumber: ${connectionState.gatewayInfo.serialNumber}',
+        );
+        _serialNumber = connectionState.gatewayInfo.serialNumber;
+        _initialLoadDone = true;
+        _loadTrafficData(serialNumber: _serialNumber);
+      }
+    });
   }
 
-  void _loadTrafficData() {
+  void _loadTrafficData({String? serialNumber}) {
     // Calcular fechas para los últimos 3 meses no contando el mes actual
     final now = DateTime.now();
     final pastMonth = DateTime(now.year, now.month - 1, now.day);
@@ -46,14 +64,30 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
         customerId: widget.customerId,
         startDate: startDate,
         endDate: endDate,
+        serialNumber: serialNumber ?? _serialNumber, // ✅ NUEVO: Pasar serialNumber
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TrafficBloc, TrafficState>(
-      builder: (context, state) {
+    return BlocListener<ConnectionBloc, connection_state.ConnectionState>(
+      listener: (context, state) {
+        // ✅ NUEVO: Cuando se cargue la información de conexión con serialNumber,
+        // cargar los datos de tráfico con fallback
+        if (state is connection_state.ConnectionLoaded && 
+            state.gatewayInfo.serialNumber != null &&
+            !_initialLoadDone) {
+          AppLogger.navInfo(
+            '🔄 [BAR CHART] ConnectionLoaded: Cargando datos de tráfico con serialNumber: ${state.gatewayInfo.serialNumber}',
+          );
+          _serialNumber = state.gatewayInfo.serialNumber;
+          _initialLoadDone = true; // Marcar que ya se hizo la carga inicial
+          _loadTrafficData(serialNumber: _serialNumber);
+        }
+      },
+      child: BlocBuilder<TrafficBloc, TrafficState>(
+        builder: (context, state) {
         if (state is TrafficLoading) {
           return const Center(child: LoadingView());
         } else if (state is TrafficLoaded) {
@@ -302,7 +336,8 @@ class _DataUsageBarChartState extends State<DataUsageBarChart> {
           );
         }
       },
-    );
+      ), // Cierre del BlocBuilder
+    ); // Cierre del BlocListener
   }
 
   Widget _bar(

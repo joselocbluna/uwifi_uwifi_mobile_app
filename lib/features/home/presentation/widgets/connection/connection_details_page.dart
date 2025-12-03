@@ -49,14 +49,16 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
         AppLogger.navInfo(
           'Loading information for customerId: ${user.customerId}',
         );
-        // Load usage data when initializing the page
-        context.read<DataUsageBloc>().add(
-          GetDataUsageEvent(customerId: user.customerId.toString()),
-        );
-
-        // Load connection information
+        
+        // Load connection information first
         context.read<ConnectionBloc>().add(
           GetConnectionInfoEvent(user.customerId!),
+        );
+        
+        // ✅ NUEVO: Cargar datos de uso sin serialNumber inicialmente
+        // El serialNumber se obtendrá cuando ConnectionBloc cargue los datos
+        context.read<DataUsageBloc>().add(
+          GetDataUsageEvent(customerId: user.customerId.toString()),
         );
       } else {
         AppLogger.navError('Error: User does not have an assigned customerId');
@@ -109,7 +111,26 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<ConnectionBloc, connection_state.ConnectionState>(
+      listener: (context, state) {
+        // ✅ NUEVO: Cuando se cargue la información de conexión con serialNumber,
+        // recargar los datos de uso con fallback
+        if (state is connection_state.ConnectionLoaded && state.gatewayInfo.serialNumber != null) {
+          final authState = context.read<AuthBloc>().state;
+          if (authState is AuthAuthenticated && authState.user.customerId != null) {
+            AppLogger.navInfo(
+              '🔄 ConnectionLoaded: Recargando datos de uso con serialNumber: ${state.gatewayInfo.serialNumber}',
+            );
+            context.read<DataUsageBloc>().add(
+              GetDataUsageEvent(
+                customerId: authState.user.customerId.toString(),
+                serialNumber: state.gatewayInfo.serialNumber,
+              ),
+            );
+          }
+        }
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context).translate('connectionDetails.title'),
@@ -573,6 +594,7 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
           ),
         ),
       ),
+      ), // Cierre del BlocListener
     );
   }
 }
