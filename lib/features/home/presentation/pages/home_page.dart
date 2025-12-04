@@ -11,7 +11,7 @@ import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../auth/presentation/bloc/auth_state.dart' as app_auth;
 import '../../../invite/presentation/pages/invite_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 // ignore: unused_import
@@ -34,7 +34,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 1; // ✅ Start with Home selected instead of Videos
   late PageController _pageController;
-  late List<Widget> _pages;
+  List<Widget> _pages = []; // Inicializar vacío, se llenará en didChangeDependencies
 
   // Variables para el manejo de anuncios
   BannerAd? _bannerAd;
@@ -52,27 +52,6 @@ class _HomePageState extends State<HomePage> {
     // Inicializar controladores
     _pageController = PageController(initialPage: _currentIndex);
 
-    // Inicializar las páginas
-    _pages = [
-      // ✅ Nueva página de videos ultra optimizada y modular
-      const TikTokVideoFeedPage(),
-      HomeContent(
-        onNavigateToVideos: () {
-          // Navegar a la página de videos (índice 0)
-          setState(() {
-            _currentIndex = 0;
-          });
-          _pageController.animateToPage(
-            0,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          );
-        },
-      ),
-      const InvitePage(),
-      const ProfilePage(),
-    ];
-
     // Cargar el anuncio banner
     _loadBannerAd();
 
@@ -83,6 +62,42 @@ class _HomePageState extends State<HomePage> {
       );
       _checkRouterConnection();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    // Inicializar las páginas según el rol del usuario
+    if (_pages.isEmpty) {
+      final authState = context.read<AuthBloc>().state;
+      final user = authState is app_auth.AuthAuthenticated ? authState.user : null;
+      
+      _pages = [
+        // ✅ Nueva página de videos ultra optimizada y modular
+        const TikTokVideoFeedPage(),
+        HomeContent(
+          onNavigateToVideos: () {
+            // Navegar a la página de videos (índice 0)
+            setState(() {
+              _currentIndex = 0;
+            });
+            _pageController.animateToPage(
+              0,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+            );
+          },
+        ),
+        // Solo agregar InvitePage si NO es afiliado
+        if (user == null || !user.isAffiliate) const InvitePage(),
+        const ProfilePage(),
+      ];
+      
+      AppLogger.navInfo(
+        'HomePage - Páginas inicializadas. Total: ${_pages.length}, Usuario afiliado: ${user?.isAffiliate}',
+      );
+    }
   }
 
   /// Verifica si el usuario está conectado a su gateway y actualiza la ubicación
@@ -121,7 +136,7 @@ class _HomePageState extends State<HomePage> {
 
       // Obtener el AuthBloc para acceder al customerId
       final authState = context.read<AuthBloc>().state;
-      if (authState is! AuthAuthenticated) {
+      if (authState is! app_auth.AuthAuthenticated) {
         AppLogger.navError('_checkRouterConnection - Usuario no autenticado');
         return;
       }
@@ -466,16 +481,23 @@ class _HomePageState extends State<HomePage> {
                       : 40), // iOS: 5, Android: 30 cuando no hay anuncios
             left: 0,
             right: 0,
-            child: FloatingNavigationBar(
-              currentIndex: _currentIndex,
-              onTap: (index) {
-                setState(() {
-                  _currentIndex = index;
-                });
-                _pageController.animateToPage(
-                  index,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
+            child: BlocBuilder<AuthBloc, app_auth.AuthState>(
+              builder: (context, authState) {
+                final user = authState is app_auth.AuthAuthenticated ? authState.user : null;
+                
+                return FloatingNavigationBar(
+                  currentIndex: _currentIndex,
+                  user: user, // Pasar el usuario para verificar permisos
+                  onTap: (index) {
+                    setState(() {
+                      _currentIndex = index;
+                    });
+                    _pageController.animateToPage(
+                      index,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    );
+                  },
                 );
               },
             ),

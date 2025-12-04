@@ -3,20 +3,26 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../auth/domain/entities/user.dart';
 import 'nav_image_icon.dart';
 
 class FloatingNavigationBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
+  final User? user; // Usuario para verificar permisos
 
   const FloatingNavigationBar({
     required this.currentIndex,
     required this.onTap,
+    this.user,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Construir lista de items dinámicamente según el rol del usuario
+    final navItems = _buildNavItems(context);
+
     return Container(
       height: 80,
       decoration: BoxDecoration(
@@ -36,39 +42,64 @@ class FloatingNavigationBar extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildNavItem(
-            context: context,
-            isImageIcon: true,
-            imagePath: 'assets/images/uwifi.png',
-            label: AppLocalizations.of(context).translate('navigation.freeU'),
-            index: 0,
-            isSelected: currentIndex == 0,
-          ),
-          _buildNavItem(
-            context: context,
-            icon: Icons.home_outlined,
-            label: AppLocalizations.of(context).translate('navigation.home'),
-            index: 1,
-            isSelected: currentIndex == 1,
-          ),
-          _buildNavItem(
-            context: context,
-            icon: Icons.person_add_outlined,
-            label: AppLocalizations.of(context).translate('navigation.invite'),
-            index: 2,
-            isSelected: currentIndex == 2,
-          ),
-          _buildNavItem(
-            context: context,
-            icon: Icons.person_outline,
-            label: AppLocalizations.of(context).translate('navigation.profile'),
-            index: 3,
-            isSelected: currentIndex == 3,
-          ),
-        ],
+        children: navItems,
       ),
     );
+  }
+
+  /// Construye la lista de items de navegación según el rol del usuario
+  List<Widget> _buildNavItems(BuildContext context) {
+    final items = <Widget>[];
+
+    // Item 0: FreeU (Videos) - Disponible para todos
+    items.add(
+      _buildNavItem(
+        context: context,
+        isImageIcon: true,
+        imagePath: 'assets/images/uwifi.png',
+        label: AppLocalizations.of(context).translate('navigation.freeU'),
+        index: 0,
+        isSelected: currentIndex == 0,
+      ),
+    );
+
+    // Item 1: Home - Disponible para todos
+    items.add(
+      _buildNavItem(
+        context: context,
+        icon: Icons.home_outlined,
+        label: AppLocalizations.of(context).translate('navigation.home'),
+        index: 1,
+        isSelected: currentIndex == 1,
+      ),
+    );
+
+    // Item 2: Invite - SOLO para usuarios residenciales
+    // Los usuarios afiliados NO ven este botón
+    if (user == null || !user!.isAffiliate) {
+      items.add(
+        _buildNavItem(
+          context: context,
+          icon: Icons.person_add_outlined,
+          label: AppLocalizations.of(context).translate('navigation.invite'),
+          index: 2,
+          isSelected: currentIndex == 2,
+        ),
+      );
+    }
+
+    // Item 3 (o 2 si es afiliado): Profile - Disponible para todos
+    items.add(
+      _buildNavItem(
+        context: context,
+        icon: Icons.person_outline,
+        label: AppLocalizations.of(context).translate('navigation.profile'),
+        index: user?.isAffiliate == true ? 2 : 3, // Ajustar índice para afiliados
+        isSelected: currentIndex == (user?.isAffiliate == true ? 2 : 3),
+      ),
+    );
+
+    return items;
   }
 
   Widget _buildNavItem({
