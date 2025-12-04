@@ -18,6 +18,7 @@ import '../../bloc/billing_bloc.dart';
 import '../../bloc/billing_event.dart';
 import '../../bloc/billing_state.dart';
 import '../../bloc/service_bloc.dart';
+import '../../pages/invoice_pdf_viewer_page.dart';
 import '../../bloc/service_event.dart';
 import '../../bloc/service_state.dart';
 import '../../bloc/transaction_bloc.dart';
@@ -860,61 +861,117 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppTheme.getCardColor(context),
-              border: Border.all(color: iconColor.withValues(alpha: 0.3)),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(icon, color: iconColor, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  transaction.formattedDate,
-                  style: TextStyle(
-                    color: AppTheme.getSecondaryTextColor(context),
-                    fontSize: 12,
-                  ),
-                ),
-                Text(
-                  transaction.transactionType,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: AppTheme.getPrimaryTextColor(context),
-                  ),
-                ),
-                Text(
-                  AppLocalizations.of(context)
-                      .translate('planDetails.transactionId')
-                      .replaceAll('{id}', transaction.transactionId.toString()),
-                  style: TextStyle(
-                    color: AppTheme.getSecondaryTextColor(context),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+      child: InkWell(
+        onTap: transaction.invoiceData?.fileUrl != null
+            ? () => _viewInvoice(transaction)
+            : null,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppTheme.getSecondaryBackgroundColor(context),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppTheme.getBorderColor(context).withValues(alpha: 0.3),
             ),
           ),
-          Text(
-            '\$${transaction.amount.toStringAsFixed(2)}',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: AppTheme.getPrimaryTextColor(context),
-            ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppTheme.getCardColor(context),
+                  border: Border.all(color: iconColor.withValues(alpha: 0.3)),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Icon(icon, color: iconColor, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      transaction.formattedDate,
+                      style: TextStyle(
+                        color: AppTheme.getSecondaryTextColor(context),
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      transaction.transactionType,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
+                    ),
+                    if (transaction.invoiceNumber != null)
+                      Text(
+                        'Invoice: ${transaction.invoiceNumber}',
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                          fontSize: 12,
+                        ),
+                      )
+                    else
+                      Text(
+                        AppLocalizations.of(context)
+                            .translate('planDetails.transactionId')
+                            .replaceAll(
+                              '{id}',
+                              transaction.transactionId.toString(),
+                            ),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                          fontSize: 12,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '\$${transaction.amount.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
+                  ),
+                  if (transaction.invoiceData?.fileUrl != null)
+                    const SizedBox(height: 4),
+                  if (transaction.invoiceData?.fileUrl != null)
+                    Icon(
+                      Icons.picture_as_pdf,
+                      size: 18,
+                      color: AppTheme.getPrimaryColor(context),
+                    ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
+  }
+
+  void _viewInvoice(Transaction transaction) {
+    if (transaction.invoiceData?.fileUrl != null) {
+      // Navegar a la pantalla de visualización del PDF
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => InvoicePdfViewerPage(
+            invoiceUrl: transaction.invoiceData!.fileUrl!,
+            invoiceNumber: transaction.invoiceNumber ?? 'Invoice',
+          ),
+        ),
+      );
+    }
   }
 
   Widget _userItem(String name, String initials, {bool isAffiliate = false}) {

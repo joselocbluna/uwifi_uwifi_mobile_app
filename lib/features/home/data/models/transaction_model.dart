@@ -1,3 +1,4 @@
+import '../../domain/entities/invoice.dart';
 import '../../domain/entities/transaction.dart';
 
 class TransactionModel extends Transaction {
@@ -8,6 +9,8 @@ class TransactionModel extends Transaction {
     required super.transactionTypeFk,
     required super.amount,
     super.serviceFk,
+    super.invoiceNumber,
+    super.invoiceData,
   });
 
   factory TransactionModel.fromJson(Map<String, dynamic> json) {
@@ -42,6 +45,9 @@ class TransactionModel extends Transaction {
       transactionTypeFk: transaction.transactionTypeFk,
       amount: transaction.amount,
       serviceFk: transaction.serviceFk,
+      invoiceNumber: transaction.invoiceNumber,
+      invoiceData: transaction.invoiceData,
     );
   }
 }
+

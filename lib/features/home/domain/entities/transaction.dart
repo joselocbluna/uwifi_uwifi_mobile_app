@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'invoice.dart';
+
 class Transaction extends Equatable {
   final int transactionId;
   final int customerId;
@@ -7,6 +9,8 @@ class Transaction extends Equatable {
   final int transactionTypeFk;
   final double amount;
   final int? serviceFk;
+  final String? invoiceNumber;
+  final Invoice? invoiceData;
 
   const Transaction({
     required this.transactionId,
@@ -15,6 +19,8 @@ class Transaction extends Equatable {
     required this.transactionTypeFk,
     required this.amount,
     this.serviceFk,
+    this.invoiceNumber,
+    this.invoiceData,
   });
 
   @override
@@ -25,6 +31,8 @@ class Transaction extends Equatable {
     transactionTypeFk,
     amount,
     serviceFk,
+    invoiceNumber,
+    invoiceData,
   ];
 
   // Método para obtener el tipo de transacción como texto
