@@ -11,6 +11,7 @@ class UserModel extends User {
     super.customerId,
     super.customerAfiliateId,
     super.sharedLinkId,
+    super.customerCategoryId,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -24,6 +25,7 @@ class UserModel extends User {
       customerId: json['customer_id'] != null ? json['customer_id'] as int : null,
       customerAfiliateId: json['customer_afiliate_id'] != null ? json['customer_afiliate_id'] as int : null,
       sharedLinkId: json['shared_link_id'] as String?,
+      customerCategoryId: json['customer_category_id'] != null ? json['customer_category_id'] as int : null,
     );
   }
 
@@ -38,6 +40,7 @@ class UserModel extends User {
       'customer_id': customerId,
       'customer_afiliate_id': customerAfiliateId,
       'shared_link_id': sharedLinkId,
+      'customer_category_id': customerCategoryId,
     };
   }
 
@@ -49,6 +52,10 @@ class UserModel extends User {
       profileImageUrl: user.profileImageUrl,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+      customerId: user.customerId,
+      customerAfiliateId: user.customerAfiliateId,
+      sharedLinkId: user.sharedLinkId,
+      customerCategoryId: user.customerCategoryId,
     );
   }
 }

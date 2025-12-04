@@ -47,13 +47,36 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       // 2. Obtener los datos adicionales del cliente desde la tabla customer
       final customerData = await supabaseClient
           .from('customer')
-          .select('customer_id, customer_afiliate_id, shared_link_id')
+          .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
           .eq('auth_id', user.id)
           .single();
 
       AppLogger.navInfo('Customer data: $customerData'); // Log para depuración
 
-      // 3. Crear y devolver el modelo de usuario con todos los datos
+      // 3. Validar que el usuario tenga un rol permitido en la app móvil
+      final customerCategoryId = customerData['customer_category_fk'] as int?;
+      
+      // Solo permitir Residential Customer (3) y Affiliate Customer (4)
+      if (customerCategoryId != null && 
+          customerCategoryId != 3 && 
+          customerCategoryId != 4) {
+        AppLogger.authWarning(
+          'Login denied: User has category_id $customerCategoryId which is not allowed in mobile app',
+        );
+        
+        // Cerrar la sesión ya que no está permitido
+        await supabaseClient.auth.signOut();
+        
+        throw Exception(
+          'UNAUTHORIZED_USER_TYPE: Los usuarios empresariales no tienen acceso a la aplicación móvil. Por favor, contacte a soporte.',
+        );
+      }
+
+      AppLogger.authInfo(
+        'User category validated: $customerCategoryId - Access granted',
+      );
+
+      // 4. Crear y devolver el modelo de usuario con todos los datos
       return UserModel(
         id: user.id,
         email: user.email!,
@@ -64,6 +87,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         customerId: customerData['customer_id'] as int?,
         customerAfiliateId: customerData['customer_afiliate_id'] as int?,
         sharedLinkId: customerData['shared_link_id'] as String?,
+        customerCategoryId: customerCategoryId,
       );
     } on AuthException catch (e) {
       throw Exception('Authentication failed: ${e.message}');
@@ -92,7 +116,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       try {
         final customerData = await supabaseClient
             .from('customer')
-            .select('customer_id, customer_afiliate_id, shared_link_id')
+            .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
             .eq('auth_id', user.id)
             .single();
 
@@ -110,6 +134,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           customerId: customerData['customer_id'] as int?,
           customerAfiliateId: customerData['customer_afiliate_id'] as int?,
           sharedLinkId: customerData['shared_link_id'] as String?,
+          customerCategoryId: customerData['customer_category_fk'] as int?,
         );
       } catch (customerError) {
         AppLogger.navInfo('Error retrieving customer data: $customerError');
@@ -190,7 +215,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           try {
             final customerData = await supabaseClient
                 .from('customer')
-                .select('customer_id, customer_afiliate_id, shared_link_id')
+                .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
                 .eq('auth_id', currentUser.id)
                 .single();
 
@@ -211,6 +236,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
               customerId: customerData['customer_id'] as int?,
               customerAfiliateId: customerData['customer_afiliate_id'] as int?,
               sharedLinkId: customerData['shared_link_id'] as String?,
+              customerCategoryId: customerData['customer_category_fk'] as int?,
             );
           } catch (customerError) {
             AppLogger.authWarning(
@@ -236,7 +262,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       // Nota: Esto solo funcionará si tenemos permisos para consultar la tabla auth.users
       final userData = await supabaseClient
           .from('customer')
-          .select('auth_id, customer_id, customer_afiliate_id, shared_link_id')
+          .select('auth_id, customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
           .eq('email', email.toLowerCase())
           .maybeSingle();
 
@@ -250,6 +276,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           customerId: userData['customer_id'] as int?,
           customerAfiliateId: userData['customer_afiliate_id'] as int?,
           sharedLinkId: userData['shared_link_id'] as String?,
+          customerCategoryId: userData['customer_category_fk'] as int?,
           // Estos campos no los tenemos disponibles sin acceso a auth.users
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),

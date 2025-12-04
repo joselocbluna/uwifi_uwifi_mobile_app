@@ -67,10 +67,29 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
     AppLogger.navInfo('Verificando bundles para el usuario: ${user.email}');
 
     try {
+      // Los usuarios afiliados NO necesitan pasar por el proceso de entrega de módem
+      // Por lo tanto, saltamos la verificación de bundles y vamos directo a HomePage
+      if (user.isAffiliate) {
+        AppLogger.navInfo(
+          'Usuario afiliado detectado, saltando verificación de bundles',
+        );
+        return BlocProvider<ConnectionBloc>(
+          create: (_) => di.getIt<ConnectionBloc>(),
+          child: HomePage(
+            key: ValueKey('home_affiliate_${DateTime.now().millisecondsSinceEpoch}'),
+          ),
+        );
+      }
+
+      // Para usuarios residenciales, verificar bundles normalmente
+      AppLogger.navInfo(
+        'Usuario residencial, verificando bundles con customerId: ${user.customerId}',
+      );
+
       // Obtener el repositorio de bundles
       final customerBundleRepository = di.getIt<CustomerBundleRepository>();
 
-      // Consultar los bundles del cliente
+      // Consultar los bundles del cliente usando customerId (para residenciales)
       final bundleResult = await customerBundleRepository.getCustomerBundle(
         user.customerId!,
       );
