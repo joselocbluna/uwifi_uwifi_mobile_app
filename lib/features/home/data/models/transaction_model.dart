@@ -1,4 +1,3 @@
-import '../../domain/entities/invoice.dart';
 import '../../domain/entities/transaction.dart';
 
 class TransactionModel extends Transaction {
@@ -50,4 +49,3 @@ class TransactionModel extends Transaction {
     );
   }
 }
-

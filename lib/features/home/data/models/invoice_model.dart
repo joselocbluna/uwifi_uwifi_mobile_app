@@ -9,13 +9,13 @@ class InvoiceModel extends Invoice {
     required super.customer,
     required super.services,
     required super.currentBillingPeriod,
-    super.paymentId,
     required super.balance,
     required super.closingBalance,
     required super.dueDate,
     required super.uPoints,
     required super.discount,
     required super.invoiceTypeId,
+    super.paymentId,
     super.enterpriseMetadata,
     super.mediaFileId,
     super.id,
@@ -34,7 +34,7 @@ class InvoiceModel extends Invoice {
 
   factory InvoiceModel.fromJson(Map<String, dynamic> json) {
     // Helper para convertir a double manejando null
-    double _toDouble(dynamic value) {
+    double toDouble(dynamic value) {
       if (value == null) return 0.0;
       if (value is int) return value.toDouble();
       if (value is double) return value;
@@ -53,11 +53,11 @@ class InvoiceModel extends Invoice {
       currentBillingPeriod:
           json['current_billing_period'] as Map<String, dynamic>,
       paymentId: json['payment_id'] as int?,
-      balance: _toDouble(json['balance']),
-      closingBalance: _toDouble(json['closing_balance']),
+      balance: toDouble(json['balance']),
+      closingBalance: toDouble(json['closing_balance']),
       dueDate: json['due_date'] as String,
-      uPoints: _toDouble(json['u_points']),
-      discount: _toDouble(json['discount']),
+      uPoints: toDouble(json['u_points']),
+      discount: toDouble(json['discount']),
       invoiceTypeId: json['invoice_type_id'] as int,
       enterpriseMetadata: json['enterprise_metadata'] as Map<String, dynamic>?,
       mediaFileId: json['media_file_id'] as String?,

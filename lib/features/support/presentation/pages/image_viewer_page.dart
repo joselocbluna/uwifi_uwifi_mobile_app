@@ -5,9 +5,9 @@ class ImageViewerPage extends StatelessWidget {
   final String title;
 
   const ImageViewerPage({
-    super.key,
     required this.imageUrl,
     required this.title,
+    super.key,
   });
 
   @override
@@ -17,10 +17,7 @@ class ImageViewerPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: Text(
-          title,
-          style: const TextStyle(color: Colors.white),
-        ),
+        title: Text(title, style: const TextStyle(color: Colors.white)),
       ),
       body: Center(
         child: InteractiveViewer(
@@ -35,7 +32,7 @@ class ImageViewerPage extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: loadingProgress.expectedTotalBytes != null
                       ? loadingProgress.cumulativeBytesLoaded /
-                          loadingProgress.expectedTotalBytes!
+                            loadingProgress.expectedTotalBytes!
                       : null,
                   color: Colors.white,
                 ),
@@ -45,15 +42,13 @@ class ImageViewerPage extends StatelessWidget {
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.broken_image,
-                    color: Colors.white,
-                    size: 64,
-                  ),
+                  const Icon(Icons.broken_image, color: Colors.white, size: 64),
                   const SizedBox(height: 16),
                   Text(
                     'No se pudo cargar la imagen',
-                    style: TextStyle(color: Colors.white.withOpacity(0.7)),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
                   ),
                 ],
               );

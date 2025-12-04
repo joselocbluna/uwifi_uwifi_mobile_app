@@ -18,7 +18,9 @@ class SupportRepositoryImpl implements SupportRepository {
   });
 
   @override
-  Future<Either<Failure, void>> createSupportTicket(SupportTicket ticket) async {
+  Future<Either<Failure, void>> createSupportTicket(
+    SupportTicket ticket,
+  ) async {
     if (await networkInfo.isConnected) {
       try {
         await remoteDataSource.createSupportTicket(
@@ -41,7 +43,7 @@ class SupportRepositoryImpl implements SupportRepository {
         return Left(ServerFailure(e.toString()));
       }
     } else {
-      return Left(NetworkFailure());
+      return const Left(NetworkFailure());
     }
   }
 
@@ -57,7 +59,7 @@ class SupportRepositoryImpl implements SupportRepository {
         return Left(ServerFailure(e.toString()));
       }
     } else {
-      return Left(NetworkFailure());
+      return const Left(NetworkFailure());
     }
   }
 
@@ -71,7 +73,7 @@ class SupportRepositoryImpl implements SupportRepository {
         return Left(ServerFailure(e.toString()));
       }
     } else {
-      return Left(NetworkFailure());
+      return const Left(NetworkFailure());
     }
   }
 
@@ -91,7 +93,7 @@ class SupportRepositoryImpl implements SupportRepository {
         return Left(ServerFailure(e.toString()));
       }
     } else {
-      return Left(NetworkFailure());
+      return const Left(NetworkFailure());
     }
   }
 }

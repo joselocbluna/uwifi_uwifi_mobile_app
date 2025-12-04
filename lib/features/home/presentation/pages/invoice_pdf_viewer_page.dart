@@ -1,7 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:http/http.dart' as http;
-import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -12,9 +13,9 @@ class InvoicePdfViewerPage extends StatefulWidget {
   final String invoiceNumber;
 
   const InvoicePdfViewerPage({
-    super.key,
     required this.invoiceUrl,
     required this.invoiceNumber,
+    super.key,
   });
 
   @override
@@ -105,9 +106,7 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(
-              color: AppTheme.getPrimaryColor(context),
-            ),
+            CircularProgressIndicator(color: AppTheme.getPrimaryColor(context)),
             const SizedBox(height: 16),
             Text(
               'Loading invoice...',
@@ -174,9 +173,7 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
       return Center(
         child: Text(
           'No PDF available',
-          style: TextStyle(
-            color: AppTheme.getSecondaryTextColor(context),
-          ),
+          style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
         ),
       );
     }
@@ -212,14 +209,8 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
         Expanded(
           child: PDFView(
             filePath: localPath!,
-            enableSwipe: true,
-            swipeHorizontal: false,
-            autoSpacing: true,
-            pageFling: true,
-            pageSnap: true,
             defaultPage: currentPage,
             fitPolicy: FitPolicy.BOTH,
-            preventLinkNavigation: false,
             onRender: (pages) {
               setState(() {
                 totalPages = pages ?? 0;

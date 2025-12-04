@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../domain/entities/data_usage.dart';
@@ -11,7 +12,7 @@ import 'data_usage_state.dart';
 class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
   final GetDataUsage getDataUsage;
   final GetDataUsageWithFallback getDataUsageWithFallback;
-  
+
   // Cache para mantener la información entre recargas
   DataUsage? _cachedDataUsage;
   String? _lastCustomerId;
@@ -32,17 +33,20 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
   ) async {
     // Si tenemos datos en caché para este customerId y no han pasado más de 30 minutos
     final now = DateTime.now();
-    final shouldUseCache = _cachedDataUsage != null && 
-                         _lastCustomerId == event.customerId &&
-                         _lastFetchTime != null &&
-                         now.difference(_lastFetchTime!).inMinutes < 30;
-    
+    final shouldUseCache =
+        _cachedDataUsage != null &&
+        _lastCustomerId == event.customerId &&
+        _lastFetchTime != null &&
+        now.difference(_lastFetchTime!).inMinutes < 30;
+
     if (shouldUseCache) {
-      AppLogger.navInfo('Usando datos de uso en caché para el cliente: ${event.customerId}');
+      AppLogger.navInfo(
+        'Usando datos de uso en caché para el cliente: ${event.customerId}',
+      );
       emit(DataUsageLoaded(_cachedDataUsage!, fromCache: true));
       return;
     }
-    
+
     // Si no hay caché o está desactualizada, mostramos el estado de carga
     // pero preservamos los datos anteriores si existen
     if (_cachedDataUsage != null && _lastCustomerId == event.customerId) {
@@ -50,13 +54,17 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
     } else {
       emit(const DataUsageLoading());
     }
-    
-    AppLogger.navInfo('Obteniendo datos de uso para el cliente: ${event.customerId}');
-    
+
+    AppLogger.navInfo(
+      'Obteniendo datos de uso para el cliente: ${event.customerId}',
+    );
+
     // ✅ NUEVO: Usar fallback si se proporciona serialNumber
     final Either<Failure, DataUsage> result;
     if (event.serialNumber != null && event.serialNumber!.isNotEmpty) {
-      AppLogger.navInfo('🔄 Usando método con fallback (serialNumber: ${event.serialNumber})');
+      AppLogger.navInfo(
+        '🔄 Usando método con fallback (serialNumber: ${event.serialNumber})',
+      );
       final params = DataUsageWithFallbackParams(
         customerId: event.customerId,
         serialNumber: event.serialNumber,
@@ -67,11 +75,11 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
       final params = CustomerIdParams(customerId: event.customerId);
       result = await getDataUsage(params);
     }
-    
+
     result.fold(
       (failure) {
         AppLogger.navError('Error al obtener datos de uso: ${failure.message}');
-        
+
         // Si tenemos datos en caché, los usamos a pesar del error
         if (_cachedDataUsage != null && _lastCustomerId == event.customerId) {
           AppLogger.navInfo('Usando datos en caché debido al error');
@@ -82,13 +90,13 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
       },
       (dataUsage) {
         AppLogger.navInfo('Datos de uso obtenidos con éxito');
-        
+
         // Actualizar la caché
         _cachedDataUsage = dataUsage;
         _lastCustomerId = event.customerId;
         _lastFetchTime = now;
-        
-        emit(DataUsageLoaded(dataUsage, fromCache: false));
+
+        emit(DataUsageLoaded(dataUsage));
       },
     );
   }
@@ -102,7 +110,7 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
     _lastFetchTime = null;
     emit(DataUsageInitial());
   }
-  
+
   Future<void> _onForceRefreshDataUsage(
     ForceRefreshDataUsageEvent event,
     Emitter<DataUsageState> emit,
@@ -113,19 +121,23 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
     } else {
       emit(const DataUsageLoading());
     }
-    
-    AppLogger.navInfo('Forzando recarga de datos de uso para el cliente: ${event.customerId}');
-    
+
+    AppLogger.navInfo(
+      'Forzando recarga de datos de uso para el cliente: ${event.customerId}',
+    );
+
     final params = CustomerIdParams(customerId: event.customerId);
     final result = await getDataUsage(params);
-    
+
     result.fold(
       (failure) {
         AppLogger.navError('Error al obtener datos de uso: ${failure.message}');
-        
+
         // Si tenemos datos en caché, los usamos a pesar del error
         if (_cachedDataUsage != null && _lastCustomerId == event.customerId) {
-          AppLogger.navInfo('Usando datos en caché debido al error en recarga forzada');
+          AppLogger.navInfo(
+            'Usando datos en caché debido al error en recarga forzada',
+          );
           emit(DataUsageLoaded(_cachedDataUsage!, fromCache: true));
         } else {
           emit(DataUsageError(failure.message));
@@ -133,13 +145,13 @@ class DataUsageBloc extends Bloc<DataUsageEvent, DataUsageState> {
       },
       (dataUsage) {
         AppLogger.navInfo('Datos de uso actualizados con éxito');
-        
+
         // Actualizar la caché
         _cachedDataUsage = dataUsage;
         _lastCustomerId = event.customerId;
         _lastFetchTime = DateTime.now();
-        
-        emit(DataUsageLoaded(dataUsage, fromCache: false));
+
+        emit(DataUsageLoaded(dataUsage));
       },
     );
   }

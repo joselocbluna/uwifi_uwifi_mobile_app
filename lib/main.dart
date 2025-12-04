@@ -36,7 +36,7 @@ import 'injection_container.dart' as di;
 void main() async {
   // Inicializar lo mínimo necesario para mostrar la UI
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Configurar el modo inmersivo para ocultar la barra de navegación del sistema
   SystemChrome.setEnabledSystemUIMode(
     SystemUiMode.edgeToEdge,
@@ -48,14 +48,14 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  
+
   // Inicializar servicios críticos antes de mostrar cualquier UI que los necesite
   // Esto es necesario para evitar errores de dependencias no registradas
   await AppBootstrapper.initialize();
-  
+
   // Iniciar la app con los servicios críticos ya inicializados
   runApp(const MyApp());
-  
+
   // Inicializar servicios no críticos en segundo plano
   _initializeNonCriticalServicesAsync();
 
@@ -76,15 +76,21 @@ void main() async {
 /// Inicializa los servicios no críticos en segundo plano sin bloquear la UI
 Future<void> _initializeNonCriticalServicesAsync() async {
   try {
-    AppLogger.navInfo('Iniciando inicialización de servicios no críticos en segundo plano...');
-    
+    AppLogger.navInfo(
+      'Iniciando inicialización de servicios no críticos en segundo plano...',
+    );
+
     // Inicializar el SDK de Google Mobile Ads (no crítico para la funcionalidad principal)
     await AdManager.initialize();
     AppLogger.navInfo('Google Mobile Ads SDK inicializado correctamente');
-    
-    AppLogger.navInfo('Todos los servicios no críticos inicializados correctamente en segundo plano');
+
+    AppLogger.navInfo(
+      'Todos los servicios no críticos inicializados correctamente en segundo plano',
+    );
   } catch (e) {
-    AppLogger.navError('Error al inicializar servicios no críticos en segundo plano: $e');
+    AppLogger.navError(
+      'Error al inicializar servicios no críticos en segundo plano: $e',
+    );
     // Los errores en servicios no críticos no deberían afectar la funcionalidad principal de la app
   }
 }
@@ -178,7 +184,7 @@ class MyApp extends StatelessWidget {
             // Wrap the application with CustomerDetailsListener to load customer details after login
             final themeProvider = Provider.of<ThemeProvider>(context);
             final localeProvider = Provider.of<LocaleProvider>(context);
-            
+
             return CustomerDetailsListener(
               child: MaterialApp(
                 title: AppConstants.appName,
@@ -200,10 +206,7 @@ class MyApp extends StatelessWidget {
                 // Tema claro
                 theme: ThemeData(
                   brightness: Brightness.light,
-                  colorScheme: ColorScheme.fromSeed(
-                    seedColor: Colors.blue,
-                    brightness: Brightness.light,
-                  ),
+                  colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
                   useMaterial3: true,
                   appBarTheme: const AppBarTheme(
                     centerTitle: true,

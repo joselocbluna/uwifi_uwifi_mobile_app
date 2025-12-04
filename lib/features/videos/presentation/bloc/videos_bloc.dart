@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/app_logger.dart';
-import '../../domain/usecases/get_video.dart';
 import '../../domain/usecases/get_random_videos.dart';
+import '../../domain/usecases/get_video.dart';
 import '../../domain/usecases/get_videos.dart';
 import '../../domain/usecases/get_videos_by_genre.dart';
 import '../../domain/usecases/get_videos_paginated.dart';
@@ -357,7 +357,7 @@ class VideosBloc extends Bloc<VideosEvent, VideosState> {
       emit(PointsError(message: 'Error al completar video: $e'));
     }
   }
-  
+
   Future<void> _onLoadRandomVideos(
     LoadRandomVideosEvent event,
     Emitter<VideosState> emit,
@@ -366,38 +366,41 @@ class VideosBloc extends Bloc<VideosEvent, VideosState> {
     AppLogger.videoInfo(
       '🎲 Cargando videos aleatorios - Categoría ID: ${event.categoryId}, Límite: ${event.limit}',
     );
-    
+
     // Mostrar estado de carga
     emit(const VideosLoading());
-    
+
     final params = RandomVideosParams(
       limit: event.limit,
       categoryId: event.categoryId,
     );
-    
+
     final result = await getRandomVideos(params);
-    
+
     result.fold(
       (failure) => emit(VideosError(message: _mapFailureToMessage(failure))),
       (videos) {
-        AppLogger.videoInfo('🎲 Obtenidos ${videos.length} videos aleatorios');  
-        
+        AppLogger.videoInfo('🎲 Obtenidos ${videos.length} videos aleatorios');
+
         // Mostrar detalles de los primeros videos para verificar aleatoriedad
         if (videos.isNotEmpty) {
-          AppLogger.videoInfo('🔍 Verificando orden aleatorio de los primeros videos:');
+          AppLogger.videoInfo(
+            '🔍 Verificando orden aleatorio de los primeros videos:',
+          );
           final maxVideosToLog = videos.length > 5 ? 5 : videos.length;
           for (int i = 0; i < maxVideosToLog; i++) {
             final video = videos[i];
-            AppLogger.videoInfo('  Video #$i: ${video.id} - ${video.title} (prioridad: ${video.priority})');
+            AppLogger.videoInfo(
+              '  Video #$i: ${video.id} - ${video.title} (prioridad: ${video.priority})',
+            );
           }
         }
-        
+
         // Emitir estado con videos aleatorios
         emit(
           VideosLoaded(
             videos: videos,
             hasReachedEnd: true, // No hay paginación en videos aleatorios
-            currentPage: 1,
             currentCategory: event.categoryId,
             isRandomMode: true, // Indicar que estamos en modo aleatorio
           ),
