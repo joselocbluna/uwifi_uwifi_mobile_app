@@ -4,7 +4,7 @@ description: A new Flutter project.
 publish_to: "none"
 
 version: 1.0.0+1
-build_number: 28
+build_number: 29
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -74,4 +74,3 @@ flutter:
     - assets/animations/
     - assets/animations/lotties/
     - assets/splash/
-
