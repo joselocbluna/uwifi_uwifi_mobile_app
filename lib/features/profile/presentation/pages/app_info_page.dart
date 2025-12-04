@@ -255,7 +255,7 @@ class _AppInfoPageState extends State<AppInfoPage>
               AppLocalizations.of(
                 context,
               ).translate('profile.appInfoPage.buildDate'),
-              _getCurrentDate(),
+              _getBuildDate(),
             ),
           ],
         ),
@@ -543,8 +543,8 @@ class _AppInfoPageState extends State<AppInfoPage>
     );
   }
 
-  String _getCurrentDate() {
-    final now = DateTime.now();
-    return '${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}/${now.year}';
+  String _getBuildDate() {
+    // Colocamos manualmente la fecha/date de build
+    return '12/04/2025';
   }
 }
