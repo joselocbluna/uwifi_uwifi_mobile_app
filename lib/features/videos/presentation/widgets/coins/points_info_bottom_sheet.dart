@@ -5,22 +5,30 @@ import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../../../../features/auth/presentation/bloc/auth_state.dart'
+    as app_auth;
 import '../../../../../features/home/presentation/bloc/service_bloc.dart';
 import '../../../../../features/home/presentation/bloc/service_state.dart';
 import '../../../../../features/profile/presentation/bloc/wallet_bloc.dart';
 import '../../../../../features/profile/presentation/bloc/wallet_state.dart';
 import '../../../domain/entities/ad.dart';
-import '../../pages/video_completion_handler.dart';
 
 /// ✅ Specialized widget to display user points information
 /// Modal bottom sheet with minimalist design and progress bar
 class PointsInfoBottomSheet extends StatelessWidget {
   final Ad video;
-  final int userPoints;
+  final int principalPoints;
+  final int affiliatePoints;
+  final int totalPoints;
+  final bool isAffiliate;
 
   const PointsInfoBottomSheet({
     required this.video,
-    required this.userPoints,
+    required this.principalPoints,
+    required this.affiliatePoints,
+    required this.totalPoints,
+    required this.isAffiliate,
     super.key,
   });
 
@@ -31,24 +39,40 @@ class PointsInfoBottomSheet extends StatelessWidget {
       '📊 Showing PointsInfoBottomSheet for video: ${video.id}',
     );
 
-    // Get current user points from local storage as fallback
-    final localPoints = VideoCompletionHandler.currentUserPoints;
-
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => BlocBuilder<WalletBloc, WalletState>(
-        builder: (context, state) {
-          // Use total points from WalletBloc if available, otherwise use local points
-          final totalPoints =
-              state is WalletLoaded && state.customerPoints != null
-              ? state.customerPoints!.totalPointsEarned + localPoints
-              : localPoints;
+      builder: (context) {
+        // Get user type from AuthBloc
+        final authState = context.read<AuthBloc>().state;
+        final isAffiliate =
+            authState is app_auth.AuthAuthenticated &&
+            authState.user.isAffiliate;
 
-          return PointsInfoBottomSheet(video: video, userPoints: totalPoints);
-        },
-      ),
+        return BlocBuilder<WalletBloc, WalletState>(
+          builder: (context, state) {
+            // Get points from WalletBloc (solo del backend, sin puntos locales)
+            int principalPoints = 0;
+            int affiliatePoints = 0;
+            int totalPoints = 0;
+
+            if (state is WalletLoaded && state.customerPoints != null) {
+              principalPoints = state.customerPoints!.principalPoints;
+              affiliatePoints = state.customerPoints!.affiliatePoints;
+              totalPoints = state.customerPoints!.totalPointsEarned;
+            }
+
+            return PointsInfoBottomSheet(
+              video: video,
+              principalPoints: principalPoints,
+              affiliatePoints: affiliatePoints,
+              totalPoints: totalPoints,
+              isAffiliate: isAffiliate,
+            );
+          },
+        );
+      },
     );
   }
 
@@ -83,13 +107,14 @@ class PointsInfoBottomSheet extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          // Current points
-          _buildCurrentPoints(),
+          // Points section (Row para usuarios residenciales, Column para afiliados)
+          isAffiliate ? _buildCurrentPoints() : _buildPointsRow(),
 
-          const SizedBox(height: 16),
-
-          // Progress bar
-          _buildProgressBar(context),
+          // Progress bar (solo para usuarios residenciales)
+          if (!isAffiliate) ...[
+            const SizedBox(height: 16),
+            _buildProgressBar(context),
+          ],
 
           const SizedBox(height: 16),
 
@@ -168,7 +193,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
     );
   }
 
-  // Widget to display current points
+  // Widget to display current points (principal points)
   Widget _buildCurrentPoints() {
     return Builder(
       builder: (context) {
@@ -187,7 +212,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '$userPoints',
+              '$principalPoints',
               style: TextStyle(
                 fontSize: responsiveFontSizesScreen.headingLarge(context),
                 fontWeight: FontWeight.bold,
@@ -201,35 +226,110 @@ class PointsInfoBottomSheet extends StatelessWidget {
     );
   }
 
+  // Widget to display both points in a row (para usuarios residenciales)
+  Widget _buildPointsRow() {
+    return Builder(
+      builder: (context) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            // Your current Points
+            Expanded(
+              child: Column(
+                children: [
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('videos.pointsInfo.currentPoints'),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$principalPoints',
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.headingLarge(context),
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            // Divider vertical
+            Container(
+              width: 1,
+              height: 60,
+              color: AppTheme.getDetailsGreyColor(context),
+            ),
+            // Affiliate Points
+            Expanded(
+              child: Column(
+                children: [
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('videos.pointsInfo.affiliatesPoints'),
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.getSecondaryTextColor(context),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$affiliatePoints',
+                    style: TextStyle(
+                      fontSize: responsiveFontSizesScreen.headingLarge(context),
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.getSecondaryTextColor(context),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   // Widget to display the progress bar
   Widget _buildProgressBar(BuildContext context) {
-    // Calcular el progreso y estados de los círculos
+    // Calcular el progreso y estados de los círculos usando totalPoints
     double progress = 0.0;
     bool isFirstActive = false;
     bool isSecondActive = false;
     bool isThirdActive = false;
     bool isFourthActive = false;
 
-    // Determinar qué círculos están activos basado en los puntos
-    isFirstActive = userPoints >= 1000;   // $10
-    isSecondActive = userPoints >= 2000;  // $20
-    isThirdActive = userPoints >= 3000;   // $30
-    isFourthActive = userPoints >= 4000;  // Precio máximo
+    // Determinar qué círculos están activos basado en los puntos totales
+    isFirstActive = totalPoints >= 1000; // $10
+    isSecondActive = totalPoints >= 2000; // $20
+    isThirdActive = totalPoints >= 3000; // $30
+    isFourthActive = totalPoints >= 4000; // Precio máximo
 
     // Calcular el progreso para la línea (solo después de $20)
     // ✅ NUEVO: La línea solo se muestra después de alcanzar $20 (2000 puntos)
-    if (userPoints < 2000) {
+    if (totalPoints < 2000) {
       progress = 0.0; // Sin progreso visible hasta $20
-    } else if (userPoints >= 4000) {
+    } else if (totalPoints >= 4000) {
       progress = 1.0; // 100% de progreso
-    } else if (userPoints >= 3000) {
+    } else if (totalPoints >= 3000) {
       // Entre $30 y precio máximo (3000 a 4000 puntos)
       // Mapear de 0.66 a 1.0 (desde $20 hasta el final)
-      progress = 0.66 + ((userPoints - 3000) / 1000) * 0.34;
-    } else if (userPoints >= 2000) {
+      progress = 0.66 + ((totalPoints - 3000) / 1000) * 0.34;
+    } else if (totalPoints >= 2000) {
       // Entre $20 y $30 (2000 a 3000 puntos)
       // Mapear de 0.0 a 0.66 (comienza en $20)
-      progress = ((userPoints - 2000) / 1000) * 0.66;
+      progress = ((totalPoints - 2000) / 1000) * 0.66;
     }
 
     return Container(

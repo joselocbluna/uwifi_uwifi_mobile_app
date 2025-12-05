@@ -588,6 +588,7 @@ class _WalletPageState extends State<WalletPage>
                     bool isFourthActive = false;
 
                     if (state is WalletLoaded && state.customerPoints != null) {
+                      // Usar solo puntos del backend (sin puntos locales)
                       totalPoints = state.customerPoints!.totalPointsEarned;
 
                       // Determinar qué círculos están activos basado en los puntos

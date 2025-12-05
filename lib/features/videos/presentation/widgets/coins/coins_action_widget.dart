@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 
-import '../../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../../auth/presentation/bloc/auth_state.dart' as app_auth;
-import '../../../../../core/utils/app_localizations.dart';
 import '../../../domain/entities/ad.dart';
 import 'points_info_bottom_sheet.dart';
 
@@ -138,32 +134,6 @@ class _CoinsActionWidgetState extends State<CoinsActionWidget>
 
   void _handleCoins(BuildContext context) async {
     if (_isProcessing) return;
-
-    // Verificar si el usuario es afiliado
-    final authState = context.read<AuthBloc>().state;
-    if (authState is app_auth.AuthAuthenticated && authState.user.isAffiliate) {
-      // Si es afiliado, solo animar el botón pero NO abrir el diálogo
-      await _animationController.forward();
-      await _animationController.reverse();
-
-      // Mostrar un mensaje informativo (opcional)
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context).translate(
-                'videos.pointsInfo.notAvailableForAffiliates',
-              ),
-              style: TextStyle(color: AppTheme.getInfoColor(context)),
-            ),
-            backgroundColor: AppTheme.getOrangeColor(context),
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-      return;
-    }
 
     setState(() {
       _isProcessing = true;

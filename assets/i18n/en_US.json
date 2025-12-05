@@ -261,6 +261,7 @@
         "title": "U-Wifi Points",
         "subtitle": "Earn points by watching videos",
         "currentPoints": "Your current Points",
+        "affiliatesPoints": "Affiliates Points",
         "infoText": "Watch more videos to earn points and redeem them for rewards",
         "notAvailableForAffiliates": "This feature is not available for affiliate users"
       },
