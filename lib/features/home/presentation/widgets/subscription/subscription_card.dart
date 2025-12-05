@@ -11,7 +11,7 @@ import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../../auth/presentation/bloc/auth_state.dart';
+import '../../../../auth/presentation/bloc/auth_state.dart' as app_auth;
 import '../../../presentation/bloc/billing_bloc.dart';
 import '../../../presentation/bloc/billing_event.dart';
 import '../../../presentation/bloc/billing_state.dart';
@@ -89,19 +89,21 @@ class _SubscriptionCardState extends State<SubscriptionCard>
 
   void _loadBillingPeriod() {
     final authState = context.read<AuthBloc>().state;
-    if (authState is AuthAuthenticated) {
+    if (authState is app_auth.AuthAuthenticated) {
       final user = authState.user;
 
-      // Verificar si el usuario tiene customerId
-      if (user.customerId != null) {
+      // Verificar si el usuario tiene customerAfiliateId
+      if (user.customerAfiliateId != null) {
         AppLogger.navInfo(
-          'Cargando período de facturación para customerId: ${user.customerId}',
+          'Cargando período de facturación para customerAfiliateId: ${user.customerAfiliateId}',
         );
         context.read<BillingBloc>().add(
-          GetBillingPeriodEvent(customerId: user.customerId.toString()),
+          GetBillingPeriodEvent(customerId: user.customerAfiliateId.toString()),
         );
       } else {
-        AppLogger.navInfo('Error: El usuario no tiene customerId asignado');
+        AppLogger.navInfo(
+          'Error: El usuario no tiene customerAfiliateId asignado',
+        );
         // Intentar nuevamente después de un breve retraso
         if (_isFirstLoad) {
           _isFirstLoad = false;
@@ -119,21 +121,23 @@ class _SubscriptionCardState extends State<SubscriptionCard>
 
   void _loadCustomerActiveServices() {
     final authState = context.read<AuthBloc>().state;
-    if (authState is AuthAuthenticated) {
+    if (authState is app_auth.AuthAuthenticated) {
       final user = authState.user;
 
-      // Verificar si el usuario tiene customerId
-      if (user.customerId != null) {
+      // Verificar si el usuario tiene customerAfiliateId
+      if (user.customerAfiliateId != null) {
         AppLogger.navInfo(
-          'Cargando servicios activos para customerId: ${user.customerId}',
+          'Cargando servicios activos para customerAfiliateId: ${user.customerAfiliateId}',
         );
         context.read<ServiceBloc>().add(
           GetCustomerActiveServicesEvent(
-            customerId: user.customerId.toString(),
+            customerId: user.customerAfiliateId.toString(),
           ),
         );
       } else {
-        AppLogger.navInfo('Error: El usuario no tiene customerId asignado');
+        AppLogger.navInfo(
+          'Error: El usuario no tiene customerAfiliateId asignado',
+        );
         // El reintento se maneja en _scheduleRetry()
       }
     }
@@ -153,9 +157,10 @@ class _SubscriptionCardState extends State<SubscriptionCard>
   @override
   Widget build(BuildContext context) {
     // Escuchar cambios en el estado de autenticación
-    return BlocListener<AuthBloc, AuthState>(
+    return BlocListener<AuthBloc, app_auth.AuthState>(
       listener: (context, state) {
-        if (state is AuthAuthenticated && state.user.customerId != null) {
+        if (state is app_auth.AuthAuthenticated &&
+            state.user.customerAfiliateId != null) {
           // Si el usuario se autentica después de que el widget ya está construido
           _loadBillingPeriod();
           _loadCustomerActiveServices();
@@ -188,287 +193,293 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                 position: _slideAnimations[0],
                 child: Row(
                   children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppTheme.getSuccessColor(context),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.asset(
-                        'assets/images/homeimage/launcher.png',
-                        fit: BoxFit.cover,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Container(
                         width: 40,
                         height: 40,
+                        decoration: BoxDecoration(
+                          color: AppTheme.getSuccessColor(context),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/images/homeimage/launcher.png',
+                            fit: BoxFit.cover,
+                            width: 40,
+                            height: 40,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                BlocBuilder<ServiceBloc, ServiceState>(
-                  builder: (context, state) {
-                    if (state is ServiceLoading) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.loadingService'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                              color: AppTheme.getPrimaryTextColor(context),
-                            ),
-                          ),
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.pleaseWait'),
-                            style: TextStyle(
-                              color: AppTheme.getSecondaryTextColor(context),
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    } else if (state is ServiceLoaded &&
-                        state.services.isNotEmpty) {
-                      final service =
-                          state.services.first; // Tomamos el primer servicio
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            service.name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            service.type,
-                            style: TextStyle(
-                              color: AppTheme.getPrimaryTextColor(context),
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    } else if (state is ServiceError) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.error'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            state.message,
-                            style: TextStyle(
-                              color: AppTheme.getErrorColor(context),
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    } else {
-                      // Estado inicial o sin servicios
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.defaultService'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                              color: AppTheme.getPrimaryTextColor(context),
-                            ),
-                          ),
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.recurringCharge'),
-                            style: TextStyle(
-                              color: AppTheme.getSecondaryTextColor(context),
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-                  },
-                ),
-                const Spacer(),
-                BlocBuilder<ServiceBloc, ServiceState>(
-                  builder: (context, state) {
-                    if (state is ServiceLoading) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.loading'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.messageSmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.pleaseWait'),
-                            style: TextStyle(
-                              color: AppTheme.getSecondaryTextColor(context),
-                              fontSize: responsiveFontSizesScreen.messageSmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    } else if (state is ServiceLoaded &&
-                        state.services.isNotEmpty) {
-                      return Container(
-                        width: 115, // Ancho fijo para el indicador de estado
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.getPrimaryColor(
-                            context,
-                          ).withAlpha(25),
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                        child: Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.center, // Centrar el contenido
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: AppTheme.getSuccessColor(context),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              AppLocalizations.of(
-                                context,
-                              ).translate('home.subscription.active'),
-                              style: TextStyle(
-                                color: AppTheme.getPrimaryColor(context),
-                                fontSize: responsiveFontSizesScreen.bodySmall(
+                    BlocBuilder<ServiceBloc, ServiceState>(
+                      builder: (context, state) {
+                        if (state is ServiceLoading) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(
                                   context,
+                                ).translate('home.subscription.loadingService'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                  color: AppTheme.getPrimaryTextColor(context),
                                 ),
-                                fontWeight: FontWeight.w500,
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    } else if (state is ServiceError) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('home.subscription.error'),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            state.message,
-                            style: TextStyle(
-                              color: AppTheme.getErrorColor(context),
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    } else {
-                      // Estado inicial o sin servicios
-                      return Container(
-                        // Quitamos el ancho fijo para evitar overflow
-                        constraints: const BoxConstraints(minWidth: 90),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.getBackgroundRedColor(context),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize
-                              .min, // Para que se ajuste al contenido
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: AppTheme.getErrorColor(context),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              AppLocalizations.of(
-                                context,
-                              ).translate('home.subscription.inactive'),
-                              style: TextStyle(
-                                color: AppTheme.getSecondaryTextColor(context),
-                                fontSize: responsiveFontSizesScreen.bodySmall(
+                              Text(
+                                AppLocalizations.of(
                                   context,
+                                ).translate('home.subscription.pleaseWait'),
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
                                 ),
-                                fontWeight: FontWeight.w500,
                               ),
+                            ],
+                          );
+                        } else if (state is ServiceLoaded &&
+                            state.services.isNotEmpty) {
+                          final service = state
+                              .services
+                              .first; // Tomamos el primer servicio
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                service.name,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                service.type,
+                                style: TextStyle(
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        } else if (state is ServiceError) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.subscription.error'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                state.message,
+                                style: TextStyle(
+                                  color: AppTheme.getErrorColor(context),
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        } else {
+                          // Estado inicial o sin servicios
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.subscription.defaultService'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
+                              Text(
+                                AppLocalizations.of(context).translate(
+                                  'home.subscription.recurringCharge',
+                                ),
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+                      },
+                    ),
+                    const Spacer(),
+                    BlocBuilder<ServiceBloc, ServiceState>(
+                      builder: (context, state) {
+                        if (state is ServiceLoading) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.subscription.loading'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsiveFontSizesScreen
+                                      .messageSmall(context),
+                                ),
+                              ),
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.subscription.pleaseWait'),
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen
+                                      .messageSmall(context),
+                                ),
+                              ),
+                            ],
+                          );
+                        } else if (state is ServiceLoaded &&
+                            state.services.isNotEmpty) {
+                          return Container(
+                            width:
+                                115, // Ancho fijo para el indicador de estado
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 6,
                             ),
-                          ],
-                        ),
-                      );
-                    }
-                  },
-                ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.getPrimaryColor(
+                                context,
+                              ).withAlpha(25),
+                              borderRadius: BorderRadius.circular(25),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment
+                                  .center, // Centrar el contenido
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.getSuccessColor(context),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('home.subscription.active'),
+                                  style: TextStyle(
+                                    color: AppTheme.getPrimaryColor(context),
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodySmall(context),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        } else if (state is ServiceError) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.subscription.error'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                state.message,
+                                style: TextStyle(
+                                  color: AppTheme.getErrorColor(context),
+                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        } else {
+                          // Estado inicial o sin servicios
+                          return Container(
+                            // Quitamos el ancho fijo para evitar overflow
+                            constraints: const BoxConstraints(minWidth: 90),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.getBackgroundRedColor(context),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize
+                                  .min, // Para que se ajuste al contenido
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.getErrorColor(context),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('home.subscription.inactive'),
+                                  style: TextStyle(
+                                    color: AppTheme.getSecondaryTextColor(
+                                      context,
+                                    ),
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodySmall(context),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -482,102 +493,100 @@ class _SubscriptionCardState extends State<SubscriptionCard>
               child: SlideTransition(
                 position: _slideAnimations[1],
                 child: SizedBox(
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Información de fecha
-                    Row(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.calendar_month,
-                          size: 16,
-                          color: AppTheme.getDetailsGreyColor(context),
+                        // Información de fecha
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.calendar_month,
+                              size: 16,
+                              color: AppTheme.getDetailsGreyColor(context),
+                            ),
+                            const SizedBox(width: 8),
+                            BlocBuilder<BillingBloc, BillingState>(
+                              builder: (context, state) {
+                                if (state is BillingLoaded) {
+                                  // Formatear la fecha para mostrarla en formato MMM dd
+                                  final dueDate = state.billingPeriod.dueDate;
+                                  final formattedDate = _formatDate(dueDate);
+                                  return Text(
+                                    '${AppLocalizations.of(context).translate('home.subscription.dueDate')}: $formattedDate',
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodySmall(context),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  );
+                                } else {
+                                  return Text(
+                                    '${AppLocalizations.of(context).translate('home.subscription.dueDate')}: ${AppLocalizations.of(context).translate('home.subscription.loading')}',
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyMedium(context),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        BlocBuilder<BillingBloc, BillingState>(
-                          builder: (context, state) {
-                            if (state is BillingLoaded) {
-                              // Formatear la fecha para mostrarla en formato MMM dd
-                              final dueDate = state.billingPeriod.dueDate;
-                              final formattedDate = _formatDate(dueDate);
-                              return Text(
-                                '${AppLocalizations.of(context).translate('home.subscription.dueDate')}: $formattedDate',
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
-                                  ),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              );
-                            } else {
-                              return Text(
-                                '${AppLocalizations.of(context).translate('home.subscription.dueDate')}: ${AppLocalizations.of(context).translate('home.subscription.loading')}',
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen
-                                      .bodyMedium(context),
-                                ),
-                              );
-                            }
-                          },
+                        const SizedBox(height: 6),
+                        // Monto a pagar
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.monetization_on_outlined,
+                              size: 16,
+                              color: AppTheme.getDetailsGreyColor(context),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: BlocBuilder<BillingBloc, BillingState>(
+                                builder: (context, state) {
+                                  String amountText =
+                                      '${AppLocalizations.of(context).translate('home.subscription.amountDue')}: --';
+
+                                  if (state is BillingLoaded &&
+                                      state.balance != null) {
+                                    // Formatear el balance como moneda
+                                    final formatter = NumberFormat.currency(
+                                      symbol: '\$',
+                                    );
+                                    amountText =
+                                        '${AppLocalizations.of(context).translate('home.subscription.amountDue')}: ${formatter.format(state.balance)}';
+                                  }
+
+                                  return Text(
+                                    amountText,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodySmall(context),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    // Monto a pagar
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.monetization_on_outlined,
-                          size: 16,
-                          color: AppTheme.getDetailsGreyColor(context),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: BlocBuilder<BillingBloc, BillingState>(
-                            builder: (context, state) {
-                              String amountText =
-                                  '${AppLocalizations.of(context).translate('home.subscription.amountDue')}: --';
-
-                              if (state is BillingLoaded &&
-                                  state.balance != null) {
-                                // Formatear el balance como moneda
-                                final formatter = NumberFormat.currency(
-                                  symbol: '\$',
-                                );
-                                amountText =
-                                    '${AppLocalizations.of(context).translate('home.subscription.amountDue')}: ${formatter.format(state.balance)}';
-                              }
-
-                              return Text(
-                                amountText,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
-                                  ),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+                  ),
                 ),
               ),
             ),
@@ -585,116 +594,143 @@ class _SubscriptionCardState extends State<SubscriptionCard>
             const SizedBox(height: 8),
 
             // Botones de acción - Animated
-            FadeTransition(
-              opacity: _fadeAnimations[2],
-              child: SlideTransition(
-                position: _slideAnimations[2],
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4.0),
-                  child: Row(
-                    children: [
-                  // Botón de detalles del plan
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => MultiBlocProvider(
-                              providers: [
-                                BlocProvider<BillingBloc>(
-                                  create: (_) => di.getIt<BillingBloc>(),
+            // Solo mostrar para usuarios NO afiliados
+            BlocBuilder<AuthBloc, app_auth.AuthState>(
+              builder: (context, authState) {
+                // Verificar si el usuario es afiliado
+                final user = authState is app_auth.AuthAuthenticated
+                    ? authState.user
+                    : null;
+                final isAffiliate = user?.isAffiliate ?? false;
+
+                // Si es afiliado, no mostrar los botones
+                if (isAffiliate) {
+                  return const SizedBox.shrink();
+                }
+
+                // Si NO es afiliado, mostrar los botones normalmente
+                return FadeTransition(
+                  opacity: _fadeAnimations[2],
+                  child: SlideTransition(
+                    position: _slideAnimations[2],
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4.0),
+                      child: Row(
+                        children: [
+                          // Botón de detalles del plan
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => MultiBlocProvider(
+                                      providers: [
+                                        BlocProvider<BillingBloc>(
+                                          create: (_) =>
+                                              di.getIt<BillingBloc>(),
+                                        ),
+                                        BlocProvider<ServiceBloc>(
+                                          create: (_) =>
+                                              di.getIt<ServiceBloc>(),
+                                        ),
+                                        BlocProvider<TransactionBloc>(
+                                          create: (_) =>
+                                              di.getIt<TransactionBloc>(),
+                                        ),
+                                      ],
+                                      child: const PlanDetailsPage(),
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    AppTheme.getBackgroundSecondaryColor(
+                                      context,
+                                    ),
+                                elevation: 5,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
                                 ),
-                                BlocProvider<ServiceBloc>(
-                                  create: (_) => di.getIt<ServiceBloc>(),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
-                                BlocProvider<TransactionBloc>(
-                                  create: (_) => di.getIt<TransactionBloc>(),
+                              ),
+                              child: Text(
+                                AppLocalizations.of(context).translate(
+                                  'home.subscription.planDetailsButton',
                                 ),
-                              ],
-                              child: const PlanDetailsPage(),
+                                style: TextStyle(
+                                  fontSize: responsiveFontSizesScreen
+                                      .buttonMedium(context),
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
                             ),
                           ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.getBackgroundSecondaryColor(
-                          context,
-                        ),
-                        elevation: 5,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('home.subscription.planDetailsButton'),
-                        style: TextStyle(
-                          fontSize: responsiveFontSizesScreen.buttonMedium(
-                            context,
+
+                          const SizedBox(width: 8),
+
+                          // Botón de pago
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                // Obtener el valor del servicio actual
+                                List<ActiveService> activeServices =
+                                    []; // Valor por defecto
+                                final serviceState = context
+                                    .read<ServiceBloc>()
+                                    .state;
+                                if (serviceState is ServiceLoaded &&
+                                    serviceState.services.isNotEmpty) {
+                                  activeServices = serviceState.services;
+                                }
+
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => PlanPayNowPage(
+                                      services: activeServices,
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    AppTheme.getBackgroundPrimaryColor(context),
+                                elevation: 5,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                side: BorderSide(
+                                  color: AppTheme.getPrimaryColor(context),
+                                  width: 2,
+                                ),
+                              ),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('home.subscription.payNowButton'),
+                                style: TextStyle(
+                                  fontSize: responsiveFontSizesScreen
+                                      .buttonMedium(context),
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.getPrimaryTextButtonColor(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.getPrimaryTextColor(context),
-                        ),
+                        ],
                       ),
                     ),
                   ),
-
-                  const SizedBox(width: 8),
-
-                  // Botón de pago
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // Obtener el valor del servicio actual
-                        List<ActiveService> activeServices =
-                            []; // Valor por defecto
-                        final serviceState = context.read<ServiceBloc>().state;
-                        if (serviceState is ServiceLoaded &&
-                            serviceState.services.isNotEmpty) {
-                          activeServices = serviceState.services;
-                        }
-
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                PlanPayNowPage(services: activeServices),
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.getBackgroundPrimaryColor(
-                          context,
-                        ),
-                        elevation: 5,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        side: BorderSide(
-                          color: AppTheme.getPrimaryColor(context),
-                          width: 2,
-                        ),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('home.subscription.payNowButton'),
-                        style: TextStyle(
-                          fontSize: responsiveFontSizesScreen.buttonMedium(
-                            context,
-                          ),
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.getPrimaryTextButtonColor(context),
-                        ),
-                      ),
-                    ),
-                  ),
-                    ],
-                  ),
-                ),
-              ),
+                );
+              },
             ),
           ],
         ),

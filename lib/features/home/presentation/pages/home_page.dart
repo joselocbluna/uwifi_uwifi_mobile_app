@@ -34,7 +34,8 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 1; // ✅ Start with Home selected instead of Videos
   late PageController _pageController;
-  List<Widget> _pages = []; // Inicializar vacío, se llenará en didChangeDependencies
+  List<Widget> _pages =
+      []; // Inicializar vacío, se llenará en didChangeDependencies
 
   // Variables para el manejo de anuncios
   BannerAd? _bannerAd;
@@ -67,12 +68,14 @@ class _HomePageState extends State<HomePage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
+
     // Inicializar las páginas según el rol del usuario
     if (_pages.isEmpty) {
       final authState = context.read<AuthBloc>().state;
-      final user = authState is app_auth.AuthAuthenticated ? authState.user : null;
-      
+      final user = authState is app_auth.AuthAuthenticated
+          ? authState.user
+          : null;
+
       _pages = [
         // ✅ Nueva página de videos ultra optimizada y modular
         const TikTokVideoFeedPage(),
@@ -93,7 +96,7 @@ class _HomePageState extends State<HomePage> {
         if (user == null || !user.isAffiliate) const InvitePage(),
         const ProfilePage(),
       ];
-      
+
       AppLogger.navInfo(
         'HomePage - Páginas inicializadas. Total: ${_pages.length}, Usuario afiliado: ${user?.isAffiliate}',
       );
@@ -483,8 +486,10 @@ class _HomePageState extends State<HomePage> {
             right: 0,
             child: BlocBuilder<AuthBloc, app_auth.AuthState>(
               builder: (context, authState) {
-                final user = authState is app_auth.AuthAuthenticated ? authState.user : null;
-                
+                final user = authState is app_auth.AuthAuthenticated
+                    ? authState.user
+                    : null;
+
                 return FloatingNavigationBar(
                   currentIndex: _currentIndex,
                   user: user, // Pasar el usuario para verificar permisos

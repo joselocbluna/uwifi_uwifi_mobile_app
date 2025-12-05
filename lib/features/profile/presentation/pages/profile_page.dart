@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -9,7 +8,7 @@ import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
-import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../auth/presentation/bloc/auth_state.dart' as app_auth;
 import '../../../customer/presentation/bloc/customer_details_bloc.dart';
 import '../widgets/settings/settings_modal.dart';
 
@@ -35,7 +34,6 @@ class _ProfilePageState extends State<ProfilePage>
   void initState() {
     super.initState();
     _setupAnimations();
-    _loadAppInfo();
   }
 
   void _setupAnimations() {
@@ -81,48 +79,36 @@ class _ProfilePageState extends State<ProfilePage>
     super.dispose();
   }
 
-  // Función para cargar la información de la aplicación
-  Future<void> _loadAppInfo() async {
-    try {
-      final PackageInfo info = await PackageInfo.fromPlatform();
-      setState(() {
-        appName = info.appName;
-        appVersion = info.version;
-        appBuild = '41';
-      });
-    } catch (e) {
-      // En caso de error, usar valores predeterminados
-      setState(() {
-        appName = 'U-wifi';
-        appVersion = '1.0.0';
-        appBuild = '42';
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthBloc, AuthState>(
+    return BlocBuilder<AuthBloc, app_auth.AuthState>(
       builder: (context, authState) {
         // Obtener el email del usuario autenticado
-        final String email = authState is AuthAuthenticated
+        final String email = authState is app_auth.AuthAuthenticated
             ? authState.user.email
             : 'frank.befera@u-wifi.com';
 
-        // Si el usuario está autenticado, disparar el evento para obtener los detalles del cliente
-        if (authState is AuthAuthenticated &&
-            authState.user.customerId != null) {
+        // Si el usuario está autenticado Y NO es afiliado, disparar el evento para obtener los detalles del cliente
+        // Los afiliados solo necesitan nombre y email del AuthState
+        if (authState is app_auth.AuthAuthenticated &&
+            authState.user.customerId != null &&
+            !authState.user.isAffiliate) {
           // Verificar si ya tenemos los detalles del cliente
           final customerState = context.watch<CustomerDetailsBloc>().state;
           if (customerState is! CustomerDetailsLoaded &&
               customerState is! CustomerDetailsLoading) {
             AppLogger.navInfo(
-              'Solicitando detalles del cliente desde ProfilePage',
+              'Solicitando detalles del cliente desde ProfilePage (usuario NO afiliado)',
             );
             context.read<CustomerDetailsBloc>().add(
               FetchCustomerDetails(authState.user.customerId!),
             );
           }
+        } else if (authState is app_auth.AuthAuthenticated &&
+            authState.user.isAffiliate) {
+          AppLogger.navInfo(
+            'Usuario afiliado detectado - NO se solicitan detalles del cliente',
+          );
         }
 
         // Usar BlocBuilder anidado para obtener los detalles del cliente
@@ -133,7 +119,7 @@ class _ProfilePageState extends State<ProfilePage>
             if (customerState is CustomerDetailsLoaded) {
               name = customerState.customerDetails.fullName;
               AppLogger.navInfo('Usando nombre del cliente: $name');
-            } else if (authState is AuthAuthenticated) {
+            } else if (authState is app_auth.AuthAuthenticated) {
               name = authState.user.name ?? 'User';
               AppLogger.navInfo('Usando nombre del usuario autenticado: $name');
             } else {
@@ -266,57 +252,61 @@ class _ProfilePageState extends State<ProfilePage>
                               ),
                               const SizedBox(height: 32),
                               // Account section - Animated
-                              FadeTransition(
-                                opacity: _fadeAnimations[1],
-                                child: SlideTransition(
-                                  position: _slideAnimations[1],
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        ).translate('profile.account'),
-                                        style: TextStyle(
-                                          fontSize: responsiveFontSizesScreen
-                                              .bodyLarge(context),
-                                          fontWeight: FontWeight.w600,
-                                          color: AppTheme.getPrimaryTextColor(
+                              // Solo mostrar para usuarios NO afiliados
+                              if (authState is app_auth.AuthAuthenticated &&
+                                  !authState.user.isAffiliate) ...[
+                                FadeTransition(
+                                  opacity: _fadeAnimations[1],
+                                  child: SlideTransition(
+                                    position: _slideAnimations[1],
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          AppLocalizations.of(
                                             context,
+                                          ).translate('profile.account'),
+                                          style: TextStyle(
+                                            fontSize: responsiveFontSizesScreen
+                                                .bodyLarge(context),
+                                            fontWeight: FontWeight.w600,
+                                            color: AppTheme.getPrimaryTextColor(
+                                              context,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      _ProfileOption(
-                                        icon: Icons
-                                            .account_balance_wallet_outlined,
-                                        label: AppLocalizations.of(
-                                          context,
-                                        ).translate('profile.wallet'),
-                                        onTap: () {
-                                          Navigator.of(
+                                        const SizedBox(height: 12),
+                                        _ProfileOption(
+                                          icon: Icons
+                                              .account_balance_wallet_outlined,
+                                          label: AppLocalizations.of(
                                             context,
-                                          ).pushNamed(AppRouter.wallet);
-                                        },
-                                      ),
-                                      const SizedBox(height: 12),
-                                      _ProfileOption(
-                                        icon: Icons.storefront_outlined,
-                                        label: AppLocalizations.of(
-                                          context,
-                                        ).translate('profile.store'),
-                                        onTap: () {
-                                          Navigator.of(
+                                          ).translate('profile.wallet'),
+                                          onTap: () {
+                                            Navigator.of(
+                                              context,
+                                            ).pushNamed(AppRouter.wallet);
+                                          },
+                                        ),
+                                        const SizedBox(height: 12),
+                                        _ProfileOption(
+                                          icon: Icons.storefront_outlined,
+                                          label: AppLocalizations.of(
                                             context,
-                                          ).pushNamed(AppRouter.uwifiStore);
-                                        },
-                                      ),
-                                    ],
+                                          ).translate('profile.store'),
+                                          onTap: () {
+                                            Navigator.of(
+                                              context,
+                                            ).pushNamed(AppRouter.uwifiStore);
+                                          },
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 28),
+                                const SizedBox(height: 28),
+                              ],
                               // App Settings section - Animated
                               FadeTransition(
                                 opacity: _fadeAnimations[2],
@@ -340,18 +330,23 @@ class _ProfilePageState extends State<ProfilePage>
                                         ),
                                       ),
                                       const SizedBox(height: 12),
-                                      _ProfileOption(
-                                        icon: Icons.wifi_tethering,
-                                        label: AppLocalizations.of(
-                                          context,
-                                        ).translate('profile.myPlan'),
-                                        onTap: () {
-                                          Navigator.of(
+                                      // My Plan - Solo para usuarios NO afiliados
+                                      if (authState
+                                              is app_auth.AuthAuthenticated &&
+                                          !authState.user.isAffiliate) ...[
+                                        _ProfileOption(
+                                          icon: Icons.wifi_tethering,
+                                          label: AppLocalizations.of(
                                             context,
-                                          ).pushNamed(AppRouter.myUwifiPlan);
-                                        },
-                                      ),
-                                      const SizedBox(height: 12),
+                                          ).translate('profile.myPlan'),
+                                          onTap: () {
+                                            Navigator.of(
+                                              context,
+                                            ).pushNamed(AppRouter.myUwifiPlan);
+                                          },
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ],
                                       _ProfileOption(
                                         icon: Icons.info,
                                         label: AppLocalizations.of(

@@ -260,7 +260,8 @@
         "title": "Puntos U-Wifi",
         "subtitle": "Gana puntos viendo videos",
         "currentPoints": "Tus Puntos Actuales",
-        "infoText": "Mira más videos para ganar puntos y canjearlos por recompensas"
+        "infoText": "Mira más videos para ganar puntos y canjearlos por recompensas",
+        "notAvailableForAffiliates": "Esta función no está disponible para usuarios afiliados"
       },
       "explorer": {
         "title": "Explorar",

@@ -47,7 +47,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       // 2. Obtener los datos adicionales del cliente desde la tabla customer
       final customerData = await supabaseClient
           .from('customer')
-          .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
+          .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name')
           .eq('auth_id', user.id)
           .single();
 
@@ -76,11 +76,29 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'User category validated: $customerCategoryId - Access granted',
       );
 
-      // 4. Crear y devolver el modelo de usuario con todos los datos
+      // 4. Construir el nombre completo desde first_name y last_name
+      final firstName = customerData['first_name'] as String?;
+      final lastName = customerData['last_name'] as String?;
+      String? fullName;
+      
+      if (firstName != null && lastName != null) {
+        fullName = '$firstName $lastName'.trim();
+      } else if (firstName != null) {
+        fullName = firstName;
+      } else if (lastName != null) {
+        fullName = lastName;
+      } else {
+        // Si no hay nombre en customer, intentar desde userMetadata
+        fullName = user.userMetadata?['name'] as String?;
+      }
+
+      AppLogger.authInfo('User full name: $fullName');
+
+      // 5. Crear y devolver el modelo de usuario con todos los datos
       return UserModel(
         id: user.id,
         email: user.email!,
-        name: user.userMetadata?['name'] as String?,
+        name: fullName,
         profileImageUrl: user.userMetadata?['avatar_url'] as String?,
         createdAt: DateTime.parse(user.createdAt),
         updatedAt: DateTime.parse(user.updatedAt ?? user.createdAt),
@@ -116,7 +134,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       try {
         final customerData = await supabaseClient
             .from('customer')
-            .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
+            .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name')
             .eq('auth_id', user.id)
             .single();
 
@@ -124,10 +142,26 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           'Customer data retrieved for current user: $customerData',
         );
 
+        // Construir el nombre completo desde first_name y last_name
+        final firstName = customerData['first_name'] as String?;
+        final lastName = customerData['last_name'] as String?;
+        String? fullName;
+        
+        if (firstName != null && lastName != null) {
+          fullName = '$firstName $lastName'.trim();
+        } else if (firstName != null) {
+          fullName = firstName;
+        } else if (lastName != null) {
+          fullName = lastName;
+        } else {
+          // Si no hay nombre en customer, intentar desde userMetadata
+          fullName = user.userMetadata?['name'] as String?;
+        }
+
         return UserModel(
           id: user.id,
           email: user.email!,
-          name: user.userMetadata?['name'] as String?,
+          name: fullName,
           profileImageUrl: user.userMetadata?['avatar_url'] as String?,
           createdAt: DateTime.parse(user.createdAt),
           updatedAt: DateTime.parse(user.updatedAt ?? user.createdAt),

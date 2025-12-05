@@ -72,9 +72,10 @@ class _ConnectionCardState extends State<ConnectionCard>
   void _loadConnectionInfo() {
     // Get customer ID from authentication state
     final authState = context.read<AuthBloc>().state;
-    if (authState is AuthAuthenticated && authState.user.customerId != null) {
+    if (authState is AuthAuthenticated &&
+        authState.user.customerAfiliateId != null) {
       // GetConnectionInfoEvent expects a non-null int
-      final customerId = authState.user.customerId!;
+      final customerId = authState.user.customerAfiliateId!;
       context.read<ConnectionBloc>().add(GetConnectionInfoEvent(customerId));
     }
   }
@@ -240,11 +241,15 @@ class _ConnectionCardState extends State<ConnectionCard>
                                               .read<AuthBloc>()
                                               .state;
                                           if (authState is AuthAuthenticated &&
-                                              authState.user.customerId !=
+                                              authState
+                                                      .user
+                                                      .customerAfiliateId !=
                                                   null) {
                                             context.read<ConnectionBloc>().add(
                                               ForceRefreshConnectionInfoEvent(
-                                                authState.user.customerId!,
+                                                authState
+                                                    .user
+                                                    .customerAfiliateId!,
                                               ),
                                             );
                                           }
@@ -286,8 +291,8 @@ class _ConnectionCardState extends State<ConnectionCard>
                       // Get customer ID from authentication state
                       final authState = context.read<AuthBloc>().state;
                       if (authState is AuthAuthenticated &&
-                          authState.user.customerId != null) {
-                        final customerId = authState.user.customerId!;
+                          authState.user.customerAfiliateId != null) {
+                        final customerId = authState.user.customerAfiliateId!;
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => BlocProvider<ConnectionBloc>(
