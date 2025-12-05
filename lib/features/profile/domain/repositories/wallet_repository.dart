@@ -7,6 +7,6 @@ abstract class WalletRepository {
   Future<Either<Failure, List<AffiliatedUser>>> getAffiliatedUsers(String customerId);
   Future<Either<Failure, CustomerPoints>> getCustomerPoints(
     String customerId,
-    {String? customerAfiliateId}
+    String customerAfiliateId,
   );
 }

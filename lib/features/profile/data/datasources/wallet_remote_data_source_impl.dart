@@ -81,13 +81,13 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
   @override
   Future<Either<Failure, CustomerPointsModel>> getCustomerPoints(
     String customerId,
-    {String? customerAfiliateId}
+    String customerAfiliateId,
   ) async {
     try {
       // Preparar el cuerpo de la solicitud
       final requestBody = {
         'var_customer_id': int.parse(customerId),
-        'var_customer_afiliate_id': int.parse(customerAfiliateId ?? customerId)
+        'var_customer_afiliate_id': int.parse(customerAfiliateId)
       };
 
       AppLogger.navInfo(

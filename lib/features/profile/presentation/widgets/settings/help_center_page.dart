@@ -8,6 +8,7 @@ import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../../injection_container.dart' as di;
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../../auth/presentation/bloc/auth_state.dart' as app_auth;
 import '../../../../support/presentation/bloc/tickets_list_bloc.dart';
 import '../../../../support/presentation/pages/tickets_list_page.dart';
 import 'account_security_faq_page.dart';
@@ -258,174 +259,183 @@ class _HelpCenterPageState extends State<HelpCenterPage>
               ),
             ),
             const SizedBox(height: 14),
-            Column(
-              children: [
-                // Call Us - Animación 1
-                FadeTransition(
-                  opacity: _contactFadeAnimations[1],
-                  child: SlideTransition(
-                    position: _contactSlideAnimations[1],
-                    child: _ContactOption(
-                  icon: Icons.phone,
-                  label: AppLocalizations.of(
-                    context,
-                  ).translate('helpCenter.contact.callUs'),
-                  onTap: () async {
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        backgroundColor: AppTheme.getCardColor(context),
-                        title: Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('helpCenter.contact.callDialog.title'),
-                          style: TextStyle(
-                            color: AppTheme.getPrimaryTextColor(context),
-                            fontSize: responsiveFontSizesScreen.bodyLarge(
-                              context,
-                            ),
-                          ),
-                        ),
-                        content: Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('helpCenter.contact.callDialog.message'),
-                          style: TextStyle(
-                            color: AppTheme.getSecondaryTextColor(context),
-                            fontSize: responsiveFontSizesScreen.bodyMedium(
-                              context,
-                            ),
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(false),
-                            child: Text(
-                              AppLocalizations.of(context).translate(
-                                'helpCenter.contact.callDialog.cancel',
-                              ),
-                              style: TextStyle(
-                                color: AppTheme.getSecondaryTextColor(context),
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(true),
-                            child: Text(
-                              AppLocalizations.of(
-                                context,
-                              ).translate('helpCenter.contact.callDialog.call'),
-                              style: TextStyle(
-                                color: AppTheme.getPrimaryColor(context),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirmed == true) {
-                      final uri = Uri(scheme: 'tel', path: '+1234567890');
-                      if (await canLaunchUrl(uri)) {
-                        await launchUrl(uri);
-                      }
-                    }
-                  },
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // Tickets - Animación 2
-                FadeTransition(
-                  opacity: _contactFadeAnimations[2],
-                  child: SlideTransition(
-                    position: _contactSlideAnimations[2],
-                    child: _ContactOption(
-                      icon: Icons.confirmation_number_outlined,
-                  label: AppLocalizations.of(
-                    context,
-                  ).translate('helpCenter.contact.tickets.title'),
-                  onTap: () {
-                    // Verificamos si podemos obtener el AuthBloc del contexto actual
-                    try {
-                      final authBloc = BlocProvider.of<AuthBloc>(context);
-                      AppLogger.navInfo(
-                        'HelpCenterPage: Navegando a TicketsListPage con AuthBloc: ${authBloc.state.runtimeType}',
-                      );
+            BlocBuilder<AuthBloc, app_auth.AuthState>(
+              builder: (context, authState) {
+                // Verificar si el usuario es afiliado
+                final bool isAffiliate = authState is app_auth.AuthAuthenticated && authState.user.isAffiliate;
 
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => MultiBlocProvider(
-                            providers: [
-                              BlocProvider.value(value: authBloc),
-                              BlocProvider(
-                                create: (_) => di.getIt<TicketsListBloc>(),
+                return Column(
+                  children: [
+                    // Call Us - Animación 1 (SIEMPRE VISIBLE)
+                    FadeTransition(
+                      opacity: _contactFadeAnimations[1],
+                      child: SlideTransition(
+                        position: _contactSlideAnimations[1],
+                        child: _ContactOption(
+                          icon: Icons.phone,
+                          label: AppLocalizations.of(
+                            context,
+                          ).translate('helpCenter.contact.callUs'),
+                          onTap: () async {
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                backgroundColor: AppTheme.getCardColor(context),
+                                title: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('helpCenter.contact.callDialog.title'),
+                                  style: TextStyle(
+                                    color: AppTheme.getPrimaryTextColor(context),
+                                    fontSize: responsiveFontSizesScreen.bodyLarge(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                                content: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('helpCenter.contact.callDialog.message'),
+                                  style: TextStyle(
+                                    color: AppTheme.getSecondaryTextColor(context),
+                                    fontSize: responsiveFontSizesScreen.bodyMedium(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).pop(false),
+                                    child: Text(
+                                      AppLocalizations.of(context).translate(
+                                        'helpCenter.contact.callDialog.cancel',
+                                      ),
+                                      style: TextStyle(
+                                        color: AppTheme.getSecondaryTextColor(context),
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).pop(true),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('helpCenter.contact.callDialog.call'),
+                                      style: TextStyle(
+                                        color: AppTheme.getPrimaryColor(context),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                            child: const TicketsListPage(),
+                            );
+                            if (confirmed == true) {
+                              final uri = Uri(scheme: 'tel', path: '+1234567890');
+                              if (await canLaunchUrl(uri)) {
+                                await launchUrl(uri);
+                              }
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                    // Tickets - Animación 2 (OCULTO PARA AFILIADOS)
+                    if (!isAffiliate) ...[
+                      const SizedBox(height: 10),
+                      FadeTransition(
+                        opacity: _contactFadeAnimations[2],
+                        child: SlideTransition(
+                          position: _contactSlideAnimations[2],
+                          child: _ContactOption(
+                            icon: Icons.confirmation_number_outlined,
+                            label: AppLocalizations.of(
+                              context,
+                            ).translate('helpCenter.contact.tickets.title'),
+                            onTap: () {
+                              // Verificamos si podemos obtener el AuthBloc del contexto actual
+                              try {
+                                final authBloc = BlocProvider.of<AuthBloc>(context);
+                                AppLogger.navInfo(
+                                  'HelpCenterPage: Navegando a TicketsListPage con AuthBloc: ${authBloc.state.runtimeType}',
+                                );
+
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => MultiBlocProvider(
+                                      providers: [
+                                        BlocProvider.value(value: authBloc),
+                                        BlocProvider(
+                                          create: (_) => di.getIt<TicketsListBloc>(),
+                                        ),
+                                      ],
+                                      child: const TicketsListPage(),
+                                    ),
+                                  ),
+                                );
+                              } catch (e) {
+                                AppLogger.navError(
+                                  'Error al navegar a TicketsListPage: $e',
+                                );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Error al acceder a los tickets'),
+                                  ),
+                                );
+                              }
+                            },
                           ),
                         ),
-                      );
-                    } catch (e) {
-                      AppLogger.navError(
-                        'Error al navegar a TicketsListPage: $e',
-                      );
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Error al acceder a los tickets'),
-                        ),
-                      );
-                    }
-                    },
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // Email Us - Animación 3
-                FadeTransition(
-                  opacity: _contactFadeAnimations[3],
-                  child: SlideTransition(
-                    position: _contactSlideAnimations[3],
-                    child: _ContactOption(
-                      icon: Icons.email_outlined,
-                  label: AppLocalizations.of(
-                    context,
-                  ).translate('helpCenter.contact.emailUs'),
-                  onTap: () async {
-                    final uri = Uri(
-                      scheme: 'mailto',
-                      path: 'support@uwifi.com',
-                      query: 'subject=Support Request',
-                    );
-                    if (await canLaunchUrl(uri)) {
-                      await launchUrl(uri);
-                    }
-                    },
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // Chatbot - Animación 4
-                FadeTransition(
-                  opacity: _contactFadeAnimations[4],
-                  child: SlideTransition(
-                    position: _contactSlideAnimations[4],
-                    child: _ContactOption(
-                      icon: Icons.chat_bubble_outline,
-                  label: AppLocalizations.of(
-                    context,
-                  ).translate('helpCenter.contact.chatbot.title'),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const ChatbotPageWrapper(),
                       ),
-                    );
-                    },
-                    ),
-                  ),
-                ),
-              ],
+                      const SizedBox(height: 10),
+                      // Email Us - Animación 3 (OCULTO PARA AFILIADOS)
+                      FadeTransition(
+                        opacity: _contactFadeAnimations[3],
+                        child: SlideTransition(
+                          position: _contactSlideAnimations[3],
+                          child: _ContactOption(
+                            icon: Icons.email_outlined,
+                            label: AppLocalizations.of(
+                              context,
+                            ).translate('helpCenter.contact.emailUs'),
+                            onTap: () async {
+                              final uri = Uri(
+                                scheme: 'mailto',
+                                path: 'support@uwifi.com',
+                                query: 'subject=Support Request',
+                              );
+                              if (await canLaunchUrl(uri)) {
+                                await launchUrl(uri);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // Chatbot - Animación 4 (OCULTO PARA AFILIADOS)
+                      FadeTransition(
+                        opacity: _contactFadeAnimations[4],
+                        child: SlideTransition(
+                          position: _contactSlideAnimations[4],
+                          child: _ContactOption(
+                            icon: Icons.chat_bubble_outline,
+                            label: AppLocalizations.of(
+                              context,
+                            ).translate('helpCenter.contact.chatbot.title'),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => const ChatbotPageWrapper(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
           ],
         ),

@@ -9,9 +9,9 @@ class CustomerPointsModel extends CustomerPoints {
     required super.secondsWatched,
     required super.adsWatched,
     required super.adsLiked,
-    required super.affiliatesArray,
     required super.billingStart,
     required super.billingEnd,
+    super.affiliatesArray,
   });
 
   factory CustomerPointsModel.fromJson(Map<String, dynamic> json) {
@@ -23,7 +23,9 @@ class CustomerPointsModel extends CustomerPoints {
       secondsWatched: json['seconds_watched'] as int,
       adsWatched: List<String>.from(json['ads_watched'] as List),
       adsLiked: List<String>.from(json['ads_liked'] as List),
-      affiliatesArray: List<int>.from(json['affiliates_array'] as List),
+      affiliatesArray: json['affiliates_array'] != null
+          ? List<int>.from(json['affiliates_array'] as List)
+          : null,
       billingStart: json['billing_start'] as String,
       billingEnd: json['billing_end'] as String,
     );

@@ -143,17 +143,21 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
         // Get customer ID and load wallet data
         final authState = context.read<AuthBloc>().state;
         if (authState is AuthAuthenticated) {
-          if (authState.user.customerId != null) {
+          if (authState.user.customerId != null && authState.user.customerAfiliateId != null) {
             final customerId = authState.user.customerId.toString();
+            final customerAfiliateId = authState.user.customerAfiliateId.toString();
             AppLogger.videoInfo(
-              '🪙 Loading wallet points with customerId: $customerId (numeric ID)',
+              '🪙 Loading wallet points with customerId: $customerId, customerAfiliateId: $customerAfiliateId',
             );
             context.read<WalletBloc>().add(
-              GetCustomerPointsEvent(customerId: customerId),
+              GetCustomerPointsEvent(
+                customerId: customerId,
+                customerAfiliateId: customerAfiliateId,
+              ),
             );
           } else {
             AppLogger.videoError(
-              '❌ User has no customerId assigned. Using UUID may cause errors.',
+              '❌ User has no customerId or customerAfiliateId assigned.',
             );
           }
         }
@@ -230,14 +234,18 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
     String? customerId;
 
     if (authState is AuthAuthenticated) {
-      if (authState.user.customerId != null) {
+      if (authState.user.customerId != null && authState.user.customerAfiliateId != null) {
         customerId = authState.user.customerId.toString();
+        final customerAfiliateId = authState.user.customerAfiliateId.toString();
         AppLogger.videoInfo(
-          '🪙 Loading wallet points with customerId: $customerId (numeric ID)',
+          '🪙 Loading wallet points with customerId: $customerId, customerAfiliateId: $customerAfiliateId',
         );
         // Load wallet data with the customer ID
         context.read<WalletBloc>().add(
-          GetCustomerPointsEvent(customerId: customerId),
+          GetCustomerPointsEvent(
+            customerId: customerId,
+            customerAfiliateId: customerAfiliateId,
+          ),
         );
         // Load services to get base price
         context.read<ServiceBloc>().add(
@@ -844,13 +852,14 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                       .read<AuthBloc>()
                                       .state;
                                   if (authState is AuthAuthenticated &&
-                                      authState.user.customerId != null) {
+                                      authState.user.customerId != null &&
+                                      authState.user.customerAfiliateId != null) {
                                     final customerId = authState.user.customerId
                                         .toString();
                                     final customerAfiliateId = authState
                                         .user
                                         .customerAfiliateId
-                                        ?.toString();
+                                        .toString();
                                     context.read<WalletBloc>().add(
                                       GetCustomerPointsEvent(
                                         customerId: customerId,

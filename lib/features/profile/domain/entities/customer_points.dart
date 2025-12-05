@@ -8,7 +8,7 @@ class CustomerPoints extends Equatable {
   final int secondsWatched;
   final List<String> adsWatched;
   final List<String> adsLiked;
-  final List<int> affiliatesArray;
+  final List<int>? affiliatesArray;
   final String billingStart;
   final String billingEnd;
 
@@ -20,7 +20,7 @@ class CustomerPoints extends Equatable {
     required this.secondsWatched,
     required this.adsWatched,
     required this.adsLiked,
-    required this.affiliatesArray,
+    this.affiliatesArray,
     required this.billingStart,
     required this.billingEnd,
   });

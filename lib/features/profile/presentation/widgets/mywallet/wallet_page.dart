@@ -154,12 +154,12 @@ class _WalletPageState extends State<WalletPage>
     if (authState is AuthAuthenticated) {
       final user = authState.user;
 
-      // Verificar si el usuario tiene customerId
-      if (user.customerId != null) {
-        final customerAfiliateId = user.customerAfiliateId?.toString();
+      // Verificar si el usuario tiene customerId y customerAfiliateId
+      if (user.customerId != null && user.customerAfiliateId != null) {
+        final customerAfiliateId = user.customerAfiliateId.toString();
 
         AppLogger.navInfo(
-          'Cargando puntos del cliente para customerId: ${user.customerId}${customerAfiliateId != null ? ', customerAfiliateId: $customerAfiliateId' : ''}',
+          'Cargando puntos del cliente para customerId: ${user.customerId}, customerAfiliateId: $customerAfiliateId',
         );
 
         context.read<WalletBloc>().add(
@@ -169,7 +169,7 @@ class _WalletPageState extends State<WalletPage>
           ),
         );
       } else {
-        AppLogger.navError('Error: El usuario no tiene customerId asignado');
+        AppLogger.navError('Error: El usuario no tiene customerId o customerAfiliateId asignado');
       }
     }
   }

@@ -18,11 +18,11 @@ class GetAffiliatedUsersEvent extends WalletEvent {
 
 class GetCustomerPointsEvent extends WalletEvent {
   final String customerId;
-  final String? customerAfiliateId;
+  final String customerAfiliateId;
 
   const GetCustomerPointsEvent({
     required this.customerId,
-    this.customerAfiliateId,
+    required this.customerAfiliateId,
   });
 
   @override

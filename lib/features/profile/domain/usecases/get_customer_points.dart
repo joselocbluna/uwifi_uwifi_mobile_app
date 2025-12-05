@@ -7,11 +7,11 @@ import '../repositories/wallet_repository.dart';
 
 class GetCustomerPointsParams extends Equatable {
   final String customerId;
-  final String? customerAfiliateId;
+  final String customerAfiliateId;
 
   const GetCustomerPointsParams({
     required this.customerId,
-    this.customerAfiliateId,
+    required this.customerAfiliateId,
   });
 
   @override
@@ -27,7 +27,7 @@ class GetCustomerPoints implements UseCase<CustomerPoints, GetCustomerPointsPara
   Future<Either<Failure, CustomerPoints>> call(GetCustomerPointsParams params) async {
     return await repository.getCustomerPoints(
       params.customerId,
-      customerAfiliateId: params.customerAfiliateId,
+      params.customerAfiliateId,
     );
   }
 }

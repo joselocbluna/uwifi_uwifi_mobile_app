@@ -119,7 +119,7 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     }
 
     AppLogger.navInfo(
-      'Solicitando puntos del cliente para customerId: ${event.customerId}${event.customerAfiliateId != null ? ', customerAfiliateId: ${event.customerAfiliateId}' : ''}',
+      'Solicitando puntos del cliente para customerId: ${event.customerId}, customerAfiliateId: ${event.customerAfiliateId}',
     );
 
     final params = GetCustomerPointsParams(
