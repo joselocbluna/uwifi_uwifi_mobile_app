@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 
+import '../../../../core/providers/biometric_provider.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../injection_container.dart' as di;
 import '../../../delivery/presentation/pages/modem_delivery_progress_page.dart';
@@ -176,6 +178,12 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
 
   void _handleUnauthentication() {
     AppLogger.authInfo('Handling user unauthentication');
+    
+    // Reinicializar BiometricProvider para limpiar el estado
+    final biometricProvider = context.read<BiometricProvider>();
+    biometricProvider.reinitialize();
+    AppLogger.authInfo('BiometricProvider reinitialized after logout');
+    
     setState(() {
       _lastAuthenticatedUserId = null;
       _refreshKey = 0;

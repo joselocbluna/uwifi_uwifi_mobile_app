@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/services/biometric_preferences_service.dart';
 import '../../../../core/utils/app_logger.dart';
 
 class AuthService {
@@ -70,6 +71,11 @@ class AuthService {
     AppLogger.authInfo('Performing logout - clearing all user data');
 
     final prefs = await SharedPreferences.getInstance();
+    
+    // Limpiar preferencias biométricas
+    final biometricService = BiometricPreferencesService(preferences: prefs);
+    await biometricService.clearBiometricPreferences();
+    AppLogger.authInfo('Biometric preferences cleared during logout');
 
     await Future.wait([
       prefs.remove(_keyIsLoggedIn),

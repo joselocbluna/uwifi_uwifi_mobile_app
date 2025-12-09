@@ -83,7 +83,11 @@ class BiometricProvider extends ChangeNotifier {
     }
   }
 
-  // We no longer need to set the context, since we don't use it
+  // Reinitialize biometric state (useful after logout)
+  Future<void> reinitialize() async {
+    AppLogger.authInfo('Reinitializing biometric provider');
+    await _initBiometrics();
+  }
 
   // Enable or disable biometrics
   Future<bool> toggleBiometric(bool enable, {String? userEmail}) async {
