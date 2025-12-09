@@ -184,16 +184,47 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
         '🎥 Obtenidos ${videos.length} videos desde vw_media_files_with_posters',
       );
 
-      // Agrupamos los videos por categoría
+      // Agrupamos los videos por categoría usando el array 'categories'
       final Map<String, List<Map<String, dynamic>>> videosByCategory = {};
 
       for (var video in videos) {
-        final categoryName = video['category_name'] ?? 'Sin categoría';
-        if (!videosByCategory.containsKey(categoryName)) {
-          videosByCategory[categoryName] = [];
+        // Obtener el array de categorías del video
+        final categoriesArray = video['categories'] as List<dynamic>?;
+        final videoTitle = video['media_title'] ?? 'Sin título';
+        
+        if (categoriesArray != null && categoriesArray.isNotEmpty) {
+          // El video pertenece a múltiples categorías
+          debugPrint(
+            '📹 Video "$videoTitle" pertenece a ${categoriesArray.length} categorías: ${categoriesArray.join(", ")}',
+          );
+          
+          for (var categoryName in categoriesArray) {
+            final categoryNameStr = categoryName.toString();
+            if (!videosByCategory.containsKey(categoryNameStr)) {
+              videosByCategory[categoryNameStr] = [];
+            }
+            // Agregar el video a cada categoría a la que pertenece
+            videosByCategory[categoryNameStr]!.add(video);
+          }
+        } else {
+          // Fallback: usar category_name si no existe el array categories
+          final categoryName = video['category_name'] ?? 'Sin categoría';
+          debugPrint(
+            '⚠️ Video "$videoTitle" no tiene array categories, usando category_name: $categoryName',
+          );
+          
+          if (!videosByCategory.containsKey(categoryName)) {
+            videosByCategory[categoryName] = [];
+          }
+          videosByCategory[categoryName]!.add(video);
         }
-        videosByCategory[categoryName]!.add(video);
       }
+      
+      // Log resumen de agrupación
+      debugPrint('📊 Resumen de agrupación de videos:');
+      videosByCategory.forEach((categoryName, videos) {
+        debugPrint('  - $categoryName: ${videos.length} videos');
+      });
 
       // 3. Crear los objetos GenreWithVideosModel
       return videosByCategory.entries.map((entry) {

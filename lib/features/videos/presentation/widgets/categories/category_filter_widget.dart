@@ -185,7 +185,7 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const Center(child: LoadingView()),
+                    child: const Center(child: LoadingView(size: 80)),
                   ),
                   errorWidget: (context, url, error) => Container(
                     decoration: BoxDecoration(

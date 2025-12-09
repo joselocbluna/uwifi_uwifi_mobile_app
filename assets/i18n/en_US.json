@@ -4,7 +4,8 @@
     },
     "common": {
       "loading": "Loading...",
-      "comingSoon": "Coming Soon"
+      "comingSoon": "Coming Soon",
+      "close": "Close"
     },
     "auth": {
       "login": "Login",
@@ -297,6 +298,10 @@
       "affiliatedUsers": "Users affiliated to your account",
       "affiliateButton": "Affiliate",
       "noAffiliated": "No affiliated users found",
+      "user": "User",
+      "affiliate": "Affiliate",
+      "primaryUser": "Primary User",
+      "customerId": "Customer ID",
       "paymentMethods": "Payment Methods",
       "addCardButton": "Add Card",
       "noCards": "You have no cards registered",

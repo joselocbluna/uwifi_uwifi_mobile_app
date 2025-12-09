@@ -313,189 +313,202 @@ class _AddUserPageState extends State<AddUserPage>
               }
             },
             builder: (context, state) {
-              return Center(
+              return SafeArea(
                 child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(24),
+                      const SizedBox(height: 24),
+                      // Icono decorativo
+                      Center(
+                        child: Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: AppTheme.getPrimaryColor(context)
+                                .withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.person_add_alt_1,
+                            size: 40,
+                            color: AppTheme.getPrimaryColor(context),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      FadeTransition(
+                        opacity: _fadeAnimations[0],
+                        child: SlideTransition(
+                          position: _slideAnimations[0],
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('addUser.heading'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSize.headingMedium(
+                                context,
+                              ),
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.getPrimaryTextColor(
+                                context,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      FadeTransition(
+                        opacity: _fadeAnimations[0],
+                        child: SlideTransition(
+                          position: _slideAnimations[0],
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('addUser.subtitle'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSize.bodyLarge(
+                                context,
+                              ),
+                              color: AppTheme.getSecondaryTextColor(
+                                context,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      Form(
+                        key: formKey,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(height: 60),
                             FadeTransition(
-                              opacity: _fadeAnimations[0],
+                              opacity: _fadeAnimations[1],
                               child: SlideTransition(
-                                position: _slideAnimations[0],
-                                child: Text(
-                                  AppLocalizations.of(
+                                position: _slideAnimations[1],
+                                child: _ModernInputField(
+                                  icon: Icons.person,
+                                  hintText: AppLocalizations.of(
                                     context,
-                                  ).translate('addUser.heading'),
-                                  style: TextStyle(
-                                    fontSize: responsiveFontSize.headingMedium(
-                                      context,
-                                    ),
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.getPrimaryTextColor(
-                                      context,
-                                    ),
-                                  ),
+                                  ).translate('addUser.fields.name'),
+                                  controller: nameController,
+                                  validator: validateName,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 14),
                             FadeTransition(
-                              opacity: _fadeAnimations[0],
+                              opacity: _fadeAnimations[2],
                               child: SlideTransition(
-                                position: _slideAnimations[0],
-                                child: Text(
-                                  AppLocalizations.of(
+                                position: _slideAnimations[2],
+                                child: _ModernInputField(
+                                  icon: Icons.person,
+                                  hintText: AppLocalizations.of(
                                     context,
-                                  ).translate('addUser.subtitle'),
-                                  style: TextStyle(
-                                    fontSize: responsiveFontSize.bodyLarge(
-                                      context,
-                                    ),
-                                    color: AppTheme.getSecondaryTextColor(
-                                      context,
-                                    ),
-                                  ),
+                                  ).translate('addUser.fields.lastName'),
+                                  controller: lastNameController,
+                                  validator: validateLastName,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 32),
-                            Form(
-                              key: formKey,
-                              child: Column(
-                                children: [
-                                  FadeTransition(
-                                    opacity: _fadeAnimations[1],
-                                    child: SlideTransition(
-                                      position: _slideAnimations[1],
-                                      child: _ModernInputField(
-                                        icon: Icons.person,
-                                        hintText: AppLocalizations.of(
-                                          context,
-                                        ).translate('addUser.fields.name'),
-                                        controller: nameController,
-                                        validator: validateName,
+                            const SizedBox(height: 14),
+                            FadeTransition(
+                              opacity: _fadeAnimations[3],
+                              child: SlideTransition(
+                                position: _slideAnimations[3],
+                                child: _ModernInputField(
+                                  icon: Icons.email_outlined,
+                                  hintText: AppLocalizations.of(
+                                    context,
+                                  ).translate('addUser.fields.email'),
+                                  keyboardType:
+                                      TextInputType.emailAddress,
+                                  controller: emailController,
+                                  validator: validateEmail,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            FadeTransition(
+                              opacity: _fadeAnimations[4],
+                              child: SlideTransition(
+                                position: _slideAnimations[4],
+                                child: _ModernInputField(
+                                  icon: Icons.phone,
+                                  hintText: AppLocalizations.of(
+                                    context,
+                                  ).translate('addUser.fields.phone'),
+                                  keyboardType: TextInputType.phone,
+                                  controller: phoneController,
+                                  validator: validatePhone,
+                                  inputFormatters: [
+                                    PhoneInputFormatter(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 28),
+                            FadeTransition(
+                              opacity: _fadeAnimations[5],
+                              child: SlideTransition(
+                                position: _slideAnimations[5],
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton(
+                                    onPressed: isProcessing
+                                        ? null
+                                        : () => _handleSubmit(context),
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  FadeTransition(
-                                    opacity: _fadeAnimations[2],
-                                    child: SlideTransition(
-                                      position: _slideAnimations[2],
-                                      child: _ModernInputField(
-                                        icon: Icons.person,
-                                        hintText: AppLocalizations.of(
-                                          context,
-                                        ).translate('addUser.fields.lastName'),
-                                        controller: lastNameController,
-                                        validator: validateLastName,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(24),
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  FadeTransition(
-                                    opacity: _fadeAnimations[3],
-                                    child: SlideTransition(
-                                      position: _slideAnimations[3],
-                                      child: _ModernInputField(
-                                        icon: Icons.email_outlined,
-                                        hintText: AppLocalizations.of(
-                                          context,
-                                        ).translate('addUser.fields.email'),
-                                        keyboardType:
-                                            TextInputType.emailAddress,
-                                        controller: emailController,
-                                        validator: validateEmail,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  FadeTransition(
-                                    opacity: _fadeAnimations[4],
-                                    child: SlideTransition(
-                                      position: _slideAnimations[4],
-                                      child: _ModernInputField(
-                                        icon: Icons.phone,
-                                        hintText: AppLocalizations.of(
-                                          context,
-                                        ).translate('addUser.fields.phone'),
-                                        keyboardType: TextInputType.phone,
-                                        controller: phoneController,
-                                        validator: validatePhone,
-                                        inputFormatters: [
-                                          PhoneInputFormatter(),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 28),
-                                  FadeTransition(
-                                    opacity: _fadeAnimations[5],
-                                    child: SlideTransition(
-                                      position: _slideAnimations[5],
-                                      child: SizedBox(
-                                        width: double.infinity,
-                                        child: ElevatedButton(
-                                          onPressed: isProcessing
-                                              ? null
-                                              : () => _handleSubmit(context),
-                                          style: ElevatedButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 16,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(24),
-                                            ),
-                                            elevation: 3,
-                                            backgroundColor:
-                                                AppTheme.getPrimaryColor(
-                                                  context,
-                                                ),
-                                            foregroundColor:
-                                                AppTheme.getInfoColor(context),
+                                      elevation: 3,
+                                      backgroundColor:
+                                          AppTheme.getPrimaryColor(
+                                            context,
                                           ),
-                                          child: isProcessing
-                                              ? SizedBox(
-                                                  height: 20,
-                                                  width: 20,
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    valueColor:
-                                                        AlwaysStoppedAnimation<
-                                                          Color
-                                                        >(
-                                                          AppTheme.getInfoColor(
-                                                            context,
-                                                          ),
-                                                        ),
-                                                  ),
-                                                )
-                                              : Text(
-                                                  AppLocalizations.of(
-                                                    context,
-                                                  ).translate('addUser.button'),
-                                                  style: TextStyle(
-                                                    fontSize: responsiveFontSize
-                                                        .buttonLarge(context),
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                        ),
-                                      ),
+                                      foregroundColor:
+                                          AppTheme.getInfoColor(context),
                                     ),
+                                    child: isProcessing
+                                        ? SizedBox(
+                                            height: 20,
+                                            width: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<
+                                                    Color
+                                                  >(
+                                                    AppTheme.getInfoColor(
+                                                      context,
+                                                    ),
+                                                  ),
+                                            ),
+                                          )
+                                        : Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).translate('addUser.button'),
+                                            style: TextStyle(
+                                              fontSize: responsiveFontSize
+                                                  .buttonLarge(context),
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),

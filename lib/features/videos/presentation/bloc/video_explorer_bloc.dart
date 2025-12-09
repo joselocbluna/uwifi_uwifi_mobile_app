@@ -171,85 +171,92 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
         return;
       }
 
-      // Cargar videos desde el servidor
-      Either<Failure, List<Ad>> result;
+      // ✅ NUEVO: Filtrar usando las categorías que ya tenemos cargadas
+      List<Ad> videos;
 
-      if (event.categoryId == null) {
-        // Cargar todos los videos
-        result = await getAdsWithParamsUseCase(const GetAdsParams());
+      if (event.categoryId == null || event.categoryName == 'All') {
+        // Mostrar todos los videos (sin duplicados)
+        AppLogger.videoInfo('🔍 Mostrando todos los videos');
+        
+        // Usar un Set para eliminar duplicados basados en el ID del video
+        final uniqueVideosMap = <String, Ad>{};
+        for (var category in currentState.categories) {
+          for (var video in category.videos) {
+            uniqueVideosMap[video.id] = video;
+          }
+        }
+        videos = uniqueVideosMap.values.toList();
+        
+        AppLogger.videoInfo(
+          '📊 Total de videos únicos: ${videos.length}',
+        );
       } else {
-        // Cargar videos por categoría
-        result = await getAdsWithParamsUseCase(
-          GetAdsParams(categoryId: event.categoryId),
+        // Filtrar por categoría específica usando los videos ya cargados
+        final categoryToFilter = currentState.categories.firstWhere(
+          (cat) => cat.id == event.categoryId,
+          orElse: () => currentState.categories.first,
+        );
+        
+        videos = categoryToFilter.videos;
+        
+        AppLogger.videoInfo(
+          '🔍 Filtrando por categoría "${categoryToFilter.name}": ${videos.length} videos',
         );
       }
 
-      result.fold(
-        (failure) {
-          AppLogger.videoError(
-            '❌ Error filtrando videos: ${_mapFailureToMessage(failure)}',
-          );
-          emit(currentState.copyWith(isRefreshing: false));
-          emit(
-            VideoExplorerError(
-              message: _mapFailureToMessage(failure),
-              errorCode: failure.runtimeType.toString(),
-            ),
-          );
-        },
-        (videos) {
-          // Guardar en cache
-          _videoCache[cacheKey] = videos;
+      // Guardar en cache
+      _videoCache[cacheKey] = videos;
 
-          // Encontrar categoría seleccionada
-          GenreWithVideos? selectedCategory;
+      // Encontrar categoría seleccionada para el estado
+      GenreWithVideos? selectedCategory;
 
-          // Si es la categoría "All", establecer explícitamente a null
-          if (event.categoryName == 'All' || event.categoryId == null) {
-            selectedCategory = null;
-            AppLogger.videoInfo(
-              '📍 BLOC - Categoría "All" seleccionada, estableciendo selectedCategory a null',
-            );
-          } else {
-            // Para otras categorías, buscar por ID
-            selectedCategory = currentState.categories.firstWhere(
-              (cat) => cat.id == event.categoryId,
-              orElse: () => currentState.categories.first,
-            );
-          }
+      // Si es la categoría "All", establecer explícitamente a null
+      if (event.categoryName == 'All' || event.categoryId == null) {
+        selectedCategory = null;
+        AppLogger.videoInfo(
+          '📍 BLOC - Categoría "All" seleccionada, estableciendo selectedCategory a null',
+        );
+      } else {
+        // Para otras categorías, buscar por ID
+        selectedCategory = currentState.categories.firstWhere(
+          (cat) => cat.id == event.categoryId,
+          orElse: () => currentState.categories.first,
+        );
+      }
 
-          // Log para depurar el estado de selectedCategory
-          AppLogger.videoInfo(
-            '📍 BLOC - Estableciendo selectedCategory: ${selectedCategory?.name ?? "null"} para evento con categoryName: ${event.categoryName}',
-          );
+      // Log para depurar el estado de selectedCategory
+      AppLogger.videoInfo(
+        '📍 BLOC - Estableciendo selectedCategory: ${selectedCategory?.name ?? "null"} para evento con categoryName: ${event.categoryName}',
+      );
 
-          // Log detallado del resultado de filtrado
-          AppLogger.videoInfo(
-            '📊 Resultado del filtrado - Categoría: ${event.categoryName} (ID: ${event.categoryId})',
-          );
-          AppLogger.videoInfo('📂 Total videos encontrados: ${videos.length}');
-          AppLogger.videoInfo(
-            '✅ Videos filtrados exitosamente para ${event.categoryName}',
-          );
+      // Log detallado del resultado de filtrado
+      AppLogger.videoInfo(
+        '📊 Resultado del filtrado - Categoría: ${event.categoryName} (ID: ${event.categoryId})',
+      );
+      AppLogger.videoInfo('📂 Total videos encontrados: ${videos.length}');
+      AppLogger.videoInfo(
+        '✅ Videos filtrados exitosamente para ${event.categoryName}',
+      );
 
-          // Mantener la lista completa de videos en el estado
-          // Extraer todos los videos de todas las categorías para asegurar que videos siempre esté completo
-          final allVideos = currentState.categories
-              .expand((category) => category.videos)
-              .toList();
+      // Usar un Set para obtener videos únicos (sin duplicados)
+      final uniqueVideosMap = <String, Ad>{};
+      for (var category in currentState.categories) {
+        for (var video in category.videos) {
+          uniqueVideosMap[video.id] = video;
+        }
+      }
+      final allVideos = uniqueVideosMap.values.toList();
 
-          emit(
-            currentState.copyWith(
-              videos: allVideos, // Mantener la lista completa de videos
-              filteredVideos: videos,
-              selectedCategory: selectedCategory,
-              searchQuery: '',
-              isRefreshing: false,
-              currentPage: 1,
-              hasMoreVideos: videos.length >= 20,
-            ),
-          );
-        },
+      emit(
+        currentState.copyWith(
+          videos: allVideos, // Mantener la lista completa de videos únicos
+          filteredVideos: videos,
+          selectedCategory: selectedCategory,
+          searchQuery: '',
+          isRefreshing: false,
+          currentPage: 1,
+          hasMoreVideos: videos.length >= 20,
+        ),
       );
     } catch (e) {
       AppLogger.videoError('❌ Error inesperado filtrando videos: $e');

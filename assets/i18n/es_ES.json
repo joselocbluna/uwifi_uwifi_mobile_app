@@ -4,7 +4,8 @@
     },
     "common": {
       "loading": "Cargando...",
-      "comingSoon": "Próximamente"
+      "comingSoon": "Próximamente",
+      "close": "Cerrar"
     },
     "auth": {
       "login": "Iniciar Sesión",
@@ -296,6 +297,10 @@
       "affiliatedUsers": "Usuarios afiliados a tu cuenta",
       "affiliateButton": "Afiliar",
       "noAffiliated": "No se encontraron usuarios afiliados",
+      "user": "Usuario",
+      "affiliate": "Afiliado",
+      "primaryUser": "Usuario Principal",
+      "customerId": "ID de Cliente",
       "paymentMethods": "Métodos de Pago",
       "addCardButton": "Agregar Tarjeta",
       "noCards": "No tienes tarjetas registradas",

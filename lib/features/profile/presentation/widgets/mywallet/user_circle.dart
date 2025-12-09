@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/utils/app_localizations.dart';
+import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../domain/entities/affiliated_user.dart';
 import 'affiliated_user_detail.dart';
 
@@ -22,7 +25,9 @@ class UserCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: user?.customerName ?? 'Usuario',
+      message:
+          user?.customerName ??
+          AppLocalizations.of(context).translate('wallet.user'),
       child: GestureDetector(
         onTap: user != null
             ? () {
@@ -36,12 +41,13 @@ class UserCircle extends StatelessWidget {
           padding: const EdgeInsets.only(right: 8.0),
           child: CircleAvatar(
             radius: 22,
-            backgroundColor: color ?? Colors.grey.shade300,
+            backgroundColor: color ?? AppTheme.getDetailsGreyColor(context),
             child: Text(
               initials,
-              style: const TextStyle(
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppTheme.getInfoColor(context),
               ),
             ),
           ),
