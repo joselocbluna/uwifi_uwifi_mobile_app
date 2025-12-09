@@ -14,10 +14,12 @@ class CategoryFilterWidget extends StatefulWidget {
   final List<GenreWithVideos> categories;
   final GenreWithVideos? selectedCategory;
   final Function(GenreWithVideos?) onCategorySelected;
+  final int totalUniqueVideos; // Total de videos únicos (sin duplicados)
 
   const CategoryFilterWidget({
     required this.categories,
     required this.onCategorySelected,
+    required this.totalUniqueVideos,
     super.key,
     this.selectedCategory,
   });
@@ -66,9 +68,7 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                 context,
               ).translate('videos.explorer.allCategory'),
               isSelected: isAllSelected,
-              videoCount: widget.categories
-                  .map((cat) => cat.totalVideos)
-                  .fold(0, (sum, count) => sum + count),
+              videoCount: widget.totalUniqueVideos, // Usar total de videos únicos
               onTap: () => _onCategoryTap(null),
             );
           }

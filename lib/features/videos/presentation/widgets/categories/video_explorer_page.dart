@@ -473,6 +473,7 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           // Esto asegura que el widget siempre tenga el estado más actualizado
           return CategoryFilterWidget(
             categories: sortedCategories, // Usar la lista ordenada
+            totalUniqueVideos: state.videos.length, // Total de videos únicos (85)
             selectedCategory:
                 _currentSelectedCategory, // Usar la referencia local en lugar de state.selectedCategory
             onCategorySelected: (category) {
