@@ -1299,15 +1299,26 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
     // Esperar a que se carguen los videos y luego navegar al primer video
     Future.delayed(const Duration(milliseconds: 600), () {
       if (mounted) {
+        AppLogger.videoInfo(
+          '🔄 Reseteando índice de video al cambiar categoría: $_currentIndex -> 0',
+        );
+        
         setState(() {
           _isAnimatingCategoryChange = false;
+          _currentIndex = 0; // ✅ RESETEAR índice al cambiar de categoría
         });
+        
+        // Resetear el VideoManager al primer video
+        _videoManager.goToVideo(0);
+        
         // Usar animación para cambiar de página
         _pageController.animateToPage(
           0,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
         );
+        
+        AppLogger.videoInfo('✅ Navegación a primer video de categoría completada');
       }
     });
   }
