@@ -16,16 +16,16 @@ class LoadVideosEvent extends VideosEvent {
 class LoadVideosPaginatedEvent extends VideosEvent {
   final int page;
   final int limit;
-  final int? categoryId;
+  final String? categoryName;
 
   const LoadVideosPaginatedEvent({
     this.page = 1,
     this.limit = 1000,
-    this.categoryId,
+    this.categoryName,
   });
 
   @override
-  List<Object?> get props => [page, limit, categoryId];
+  List<Object?> get props => [page, limit, categoryName];
 }
 
 /// Evento para cargar videos agrupados por género/categoría

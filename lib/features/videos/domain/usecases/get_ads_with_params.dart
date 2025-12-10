@@ -15,7 +15,7 @@ class GetAdsWithParams implements UseCase<List<Ad>, GetAdsParams> {
     return await repository.getVideosPaginated(
       page: params.page,
       limit: params.limit,
-      categoryId: params.categoryId,
+      categoryName: params.categoryName,
     );
   }
 }
@@ -23,10 +23,10 @@ class GetAdsWithParams implements UseCase<List<Ad>, GetAdsParams> {
 class GetAdsParams extends Equatable {
   final int page;
   final int limit;
-  final int? categoryId;
+  final String? categoryName;
 
-  const GetAdsParams({this.page = 1, this.limit = 20, this.categoryId});
+  const GetAdsParams({this.page = 1, this.limit = 20, this.categoryName});
 
   @override
-  List<Object?> get props => [page, limit, categoryId];
+  List<Object?> get props => [page, limit, categoryName];
 }

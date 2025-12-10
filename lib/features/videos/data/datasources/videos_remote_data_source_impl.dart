@@ -67,33 +67,43 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
   Future<List<AdModel>> getVideosPaginated({
     required int page,
     int limit = 10,
-    int? categoryId,
+    String? categoryName,
   }) async {
     return _retryRequest(() async {
-      var query = _mediaLibraryClient
-          .from('vw_media_files_with_posters')
-          .select();
-
-      // Filtrar solo archivos de tipo video
-      query = query.eq('media_type', 'video');
-
-      // Si se especifica una categoría, filtrar por ella
-      if (categoryId != null && categoryId > 0) {
-        debugPrint('🔎 Filtrando videos por categoría ID: $categoryId');
-        query = query.eq('category_id', categoryId);
-      } else {
-        debugPrint('🔎 Mostrando todos los videos (sin filtro de categoría)');
-      }
-
-      // Ordenar por fecha de creación y aplicar paginación
+      debugPrint('🔎 Cargando videos paginados - Página: $page, Categoría: ${categoryName ?? "All"}');
+      
+      // Obtener todos los videos de tipo video
       final offset = (page - 1) * limit;
-      final finalQuery = query
+      final response = await _mediaLibraryClient
+          .from('vw_media_files_with_posters')
+          .select()
+          .eq('media_type', 'video')
           .order('media_created_at', ascending: false)
           .range(offset, offset + limit - 1);
 
-      final response = await finalQuery;
+      final allVideos = (response as List).map((json) => AdModel.fromJson(json)).toList();
+      
+      // Si se especifica una categoría, filtrar localmente por el array categories
+      if (categoryName != null && categoryName.isNotEmpty && categoryName != 'All') {
+        debugPrint('🔍 Filtrando videos que contengan la categoría: "$categoryName"');
+        final filteredVideos = allVideos.where((video) {
+          if (video.categories == null || video.categories!.isEmpty) {
+            return false;
+          }
+          // Verificar si el array categories contiene el categoryName
+          final hasCategory = video.categories!.contains(categoryName);
+          if (hasCategory) {
+            debugPrint('✅ Video "${video.title}" contiene categoría "$categoryName"');
+          }
+          return hasCategory;
+        }).toList();
+        
+        debugPrint('📊 Videos filtrados: ${filteredVideos.length} de ${allVideos.length}');
+        return filteredVideos;
+      }
 
-      return (response as List).map((json) => AdModel.fromJson(json)).toList();
+      debugPrint('📊 Videos obtenidos (sin filtro): ${allVideos.length}');
+      return allVideos;
     });
   }
 

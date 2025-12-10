@@ -23,6 +23,7 @@ class Ad extends Equatable {
   final String? partner;
   final int? points;
   final int? seconds;
+  final List<String>? categories; // Array de nombres de categorías
 
   const Ad({
     required this.id,
@@ -44,6 +45,7 @@ class Ad extends Equatable {
     this.partner,
     this.points,
     this.seconds,
+    this.categories,
   });
 
   @override
@@ -67,6 +69,7 @@ class Ad extends Equatable {
     partner,
     points,
     seconds,
+    categories,
   ];
 
   /// Crea una copia con algunos campos modificados
@@ -89,6 +92,7 @@ class Ad extends Equatable {
     String? partner,
     int? points,
     int? seconds,
+    List<String>? categories,
   }) {
     return Ad(
       id: id ?? this.id,
@@ -109,6 +113,7 @@ class Ad extends Equatable {
       partner: partner ?? this.partner,
       points: points ?? this.points,
       seconds: seconds ?? this.seconds,
+      categories: categories ?? this.categories,
     );
   }
 }

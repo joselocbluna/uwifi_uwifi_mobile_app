@@ -131,11 +131,11 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
         } else {
           // Cargar videos ordenados por fecha (modo normal)
           AppLogger.videoInfo(
-            '📅 Cargando videos ordenados por fecha (categoryId: 0)',
+            '📅 Cargando videos ordenados por fecha (categoryName: All)',
           );
           context.read<VideosBloc>().add(
             const LoadVideosPaginatedEvent(
-              categoryId: 0, // Categoría 0 = Todos
+              categoryName: null, // null = Todos
             ),
           );
         }
@@ -375,17 +375,14 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                       ElevatedButton.icon(
                         onPressed: () {
                           // Reintentar cargar videos de la categoría actual
-                          final categoryId =
-                              _categoryIds.isNotEmpty &&
-                                  _currentCategoryIndex < _categoryIds.length
-                              ? int.tryParse(
-                                      _categoryIds[_currentCategoryIndex],
-                                    ) ??
-                                    0
-                              : 0;
+                          final categoryName =
+                              _categoryNames.isNotEmpty &&
+                                  _currentCategoryIndex < _categoryNames.length
+                              ? _categoryNames[_currentCategoryIndex]
+                              : null;
 
                           context.read<VideosBloc>().add(
-                            LoadVideosPaginatedEvent(categoryId: categoryId),
+                            LoadVideosPaginatedEvent(categoryName: categoryName),
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -659,7 +656,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           context.read<VideosBloc>().add(
                             LoadVideosPaginatedEvent(
                               page: state.currentPage + 1,
-                              categoryId: state.currentCategory,
+                              categoryName: state.currentCategory,
                             ),
                           );
                         }
@@ -774,14 +771,12 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                                   video,
                                   playlist,
                                   startIndex, {
-                                  int? categoryId,
                                   String? categoryName,
                                 }) {
                                   _handleVideoSelection(
                                     video,
                                     playlist,
                                     startIndex,
-                                    categoryId: categoryId,
                                     categoryName: categoryName,
                                   );
                                 },
@@ -1017,45 +1012,43 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
     Ad video,
     List<Ad> playlist,
     int startIndex, {
-    int? categoryId,
     String? categoryName,
   }) {
     _manualSelectionActive = true;
 
     AppLogger.videoInfo(
-      '🎬 Iniciando selección de video: ${video.title} (ID: ${video.id}, Categoría: ${categoryName ?? "Todos"}, CatID: ${categoryId ?? 0})',
+      '🎬 Iniciando selección de video: ${video.title} (ID: ${video.id}, Categoría: ${categoryName ?? "Todos"})',
     );
 
     // Si se especificó una categoría, actualizar el índice de categoría actual y cargar videos de esa categoría
-    if (categoryId != null && categoryName != null) {
+    if (categoryName != null) {
       // Buscar el índice de la categoría en la lista de categorías
-      final categoryIdStr = categoryId.toString();
-      final categoryIndex = _categoryIds.indexOf(categoryIdStr);
+      final categoryIndex = _categoryNames.indexOf(categoryName);
 
       if (categoryIndex >= 0) {
         _currentCategoryIndex = categoryIndex;
         AppLogger.videoInfo(
-          '🔄 Actualizando categoría actual a: $categoryName (índice: $_currentCategoryIndex, ID: $categoryId)',
+          '🔄 Actualizando categoría actual a: $categoryName (índice: $_currentCategoryIndex)',
         );
 
         // Cargar videos de esta categoría específica
         AppLogger.videoInfo(
-          '📋 Cargando videos filtrados por categoría ID: $categoryId antes de mostrar video seleccionado',
+          '📋 Cargando videos filtrados por categoría: $categoryName antes de mostrar video seleccionado',
         );
 
         // Usar el mismo modo de carga que en _changeCategory
         if (_isRandomMode) {
           context.read<VideosBloc>().add(
-            LoadRandomVideosEvent(categoryId: categoryId, limit: 20),
+            LoadRandomVideosEvent(categoryId: 0, limit: 20), // TODO: Actualizar también
           );
         } else {
           context.read<VideosBloc>().add(
-            LoadVideosPaginatedEvent(categoryId: categoryId),
+            LoadVideosPaginatedEvent(categoryName: categoryName == 'Todos' ? null : categoryName),
           );
         }
       } else {
         AppLogger.videoError(
-          '❌ No se encontró la categoría con ID: $categoryId en la lista de categorías disponibles',
+          '❌ No se encontró la categoría: $categoryName en la lista de categorías disponibles',
         );
       }
     } else {
@@ -1122,7 +1115,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
     // Aumentar el delay para dar tiempo a que se carguen los videos de la categoría
     // si se especificó una categoría
-    final delayMs = (categoryId != null) ? 500 : 300;
+    final delayMs = (categoryName != null) ? 500 : 300;
 
     AppLogger.videoInfo(
       '⏳ Esperando $delayMs ms antes de navegar al video seleccionado',
@@ -1136,7 +1129,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
         // Log adicional para depuración
         AppLogger.videoInfo(
-          '🔔 Navegación completada al video ${video.title} (ID: ${video.id}) en categoría ${categoryName ?? "Todos"} (ID: ${categoryId ?? 0})',
+          '🔔 Navegación completada al video ${video.title} (ID: ${video.id}) en categoría ${categoryName ?? "Todos"}',
         );
       }
     });
@@ -1216,14 +1209,12 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                 video,
                 playlist,
                 startIndex, {
-                int? categoryId,
                 String? categoryName,
               }) {
                 _handleVideoSelection(
                   video,
                   playlist,
                   startIndex,
-                  categoryId: categoryId,
                   categoryName: categoryName,
                 );
               },
@@ -1270,12 +1261,11 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
       _isAnimatingCategoryChange = true;
     });
 
-    // Convertir el categoryId a int
-    final categoryIdStr = _categoryIds[newIndex];
-    final categoryId = int.tryParse(categoryIdStr) ?? 0;
+    // Obtener el nombre de la categoría
+    final categoryName = _categoryNames[newIndex];
 
     AppLogger.videoInfo(
-      '🔄 Cambiando a categoría: ${_categoryNames[newIndex]} (ID: $categoryId)',
+      '🔄 Cambiando a categoría: $categoryName',
     );
 
     // Mostrar indicador de carga animado
@@ -1285,24 +1275,24 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
 
     // Cargar videos de la categoría seleccionada según el modo activo
     AppLogger.videoInfo(
-      '🔄 Cambiando categoría en modo: ${_isRandomMode ? "ALEATORIO" : "NORMAL"} (ID: $categoryId)',
+      '🔄 Cambiando categoría en modo: ${_isRandomMode ? "ALEATORIO" : "NORMAL"} (Categoría: $categoryName)',
     );
 
     if (_isRandomMode) {
       // Cargar videos aleatorios de la categoría seleccionada
       AppLogger.videoInfo(
-        '🎲 Cargando videos aleatorios para categoría $categoryId',
+        '🎲 Cargando videos aleatorios para categoría $categoryName',
       );
       context.read<VideosBloc>().add(
-        LoadRandomVideosEvent(categoryId: categoryId, limit: 20),
+        LoadRandomVideosEvent(categoryId: 0, limit: 20), // TODO: Actualizar LoadRandomVideosEvent también
       );
     } else {
       // Cargar videos ordenados por fecha de la categoría seleccionada
       AppLogger.videoInfo(
-        '📅 Cargando videos ordenados por fecha para categoría $categoryId',
+        '📅 Cargando videos ordenados por fecha para categoría $categoryName',
       );
       context.read<VideosBloc>().add(
-        LoadVideosPaginatedEvent(categoryId: categoryId),
+        LoadVideosPaginatedEvent(categoryName: categoryName == 'Todos' ? null : categoryName),
       );
     }
 

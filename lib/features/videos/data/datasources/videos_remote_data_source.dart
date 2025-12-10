@@ -9,7 +9,7 @@ abstract class VideosRemoteDataSource {
   Future<List<AdModel>> getVideosPaginated({
     required int page,
     int limit = 10,
-    int? categoryId,
+    String? categoryName,
   });
   
   /// Obtiene videos aleatorios con soporte para filtrar por categoría

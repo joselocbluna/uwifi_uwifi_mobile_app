@@ -12,7 +12,7 @@ abstract class VideosRepository {
   Future<Either<Failure, List<Ad>>> getVideosPaginated({
     required int page,
     int limit = 10,
-    int? categoryId,
+    String? categoryName,
   });
   
   /// Obtiene videos aleatorios con un límite opcional

@@ -14,7 +14,6 @@ class VideoExplorerButton extends StatefulWidget {
     Ad video,
     List<Ad> playlist,
     int startIndex, {
-    int? categoryId,
     String? categoryName,
   })?
   onVideoSelected;
@@ -85,13 +84,12 @@ class _VideoExplorerButtonState extends State<VideoExplorerButton>
         create: (context) => di.getIt<VideoExplorerBloc>(),
         child: VideoExplorerPage(
           onVideoSelected:
-              (video, playlist, startIndex, {categoryId, categoryName}) {
+              (video, playlist, startIndex, {categoryName}) {
                 if (widget.onVideoSelected != null) {
                   widget.onVideoSelected!(
                     video,
                     playlist,
                     startIndex,
-                    categoryId: categoryId,
                     categoryName: categoryName,
                   );
                 }

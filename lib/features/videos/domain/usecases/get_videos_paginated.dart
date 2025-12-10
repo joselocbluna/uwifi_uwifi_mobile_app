@@ -18,7 +18,7 @@ class GetVideosPaginated implements UseCase<List<Ad>, VideosPaginatedParams> {
     return repository.getVideosPaginated(
       page: params.page,
       limit: params.limit,
-      categoryId: params.categoryId,
+      categoryName: params.categoryName,
     );
   }
 }

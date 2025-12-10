@@ -340,14 +340,14 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
       emit(currentState.copyWith(isLoadingMore: true));
 
       final nextPage = currentState.currentPage + 1;
-      final categoryId = currentState.selectedCategory?.id;
+      final categoryName = currentState.selectedCategory?.name;
 
       AppLogger.videoInfo(
-        '📄 Cargando página $nextPage para categoría: ${categoryId ?? "todas"}',
+        '📄 Cargando página $nextPage para categoría: ${categoryName ?? "todas"}',
       );
 
       final result = await getAdsWithParamsUseCase(
-        GetAdsParams(page: nextPage, categoryId: categoryId),
+        GetAdsParams(page: nextPage, categoryName: categoryName),
       );
 
       result.fold(
@@ -361,7 +361,7 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
           final updatedVideos = [...currentState.filteredVideos, ...newVideos];
 
           // Actualizar cache
-          String cacheKey = 'category_${categoryId ?? 'all'}';
+          String cacheKey = 'category_${categoryName ?? 'all'}';
           _videoCache[cacheKey] = updatedVideos;
 
           AppLogger.videoInfo(

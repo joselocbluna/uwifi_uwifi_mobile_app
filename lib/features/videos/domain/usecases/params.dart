@@ -14,14 +14,14 @@ class VideoParams extends Equatable {
 class VideosPaginatedParams extends Equatable {
   final int page;
   final int limit;
-  final int? categoryId;
+  final String? categoryName;
 
   const VideosPaginatedParams({
     required this.page,
     this.limit = 10,
-    this.categoryId,
+    this.categoryName,
   });
 
   @override
-  List<Object?> get props => [page, limit, categoryId];
+  List<Object?> get props => [page, limit, categoryName];
 }

@@ -23,6 +23,7 @@ class AdModel extends Ad {
     super.partner,
     super.points,
     super.seconds,
+    super.categories,
   });
 
   /// Crea una instancia desde un mapa de datos (JSON de Supabase)
@@ -53,6 +54,9 @@ class AdModel extends Ad {
       partner: json['partner'],
       points: json['points'],
       seconds: json['seconds'],
+      categories: json['categories'] != null
+          ? List<String>.from(json['categories'])
+          : null,
     );
   }
 
@@ -78,6 +82,7 @@ class AdModel extends Ad {
       'partner': partner,
       'points': points,
       'seconds': seconds,
+      'categories': categories,
     };
   }
 
@@ -103,6 +108,7 @@ class AdModel extends Ad {
     String? partner,
     int? points,
     int? seconds,
+    List<String>? categories,
   }) {
     return AdModel(
       id: id ?? this.id,
@@ -124,6 +130,7 @@ class AdModel extends Ad {
       partner: partner ?? this.partner,
       points: points ?? this.points,
       seconds: seconds ?? this.seconds,
+      categories: categories ?? this.categories,
     );
   }
 }

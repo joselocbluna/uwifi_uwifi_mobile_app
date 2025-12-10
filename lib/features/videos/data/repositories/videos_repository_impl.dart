@@ -43,14 +43,14 @@ class VideosRepositoryImpl implements VideosRepository {
   Future<Either<Failure, List<Ad>>> getVideosPaginated({
     required int page,
     int limit = 10,
-    int? categoryId,
+    String? categoryName,
   }) async {
     if (await networkInfo.isConnected) {
       try {
         final videos = await remoteDataSource.getVideosPaginated(
           page: page,
           limit: limit,
-          categoryId: categoryId,
+          categoryName: categoryName,
         );
         return Right(videos);
       } on ServerException {

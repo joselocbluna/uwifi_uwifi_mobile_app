@@ -22,7 +22,6 @@ class VideoExplorerPage extends StatefulWidget {
     Ad video,
     List<Ad> playlist,
     int startIndex, {
-    int? categoryId,
     String? categoryName,
   })?
   onVideoSelected;
@@ -159,7 +158,6 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
               video,
               videosCategory,
               useIndex,
-              categoryId: video.categoryId,
               categoryName: video.categoryName,
             );
           }
@@ -201,7 +199,6 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
             video,
             videosCategory, // Usar la lista de videos filtrados por categoría
             useIndex,
-            categoryId: currentState.selectedCategory?.id ?? 0,
             categoryName: currentState.selectedCategory?.name ?? 'Todos',
           );
         }

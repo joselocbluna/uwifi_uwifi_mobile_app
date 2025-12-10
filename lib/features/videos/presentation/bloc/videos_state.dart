@@ -25,7 +25,7 @@ class VideosLoaded extends VideosState {
   final List<Ad> videos;
   final bool hasReachedEnd;
   final int currentPage;
-  final int? currentCategory;
+  final String? currentCategory;
   final int? userPoints;
   final bool isRandomMode;
 
@@ -52,7 +52,7 @@ class VideosLoaded extends VideosState {
     List<Ad>? videos,
     bool? hasReachedEnd,
     int? currentPage,
-    int? currentCategory,
+    String? currentCategory,
     int? userPoints,
     bool? isRandomMode,
   }) {

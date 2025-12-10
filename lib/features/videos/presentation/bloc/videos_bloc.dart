@@ -73,22 +73,22 @@ class VideosBloc extends Bloc<VideosEvent, VideosState> {
     LoadVideosPaginatedEvent event,
     Emitter<VideosState> emit,
   ) async {
-    // Logs de depuración para verificar el ID de categoría
+    // Logs de depuración para verificar el nombre de categoría
     AppLogger.videoInfo(
-      '🔍 Cargando videos paginados - Categoría ID: ${event.categoryId}, Página: ${event.page}',
+      '🔍 Cargando videos paginados - Categoría: ${event.categoryName ?? "All"}, Página: ${event.page}',
     );
 
     // Si es la primera página o estamos cambiando de categoría, mostrar loading
     if (event.page == 1 ||
         (state is VideosLoaded &&
-            (state as VideosLoaded).currentCategory != event.categoryId)) {
+            (state as VideosLoaded).currentCategory != event.categoryName)) {
       emit(const VideosLoading());
     }
 
     final params = VideosPaginatedParams(
       page: event.page,
       limit: event.limit,
-      categoryId: event.categoryId,
+      categoryName: event.categoryName,
     );
 
     final result = await getVideosPaginated(params);
@@ -111,7 +111,7 @@ class VideosBloc extends Bloc<VideosEvent, VideosState> {
               videos: allVideos,
               hasReachedEnd: hasReachedEnd,
               currentPage: event.page,
-              currentCategory: event.categoryId,
+              currentCategory: event.categoryName,
             ),
           );
         } else {
@@ -121,7 +121,7 @@ class VideosBloc extends Bloc<VideosEvent, VideosState> {
               videos: videos,
               hasReachedEnd: hasReachedEnd,
               currentPage: event.page,
-              currentCategory: event.categoryId,
+              currentCategory: event.categoryName,
             ),
           );
         }
@@ -401,7 +401,7 @@ class VideosBloc extends Bloc<VideosEvent, VideosState> {
           VideosLoaded(
             videos: videos,
             hasReachedEnd: true, // No hay paginación en videos aleatorios
-            currentCategory: event.categoryId,
+            currentCategory: null, // Videos aleatorios no tienen categoría específica
             isRandomMode: true, // Indicar que estamos en modo aleatorio
           ),
         );
