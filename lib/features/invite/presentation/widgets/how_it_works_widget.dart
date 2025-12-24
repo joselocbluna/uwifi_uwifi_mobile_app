@@ -31,21 +31,16 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
       vsync: this,
     );
 
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0.3, 0),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOutCubic,
-      ),
-    );
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0.3, 0), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOut,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
 
     // Iniciar la animación
@@ -69,17 +64,17 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
           child: SlideTransition(
             position: _slideAnimation,
             child: Text(
-          AppLocalizations.of(context).translate('invite.howItWorks.title'),
-          style: TextStyle(
-            fontSize: responsiveFontSizesScreen.headingSmall(context),
-            fontWeight: FontWeight.bold,
-            color: AppTheme.getPrimaryTextColor(context),
-          ),
+              AppLocalizations.of(context).translate('invite.howItWorks.title'),
+              style: TextStyle(
+                fontSize: responsiveFontSizesScreen.headingSmall(context),
+                fontWeight: FontWeight.bold,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
             ),
           ),
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
         // Lista de pasos en rectángulos separados
         ...InviteSteps.getSteps(context).map((step) => _buildStepCard(step)),
@@ -91,8 +86,8 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
     return Builder(
       builder: (context) {
         return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: AppTheme.getCardColor(context),
             gradient: AppTheme.getCardGradient(
@@ -115,8 +110,8 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
             children: [
               // Número del paso con diseño destacado
               Container(
-                width: 36,
-                height: 36,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
@@ -167,7 +162,7 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
                     ),
 
                     if (step.description.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         step.description,
                         style: TextStyle(
@@ -175,7 +170,7 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
                             context,
                           ),
                           color: AppTheme.getSecondaryTextColor(context),
-                          height: 1.3,
+                          height: 1.2,
                         ),
                       ),
                     ],

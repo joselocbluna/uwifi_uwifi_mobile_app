@@ -1,6 +1,6 @@
 {
     "app": {
-      "title": "U-WIFI"
+      "title": "U-wifi"
     },
     "common": {
       "loading": "Loading...",
@@ -218,10 +218,10 @@
     },
     "profile": {
       "account": "Account",
-      "wallet": "U Wallet",
-      "store": "U-wifi Store",
+      "wallet": "U-Wallet",
+      "store": "U-Store",
       "appSettings": "App Settings",
-      "myPlan": "My U-Wifi Plan",
+      "myPlan": "My U-wifi Plan",
       "settings": "Settings",
       "appInfo": "App Info",
       "copyright": "© 2025 {appName}. All rights reserved. | Version {version}",
@@ -259,7 +259,7 @@
         "duration": "{seconds} seconds"
       },
       "pointsInfo": {
-        "title": "U-Wifi Points",
+        "title": "U-wifi Points",
         "subtitle": "Earn points by watching videos",
         "currentPoints": "Your current Points",
         "affiliatesPoints": "Affiliates Points",
@@ -289,7 +289,7 @@
       }
     },
     "wallet": {
-      "title": "U Wallet",
+      "title": "U-Wallet",
       "freePoints": "Free U Points",
       "points": "Points",
       "myAccumulated": "My Accumulated U-Points",
@@ -317,10 +317,10 @@
       "delete": "Delete"
     },
     "myUwifiPlan": {
-      "title": "My U-Wifi Plan",
+      "title": "My U-wifi Plan",
       "loading": "Loading...",
       "pleaseWait": "Please wait",
-      "internetService": "U-Wifi Internet",
+      "internetService": "U-wifi Internet",
       "recurringCharge": "Recurring Charge",
       "active": "Active",
       "nextDue": "Next Due",
@@ -338,7 +338,7 @@
       "autoPayError": "AutoPay could not be updated: User not identified"
     },
     "uwifiStore": {
-      "title": "U-wifi Store",
+      "title": "U-Store",
       "recommendedForYou": "Recommended for you",
       "seeAll": "See All",
       "add": "Add to Cart",
@@ -645,7 +645,7 @@
         "step3": "Swipe to the next ad and keep going.",
         "step4": "Earn points with each ad you watch!"
       },
-      "pointsInfo": "Each ad you watch adds points to your account, which you can check anytime in the \"U Wallet\" section.",
+      "pointsInfo": "Each ad you watch adds points to your account, which you can check anytime in the \"U-Wallet\" section.",
       "resetInfo1": "Your points reset at the beginning of your service cycle (not the calendar month).",
       "resetInfo2": "If you reach a milestone ($10, $20, $30 or the max {basePrice}), that amount will automatically be applied as a discount on your next payment.",
       "goToFreeU": "Go to "
@@ -666,7 +666,7 @@
       "settings": "Settings",
       "dataUsage": "Data Usage",
       "usageTrackedTitle": "How Your Usage Is Tracked",
-      "usageTrackedMessage": "Your billing cycle ends on May 8. Your usage is tracked based on your billing month, not the regular calendar month.",
+      "usageTrackedMessage": "Your usage is tracked based on your billing month, not the regular calendar month.",
       "ok": "Ok",
       "thisMonth": "This Month",
       "last3Months": "Last 3 Months",
@@ -686,7 +686,7 @@
     },
     "planDetails": {
       "title": "My Plan Details",
-      "serviceName": "U-Wifi Internet",
+      "serviceName": "U-wifi Internet",
       "serviceType": "Recurring Charge",
       "dueDate": "Due date: {date}",
       "dueDateDefault": "Due date: --",
@@ -901,5 +901,15 @@
         "message": "Card added successfully!",
         "button": "OK"
       }
+    },
+    "invoice": {
+      "share": "Share",
+      "download": "Download",
+      "shareSuccess": "Invoice shared successfully",
+      "shareError": "Error sharing invoice: {error}",
+      "downloadSuccess": "Invoice downloaded to {path}",
+      "downloadSuccessIOS": "Invoice saved to Files app",
+      "downloadSuccessShare": "Select where to save the invoice",
+      "downloadError": "Error downloading invoice: {error}"
     }
   }

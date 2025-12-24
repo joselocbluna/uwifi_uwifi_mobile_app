@@ -1,6 +1,6 @@
 {
     "app": {
-      "title": "U-WIFI"
+      "title": "U-wifi"
     },
     "common": {
       "loading": "Cargando...",
@@ -217,10 +217,10 @@
     },
     "profile": {
       "account": "Cuenta",
-      "wallet": "U Wallet",
-      "store": "Tienda U-wifi",
+      "wallet": "U-Wallet",
+      "store": "U-Store",
       "appSettings": "Configuración de la App",
-      "myPlan": "Mi Plan U-Wifi",
+      "myPlan": "Mi Plan U-wifi",
       "settings": "Configuración",
       "appInfo": "Información de la App",
       "copyright": "© 2025 {appName}. Todos los derechos reservados. | Versión {version}",
@@ -258,7 +258,7 @@
         "duration": "{seconds} segundos"
       },
       "pointsInfo": {
-        "title": "Puntos U-Wifi",
+        "title": "Puntos U-wifi",
         "subtitle": "Gana puntos viendo videos",
         "currentPoints": "Tus Puntos Actuales",
         "affiliatesPoints": "Puntos de Afiliados",
@@ -288,7 +288,7 @@
       }
     },
     "wallet": {
-      "title": "U Wallet",
+      "title": "U-Wallet",
       "freePoints": "Puntos Free U",
       "points": "Puntos",
       "myAccumulated": "Mis U-Puntos Acumulados",
@@ -316,10 +316,10 @@
       "delete": "Eliminar"
     },
     "myUwifiPlan": {
-      "title": "Mi Plan U-Wifi",
+      "title": "Mi Plan U-wifi",
       "loading": "Cargando...",
       "pleaseWait": "Por favor espera",
-      "internetService": "Internet U-Wifi",
+      "internetService": "Internet U-wifi",
       "recurringCharge": "Cargo Recurrente",
       "active": "Activo",
       "nextDue": "Próximo Vencimiento",
@@ -337,7 +337,7 @@
       "autoPayError": "No se pudo actualizar AutoPay: Usuario no identificado"
     },
     "uwifiStore": {
-      "title": "Tienda U-wifi",
+      "title": "U-Store",
       "recommendedForYou": "Recomendado para ti",
       "seeAll": "Ver Todo",
       "add": "Agregar",
@@ -592,7 +592,7 @@
         "step3": "Desliza al siguiente anuncio y continúa.",
         "step4": "¡Gana puntos con cada anuncio que veas!"
       },
-      "pointsInfo": "Cada anuncio que veas suma puntos a tu cuenta, que puedes consultar en cualquier momento en la sección \"U Wallet\".",
+      "pointsInfo": "Cada anuncio que veas suma puntos a tu cuenta, que puedes consultar en cualquier momento en la sección \"U-Wallet\".",
       "resetInfo1": "Tus puntos se reinician al comienzo de tu ciclo de servicio (no del mes calendario).",
       "resetInfo2": "Si alcanzas una meta ($10, $20, $30 o el máximo de {basePrice}), ese monto se aplicará automáticamente como descuento en tu próximo pago.",
       "goToFreeU": "Ir a "
@@ -665,7 +665,7 @@
       "settings": "Configuración",
       "dataUsage": "Uso de Datos",
       "usageTrackedTitle": "Cómo se Rastrea tu Uso",
-      "usageTrackedMessage": "Tu ciclo de facturación termina el 8 de mayo. Tu uso se rastrea según tu mes de facturación, no el mes calendario regular.",
+      "usageTrackedMessage": "Tu uso se rastrea según tu mes de facturación, no el mes calendario regular.",
       "ok": "Ok",
       "thisMonth": "Este Mes",
       "last3Months": "Últimos 3 Meses",
@@ -729,7 +729,7 @@
     },
     "planDetails": {
       "title": "Detalles de Mi Plan",
-      "serviceName": "Internet U-Wifi",
+      "serviceName": "Internet U-wifi",
       "serviceType": "Cargo Recurrente",
       "dueDate": "Fecha de vencimiento: {date}",
       "dueDateDefault": "Fecha de vencimiento: --",
@@ -900,5 +900,15 @@
         "message": "¡Tarjeta agregada exitosamente!",
         "button": "OK"
       }
+    },
+    "invoice": {
+      "share": "Compartir",
+      "download": "Descargar",
+      "shareSuccess": "Factura compartida exitosamente",
+      "shareError": "Error al compartir factura: {error}",
+      "downloadSuccess": "Factura descargada en {path}",
+      "downloadSuccessIOS": "Factura guardada en la app Archivos",
+      "downloadSuccessShare": "Selecciona dónde guardar la factura",
+      "downloadError": "Error al descargar factura: {error}"
     }
   }

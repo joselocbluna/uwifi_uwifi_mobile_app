@@ -57,6 +57,11 @@
 	<string>Necesitamos acceder a tu ubicación para actualizar la posición de tu router cuando estés conectado a tu red Wi-Fi</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Necesitamos acceder a tu ubicación para actualizar la posición de tu router cuando estés conectado a tu red Wi-Fi</string>
+	
+	<!-- Permiso para guardar archivos (PDFs) -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Necesitamos acceso para guardar facturas en tu dispositivo</string>
+	
     <key>GADApplicationIdentifier</key>
     <string>ca-app-pub-1952833225330412~1234567890</string>
     <key>SKAdNetworkItems</key>

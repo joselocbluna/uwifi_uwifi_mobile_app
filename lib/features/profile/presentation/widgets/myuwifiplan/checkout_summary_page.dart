@@ -436,421 +436,430 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
                     color: AppTheme.getCardColor(context),
                     borderRadius: BorderRadius.circular(24),
                   ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    ).translate('checkoutSummary.yourInvoice'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                      color: AppTheme.getPrimaryTextColor(context),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    ).translate('checkoutSummary.itemsList'),
-                    style: TextStyle(
-                      color: AppTheme.getSecondaryTextColor(context),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Lista de servicios
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: widget.services.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final service = widget.services[index];
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.yourInvoice'),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.itemsList'),
+                        style: TextStyle(
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Lista de servicios
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: widget.services.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final service = widget.services[index];
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      service.name,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                        color: AppTheme.getPrimaryTextColor(
+                                          context,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      service.type,
+                                      style: TextStyle(
+                                        color: AppTheme.getSecondaryTextColor(
+                                          context,
+                                        ),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                '\$${service.value.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Información de la tarjeta seleccionada
+                      if (widget.selectedCard != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('checkoutSummary.paymentMethod'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            _getCardIcon(widget.selectedCard!.token),
+                            const SizedBox(width: 8),
+                            Text(
+                              AppLocalizations.of(context)
+                                  .translate('checkoutSummary.cardEnding')
+                                  .replaceAll(
+                                    '{last4}',
+                                    widget.selectedCard!.token.substring(
+                                      widget.selectedCard!.token.length - 4,
+                                    ),
+                                  ),
+                              style: TextStyle(
+                                color: AppTheme.getPrimaryTextColor(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+
+                      const Divider(),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('checkoutSummary.accumulatedPoints'),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
+                      ),
+                      // Mostrar puntos acumulados (simulación)
+                      Row(
                         children: [
-                          Expanded(
-                            flex: 3,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  service.name,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: AppTheme.getPrimaryTextColor(
-                                      context,
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  service.type,
-                                  style: TextStyle(
-                                    color: AppTheme.getSecondaryTextColor(
-                                      context,
-                                    ),
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            totalPoints > 0 ? totalPoints.toString() : '\$0.00',
+                            style: TextStyle(
+                              color: AppTheme.getSuccessColor(context),
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                           Text(
-                            '\$${service.value.toStringAsFixed(2)}',
+                            AppLocalizations.of(
+                              context,
+                            ).translate('checkoutSummary.inPoints'),
                             style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
                               color: AppTheme.getPrimaryTextColor(context),
                             ),
                           ),
                         ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Información de la tarjeta seleccionada
-                  if (widget.selectedCard != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('checkoutSummary.paymentMethod'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.getPrimaryTextColor(context),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        _getCardIcon(widget.selectedCard!.token),
-                        const SizedBox(width: 8),
+                      if (totalPoints > 0)
                         Text(
-                          AppLocalizations.of(context)
-                              .translate('checkoutSummary.cardEnding')
-                              .replaceAll(
-                                '{last4}',
-                                widget.selectedCard!.token.substring(
-                                  widget.selectedCard!.token.length - 4,
-                                ),
-                              ),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('checkoutSummary.pointsDeducted'),
                           style: TextStyle(
-                            color: AppTheme.getPrimaryTextColor(context),
+                            color: AppTheme.getSecondaryTextColor(context),
+                            fontSize: 12,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-
-                  const Divider(),
-                  const SizedBox(height: 16),
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    ).translate('checkoutSummary.accumulatedPoints'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.getPrimaryTextColor(context),
-                    ),
-                  ),
-                  // Mostrar puntos acumulados (simulación)
-                  Row(
-                    children: [
-                      Text(
-                        totalPoints > 0 ? totalPoints.toString() : '\$0.00',
-                        style: TextStyle(
-                          color: AppTheme.getSuccessColor(context),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      const SizedBox(height: 16),
                       Text(
                         AppLocalizations.of(
                           context,
-                        ).translate('checkoutSummary.inPoints'),
+                        ).translate('checkoutSummary.orderSummary'),
                         style: TextStyle(
+                          fontWeight: FontWeight.bold,
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
-                    ],
-                  ),
-                  if (totalPoints > 0)
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('checkoutSummary.pointsDeducted'),
-                      style: TextStyle(
-                        color: AppTheme.getSecondaryTextColor(context),
-                        fontSize: 12,
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    ).translate('checkoutSummary.orderSummary'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.getPrimaryTextColor(context),
-                    ),
-                  ),
-                  const Divider(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('checkoutSummary.subtotal'),
-                        style: TextStyle(
-                          color: AppTheme.getSecondaryTextColor(context),
-                        ),
-                      ),
-                      BlocConsumer<BillingBloc, BillingState>(
-                        listener: (context, state) {
-                          // Agregar logs para depuración
-                          AppLogger.info(
-                            'BillingBloc state: ${state.runtimeType}',
-                          );
-                          if (state is BillingLoaded) {
-                            AppLogger.info('Balance cargado: ${state.balance}');
-                          }
-                        },
-                        builder: (context, state) {
-                          String subtotalText =
-                              '\$${_calculateTotal().toStringAsFixed(2)}';
-
-                          if (state is BillingLoaded && state.balance != null) {
-                            // Usar el balance real del cliente
-                            final formatter = NumberFormat.currency(
-                              symbol: '\$',
-                            );
-                            subtotalText = formatter.format(state.balance);
-                            AppLogger.info('Mostrando balance: $subtotalText');
-                          } else {
-                            AppLogger.info(
-                              'Estado no es BillingLoaded o balance es null',
-                            );
-                          }
-
-                          return Text(
-                            subtotalText,
+                      const Divider(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('checkoutSummary.subtotal'),
                             style: TextStyle(
                               color: AppTheme.getSecondaryTextColor(context),
                             ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('checkoutSummary.discount'),
-                        style: TextStyle(
-                          color: AppTheme.getSecondaryTextColor(context),
-                        ),
-                      ),
-                      Text(
-                        '\$0.00',
-                        style: TextStyle(
-                          color: AppTheme.getSecondaryTextColor(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('checkoutSummary.total'),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                          color: AppTheme.getPrimaryTextColor(context),
-                        ),
-                      ),
-                      BlocConsumer<BillingBloc, BillingState>(
-                        listener: (context, state) {
-                          // Agregar logs para depuración
-                          AppLogger.info(
-                            'Total - BillingBloc state: ${state.runtimeType}',
-                          );
-                          if (state is BillingLoaded) {
-                            AppLogger.info(
-                              'Total - Balance cargado: ${state.balance}',
-                            );
-                          }
-                        },
-                        builder: (context, state) {
-                          String totalText =
-                              '\$${_calculateTotal().toStringAsFixed(2)}';
+                          ),
+                          BlocConsumer<BillingBloc, BillingState>(
+                            listener: (context, state) {
+                              // Agregar logs para depuración
+                              AppLogger.info(
+                                'BillingBloc state: ${state.runtimeType}',
+                              );
+                              if (state is BillingLoaded) {
+                                AppLogger.info(
+                                  'Balance cargado: ${state.balance}',
+                                );
+                              }
+                            },
+                            builder: (context, state) {
+                              String subtotalText =
+                                  '\$${_calculateTotal().toStringAsFixed(2)}';
 
-                          if (state is BillingLoaded && state.balance != null) {
-                            // Usar el balance real del cliente
-                            final formatter = NumberFormat.currency(
-                              symbol: '\$',
-                            );
-                            totalText = formatter.format(state.balance);
-                            AppLogger.info(
-                              'Total - Mostrando balance: $totalText',
-                            );
-                          } else {
-                            AppLogger.info(
-                              'Total - Estado no es BillingLoaded o balance es null',
-                            );
-                          }
+                              if (state is BillingLoaded &&
+                                  state.balance != null) {
+                                // Usar el balance real del cliente
+                                final formatter = NumberFormat.currency(
+                                  symbol: '\$',
+                                );
+                                subtotalText = formatter.format(state.balance);
+                                AppLogger.info(
+                                  'Mostrando balance: $subtotalText',
+                                );
+                              } else {
+                                AppLogger.info(
+                                  'Estado no es BillingLoaded o balance es null',
+                                );
+                              }
 
-                          return Text(
-                            totalText,
+                              return Text(
+                                subtotalText,
+                                style: TextStyle(
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('checkoutSummary.discount'),
+                            style: TextStyle(
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
+                          ),
+                          Text(
+                            '\$0.00',
+                            style: TextStyle(
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('checkoutSummary.total'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
                               color: AppTheme.getPrimaryTextColor(context),
                             ),
+                          ),
+                          BlocConsumer<BillingBloc, BillingState>(
+                            listener: (context, state) {
+                              // Agregar logs para depuración
+                              AppLogger.info(
+                                'Total - BillingBloc state: ${state.runtimeType}',
+                              );
+                              if (state is BillingLoaded) {
+                                AppLogger.info(
+                                  'Total - Balance cargado: ${state.balance}',
+                                );
+                              }
+                            },
+                            builder: (context, state) {
+                              String totalText =
+                                  '\$${_calculateTotal().toStringAsFixed(2)}';
+
+                              if (state is BillingLoaded &&
+                                  state.balance != null) {
+                                // Usar el balance real del cliente
+                                final formatter = NumberFormat.currency(
+                                  symbol: '\$',
+                                );
+                                totalText = formatter.format(state.balance);
+                                AppLogger.info(
+                                  'Total - Mostrando balance: $totalText',
+                                );
+                              } else {
+                                AppLogger.info(
+                                  'Total - Estado no es BillingLoaded o balance es null',
+                                );
+                              }
+
+                              return Text(
+                                totalText,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 12),
+                      // Switch de AutoPay
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('checkoutSummary.enableAutoPay'),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                          ),
+                          Switch(
+                            value: _localAutoPay,
+                            onChanged: _onAutoPayChanged,
+                            activeColor: AppTheme.getPrimaryColor(context),
+                          ),
+                        ],
+                      ),
+
+                      if (totalPoints > 0) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('checkoutSummary.availablePoints'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)
+                                  .translate('checkoutSummary.points')
+                                  .replaceAll(
+                                    '{points}',
+                                    totalPoints.toString(),
+                                  ),
+                              style: TextStyle(
+                                color: AppTheme.getPrimaryTextColor(context),
+                              ),
+                            ),
+                            Text(
+                              '-\$${(totalPoints / 100).toStringAsFixed(2)}',
+                              style: TextStyle(
+                                color: AppTheme.getSuccessColor(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+
+                      const SizedBox(height: 50),
+                      // Usar BlocBuilder para mostrar u ocultar el botón según el balance
+                      BlocBuilder<BillingBloc, BillingState>(
+                        builder: (context, state) {
+                          // Verificar si el balance es cero
+                          bool isBalanceZero = false;
+
+                          if (state is BillingLoaded && state.balance != null) {
+                            // Comprobar si el balance es cero o muy cercano a cero (para manejar errores de redondeo)
+                            isBalanceZero = state.balance! <= 0.001;
+                            AppLogger.info(
+                              'Balance para botón: ${state.balance}, isBalanceZero: $isBalanceZero',
+                            );
+                          }
+
+                          // Si el balance es cero, no mostrar el botón
+                          if (isBalanceZero) {
+                            return Center(
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('checkoutSummary.noPaymentNeeded'),
+                                style: TextStyle(
+                                  color: AppTheme.getSuccessColor(context),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            );
+                          }
+
+                          // Si hay balance a pagar, mostrar el botón
+                          return SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: isProcessing ? null : _processPayment,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    AppTheme.getBackgroundPrimaryColor(context),
+                                elevation: 5,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 18,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(32),
+                                ),
+                                side: BorderSide(
+                                  color: AppTheme.getPrimaryColor(context),
+                                  width: 2,
+                                ),
+                              ),
+                              child: isProcessing
+                                  ? const LoadingView(size: 30)
+                                  : Text(
+                                      AppLocalizations.of(context).translate(
+                                        'checkoutSummary.makePayment',
+                                      ),
+                                      style: TextStyle(
+                                        color:
+                                            AppTheme.getPrimaryTextButtonColor(
+                                              context,
+                                            ),
+                                        fontSize: responsiveFontSizesScreen
+                                            .buttonLarge(context),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                            ),
                           );
                         },
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 12),
-                  // Switch de AutoPay
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('checkoutSummary.enableAutoPay'),
-                        style: TextStyle(
-                          color: AppTheme.getPrimaryTextColor(context),
-                        ),
-                      ),
-                      Switch(
-                        value: _localAutoPay,
-                        onChanged: _onAutoPayChanged,
-                        activeColor: AppTheme.getPrimaryColor(context),
-                      ),
-                    ],
-                  ),
-
-                  if (totalPoints > 0) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('checkoutSummary.availablePoints'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.getPrimaryTextColor(context),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)
-                              .translate('checkoutSummary.points')
-                              .replaceAll('{points}', totalPoints.toString()),
-                          style: TextStyle(
-                            color: AppTheme.getPrimaryTextColor(context),
-                          ),
-                        ),
-                        Text(
-                          '-\$${(totalPoints / 100).toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: AppTheme.getSuccessColor(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-
-                  const SizedBox(height: 50),
-                  // Usar BlocBuilder para mostrar u ocultar el botón según el balance
-                  BlocBuilder<BillingBloc, BillingState>(
-                    builder: (context, state) {
-                      // Verificar si el balance es cero
-                      bool isBalanceZero = false;
-
-                      if (state is BillingLoaded && state.balance != null) {
-                        // Comprobar si el balance es cero o muy cercano a cero (para manejar errores de redondeo)
-                        isBalanceZero = state.balance! <= 0.001;
-                        AppLogger.info(
-                          'Balance para botón: ${state.balance}, isBalanceZero: $isBalanceZero',
-                        );
-                      }
-
-                      // Si el balance es cero, no mostrar el botón
-                      if (isBalanceZero) {
-                        return Center(
-                          child: Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('checkoutSummary.noPaymentNeeded'),
-                            style: TextStyle(
-                              color: AppTheme.getSuccessColor(context),
-                              fontSize: 18,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        );
-                      }
-
-                      // Si hay balance a pagar, mostrar el botón
-                      return SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: isProcessing ? null : _processPayment,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.getBackgroundPrimaryColor(
-                              context,
-                            ),
-                            elevation: 5,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(32),
-                            ),
-                            side: BorderSide(
-                              color: AppTheme.getPrimaryColor(context),
-                              width: 2,
-                            ),
-                          ),
-                          child: isProcessing
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: LoadingView(),
-                                )
-                              : Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).translate('checkoutSummary.makePayment'),
-                                  style: TextStyle(
-                                    color: AppTheme.getPrimaryTextButtonColor(
-                                      context,
-                                    ),
-                                    fontSize: responsiveFontSizesScreen
-                                        .buttonLarge(context),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
                 ),
               ),
             ),

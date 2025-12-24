@@ -424,7 +424,7 @@ class _ProfilePageState extends State<ProfilePage>
                                 ),
                               ),
                               // Agregamos espacio adicional para evitar que el botón de Logout quede tapado por la barra de navegación
-                              const SizedBox(height: 100),
+                              const SizedBox(height: 140),
                             ],
                           ),
                         ),

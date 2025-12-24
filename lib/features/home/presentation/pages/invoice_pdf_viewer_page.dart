@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
 
 class InvoicePdfViewerPage extends StatefulWidget {
@@ -28,6 +30,8 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
   String? errorMessage;
   int currentPage = 0;
   int totalPages = 0;
+  bool isDownloading = false;
+  bool isSharing = false;
 
   @override
   void initState() {
@@ -73,6 +77,129 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
     }
   }
 
+  /// Compartir el PDF usando Share Plus
+  Future<void> _sharePdf() async {
+    if (localPath == null) return;
+
+    try {
+      setState(() {
+        isSharing = true;
+      });
+
+      AppLogger.info('Compartiendo PDF: $localPath');
+
+      // Compartir el archivo PDF
+      final result = await Share.shareXFiles(
+        [XFile(localPath!)],
+        text: 'Invoice ${widget.invoiceNumber}',
+        subject: 'U-Wifi Invoice ${widget.invoiceNumber}',
+      );
+
+      AppLogger.info('Resultado de compartir: ${result.status}');
+
+      if (mounted) {
+        setState(() {
+          isSharing = false;
+        });
+
+        // Mostrar mensaje de éxito
+        if (result.status == ShareResultStatus.success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).translate('invoice.shareSuccess'),
+              ),
+              backgroundColor: AppTheme.getSuccessColor(context),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      AppLogger.error('Error al compartir PDF: $e');
+      if (mounted) {
+        setState(() {
+          isSharing = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .translate('invoice.shareError')
+                  .replaceAll('{error}', e.toString()),
+            ),
+            backgroundColor: AppTheme.getErrorColor(context),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Descargar el PDF usando el diálogo de compartir del sistema
+  /// Esto es más confiable en Android moderno y permite al usuario elegir dónde guardar
+  Future<void> _downloadPdf() async {
+    if (localPath == null) return;
+
+    try {
+      setState(() {
+        isDownloading = true;
+      });
+
+      AppLogger.info('Abriendo diálogo de descarga/guardado de PDF');
+
+      // Usar Share con el nombre de archivo apropiado
+      // Esto abre el diálogo del sistema donde el usuario puede elegir "Guardar en archivos"
+      final fileName = 'Invoice_${widget.invoiceNumber}.pdf';
+      
+      final result = await Share.shareXFiles(
+        [XFile(localPath!, name: fileName)],
+        text: 'Invoice ${widget.invoiceNumber}',
+        subject: 'U-Wifi Invoice ${widget.invoiceNumber}',
+        // En Android, esto abrirá el diálogo de compartir donde aparece "Guardar en archivos"
+      );
+
+      AppLogger.info('Resultado de descarga: ${result.status}');
+
+      if (mounted) {
+        setState(() {
+          isDownloading = false;
+        });
+
+        // Mostrar mensaje informativo
+        if (result.status == ShareResultStatus.success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).translate('invoice.downloadSuccessShare'),
+              ),
+              backgroundColor: AppTheme.getSuccessColor(context),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      AppLogger.error('Error al abrir diálogo de descarga: $e');
+      if (mounted) {
+        setState(() {
+          isDownloading = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .translate('invoice.downloadError')
+                  .replaceAll('{error}', e.toString()),
+            ),
+            backgroundColor: AppTheme.getErrorColor(context),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,6 +222,44 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          // Botón de compartir
+          IconButton(
+            icon: isSharing
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
+                  )
+                : Icon(
+                    Icons.share,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+            onPressed: isSharing || localPath == null ? null : _sharePdf,
+            tooltip: AppLocalizations.of(context).translate('invoice.share'),
+          ),
+          // Botón de descargar
+          IconButton(
+            icon: isDownloading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppTheme.getPrimaryTextColor(context),
+                    ),
+                  )
+                : Icon(
+                    Icons.download,
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+            onPressed: isDownloading || localPath == null ? null : _downloadPdf,
+            tooltip: AppLocalizations.of(context).translate('invoice.download'),
+          ),
+        ],
       ),
       body: _buildBody(),
     );
