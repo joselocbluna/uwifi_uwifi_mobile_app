@@ -802,6 +802,11 @@
     "loading": {
       "title": "Loading..."
     },
+    "notifications": {
+      "title": "Notifications",
+      "noNotifications": "No notifications yet",
+      "noNotificationsMessage": "When you receive notifications, they will appear here."
+    },
     "modemDelivery": {
       "title": "Gateway Tracking",
       "estimatedDelivery": "Estimated Delivery Date",

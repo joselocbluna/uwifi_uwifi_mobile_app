@@ -801,6 +801,11 @@
     "loading": {
       "title": "Cargando..."
     },
+    "notifications": {
+      "title": "Notificaciones",
+      "noNotifications": "No hay notificaciones aún",
+      "noNotificationsMessage": "Cuando recibas notificaciones, aparecerán aquí."
+    },
     "modemDelivery": {
       "title": "Seguimiento de Gateway",
       "estimatedDelivery": "Fecha Estimada de Entrega",

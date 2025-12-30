@@ -13,7 +13,7 @@ import 'subscription/subscription_card.dart';
 
 class HomeContent extends StatefulWidget {
   final VoidCallback? onNavigateToVideos;
-  
+
   const HomeContent({super.key, this.onNavigateToVideos});
 
   @override
@@ -82,12 +82,8 @@ class _HomeContentState extends State<HomeContent>
           padding: const EdgeInsets.only(bottom: 16),
           child: MultiBlocProvider(
             providers: [
-              BlocProvider<BillingBloc>(
-                create: (_) => di.getIt<BillingBloc>(),
-              ),
-              BlocProvider<ServiceBloc>(
-                create: (_) => di.getIt<ServiceBloc>(),
-              ),
+              BlocProvider<BillingBloc>(create: (_) => di.getIt<BillingBloc>()),
+              BlocProvider<ServiceBloc>(create: (_) => di.getIt<ServiceBloc>()),
               BlocProvider<ConnectionBloc>(
                 create: (_) => di.getIt<ConnectionBloc>(),
               ),
@@ -99,11 +95,11 @@ class _HomeContentState extends State<HomeContent>
                 if (billingState is BillingLoaded) {
                   dueDate = billingState.billingPeriod.dueDate;
                 }
-                
+
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // WiFi connection section - Animated
+                    // WiFi connection section - Animated (con botón de notificaciones integrado)
                     _buildAnimatedWidget(
                       index: 0,
                       child: ConnectionCard(dueDate: dueDate),
@@ -122,7 +118,9 @@ class _HomeContentState extends State<HomeContent>
                     // Services carousel (Free Service and Referral) - Animated
                     _buildAnimatedWidget(
                       index: 2,
-                      child: ServiceCarousel(onNavigateToVideos: widget.onNavigateToVideos),
+                      child: ServiceCarousel(
+                        onNavigateToVideos: widget.onNavigateToVideos,
+                      ),
                     ),
 
                     // Space for navigation bar

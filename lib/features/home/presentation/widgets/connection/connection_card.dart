@@ -9,6 +9,7 @@ import 'package:uwifiapp/injection_container.dart' as di;
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../notifications/presentation/pages/notifications_page.dart';
 import '../../bloc/connection_bloc.dart';
 import '../../bloc/connection_event.dart';
 import '../../bloc/connection_state.dart' as connection_state;
@@ -108,38 +109,41 @@ class _ConnectionCardState extends State<ConnectionCard>
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          // Gateway image container - Animated
-          FadeTransition(
-            opacity: _fadeAnimations[0],
-            child: SlideTransition(
-              position: _slideAnimations[0],
-              child: Container(
-                width: 80,
-                height: 140,
-                decoration: BoxDecoration(
-                  color: AppTheme.getCardColor(context),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: Image.asset(
-                    'assets/images/homeimage/realGateway.png',
-                    fit: BoxFit.cover,
+          // Contenido principal (Row existente)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Gateway image container - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[0],
+                child: SlideTransition(
+                  position: _slideAnimations[0],
+                  child: Container(
                     width: 80,
                     height: 140,
+                    decoration: BoxDecoration(
+                      color: AppTheme.getCardColor(context),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(100),
+                      child: Image.asset(
+                        'assets/images/homeimage/realGateway.png',
+                        fit: BoxFit.cover,
+                        width: 80,
+                        height: 140,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
 
-          const SizedBox(width: 20),
+              const SizedBox(width: 20),
 
-          // Right side content
-          Column(
+              // Right side content
+              Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Connection status and WiFi name - Animated
@@ -339,6 +343,33 @@ class _ConnectionCardState extends State<ConnectionCard>
                 ),
               ),
             ],
+          ),
+            ],
+          ),
+          
+          // Botón de notificaciones - Esquina superior derecha
+          Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton(
+              icon: Badge(
+                label: const Text('0'),
+                isLabelVisible: false, // TODO: Conectar con contador real
+                child: Icon(
+                  Icons.notifications_outlined,
+                  color: AppTheme.getPrimaryTextColor(context),
+                  size: 24,
+                ),
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const NotificationsPage(),
+                  ),
+                );
+              },
+              tooltip: AppLocalizations.of(context).translate('notifications.title'),
+            ),
           ),
         ],
       ),
