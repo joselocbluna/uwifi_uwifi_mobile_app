@@ -268,7 +268,7 @@
         "notAvailableForAffiliates": "This feature is not available for affiliate users"
       },
       "explorer": {
-        "title": "Explore",
+        "title": "Video Explorer",
         "availableVideos": "{count} available videos",
         "loading": "Loading...",
         "loadingVideos": "Loading videos...",

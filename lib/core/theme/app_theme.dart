@@ -106,6 +106,13 @@ class AppTheme {
         : const Color(0xFF57636C); // Texto gris para modo claro
   }
 
+  static Color getTertiaryTextColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors
+              .black // Texto gris para modo oscuro
+        : Colors.white; // Texto gris para modo claro
+  }
+
   static Color getSecondaryTextButtonColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFFFFFFFF) // Texto blanco para modo oscuro

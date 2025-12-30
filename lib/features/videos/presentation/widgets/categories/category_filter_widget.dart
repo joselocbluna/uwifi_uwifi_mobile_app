@@ -68,7 +68,8 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
                 context,
               ).translate('videos.explorer.allCategory'),
               isSelected: isAllSelected,
-              videoCount: widget.totalUniqueVideos, // Usar total de videos únicos
+              videoCount:
+                  widget.totalUniqueVideos, // Usar total de videos únicos
               onTap: () => _onCategoryTap(null),
             );
           }
@@ -276,74 +277,85 @@ class _CategoryFilterWidgetState extends State<CategoryFilterWidget> {
               Positioned.fill(
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      // Nombre de la categoría
-                      Text(
-                        label,
-                        style: TextStyle(
-                          color: AppTheme.getInfoColor(context),
-                          fontSize: responsiveFontSizesScreen.bodyMedium(
-                            context,
-                          ),
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.w600,
-                          shadows: [
-                            Shadow(
-                              color: AppTheme.getBoxShadowColor(
-                                context,
-                              ).withValues(alpha: 0.8),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.bottomCenter,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Nombre de la categoría
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: AppTheme.getTertiaryTextColor(context),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
                             ),
-                          ],
-                        ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      // Contador de videos
-                      if (videoCount > 0) ...[
-                        const SizedBox(height: 2),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppTheme.getInfoColor(
-                                    context,
-                                  ).withValues(alpha: 0.9)
-                                : AppTheme.getBoxShadowColor(
-                                    context,
-                                  ).withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: AppTheme.getInfoColor(
-                                context,
-                              ).withValues(alpha: 0.3),
-                              width: 0.5,
-                            ),
-                          ),
-                          child: Text(
-                            '$videoCount',
-                            style: TextStyle(
-                              color: isSelected
-                                  ? AppTheme.getBannerBackgroundColor(context)
-                                  : AppTheme.getInfoColor(context),
-                              fontSize: responsiveFontSizesScreen.bodySmall(
-                                context,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.w600,
+                            shadows: [
+                              Shadow(
+                                color: isSelected
+                                    ? AppTheme.getBoxShadowColor(
+                                        context,
+                                      ).withValues(alpha: 0.8)
+                                    : AppTheme.getBoxShadowColor(
+                                        context,
+                                      ).withValues(alpha: 0.8),
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
                               ),
-                              fontWeight: FontWeight.bold,
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.visible,
+                        ),
+
+                        // Contador de videos
+                        if (videoCount > 0) ...[
+                          const SizedBox(height: 2),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppTheme.getInfoColor(
+                                      context,
+                                    ).withValues(alpha: 0.9)
+                                  : AppTheme.getBoxShadowColor(
+                                      context,
+                                    ).withValues(alpha: 0.6),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppTheme.getInfoColor(
+                                  context,
+                                ).withValues(alpha: 0.3),
+                                width: 0.5,
+                              ),
+                            ),
+                            child: Text(
+                              '$videoCount',
+                              style: TextStyle(
+                                color: isSelected
+                                    ? AppTheme.getPrimaryColor(context)
+                                    : AppTheme.getTertiaryTextColor(context),
+                                fontSize: responsiveFontSizesScreen.bodySmall(
+                                  context,
+                                ),
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

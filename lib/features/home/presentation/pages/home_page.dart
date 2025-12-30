@@ -510,7 +510,7 @@ class _HomePageState extends State<HomePage> {
 
           // Banner de anuncios en la parte inferior
           Positioned(
-            bottom: Platform.isIOS ? 0 : 40, // iOS: 0, Android: 40
+            bottom: Platform.isIOS ? 0 : 48, // iOS: 0, Android: 48
             left: 0,
             right: 0,
             child: Container(

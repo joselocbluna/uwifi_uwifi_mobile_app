@@ -267,7 +267,7 @@
         "notAvailableForAffiliates": "Esta función no está disponible para usuarios afiliados"
       },
       "explorer": {
-        "title": "Explorar",
+        "title": "Explorador de Videos",
         "availableVideos": "{count} videos disponibles",
         "loading": "Cargando...",
         "loadingVideos": "Cargando videos...",

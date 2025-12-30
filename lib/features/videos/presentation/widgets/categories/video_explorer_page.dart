@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,12 +35,7 @@ class VideoExplorerPage extends StatefulWidget {
   State<VideoExplorerPage> createState() => _VideoExplorerPageState();
 }
 
-class _VideoExplorerPageState extends State<VideoExplorerPage>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _slideAnimation;
-  late Animation<double> _fadeAnimation;
-
+class _VideoExplorerPageState extends State<VideoExplorerPage> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -46,24 +43,8 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
   void initState() {
     super.initState();
 
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 500),
-      vsync: this,
-    );
-
-    _slideAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-
     // Configurar scroll infinito
     _scrollController.addListener(_onScroll);
-
-    // Iniciar animación de entrada
-    _animationController.forward();
 
     // Cargar categorías al inicializar
     Future.microtask(() {
@@ -97,7 +78,6 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
 
   @override
   void dispose() {
-    _animationController.dispose();
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -217,9 +197,7 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
   }
 
   void _closeExplorer() {
-    _animationController.reverse().then((_) {
-      widget.onClose?.call();
-    });
+    widget.onClose?.call();
   }
 
   @override
@@ -228,194 +206,209 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
       listener: (context, state) {
         if (state is VideoSelectedForPlayback) {
           // Cerrar explorador y reproducir video
-          _animationController.reverse().then((_) {
-            widget.onVideoSelected?.call(
-              state.selectedVideo,
-              state.playlist,
-              state.startIndex,
-            );
-            widget.onClose?.call();
-          });
+          widget.onVideoSelected?.call(
+            state.selectedVideo,
+            state.playlist,
+            state.startIndex,
+          );
+          widget.onClose?.call();
         }
       },
-      child: AnimatedBuilder(
-        animation: _animationController,
-        builder: (context, child) {
-          return Container(
-            color: AppTheme.getSecondaryBackgroundColor(
-              context,
-            ).withValues(alpha: 0.9 * _fadeAnimation.value),
-            child: Column(
-              children: [
-                // Spacer para empujar contenido hacia abajo
-                const Spacer(),
-
-                // Contenedor principal
-                Transform.translate(
-                  offset: Offset(
-                    0,
-                    MediaQuery.of(context).size.height * _slideAnimation.value,
+      child: Scaffold(
+        backgroundColor: AppTheme.getBackgroundColorExplorer(context),
+        body: Stack(
+          children: [
+            // Contenido principal con padding para AppBar y Banner
+            Padding(
+              padding: EdgeInsets.only(
+                top: MediaQuery.of(context).padding.top + 146, // AppBar height
+                bottom: 60, // Banner height
+              ),
+              child: Column(
+                children: [
+                  // Barra de búsqueda
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                    child: SearchBarWidget(
+                      controller: _searchController,
+                      onChanged: (query) {
+                        context.read<VideoExplorerBloc>().add(
+                          SearchVideosEvent(query),
+                        );
+                      },
+                    ),
                   ),
-                  child: Container(
-                    height: MediaQuery.of(context).size.height * 0.95,
-                    decoration: BoxDecoration(
-                      color: AppTheme.getBackgroundColorExplorer(context),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(24),
-                        topRight: Radius.circular(24),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.getBoxShadowColor(
-                            context,
-                          ).withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          spreadRadius: 5,
+
+                  // Filtros de categorías
+                  _buildCategoryFilters(),
+
+                  // Grid de videos
+                  Expanded(child: _buildVideoGrid()),
+                ],
+              ),
+            ),
+
+            // AppBar personalizado en la parte superior
+            Positioned(
+              top: 50,
+              left: 0,
+              right: 0,
+              child: Container(
+                padding: EdgeInsets.only(
+                  top: MediaQuery.of(context).padding.top,
+                ),
+                decoration: BoxDecoration(
+                  color: AppTheme.getBackgroundColorExplorer(context),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.getBackgroundColorExplorer(
+                        context,
+                      ).withValues(alpha: 0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Container(
+                  height: 100,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: [
+                      // Botón de cerrar
+                      IconButton(
+                        icon: Icon(
+                          Icons.close,
+                          color: AppTheme.getInfoColor(context),
+                          size: 28,
                         ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        // Header con barra de búsqueda
-                        _buildHeader(),
+                        onPressed: _closeExplorer,
+                      ),
+                      const SizedBox(width: 8),
 
-                        // Filtros de categorías
-                        _buildCategoryFilters(),
-
-                        // Grid de videos
-                        Expanded(child: _buildVideoGrid()),
-                      ],
-                    ),
+                      // Título y contador
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Título con overflow protection
+                            Flexible(
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('videos.explorer.title'),
+                                style: TextStyle(
+                                  color: AppTheme.getInfoColor(context),
+                                  fontSize: responsiveFontSizesScreen
+                                      .headingSmall(context),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
+                            // Contador con overflow protection
+                            BlocBuilder<VideoExplorerBloc, VideoExplorerState>(
+                              builder: (context, state) {
+                                if (state is VideoExplorerLoaded) {
+                                  return Flexible(
+                                    child: Text(
+                                      AppLocalizations.of(context)
+                                          .translate(
+                                            'videos.explorer.availableVideos',
+                                          )
+                                          .replaceAll(
+                                            '{count}',
+                                            '${state.filteredVideos.length}',
+                                          ),
+                                      style: TextStyle(
+                                        color: AppTheme.getInfoColor(
+                                          context,
+                                        ).withValues(alpha: 0.7),
+                                        fontSize: responsiveFontSizesScreen
+                                            .bodySmall(context),
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                    ),
+                                  );
+                                }
+                                return const SizedBox.shrink();
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          );
-        },
+
+            // Banner de AdMob en la parte inferior
+            Positioned(
+              bottom: Platform.isIOS ? 0 : 48, // iOS: 0, Android: 48
+              left: 0,
+              right: 0,
+              child: _buildAdBanner(context),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  // Banner de prueba de AdMob (igual que en home_page.dart)
+  Widget _buildAdBanner(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.getBackgroundColorExplorer(context),
-            AppTheme.getBackgroundColorExplorer(context).withValues(alpha: 0.8),
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-      ),
-      child: Column(
+      height: 60,
+      width: MediaQuery.of(context).size.width,
+      color: AppTheme.getBannerBackgroundColor(context),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Handle bar
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppTheme.getInfoColor(context).withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2),
+          Padding(
+            padding: const EdgeInsets.only(left: 15.0),
+            child: Text(
+              AppLocalizations.of(context).translate('ads.niceJob'),
+              style: TextStyle(
+                color: AppTheme.getBannerTextColor(context),
+                fontWeight: FontWeight.bold,
+                fontSize: responsiveFontSizesScreen.bodyMedium(context),
+              ),
             ),
           ),
-          const SizedBox(height: 20),
-
-          // Título y botón cerrar
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('videos.explorer.title'),
-                      style: TextStyle(
-                        color: AppTheme.getInfoColor(context),
-                        fontSize: responsiveFontSizesScreen.headingLarge(
-                          context,
-                        ),
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    BlocBuilder<VideoExplorerBloc, VideoExplorerState>(
-                      builder: (context, state) {
-                        if (state is VideoExplorerLoaded) {
-                          return Text(
-                            AppLocalizations.of(context)
-                                .translate('videos.explorer.availableVideos')
-                                .replaceAll(
-                                  '{count}',
-                                  '${state.filteredVideos.length}',
-                                ),
-                            style: TextStyle(
-                              color: AppTheme.getInfoColor(
-                                context,
-                              ).withValues(alpha: 0.7),
-                              fontSize: responsiveFontSizesScreen.bodyMedium(
-                                context,
-                              ),
-                            ),
-                          );
-                        }
-                        return Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('videos.explorer.loading'),
-                          style: TextStyle(
-                            color: AppTheme.getInfoColor(
-                              context,
-                            ).withValues(alpha: 0.7),
-                            fontSize: responsiveFontSizesScreen.bodyMedium(
-                              context,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6.0),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            decoration: BoxDecoration(
+              color: AppTheme.getBannerTestModeColor(context),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              AppLocalizations.of(context).translate('ads.testMode'),
+              style: TextStyle(
+                color: AppTheme.getBannerTestModeTextColor(context),
+                fontSize: responsiveFontSizesScreen.bodySmall(context),
               ),
-              const SizedBox(width: 16),
-              Container(
-                decoration: BoxDecoration(
-                  color: AppTheme.getInfoColor(context).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: IconButton(
-                  onPressed: _closeExplorer,
-                  icon: Icon(
-                    Icons.close,
-                    color: AppTheme.getInfoColor(context),
-                    size: 24,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 15.0),
+            child: Row(
+              children: [
+                Text(
+                  AppLocalizations.of(context).translate('ads.testAd'),
+                  style: TextStyle(
+                    color: AppTheme.getBannerTestModeTextColor(context),
+                    fontSize: responsiveFontSizesScreen.bodySmall(context),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-
-          // Barra de búsqueda
-          SearchBarWidget(
-            controller: _searchController,
-            onChanged: (query) {
-              context.read<VideoExplorerBloc>().add(SearchVideosEvent(query));
-            },
-            onClear: () {
-              _searchController.clear();
-              context.read<VideoExplorerBloc>().add(
-                const SearchVideosEvent(''),
-              );
-            },
+                const SizedBox(width: 8),
+                Image.asset('assets/admob.png', width: 24, height: 24),
+              ],
+            ),
           ),
         ],
       ),
@@ -470,7 +463,8 @@ class _VideoExplorerPageState extends State<VideoExplorerPage>
           // Esto asegura que el widget siempre tenga el estado más actualizado
           return CategoryFilterWidget(
             categories: sortedCategories, // Usar la lista ordenada
-            totalUniqueVideos: state.videos.length, // Total de videos únicos (85)
+            totalUniqueVideos:
+                state.videos.length, // Total de videos únicos (85)
             selectedCategory:
                 _currentSelectedCategory, // Usar la referencia local en lugar de state.selectedCategory
             onCategorySelected: (category) {
