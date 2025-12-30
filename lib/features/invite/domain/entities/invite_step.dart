@@ -27,19 +27,19 @@ class InviteSteps {
         InviteStep(
           stepNumber: 1,
           title: AppLocalizations.of(context).translate('invite.steps.step1.title'),
-          description: AppLocalizations.of(context).translate('invite.steps.step1.description'),
+          description: '', // Sin descripción para hacer la sección más compacta
           iconPath: 'assets/icons/share.png',
         ),
         InviteStep(
           stepNumber: 2,
           title: AppLocalizations.of(context).translate('invite.steps.step2.title'),
-          description: AppLocalizations.of(context).translate('invite.steps.step2.description'),
+          description: '', // Sin descripción para hacer la sección más compacta
           iconPath: 'assets/icons/join.png',
         ),
         InviteStep(
           stepNumber: 3,
           title: AppLocalizations.of(context).translate('invite.steps.step3.title'),
-          description: AppLocalizations.of(context).translate('invite.steps.step3.description'),
+          description: '', // Sin descripción para hacer la sección más compacta
           iconPath: 'assets/icons/discount.png',
         ),
       ];

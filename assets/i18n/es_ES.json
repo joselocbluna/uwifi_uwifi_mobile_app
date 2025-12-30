@@ -183,16 +183,13 @@
     "invite": {
       "steps": {
         "step1": {
-          "title": "Comparte el enlace o código QR con un amigo",
-          "description": "Envía tu enlace único de referencia a amigos y familiares"
+          "title": "Comparte el enlace o código QR"
         },
         "step2": {
-          "title": "Tu amigo se une a U-wifi",
-          "description": "Se registran usando tu enlace de referencia"
+          "title": "Tu referido se une y activa U-wifi"
         },
         "step3": {
-          "title": "¡Tu amigo recibirá un descuento en su plan! (Igual que tú)",
-          "description": "Ambos obtienen beneficios exclusivos"
+          "title": "Ambos reciben un mes gratis de U-wifi"
         }
       },
       "linkShared": "Enlace compartido exitosamente",
@@ -200,12 +197,16 @@
       "errorLoading": "Error al cargar invitaciones",
       "retryButton": "Reintentar",
       "header": {
-        "bringFriend": "Trae un amigo y",
-        "getDiscounts": "¡OBTÉN DESCUENTOS!",
-        "description": "Tu amigo recibirá beneficios exclusivos cuando se registre usando tu enlace de referido."
+        "bringFriend": "U-wifi GRATIS con",
+        "getDiscounts": "referido activo",
+        "description": "¡Refiere a un familiar o amigo y ambos recibirán un mes COMPLETO de U-wifi GRATIS!"
       },
       "howItWorks": {
         "title": "¿Cómo funciona?"
+      },
+      "disclaimer": {
+        "title": "Cómo funciona el plan de referidos:",
+        "description": "Tras la activación del referido y 30 días de uso. Tanto tú como tu referido recibirán un mes GRATIS de servicio U-wifi. Si tu referido cancela por cualquier motivo durante el período de prueba GRATUITO de 30 días, no se otorgará el crédito del servicio."
       },
       "referralLink": {
         "title": "Comparte tu enlace de invitación",
@@ -313,7 +314,12 @@
       "deleteTitle": "Eliminar Tarjeta",
       "deleteMessage": "¿Estás seguro de que quieres eliminar la tarjeta terminada en {last4}?",
       "deletingCard": "Eliminando tarjeta...",
-      "delete": "Eliminar"
+      "delete": "Eliminar",
+      "accumulatedPointsInfoTitle": "¡Gana Puntos, Obtén Descuentos o Servicio Gratis!",
+      "accumulatedPointsInfoMessage": "Puedes acumular hasta $10, $20, $30 o incluso {priceMax} en Puntos U GRATIS. Ten en cuenta que los puntos se reinician al comienzo de cada mes. Si alcanzas cualquiera de estos objetivos, el monto correspondiente se deducirá de tu pago. ¡Y si alcanzas el objetivo máximo, tu servicio será completamente gratis!",
+      "affiliatedUsersInfoTitle": "Usuarios Afiliados",
+      "affiliatedUsersInfoMessage": "Los afiliados son amigos o familiares que pueden usar la aplicación y ganar U-puntos para tu cuenta. Puedes tener hasta 8, más tú mismo.",
+      "ok": "Ok"
     },
     "myUwifiPlan": {
       "title": "Mi Plan U-wifi",
@@ -665,7 +671,8 @@
       "settings": "Configuración",
       "dataUsage": "Uso de Datos",
       "usageTrackedTitle": "Cómo se Rastrea tu Uso",
-      "usageTrackedMessage": "Tu uso se rastrea según tu mes de facturación, no el mes calendario regular.",
+      "usageTrackedMessage": "Tu uso se rastrea según tu ciclo de facturación, que termina el {date}.",
+      "usageTrackedMessageDefault": "Tu uso se rastrea según tu ciclo de facturación, no el mes calendario regular.",
       "ok": "Ok",
       "thisMonth": "Este Mes",
       "last3Months": "Últimos 3 Meses",

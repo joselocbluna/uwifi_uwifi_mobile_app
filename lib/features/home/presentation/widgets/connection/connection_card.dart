@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
+import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
@@ -14,7 +15,9 @@ import '../../bloc/connection_state.dart' as connection_state;
 import 'connection_details_page.dart';
 
 class ConnectionCard extends StatefulWidget {
-  const ConnectionCard({super.key});
+  final String? dueDate; // Fecha de vencimiento opcional (formato: "2025-09-23")
+  
+  const ConnectionCard({super.key, this.dueDate});
 
   @override
   State<ConnectionCard> createState() => _ConnectionCardState();
@@ -293,6 +296,10 @@ class _ConnectionCardState extends State<ConnectionCard>
                       if (authState is AuthAuthenticated &&
                           authState.user.customerAfiliateId != null) {
                         final customerId = authState.user.customerAfiliateId!;
+                        
+                        // Usar el dueDate recibido como parámetro
+                        AppLogger.navInfo('Navegando a ConnectionDetailsPage con dueDate: ${widget.dueDate}');
+                        
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => BlocProvider<ConnectionBloc>(
@@ -301,7 +308,7 @@ class _ConnectionCardState extends State<ConnectionCard>
                                 bloc.add(GetConnectionInfoEvent(customerId));
                                 return bloc;
                               },
-                              child: const ConnectionDetailsPage(),
+                              child: ConnectionDetailsPage(dueDate: widget.dueDate),
                             ),
                           ),
                         );

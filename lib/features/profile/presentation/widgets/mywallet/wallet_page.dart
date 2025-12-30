@@ -564,15 +564,72 @@ class _WalletPageState extends State<WalletPage>
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Tooltip(
-                            message: AppLocalizations.of(
-                              context,
-                            ).translate('wallet.totalAccumulated'),
-                            child: Icon(
+                          IconButton(
+                            icon: Icon(
                               Icons.info_outline,
                               size: 18,
                               color: AppTheme.getSecondaryTextColor(context),
                             ),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            onPressed: () {
+                              // Obtener el precio base del ServiceBloc
+                              final serviceState = context
+                                  .read<ServiceBloc>()
+                                  .state;
+                              double basePrice = 38.0; // Valor por defecto
+
+                              if (serviceState is ServiceLoaded &&
+                                  serviceState.services.isNotEmpty) {
+                                try {
+                                  final baseService = serviceState.services
+                                      .firstWhere(
+                                        (service) => service.serviceId == 1,
+                                      );
+                                  basePrice = baseService.value;
+                                } catch (e) {
+                                  AppLogger.navInfo(
+                                    'Servicio base no encontrado en Wallet, usando valor por defecto: \$basePrice',
+                                  );
+                                }
+                              }
+
+                              // Calcular los precios
+                              final priceMax =
+                                  '\$${basePrice.toStringAsFixed(0)}';
+
+                              final priceParams = {'priceMax': priceMax};
+
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: Text(
+                                    AppLocalizations.of(context).translate(
+                                      'wallet.accumulatedPointsInfoTitle',
+                                    ),
+                                  ),
+                                  content: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translateWithNamedParams(
+                                      'wallet.accumulatedPointsInfoMessage',
+                                      priceParams,
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                      child: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('wallet.ok'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -761,17 +818,48 @@ class _WalletPageState extends State<WalletPage>
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                Tooltip(
-                                  message: AppLocalizations.of(
-                                    context,
-                                  ).translate('wallet.affiliatedUsers'),
-                                  child: Icon(
+                                IconButton(
+                                  icon: Icon(
                                     Icons.info_outline,
                                     size: 18,
                                     color: AppTheme.getSecondaryTextColor(
                                       context,
                                     ),
                                   ),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  onPressed: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate(
+                                            'wallet.affiliatedUsersInfoTitle',
+                                          ),
+                                        ),
+                                        content: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate(
+                                            'wallet.affiliatedUsersInfoMessage',
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.of(context).pop(),
+                                            child: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              ).translate('wallet.ok'),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
                                 ),
                               ],
                             ),

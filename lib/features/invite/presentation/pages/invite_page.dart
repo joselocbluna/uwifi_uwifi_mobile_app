@@ -13,6 +13,7 @@ import '../bloc/invite_event.dart';
 import '../bloc/invite_state.dart';
 import '../widgets/how_it_works_widget.dart';
 import '../widgets/invite_header_widget.dart';
+import '../widgets/referral_disclaimer_widget.dart';
 import '../widgets/referral_link_widget.dart';
 
 /// Main invitations page
@@ -194,6 +195,15 @@ class _InvitePageState extends State<InvitePage>
                         child: SlideTransition(
                           position: _slideAnimations[2],
                           child: const HowItWorksWidget(),
+                        ),
+                      ),
+
+                      // Disclaimer section - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[2],
+                        child: SlideTransition(
+                          position: _slideAnimations[2],
+                          child: const ReferralDisclaimerWidget(),
                         ),
                       ),
                       const SizedBox(height: 150),

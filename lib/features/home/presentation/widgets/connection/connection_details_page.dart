@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart' as app_auth;
@@ -19,7 +20,9 @@ import 'data_usage_donut_chart.dart';
 import 'wifi_settings_page.dart';
 
 class ConnectionDetailsPage extends StatefulWidget {
-  const ConnectionDetailsPage({super.key});
+  final String? dueDate; // Fecha de vencimiento opcional (formato: "2025-09-23")
+  
+  const ConnectionDetailsPage({super.key, this.dueDate});
 
   @override
   State<ConnectionDetailsPage> createState() => _ConnectionDetailsPageState();
@@ -39,6 +42,9 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
   void initState() {
     super.initState();
     _setupAnimations();
+
+    // Log del dueDate recibido
+    AppLogger.navInfo('ConnectionDetailsPage iniciado con dueDate: ${widget.dueDate}');
 
     final authState = context.read<AuthBloc>().state;
     if (authState is app_auth.AuthAuthenticated) {
@@ -464,6 +470,42 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
                                 onPressed: () {
+                                  // Obtener el mensaje según si tenemos fecha de vencimiento
+                                  String message;
+                                  
+                                  if (widget.dueDate != null) {
+                                    try {
+                                      // Obtener la fecha de vencimiento
+                                      final dueDate = DateTime.parse(widget.dueDate!);
+                                      
+                                      // Obtener el idioma actual
+                                      final locale = Localizations.localeOf(context);
+                                      
+                                      // Formatear según el idioma
+                                      String formattedDate;
+                                      if (locale.languageCode == 'es') {
+                                        // Español: "23 de septiembre"
+                                        formattedDate = DateFormat('d \'de\' MMMM', 'es').format(dueDate);
+                                      } else {
+                                        // Inglés: "September 23"
+                                        formattedDate = DateFormat('MMMM d', 'en').format(dueDate);
+                                      }
+                                      
+                                      // Usar el mensaje con la fecha formateada
+                                      message = AppLocalizations.of(context)
+                                          .translate('connectionDetails.usageTrackedMessage')
+                                          .replaceAll('{date}', formattedDate);
+                                    } catch (e) {
+                                      // Si hay error al parsear, usar mensaje por defecto
+                                      message = AppLocalizations.of(context)
+                                          .translate('connectionDetails.usageTrackedMessageDefault');
+                                    }
+                                  } else {
+                                    // Si no hay información de facturación, usar mensaje por defecto
+                                    message = AppLocalizations.of(context)
+                                        .translate('connectionDetails.usageTrackedMessageDefault');
+                                  }
+                                  
                                   showDialog(
                                     context: context,
                                     builder: (context) => AlertDialog(
@@ -481,9 +523,7 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                                         ),
                                       ),
                                       content: Text(
-                                        AppLocalizations.of(context).translate(
-                                          'connectionDetails.usageTrackedMessage',
-                                        ),
+                                        message,
                                         style: TextStyle(
                                           color: AppTheme.getSecondaryTextColor(
                                             context,

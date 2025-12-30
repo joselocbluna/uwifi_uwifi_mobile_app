@@ -4,6 +4,7 @@ import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
 import '../../presentation/bloc/billing_bloc.dart';
+import '../../presentation/bloc/billing_state.dart';
 import '../../presentation/bloc/service_bloc.dart';
 import '../bloc/connection_bloc.dart';
 import 'connection/connection_card.dart';
@@ -79,47 +80,57 @@ class _HomeContentState extends State<HomeContent>
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // WiFi connection section - Animated
-              _buildAnimatedWidget(
-                index: 0,
-                child: BlocProvider<ConnectionBloc>(
-                  create: (_) => di.getIt<ConnectionBloc>(),
-                  child: const ConnectionCard(),
-                ),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<BillingBloc>(
+                create: (_) => di.getIt<BillingBloc>(),
               ),
-
-              const SizedBox(height: 16),
-
-              // Subscription section - Animated
-              _buildAnimatedWidget(
-                index: 1,
-                child: MultiBlocProvider(
-                  providers: [
-                    BlocProvider<BillingBloc>(
-                      create: (_) => di.getIt<BillingBloc>(),
-                    ),
-                    BlocProvider<ServiceBloc>(
-                      create: (_) => di.getIt<ServiceBloc>(),
-                    ),
-                  ],
-                  child: const SubscriptionCard(),
-                ),
+              BlocProvider<ServiceBloc>(
+                create: (_) => di.getIt<ServiceBloc>(),
               ),
-
-              const SizedBox(height: 16),
-
-              // Services carousel (Free Service and Referral) - Animated
-              _buildAnimatedWidget(
-                index: 2,
-                child: ServiceCarousel(onNavigateToVideos: widget.onNavigateToVideos),
+              BlocProvider<ConnectionBloc>(
+                create: (_) => di.getIt<ConnectionBloc>(),
               ),
-
-              // Space for navigation bar
-              const SizedBox(height: 130),
             ],
+            child: BlocBuilder<BillingBloc, BillingState>(
+              builder: (context, billingState) {
+                // Obtener el dueDate del BillingBloc si está disponible
+                String? dueDate;
+                if (billingState is BillingLoaded) {
+                  dueDate = billingState.billingPeriod.dueDate;
+                }
+                
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // WiFi connection section - Animated
+                    _buildAnimatedWidget(
+                      index: 0,
+                      child: ConnectionCard(dueDate: dueDate),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Subscription section - Animated
+                    _buildAnimatedWidget(
+                      index: 1,
+                      child: const SubscriptionCard(),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Services carousel (Free Service and Referral) - Animated
+                    _buildAnimatedWidget(
+                      index: 2,
+                      child: ServiceCarousel(onNavigateToVideos: widget.onNavigateToVideos),
+                    ),
+
+                    // Space for navigation bar
+                    const SizedBox(height: 130),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

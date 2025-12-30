@@ -66,7 +66,7 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
             child: Text(
               AppLocalizations.of(context).translate('invite.howItWorks.title'),
               style: TextStyle(
-                fontSize: responsiveFontSizesScreen.headingSmall(context),
+                fontSize: responsiveFontSizesScreen.bodyLarge(context),
                 fontWeight: FontWeight.bold,
                 color: AppTheme.getPrimaryTextColor(context),
               ),
@@ -137,7 +137,7 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
                     '${step.stepNumber}',
                     style: TextStyle(
                       color: AppTheme.getLightColor(context),
-                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                      fontSize: responsiveFontSizesScreen.bodyMedium(context),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -155,7 +155,7 @@ class _HowItWorksWidgetState extends State<HowItWorksWidget>
                     Text(
                       step.title,
                       style: TextStyle(
-                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
                         fontWeight: FontWeight.w600,
                         color: AppTheme.getPrimaryTextColor(context),
                       ),

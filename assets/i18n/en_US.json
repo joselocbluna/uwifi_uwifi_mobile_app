@@ -184,16 +184,13 @@
     "invite": {
       "steps": {
         "step1": {
-          "title": "Share the link or QR code with a friend",
-          "description": "Send your unique referral link to friends and family"
+          "title": "Share link or QR code"
         },
         "step2": {
-          "title": "Your friend joins U-wifi",
-          "description": "They sign up using your referral link"
+          "title": "Your referral joins and activates U-wifi"
         },
         "step3": {
-          "title": "Your friend will receive a discount on their plan! (Just like U)",
-          "description": "Both you and your friend get exclusive benefits"
+          "title": "Both of you receive a free month of U-wifi"
         }
       },
       "linkShared": "Link shared successfully",
@@ -201,9 +198,9 @@
       "errorLoading": "Error loading invitations",
       "retryButton": "Retry",
       "header": {
-        "bringFriend": "Bring a friend and",
-        "getDiscounts": "GET DISCOUNTS!",
-        "description": "Your friend will receive exclusive benefits when they sign up using your referral link."
+        "bringFriend": "FREE U-wifi with",
+        "getDiscounts": "active referral",
+        "description": "Refer a family member or friend and both of you receive a FULL month of FREE U-wifi!"
       },
       "referralLink": {
         "title": "Share your invitation link",
@@ -214,6 +211,10 @@
       },
       "howItWorks": {
         "title": "How it works?"
+      },
+      "disclaimer": {
+        "title": "How referral plan works:",
+        "description": "Upon referral activation and 30 days usage. Both you and your referral will receive a FREE month of U-wifi service. Should your referral cancel for any reason during the 30 day FREE trial period the service credit will not be given."
       }
     },
     "profile": {
@@ -314,7 +315,12 @@
       "deleteTitle": "Delete Card",
       "deleteMessage": "Are you sure you want to delete the card ending in {last4}?",
       "deletingCard": "Deleting card...",
-      "delete": "Delete"
+      "delete": "Delete",
+      "accumulatedPointsInfoTitle": "Earn Points, Get Discounts or Free Service!",
+      "accumulatedPointsInfoMessage": "You can accumulate up to $10, $20, $30 or even {priceMax} in FREE U Points. Please note that points reset at the beginning of each month. If you reach any of these goals, the corresponding amount will be deducted from your payment. And if you reach the maximum goal, your service will be completely free!",
+      "affiliatedUsersInfoTitle": "Affiliated Users",
+      "affiliatedUsersInfoMessage": "Affiliates are friends or family who can use the app and earn U-points for your account. You can have up to 8, plus yourself.",
+      "ok": "Ok"
     },
     "myUwifiPlan": {
       "title": "My U-wifi Plan",
@@ -666,7 +672,8 @@
       "settings": "Settings",
       "dataUsage": "Data Usage",
       "usageTrackedTitle": "How Your Usage Is Tracked",
-      "usageTrackedMessage": "Your usage is tracked based on your billing month, not the regular calendar month.",
+      "usageTrackedMessage": "Your usage is tracked based on your billing cycle, which ends on {date}.",
+      "usageTrackedMessageDefault": "Your usage is tracked based on your billing cycle, not the regular calendar month.",
       "ok": "Ok",
       "thisMonth": "This Month",
       "last3Months": "Last 3 Months",
