@@ -35,17 +35,8 @@ password: default
 
 ### Credenciales de usuario
 
-user: testing@test.com
-password: Password
-
-user2: peteuwifitest@gmail.com
-password: Petepassword2!
-
-user3: donuwifitest@gmail.com
-password: Donaldpassword2!
-
-user4: frank.befera@u-wifi.com
-password: Frankpassword
+user: hectorslop1@gmail.com
+password: Cbluna2025$
 
 ### Ruta de documentacion de API y tablas de Supabase
 

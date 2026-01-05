@@ -751,7 +751,21 @@
       "noAffiliatedUsers": "No hay usuarios afiliados",
       "transactionId": "ID de Transacción: {id}",
       "myUserGroup": "Mi Grupo de Usuarios",
-      "recurringCharge": "Cargo Recurrente"
+      "recurringCharge": "Cargo Recurrente",
+      "myReferrals": "Mis Referidos",
+      "referralDashboard": "Panel de Referidos",
+      "referralsSent": "Enviados",
+      "referralsPending": "Pendientes",
+      "referralsCredited": "Acreditados",
+      "referralsCredits": "Créditos",
+      "referralLog": "Registro de Referidos",
+      "noReferralsYet": "Aún no tienes referidos",
+      "errorLoadingReferrals": "Error al cargar referidos",
+      "statusCredited": "Acreditado",
+      "statusPending": "Pendiente",
+      "statusInactive": "Inactivo",
+      "creditAmount": "Crédito: ${amount}",
+      "creditPending": "(Pendiente: ${amount})"
     },
     "planCheckout": {
       "title": "Pago del Plan",

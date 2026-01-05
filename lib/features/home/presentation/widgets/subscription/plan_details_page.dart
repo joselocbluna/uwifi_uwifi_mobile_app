@@ -1,6 +1,7 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
@@ -8,8 +9,10 @@ import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../../injection_container.dart' as di;
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
+import '../../../../customer/presentation/bloc/customer_referral_bloc.dart';
 import '../../../../profile/presentation/bloc/wallet_bloc.dart';
 import '../../../../profile/presentation/bloc/wallet_event.dart';
 import '../../../../profile/presentation/bloc/wallet_state.dart';
@@ -18,12 +21,13 @@ import '../../bloc/billing_bloc.dart';
 import '../../bloc/billing_event.dart';
 import '../../bloc/billing_state.dart';
 import '../../bloc/service_bloc.dart';
-import '../../pages/invoice_pdf_viewer_page.dart';
 import '../../bloc/service_event.dart';
 import '../../bloc/service_state.dart';
 import '../../bloc/transaction_bloc.dart';
 import '../../bloc/transaction_event.dart';
 import '../../bloc/transaction_state.dart';
+import '../../pages/invoice_pdf_viewer_page.dart';
+import 'referral_widgets.dart';
 
 class PlanDetailsPage extends StatefulWidget {
   const PlanDetailsPage({super.key});
@@ -40,6 +44,9 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
   // Variable para controlar la expansión de la sección de usuarios
   bool _isUserGroupExpanded = false;
 
+  // Variable para controlar la expansión de la sección de referrals
+  bool _isReferralsExpanded = false;
+
   // Animation controllers
   late AnimationController _animationController;
   late List<Animation<Offset>> _slideAnimations;
@@ -49,7 +56,7 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
   void initState() {
     super.initState();
     _setupAnimations();
-    
+
     // Cargar datos después de que el widget se haya construido
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadTransactionHistory();
@@ -230,79 +237,143 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
               child: SlideTransition(
                 position: _slideAnimations[0],
                 child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.getCardColor(context),
-                gradient: AppTheme.getCardGradient(
-                  context,
-                ), // Gradiente para modo oscuro
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: AppTheme.getBorderColor(context),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.getCardColor(context).withAlpha(13),
-                    blurRadius: 5,
-                    offset: const Offset(0, 2),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppTheme.getCardColor(context),
+                    gradient: AppTheme.getCardGradient(
+                      context,
+                    ), // Gradiente para modo oscuro
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: AppTheme.getBorderColor(context),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.getCardColor(context).withAlpha(13),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/images/homeimage/launcher.png',
-                    height: 48,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        try {
-                          return BlocBuilder<ServiceBloc, ServiceState>(
-                            builder: (context, serviceState) {
-                              try {
-                                return BlocBuilder<BillingBloc, BillingState>(
-                                  builder: (context, billingState) {
-                                    // Obtener el nombre y tipo del servicio
-                                    String serviceName = AppLocalizations.of(
-                                      context,
-                                    ).translate('planDetails.serviceName');
-                                    String serviceType = AppLocalizations.of(
-                                      context,
-                                    ).translate('planDetails.serviceType');
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/homeimage/launcher.png',
+                        height: 48,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Builder(
+                          builder: (context) {
+                            try {
+                              return BlocBuilder<ServiceBloc, ServiceState>(
+                                builder: (context, serviceState) {
+                                  try {
+                                    return BlocBuilder<
+                                      BillingBloc,
+                                      BillingState
+                                    >(
+                                      builder: (context, billingState) {
+                                        // Obtener el nombre y tipo del servicio
+                                        String serviceName =
+                                            AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'planDetails.serviceName',
+                                            );
+                                        String serviceType =
+                                            AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'planDetails.serviceType',
+                                            );
 
-                                    if (serviceState is ServiceLoaded &&
-                                        serviceState.services.isNotEmpty) {
-                                      final service =
-                                          serviceState.services.first;
-                                      serviceName = service.name;
-                                      serviceType = service.type;
-                                    }
+                                        if (serviceState is ServiceLoaded &&
+                                            serviceState.services.isNotEmpty) {
+                                          final service =
+                                              serviceState.services.first;
+                                          serviceName = service.name;
+                                          serviceType = service.type;
+                                        }
 
-                                    // Obtener la fecha de vencimiento
-                                    String dueDate = AppLocalizations.of(
-                                      context,
-                                    ).translate('planDetails.dueDateDefault');
+                                        // Obtener la fecha de vencimiento
+                                        String dueDate =
+                                            AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'planDetails.dueDateDefault',
+                                            );
 
-                                    if (billingState is BillingLoaded) {
-                                      final endDate =
-                                          billingState.billingPeriod.dueDate;
-                                      final formattedDate = DateFormat(
-                                        'MMM dd',
-                                      ).format(DateTime.parse(endDate));
-                                      dueDate = AppLocalizations.of(context)
-                                          .translate('planDetails.dueDate')
-                                          .replaceAll('{date}', formattedDate);
-                                    }
+                                        if (billingState is BillingLoaded) {
+                                          final endDate = billingState
+                                              .billingPeriod
+                                              .dueDate;
+                                          final formattedDate = DateFormat(
+                                            'MMM dd',
+                                          ).format(DateTime.parse(endDate));
+                                          dueDate = AppLocalizations.of(context)
+                                              .translate('planDetails.dueDate')
+                                              .replaceAll(
+                                                '{date}',
+                                                formattedDate,
+                                              );
+                                        }
 
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              serviceName,
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 16,
+                                                color:
+                                                    AppTheme.getPrimaryTextColor(
+                                                      context,
+                                                    ),
+                                              ),
+                                            ),
+                                            Text(
+                                              serviceType,
+                                              style: TextStyle(
+                                                color:
+                                                    AppTheme.getSecondaryTextColor(
+                                                      context,
+                                                    ),
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              dueDate,
+                                              style: TextStyle(
+                                                color:
+                                                    AppTheme.getSecondaryTextColor(
+                                                      context,
+                                                    ),
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  } catch (e) {
+                                    AppLogger.navError(
+                                      'Error en BillingBloc: $e',
+                                    );
                                     return Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          serviceName,
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate(
+                                            'planDetails.serviceName',
+                                          ),
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 16,
@@ -312,7 +383,11 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
                                           ),
                                         ),
                                         Text(
-                                          serviceType,
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate(
+                                            'planDetails.serviceType',
+                                          ),
                                           style: TextStyle(
                                             color:
                                                 AppTheme.getSecondaryTextColor(
@@ -323,7 +398,11 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          dueDate,
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate(
+                                            'planDetails.dueDateDefault',
+                                          ),
                                           style: TextStyle(
                                             color:
                                                 AppTheme.getSecondaryTextColor(
@@ -334,133 +413,91 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
                                         ),
                                       ],
                                     );
-                                  },
-                                );
-                              } catch (e) {
-                                AppLogger.navError('Error en BillingBloc: $e');
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppLocalizations.of(
+                                  }
+                                },
+                              );
+                            } catch (e) {
+                              AppLogger.navError('Error en ServiceBloc: $e');
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.serviceName'),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      color: AppTheme.getPrimaryTextColor(
                                         context,
-                                      ).translate('planDetails.serviceName'),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                        color: AppTheme.getPrimaryTextColor(
-                                          context,
-                                        ),
                                       ),
                                     ),
-                                    Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).translate('planDetails.serviceType'),
-                                      style: TextStyle(
-                                        color: AppTheme.getSecondaryTextColor(
-                                          context,
-                                        ),
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      ).translate('planDetails.dueDateDefault'),
-                                      style: TextStyle(
-                                        color: AppTheme.getSecondaryTextColor(
-                                          context,
-                                        ),
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              }
-                            },
-                          );
-                        } catch (e) {
-                          AppLogger.navError('Error en ServiceBloc: $e');
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('planDetails.serviceName'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('planDetails.serviceType'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
                                   ),
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('planDetails.dueDateDefault'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
+                                  Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.serviceType'),
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.getSuccessColor(
-                        context,
-                      ).withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: AppTheme.getSuccessColor(context),
-                            shape: BoxShape.circle,
-                          ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.dueDateDefault'),
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                          },
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          AppLocalizations.of(
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.getSuccessColor(
                             context,
-                          ).translate('planDetails.active'),
-                          style: TextStyle(
-                            color: AppTheme.getSuccessColor(context),
-                            fontWeight: FontWeight.bold,
-                          ),
+                          ).withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                      ],
-                    ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: AppTheme.getSuccessColor(context),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('planDetails.active'),
+                              style: TextStyle(
+                                color: AppTheme.getSuccessColor(context),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
                 ),
               ),
             ),
@@ -471,250 +508,267 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
               child: SlideTransition(
                 position: _slideAnimations[1],
                 child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.getCardColor(context),
-                gradient: AppTheme.getCardGradient(
-                  context,
-                ), // Gradiente para modo oscuro
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: AppTheme.getBorderColor(context),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.getCardColor(context).withAlpha(13),
-                    blurRadius: 5,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.list_alt,
-                              color: AppTheme.getSecondaryTextColor(context),
-                              size: 20,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('planDetails.transactionHistory'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(
-                                    context,
-                                  ),
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Toggle switch animado para ordenar transacciones
-                      // Envolvemos el toggle en un Container para darle el tamaño deseado
-                      Container(
-                        width: 150,
-                        decoration: BoxDecoration(
-                          color: AppTheme.getSecondaryBackgroundColor(context),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppTheme.getBorderColor(context),
-                          ),
-                        ),
-                        child: AnimatedToggleSwitch<bool>.dual(
-                          current: _newestFirst,
-                          first: false,
-                          second: true,
-                          spacing: 10.0,
-                          height: 38, // Más alto
-                          borderWidth: 1.0,
-                          style: ToggleStyle(
-                            borderColor: AppTheme.getBorderColor(context),
-                            backgroundColor:
-                                AppTheme.getSecondaryBackgroundColor(context),
-                            borderRadius: BorderRadius.circular(
-                              10.0,
-                            ), // Bordes más redondeados
-                            indicatorBorderRadius: BorderRadius.circular(8.0),
-                            indicatorColor: AppTheme.getCardColor(context),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black12,
-                                spreadRadius: 0.5,
-                                blurRadius: 1.5,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          iconBuilder: (value) => Transform(
-                            // Invertir el icono para Newest (flecha hacia abajo)
-                            transform: value
-                                ? Matrix4.rotationX(
-                                    3.14159,
-                                  ) // Invertir para Newest
-                                : Matrix4.identity(), // Normal para Oldest
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.sort,
-                              size: 20, // Icono más grande
-                              color: AppTheme.getSecondaryTextColor(context),
-                            ),
-                          ),
-                          textBuilder: (value) => value
-                              ? Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8.0,
-                                  ),
-                                  child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).translate('planDetails.newest'),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                )
-                              : Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8.0,
-                                  ),
-                                  child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).translate('planDetails.oldest'),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                          onChanged: (value) {
-                            setState(() {
-                              _newestFirst = value;
-                            });
-                          },
-                        ),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppTheme.getCardColor(context),
+                    gradient: AppTheme.getCardGradient(
+                      context,
+                    ), // Gradiente para modo oscuro
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: AppTheme.getBorderColor(context),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.getCardColor(context).withAlpha(13),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  // Lista de transacciones (scroll interno, máximo 5 visibles)
-                  BlocBuilder<TransactionBloc, TransactionState>(
-                    builder: (context, state) {
-                      if (state is TransactionLoading) {
-                        return const Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.0),
-                            child: LoadingView(),
-                          ),
-                        );
-                      } else if (state is TransactionLoaded) {
-                        final transactions = state.transactions;
-                        if (transactions.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16.0),
-                            child: Center(
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('planDetails.noTransactions'),
-                                style: TextStyle(
-                                  fontSize: 16,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.list_alt,
                                   color: AppTheme.getSecondaryTextColor(
                                     context,
                                   ),
+                                  size: 20,
                                 ),
-                              ),
-                            ),
-                          );
-                        }
-                        // Ordenar las transacciones según la preferencia del usuario
-                        final sortedTransactions = List<Transaction>.from(
-                          transactions,
-                        );
-                        if (_newestFirst) {
-                          sortedTransactions.sort(
-                            (a, b) => b.createdAt.compareTo(a.createdAt),
-                          );
-                        } else {
-                          sortedTransactions.sort(
-                            (a, b) => a.createdAt.compareTo(b.createdAt),
-                          );
-                        }
-
-                        return ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxHeight: 320,
-                          ), // 5 * aprox 64px
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            physics: const ClampingScrollPhysics(),
-                            itemCount: sortedTransactions.length,
-                            itemBuilder: (context, i) =>
-                                _transactionItem(sortedTransactions[i]),
-                          ),
-                        );
-                      } else if (state is TransactionError) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
-                          child: Center(
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  color: AppTheme.getErrorColor(context),
-                                  size: 48,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  AppLocalizations.of(context)
-                                      .translate('planDetails.error')
-                                      .replaceAll('{message}', state.message),
-                                  style: TextStyle(
-                                    color: AppTheme.getErrorColor(context),
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 8),
-                                ElevatedButton(
-                                  onPressed: _loadTransactionHistory,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppTheme.getPrimaryColor(
-                                      context,
-                                    ),
-                                  ),
+                                const SizedBox(width: 6),
+                                Flexible(
                                   child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).translate('planDetails.retry'),
+                                    AppLocalizations.of(context).translate(
+                                      'planDetails.transactionHistory',
+                                    ),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyLarge(context),
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        );
-                      } else {
-                        return const SizedBox.shrink();
-                      }
-                    },
+                          const SizedBox(width: 8),
+                          // Toggle switch animado para ordenar transacciones
+                          // Envolvemos el toggle en un Container para darle el tamaño deseado
+                          Container(
+                            width: 150,
+                            decoration: BoxDecoration(
+                              color: AppTheme.getSecondaryBackgroundColor(
+                                context,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppTheme.getBorderColor(context),
+                              ),
+                            ),
+                            child: AnimatedToggleSwitch<bool>.dual(
+                              current: _newestFirst,
+                              first: false,
+                              second: true,
+                              spacing: 10.0,
+                              height: 38, // Más alto
+                              borderWidth: 1.0,
+                              style: ToggleStyle(
+                                borderColor: AppTheme.getBorderColor(context),
+                                backgroundColor:
+                                    AppTheme.getSecondaryBackgroundColor(
+                                      context,
+                                    ),
+                                borderRadius: BorderRadius.circular(
+                                  10.0,
+                                ), // Bordes más redondeados
+                                indicatorBorderRadius: BorderRadius.circular(
+                                  8.0,
+                                ),
+                                indicatorColor: AppTheme.getCardColor(context),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    spreadRadius: 0.5,
+                                    blurRadius: 1.5,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              iconBuilder: (value) => Transform(
+                                // Invertir el icono para Newest (flecha hacia abajo)
+                                transform: value
+                                    ? Matrix4.rotationX(
+                                        3.14159,
+                                      ) // Invertir para Newest
+                                    : Matrix4.identity(), // Normal para Oldest
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  Icons.sort,
+                                  size: 20, // Icono más grande
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                ),
+                              ),
+                              textBuilder: (value) => value
+                                  ? Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                      ),
+                                      child: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('planDetails.newest'),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    )
+                                  : Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                      ),
+                                      child: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('planDetails.oldest'),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                              onChanged: (value) {
+                                setState(() {
+                                  _newestFirst = value;
+                                });
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // Lista de transacciones (scroll interno, máximo 5 visibles)
+                      BlocBuilder<TransactionBloc, TransactionState>(
+                        builder: (context, state) {
+                          if (state is TransactionLoading) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 16.0),
+                                child: LoadingView(),
+                              ),
+                            );
+                          } else if (state is TransactionLoaded) {
+                            final transactions = state.transactions;
+                            if (transactions.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16.0,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('planDetails.noTransactions'),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                            // Ordenar las transacciones según la preferencia del usuario
+                            final sortedTransactions = List<Transaction>.from(
+                              transactions,
+                            );
+                            if (_newestFirst) {
+                              sortedTransactions.sort(
+                                (a, b) => b.createdAt.compareTo(a.createdAt),
+                              );
+                            } else {
+                              sortedTransactions.sort(
+                                (a, b) => a.createdAt.compareTo(b.createdAt),
+                              );
+                            }
+
+                            return ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxHeight: 320,
+                              ), // 5 * aprox 64px
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                physics: const ClampingScrollPhysics(),
+                                itemCount: sortedTransactions.length,
+                                itemBuilder: (context, i) =>
+                                    _transactionItem(sortedTransactions[i]),
+                              ),
+                            );
+                          } else if (state is TransactionError) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 16.0,
+                              ),
+                              child: Center(
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline,
+                                      color: AppTheme.getErrorColor(context),
+                                      size: 48,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      AppLocalizations.of(context)
+                                          .translate('planDetails.error')
+                                          .replaceAll(
+                                            '{message}',
+                                            state.message,
+                                          ),
+                                      style: TextStyle(
+                                        color: AppTheme.getErrorColor(context),
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    ElevatedButton(
+                                      onPressed: _loadTransactionHistory,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            AppTheme.getPrimaryColor(context),
+                                      ),
+                                      child: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('planDetails.retry'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          } else {
+                            return const SizedBox.shrink();
+                          }
+                        },
+                      ),
+                    ],
                   ),
-                ],
-              ),
                 ),
               ),
             ),
@@ -725,117 +779,280 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
               child: SlideTransition(
                 position: _slideAnimations[2],
                 child: Container(
-              margin: const EdgeInsets.only(top: 16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.getCardColor(context),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.getBoxShadowColor(context),
-                    blurRadius: 100,
-                    offset: const Offset(0, 20),
+                  margin: const EdgeInsets.only(top: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppTheme.getCardColor(context),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.getBoxShadowColor(context),
+                        blurRadius: 100,
+                        offset: const Offset(0, 20),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _isUserGroupExpanded = !_isUserGroupExpanded;
-                      });
-                    },
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.people,
-                          size: 20,
-                          color: AppTheme.getPrimaryTextColor(context),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('planDetails.myUserGroup'),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: AppTheme.getPrimaryTextColor(context),
-                          ),
-                        ),
-                        const Spacer(),
-                        Icon(
-                          _isUserGroupExpanded
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          color: AppTheme.getSecondaryTextColor(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_isUserGroupExpanded)
-                    BlocBuilder<WalletBloc, WalletState>(
-                      builder: (context, state) {
-                        // Mostrar indicador de carga solo si no hay datos previos
-                        if (state is WalletLoading &&
-                            state.affiliatedUsers == null) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16.0),
-                              child: LoadingView(),
-                            ),
-                          );
-                        }
-
-                        // Obtener usuarios afiliados del estado actual
-                        final users = state is WalletLoaded
-                            ? state.affiliatedUsers
-                            : state is WalletLoading &&
-                                  state.affiliatedUsers != null
-                            ? state.affiliatedUsers!
-                            : [];
-
-                        // Mostrar mensaje si no hay usuarios
-                        if (users.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16.0),
-                            child: Center(
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('planDetails.noAffiliatedUsers'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-
-                        // Mostrar la lista de usuarios
-                        return Column(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _isUserGroupExpanded = !_isUserGroupExpanded;
+                          });
+                        },
+                        child: Row(
                           children: [
-                            // Mostrar los usuarios afiliados
-                            ...users.map(
-                              (user) => _userItem(
-                                user.customerName,
-                                user.initials,
-                                isAffiliate: user.isAffiliate,
+                            Icon(
+                              Icons.people,
+                              size: 20,
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('planDetails.myUserGroup'),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: AppTheme.getPrimaryTextColor(context),
                               ),
+                            ),
+                            const Spacer(),
+                            Icon(
+                              _isUserGroupExpanded
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: AppTheme.getSecondaryTextColor(context),
                             ),
                           ],
-                        );
-                      },
-                    ),
-                ],
-              ),
+                        ),
+                      ),
+                      if (_isUserGroupExpanded)
+                        BlocBuilder<WalletBloc, WalletState>(
+                          builder: (context, state) {
+                            // Mostrar indicador de carga solo si no hay datos previos
+                            if (state is WalletLoading &&
+                                state.affiliatedUsers == null) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 16.0),
+                                  child: LoadingView(),
+                                ),
+                              );
+                            }
+
+                            // Obtener usuarios afiliados del estado actual
+                            final users = state is WalletLoaded
+                                ? state.affiliatedUsers
+                                : state is WalletLoading &&
+                                      state.affiliatedUsers != null
+                                ? state.affiliatedUsers!
+                                : [];
+
+                            // Mostrar mensaje si no hay usuarios
+                            if (users.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16.0,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    AppLocalizations.of(context).translate(
+                                      'planDetails.noAffiliatedUsers',
+                                    ),
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+
+                            // Mostrar la lista de usuarios
+                            return Column(
+                              children: [
+                                // Mostrar los usuarios afiliados
+                                ...users.map(
+                                  (user) => _userItem(
+                                    user.customerName,
+                                    user.initials,
+                                    isAffiliate: user.isAffiliate,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
+
+            // Customer Referrals Section
+            SlideTransition(
+              position: _slideAnimations[3],
+              child: FadeTransition(
+                opacity: _fadeAnimations[3],
+                child: Container(
+                  margin: const EdgeInsets.only(top: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppTheme.getCardColor(context),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.getBoxShadowColor(context),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: BlocProvider(
+                    create: (context) {
+                      final authState = context.read<AuthBloc>().state;
+                      final customerId = authState is AuthAuthenticated
+                          ? authState.user.customerId ?? 0
+                          : 0;
+                      return di.getIt<CustomerReferralBloc>()
+                        ..add(FetchCustomerReferrals(customerId));
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Header expandible
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _isReferralsExpanded = !_isReferralsExpanded;
+                            });
+                          },
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.card_giftcard,
+                                size: 20,
+                                color: AppTheme.getPrimaryTextColor(context),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('planDetails.myReferrals'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: AppTheme.getPrimaryTextColor(context),
+                                ),
+                              ),
+                              const Spacer(),
+                              Icon(
+                                _isReferralsExpanded
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color: AppTheme.getSecondaryTextColor(context),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Contenido expandible
+                        if (_isReferralsExpanded)
+                          BlocBuilder<
+                            CustomerReferralBloc,
+                            CustomerReferralState
+                          >(
+                            builder: (context, state) {
+                              if (state is CustomerReferralLoading) {
+                                return const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 16.0,
+                                    ),
+                                    child: LoadingView(),
+                                  ),
+                                );
+                              }
+
+                              if (state is CustomerReferralError) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16.0,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      AppLocalizations.of(context).translate(
+                                        'planDetails.errorLoadingReferrals',
+                                      ),
+                                      style: TextStyle(
+                                        color: AppTheme.getErrorColor(context),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              if (state is CustomerReferralLoaded) {
+                                final summary = state.summary;
+                                final logs = state.logs;
+
+                                return Column(
+                                  children: [
+                                    const SizedBox(height: 16),
+
+                                    // Dashboard de Referrals
+                                    ReferralDashboardWidget(summary: summary),
+
+                                    const SizedBox(height: 16),
+
+                                    // Log de Referrals
+                                    if (logs.isNotEmpty) ...[
+                                      Divider(
+                                        color: AppTheme.getBorderColor(
+                                          context,
+                                        ).withValues(alpha: 0.3),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      ReferralLogWidget(logs: logs),
+                                    ] else
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 16.0,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'planDetails.noReferralsYet',
+                                            ),
+                                            style: TextStyle(
+                                              color:
+                                                  AppTheme.getSecondaryTextColor(
+                                                    context,
+                                                  ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                );
+                              }
+
+                              return const SizedBox.shrink();
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
           ],
         ),
       ),

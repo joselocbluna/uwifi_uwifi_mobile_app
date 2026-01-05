@@ -30,6 +30,13 @@ import 'features/customer/domain/entities/customer_details.dart';
 import 'features/customer/domain/repositories/customer_repository.dart';
 import 'features/customer/domain/usecases/get_customer_details.dart';
 import 'features/customer/presentation/bloc/customer_details_bloc.dart';
+// Customer Referrals imports
+import 'features/customer/data/datasources/customer_referral_remote_data_source.dart';
+import 'features/customer/data/repositories/customer_referral_repository_impl.dart';
+import 'features/customer/domain/repositories/customer_referral_repository.dart';
+import 'features/customer/domain/usecases/get_referral_log.dart';
+import 'features/customer/domain/usecases/get_referral_summary.dart';
+import 'features/customer/presentation/bloc/customer_referral_bloc.dart';
 // Billing feature imports
 import 'features/home/data/datasources/billing_remote_data_source.dart';
 import 'features/home/data/datasources/billing_remote_data_source_impl.dart';
@@ -568,6 +575,32 @@ Future<void> init() async {
 
   getIt.registerLazySingleton<CustomerLocalDataSource>(
     () => CustomerLocalDataSourceImpl(sharedPreferences: getIt()),
+  );
+
+  //! Features - Customer Referrals
+  // Bloc
+  getIt.registerFactory(
+    () => CustomerReferralBloc(
+      getReferralSummary: getIt(),
+      getReferralLog: getIt(),
+    ),
+  );
+
+  // Use cases
+  getIt.registerLazySingleton(() => GetReferralSummary(getIt()));
+  getIt.registerLazySingleton(() => GetReferralLog(getIt()));
+
+  // Repository
+  getIt.registerLazySingleton<CustomerReferralRepository>(
+    () => CustomerReferralRepositoryImpl(
+      remoteDataSource: getIt(),
+      networkInfo: getIt(),
+    ),
+  );
+
+  // Data sources
+  getIt.registerLazySingleton<CustomerReferralRemoteDataSource>(
+    () => CustomerReferralRemoteDataSourceImpl(supabaseClient: getIt()),
   );
 
   //! Features - Connection
