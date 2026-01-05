@@ -720,6 +720,8 @@
       "serialNumber": "Número de serie: {serial}",
       "reboot": "Reiniciar",
       "rebootingGateway": "Reiniciando gateway...",
+      "rebootInProgress": "Reinicio en Progreso",
+      "rebootProcessing": "Por favor espera mientras se reinicia el gateway. Esto puede tardar unos minutos.",
       "resetPassword": "Restablecer Contraseña {network}",
       "networkName": "Nombre de Red",
       "newPassword": "Nueva contraseña",

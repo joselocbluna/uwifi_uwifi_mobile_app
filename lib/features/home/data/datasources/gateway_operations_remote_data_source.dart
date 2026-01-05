@@ -16,18 +16,18 @@ class GatewayOperationsRemoteDataSourceImpl implements GatewayOperationsRemoteDa
 
   @override
   Future<bool> rebootGateway(String serialNumber) async {
-    final url = Uri.parse('${ApiEndpoints.gatewayReboot}/$serialNumber/');
+    final url = Uri.parse(ApiEndpoints.gatewayReboot);
 
     try {
       final response = await client.post(
         url,
         headers: {
-          'Accept': 'application/json',
-          'Authorization': ApiEndpoints.zequenceApiKey,
           'Content-Type': 'application/json',
         },
         body: json.encode({
-          'operation': 'reboot'
+          'action': 'restart',
+          'value': '0',
+          'serie_no': serialNumber,
         }),
       );
 

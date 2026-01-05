@@ -34,6 +34,9 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
   bool _showWifi24GPassword = false;
   bool _showWifi5GPassword = false;
 
+  // Variable para trackear si estamos en proceso de reboot
+  bool _isRebooting = false;
+
   // Animation controllers
   late AnimationController _animationController;
   late List<Animation<Offset>> _slideAnimations;
@@ -115,192 +118,260 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
         foregroundColor: AppTheme.getPrimaryTextColor(context),
         elevation: 0,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 16),
-            // Router image - Animated
-            FadeTransition(
-              opacity: _fadeAnimations[0],
-              child: SlideTransition(
-                position: _slideAnimations[0],
-                child: Center(
-                  child: Image.asset(
-                'assets/router.png',
-                height: 200,
-                width: 200,
-                fit: BoxFit.contain,
+      body: BlocListener<ConnectionBloc, connection_state.ConnectionState>(
+        listener: (context, state) {
+          // Solo cerrar el overlay si estamos en proceso de reboot y el proceso terminó
+          if (_isRebooting &&
+              (state is connection_state.ConnectionLoaded ||
+                  state is connection_state.ConnectionError)) {
+            // Cerrar el overlay de loading
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+            // Resetear el flag
+            setState(() {
+              _isRebooting = false;
+            });
+          }
+        },
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(height: 16),
+              // Router image - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[0],
+                child: SlideTransition(
+                  position: _slideAnimations[0],
+                  child: Center(
+                    child: Image.asset(
+                      'assets/router.png',
+                      height: 200,
+                      width: 200,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            // Show WiFi cards with dynamic data
-            BlocBuilder<ConnectionBloc, connection_state.ConnectionState>(
-              builder: (context, state) {
-                String wifi24GName = AppLocalizations.of(
-                  context,
-                ).translate('wifiSettings.loading');
-                String wifi5GName = AppLocalizations.of(
-                  context,
-                ).translate('wifiSettings.loading');
-                String wifi24GPassword = AppLocalizations.of(
-                  context,
-                ).translate('wifiSettings.loading');
-                String wifi5GPassword = AppLocalizations.of(
-                  context,
-                ).translate('wifiSettings.loading');
+              const SizedBox(height: 16),
+              // Show WiFi cards with dynamic data
+              BlocBuilder<ConnectionBloc, connection_state.ConnectionState>(
+                builder: (context, state) {
+                  String wifi24GName = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.loading');
+                  String wifi5GName = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.loading');
+                  String wifi24GPassword = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.loading');
+                  String wifi5GPassword = AppLocalizations.of(
+                    context,
+                  ).translate('wifiSettings.loading');
 
-                if (state is connection_state.ConnectionLoaded) {
-                  wifi24GName = state.gatewayInfo.wifi24GName;
-                  wifi5GName = state.gatewayInfo.wifi5GName;
-                  wifi24GPassword =
-                      state.gatewayInfo.wifi24GPassword ?? '••••••••';
-                  wifi5GPassword =
-                      state.gatewayInfo.wifi5GPassword ?? '••••••••';
-                } else if (state is connection_state.ConnectionLoading &&
-                    state.previousInfo != null) {
-                  wifi24GName = state.previousInfo!.wifi24GName;
-                  wifi5GName = state.previousInfo!.wifi5GName;
-                  wifi24GPassword =
-                      state.previousInfo!.wifi24GPassword ?? '••••••••';
-                  wifi5GPassword =
-                      state.previousInfo!.wifi5GPassword ?? '••••••••';
-                } else if (state is connection_state.ConnectionError) {
-                  wifi24GName = AppLocalizations.of(
-                    context,
-                  ).translate('wifiSettings.errorLoadingNetwork');
-                  wifi5GName = AppLocalizations.of(
-                    context,
-                  ).translate('wifiSettings.errorLoadingNetwork');
-                  wifi24GPassword = AppLocalizations.of(
-                    context,
-                  ).translate('wifiSettings.errorLoadingPassword');
-                  wifi5GPassword = AppLocalizations.of(
-                    context,
-                  ).translate('wifiSettings.errorLoadingPassword');
-                }
+                  if (state is connection_state.ConnectionLoaded) {
+                    wifi24GName = state.gatewayInfo.wifi24GName;
+                    wifi5GName = state.gatewayInfo.wifi5GName;
+                    wifi24GPassword =
+                        state.gatewayInfo.wifi24GPassword ?? '••••••••';
+                    wifi5GPassword =
+                        state.gatewayInfo.wifi5GPassword ?? '••••••••';
+                  } else if (state is connection_state.ConnectionLoading &&
+                      state.previousInfo != null) {
+                    wifi24GName = state.previousInfo!.wifi24GName;
+                    wifi5GName = state.previousInfo!.wifi5GName;
+                    wifi24GPassword =
+                        state.previousInfo!.wifi24GPassword ?? '••••••••';
+                    wifi5GPassword =
+                        state.previousInfo!.wifi5GPassword ?? '••••••••';
+                  } else if (state is connection_state.ConnectionError) {
+                    wifi24GName = AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.errorLoadingNetwork');
+                    wifi5GName = AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.errorLoadingNetwork');
+                    wifi24GPassword = AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.errorLoadingPassword');
+                    wifi5GPassword = AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.errorLoadingPassword');
+                  }
 
-                return Column(
-                  children: [
-                    // 2.4 GHz - Animated
-                    FadeTransition(
-                      opacity: _fadeAnimations[1],
-                      child: SlideTransition(
-                        position: _slideAnimations[1],
-                        child: _wifiCard(
-                          context,
-                          title: '2.4 GHz',
-                          networkName: wifi24GName,
-                          password: wifi24GPassword,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    // 5 GHz - Animated
-                    FadeTransition(
-                      opacity: _fadeAnimations[2],
-                      child: SlideTransition(
-                        position: _slideAnimations[2],
-                        child: _wifiCard(
-                          context,
-                          title: '5 GHz',
-                          networkName: wifi5GName,
-                          password: wifi5GPassword,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-            // Buttons - Animated
-            FadeTransition(
-              opacity: _fadeAnimations[3],
-              child: SlideTransition(
-                position: _slideAnimations[3],
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Row(
+                  return Column(
                     children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const SpeedTestPage(),
+                      // 2.4 GHz - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[1],
+                        child: SlideTransition(
+                          position: _slideAnimations[1],
+                          child: _wifiCard(
+                            context,
+                            title: '2.4 GHz',
+                            networkName: wifi24GName,
+                            password: wifi24GPassword,
                           ),
-                        );
-                      },
-                      icon: Icon(
-                        Icons.speed,
-                        color: AppTheme.getPrimaryTextButtonColor(context),
-                      ),
-                      label: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('wifiSettings.speedTest'),
-                        style: TextStyle(
-                          color: AppTheme.getPrimaryTextButtonColor(context),
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.getBackgroundPrimaryColor(
-                          context,
-                        ),
-                        elevation: 5,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        side: BorderSide(
-                          color: AppTheme.getPrimaryColor(context),
-                          width: 2,
+                      const SizedBox(height: 16),
+                      // 5 GHz - Animated
+                      FadeTransition(
+                        opacity: _fadeAnimations[2],
+                        child: SlideTransition(
+                          position: _slideAnimations[2],
+                          child: _wifiCard(
+                            context,
+                            title: '5 GHz',
+                            networkName: wifi5GName,
+                            password: wifi5GPassword,
+                          ),
                         ),
                       ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              // Buttons - Animated
+              FadeTransition(
+                opacity: _fadeAnimations[3],
+                child: SlideTransition(
+                  position: _slideAnimations[3],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => const SpeedTestPage(),
+                                ),
+                              );
+                            },
+                            icon: Icon(
+                              Icons.speed,
+                              color: AppTheme.getPrimaryTextButtonColor(
+                                context,
+                              ),
+                            ),
+                            label: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('wifiSettings.speedTest'),
+                              style: TextStyle(
+                                color: AppTheme.getPrimaryTextButtonColor(
+                                  context,
+                                ),
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  AppTheme.getBackgroundPrimaryColor(context),
+                              elevation: 5,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              side: BorderSide(
+                                color: AppTheme.getPrimaryColor(context),
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child:
+                              BlocBuilder<
+                                ConnectionBloc,
+                                connection_state.ConnectionState
+                              >(
+                                builder: (context, state) {
+                                  final isRebooting =
+                                      state
+                                          is connection_state.ConnectionLoading &&
+                                      state.previousInfo != null;
+
+                                  return OutlinedButton.icon(
+                                    onPressed: isRebooting
+                                        ? null
+                                        : () => _showRebootConfirmationDialog(
+                                            context,
+                                          ),
+                                    icon: isRebooting
+                                        ? SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color:
+                                                  AppTheme.getSecondaryTextButtonColor(
+                                                    context,
+                                                  ),
+                                            ),
+                                          )
+                                        : Icon(
+                                            Icons.restart_alt,
+                                            color:
+                                                AppTheme.getSecondaryTextButtonColor(
+                                                  context,
+                                                ),
+                                          ),
+                                    label: Text(
+                                      isRebooting
+                                          ? AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'wifiSettings.rebootingGateway',
+                                            )
+                                          : AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'wifiSettings.rebootGateway',
+                                            ),
+                                      style: TextStyle(
+                                        color:
+                                            AppTheme.getSecondaryTextButtonColor(
+                                              context,
+                                            ),
+                                      ),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor:
+                                          AppTheme.getBackgroundSecondaryColor(
+                                            context,
+                                            white: true,
+                                          ),
+                                      elevation: 5,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      side: BorderSide(
+                                        color: AppTheme.getSecondaryColor(
+                                          context,
+                                        ),
+                                        width: 2,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _showRebootConfirmationDialog(context),
-                      icon: Icon(
-                        Icons.restart_alt,
-                        color: AppTheme.getSecondaryTextButtonColor(context),
-                      ),
-                      label: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('wifiSettings.rebootGateway'),
-                        style: TextStyle(
-                          color: AppTheme.getSecondaryTextButtonColor(context),
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.getBackgroundSecondaryColor(
-                          context,
-                          white: true,
-                        ),
-                        elevation: 5,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        side: BorderSide(
-                          color: AppTheme.getSecondaryColor(context),
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-          ],
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );
@@ -537,12 +608,69 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
 
           OutlinedButton(
             onPressed: () {
+              // Cerrar el diálogo de confirmación
+              Navigator.of(dialogContext).pop();
+
+              // Marcar que estamos en proceso de reboot
+              setState(() {
+                _isRebooting = true;
+              });
+
+              // Mostrar overlay de loading inmediatamente
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (loadingContext) => PopScope(
+                  canPop: false,
+                  child: Dialog(
+                    backgroundColor: AppTheme.getCardColor(context),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(
+                            color: AppTheme.getPrimaryColor(context),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wifiSettings.rebootInProgress'),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wifiSettings.rebootProcessing'),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+
               // Send event to reboot the gateway
               connectionBloc.add(
                 RebootGatewayEvent(serialNumber: serialNumber),
               );
 
-              Navigator.of(dialogContext).pop();
+              // Mostrar SnackBar también
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
@@ -550,6 +678,7 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
                       context,
                     ).translate('wifiSettings.rebootingGateway'),
                   ),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             },

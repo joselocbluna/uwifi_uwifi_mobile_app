@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../domain/entities/chat_message.dart';
 import '../models/chat_message_model.dart';
@@ -13,7 +14,7 @@ class ChatbotRemoteDataSourceImpl implements ChatbotRemoteDataSource {
 
   /// URL del endpoint de chat
   final String _apiUrl =
-      'https://n8nb.u-wifi.com/webhook/e6bb7cc3-ea9d-4f55-8a3a-652e7308149c/chat';
+      '${ApiEndpoints.baseUrl}/e6bb7cc3-ea9d-4f55-8a3a-652e7308149c/chat';
 
   /// Constructor
   ChatbotRemoteDataSourceImpl({required Dio dio})

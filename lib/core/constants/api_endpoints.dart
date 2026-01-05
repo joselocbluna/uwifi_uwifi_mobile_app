@@ -19,8 +19,7 @@ class ApiEndpoints {
       '$supabaseBaseUrl/get_traffic_information';
   static const String deviceVariables =
       '$zequenceBaseUrl/inventory_device_serial_variables';
-  static const String gatewayReboot =
-      '$zequenceBaseUrl/inventory_device_serial_operations';
+  static const String gatewayReboot = '$baseUrl/uwifi_gateway_status';
 
   // Billing endpoints
   static const String updateAutomaticCharge =

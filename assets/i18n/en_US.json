@@ -799,6 +799,8 @@
       "serialNumber": "Serial number: {serial}",
       "reboot": "Reboot",
       "rebootingGateway": "Rebooting gateway...",
+      "rebootInProgress": "Reboot in Progress",
+      "rebootProcessing": "Please wait while the gateway is rebooting. This may take a few minutes.",
       "resetPassword": "Reset {network} Password",
       "networkName": "Network Name",
       "newPassword": "New password",
