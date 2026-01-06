@@ -369,7 +369,91 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              // Botón Restart Gateway
+              FadeTransition(
+                opacity: _fadeAnimations[3],
+                child: SlideTransition(
+                  position: _slideAnimations[3],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child:
+                        BlocBuilder<
+                          ConnectionBloc,
+                          connection_state.ConnectionState
+                        >(
+                          builder: (context, state) {
+                            final isRestarting =
+                                state is connection_state.ConnectionLoading &&
+                                state.previousInfo != null;
+
+                            return SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: isRestarting
+                                    ? null
+                                    : () => _showRestartConfirmationDialog(
+                                        context,
+                                      ),
+                                icon: isRestarting
+                                    ? SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color:
+                                              AppTheme.getSecondaryTextButtonColor(
+                                                context,
+                                              ),
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.refresh,
+                                        color:
+                                            AppTheme.getSecondaryTextButtonColor(
+                                              context,
+                                            ),
+                                      ),
+                                label: Text(
+                                  isRestarting
+                                      ? AppLocalizations.of(context).translate(
+                                          'wifiSettings.restartingGateway',
+                                        )
+                                      : AppLocalizations.of(context).translate(
+                                          'wifiSettings.restartGateway',
+                                        ),
+                                  style: TextStyle(
+                                    color: AppTheme.getSecondaryTextButtonColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor:
+                                      AppTheme.getBackgroundSecondaryColor(
+                                        context,
+                                        white: true,
+                                      ),
+                                  elevation: 5,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  side: BorderSide(
+                                    color: AppTheme.getSecondaryColor(context),
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 50),
             ],
           ),
         ),
@@ -690,6 +774,176 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
             ),
             child: Text(
               AppLocalizations.of(context).translate('wifiSettings.reboot'),
+              style: TextStyle(
+                color: AppTheme.getSecondaryColor(context),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRestartConfirmationDialog(BuildContext context) {
+    // Obtener el ConnectionBloc
+    final connectionBloc = context.read<ConnectionBloc>();
+
+    // Obtener el número de serie del gateway
+    String serialNumber = '';
+    final state = connectionBloc.state;
+
+    if (state is connection_state.ConnectionLoaded) {
+      serialNumber = state.gatewayInfo.serialNumber ?? '';
+    } else if (state is connection_state.ConnectionLoading &&
+        state.previousInfo != null) {
+      serialNumber = state.previousInfo!.serialNumber ?? '';
+    }
+
+    if (serialNumber.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            ).translate('wifiSettings.serialNumberError'),
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Mostrar el diálogo de confirmación
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppTheme.getCardColor(context),
+        title: Text(
+          AppLocalizations.of(context).translate('wifiSettings.restartTitle'),
+          style: TextStyle(color: AppTheme.getPrimaryTextColor(context)),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('wifiSettings.restartConfirm'),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('wifiSettings.restartMessage'),
+              style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              AppLocalizations.of(context)
+                  .translate('wifiSettings.serialNumber')
+                  .replaceAll('{serial}', serialNumber),
+              style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(
+              AppLocalizations.of(context).translate('wifiSettings.cancel'),
+              style: TextStyle(color: AppTheme.getPrimaryColor(context)),
+            ),
+          ),
+
+          OutlinedButton(
+            onPressed: () {
+              // Cerrar el diálogo de confirmación
+              Navigator.of(dialogContext).pop();
+
+              // Marcar que estamos en proceso de restart
+              setState(() {
+                _isRebooting = true;
+              });
+
+              // Mostrar overlay de loading inmediatamente
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (loadingContext) => PopScope(
+                  canPop: false,
+                  child: Dialog(
+                    backgroundColor: AppTheme.getCardColor(context),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(
+                            color: AppTheme.getPrimaryColor(context),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wifiSettings.restartInProgress'),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.getPrimaryTextColor(context),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('wifiSettings.restartProcessing'),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+
+              // Send event to restart the gateway
+              connectionBloc.add(
+                RestartGatewayEvent(serialNumber: serialNumber),
+              );
+
+              // Mostrar SnackBar también
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('wifiSettings.restartingGateway'),
+                  ),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            },
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: AppTheme.getSecondaryColor(context)),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(18)),
+              ),
+            ),
+            child: Text(
+              AppLocalizations.of(context).translate('wifiSettings.restart'),
               style: TextStyle(
                 color: AppTheme.getSecondaryColor(context),
                 fontWeight: FontWeight.bold,

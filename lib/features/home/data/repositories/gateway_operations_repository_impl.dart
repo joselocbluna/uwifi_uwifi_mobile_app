@@ -27,4 +27,18 @@ class GatewayOperationsRepositoryImpl implements GatewayOperationsRepository {
       return const Left(NetworkFailure());
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> restartGateway(String serialNumber) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final result = await remoteDataSource.restartGateway(serialNumber);
+        return Right(result);
+      } on ServerException catch (e) {
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      return const Left(NetworkFailure());
+    }
+  }
 }

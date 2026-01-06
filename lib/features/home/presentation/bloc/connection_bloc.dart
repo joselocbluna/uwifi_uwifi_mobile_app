@@ -6,6 +6,7 @@ import '../../domain/entities/gateway_info.dart';
 import '../../domain/usecases/get_customer_bundle.dart';
 import '../../domain/usecases/get_gateway_info.dart';
 import '../../domain/usecases/reboot_gateway.dart';
+import '../../domain/usecases/restart_gateway.dart';
 import '../../domain/usecases/update_wifi_network_name.dart';
 import '../../domain/usecases/update_wifi_password.dart';
 import 'connection_event.dart';
@@ -17,6 +18,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
   final UpdateWifiNetworkName updateWifiNetworkName;
   final UpdateWifiPassword updateWifiPassword;
   final RebootGateway rebootGateway;
+  final RestartGateway restartGateway;
   final SecureStorageService secureStorage;
   
   // Cache to maintain information between reloads
@@ -33,6 +35,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     required this.updateWifiNetworkName,
     required this.updateWifiPassword,
     required this.rebootGateway,
+    required this.restartGateway,
     required this.secureStorage,
   }) : super(const ConnectionInitial()) {
     on<GetConnectionInfoEvent>(_onGetConnectionInfo);
@@ -40,6 +43,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     on<UpdateWifiNetworkNameEvent>(_onUpdateWifiNetworkName);
     on<UpdateWifiPasswordEvent>(_onUpdateWifiPassword);
     on<RebootGatewayEvent>(_onRebootGateway);
+    on<RestartGatewayEvent>(_onRestartGateway);
   }
 
   /// Verifica si debemos usar los datos en caché basado en el tiempo transcurrido
@@ -436,6 +440,52 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
         AppLogger.navInfo('Gateway rebooted successfully');
         
         // We keep the same gateway information since rebooting doesn't change its data
+        if (previousInfo != null) {
+          emit(ConnectionLoaded(gatewayInfo: previousInfo));
+        } else {
+          emit(const ConnectionInitial());
+        }
+      },
+    );
+  }
+  
+  Future<void> _onRestartGateway(
+    RestartGatewayEvent event,
+    Emitter<ConnectionState> emit,
+  ) async {
+    // Preservar estado anterior
+    final currentState = state;
+    GatewayInfo? previousInfo;
+    
+    if (currentState is ConnectionLoaded) {
+      previousInfo = currentState.gatewayInfo;
+      emit(ConnectionLoading(previousInfo: previousInfo));
+    } else {
+      emit(const ConnectionLoading());
+      return; // No podemos actualizar sin información previa
+    }
+    
+    AppLogger.navInfo(
+      'Restarting gateway with serial number: ${event.serialNumber}',
+    );
+    
+    final params = RestartGatewayParams(
+      serialNumber: event.serialNumber,
+    );
+    
+    final result = await restartGateway(params);
+    
+    result.fold(
+      (failure) {
+        AppLogger.navError(
+          'Error restarting gateway: ${failure.message}',
+        );
+        emit(ConnectionError(message: failure.message));
+      },
+      (success) {
+        AppLogger.navInfo('Gateway restarted successfully');
+        
+        // We keep the same gateway information since restarting doesn't change its data
         if (previousInfo != null) {
           emit(ConnectionLoaded(gatewayInfo: previousInfo));
         } else {

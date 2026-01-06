@@ -65,3 +65,14 @@ class RebootGatewayEvent extends ConnectionEvent {
   @override
   List<Object> get props => [serialNumber];
 }
+
+class RestartGatewayEvent extends ConnectionEvent {
+  final String serialNumber;
+
+  const RestartGatewayEvent({
+    required this.serialNumber,
+  });
+
+  @override
+  List<Object> get props => [serialNumber];
+}

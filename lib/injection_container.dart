@@ -99,6 +99,7 @@ import 'features/home/domain/usecases/get_traffic_information.dart';
 import 'features/home/domain/usecases/get_traffic_information_with_fallback.dart';
 import 'features/home/domain/usecases/get_transaction_history.dart';
 import 'features/home/domain/usecases/reboot_gateway.dart';
+import 'features/home/domain/usecases/restart_gateway.dart';
 import 'features/home/domain/usecases/update_automatic_charge.dart';
 import 'features/home/domain/usecases/update_wifi_network_name.dart';
 import 'features/home/domain/usecases/update_wifi_password.dart';
@@ -624,6 +625,7 @@ Future<void> init() async {
       updateWifiNetworkName: getIt(),
       updateWifiPassword: getIt(),
       rebootGateway: getIt(),
+      restartGateway: getIt(),
       secureStorage: getIt(),
     ),
   );
@@ -634,6 +636,7 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => UpdateWifiNetworkName(getIt()));
   getIt.registerLazySingleton(() => UpdateWifiPassword(getIt(), getIt()));
   getIt.registerLazySingleton(() => RebootGateway(getIt()));
+  getIt.registerLazySingleton(() => RestartGateway(getIt()));
 
   // Repository
   getIt.registerLazySingleton<CustomerBundleRepository>(
