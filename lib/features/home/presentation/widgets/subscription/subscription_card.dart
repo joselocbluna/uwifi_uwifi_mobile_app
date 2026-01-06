@@ -254,6 +254,7 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // Nombre del servicio
                               Text(
                                 service.name,
                                 style: TextStyle(
@@ -263,14 +264,22 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                                   ),
                                 ),
                               ),
-                              Text(
-                                service.type,
-                                style: TextStyle(
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
+                              const SizedBox(height: 4),
+                              // Row con tipo y badge
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    service.description,
+                                    style: TextStyle(
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodySmall(context),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ],
                           );
@@ -368,6 +377,9 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                           );
                         } else if (state is ServiceLoaded &&
                             state.services.isNotEmpty) {
+                          final service = state.services.first;
+                          final isActive = service.isActive;
+
                           return Container(
                             width:
                                 115, // Ancho fijo para el indicador de estado
@@ -376,9 +388,11 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.getPrimaryColor(
-                                context,
-                              ).withAlpha(25),
+                              color: isActive
+                                  ? AppTheme.getPrimaryColor(
+                                      context,
+                                    ).withAlpha(25)
+                                  : AppTheme.getBackgroundRedColor(context),
                               borderRadius: BorderRadius.circular(25),
                             ),
                             child: Row(
@@ -389,17 +403,25 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                                   width: 8,
                                   height: 8,
                                   decoration: BoxDecoration(
-                                    color: AppTheme.getSuccessColor(context),
+                                    color: isActive
+                                        ? AppTheme.getSuccessColor(context)
+                                        : AppTheme.getErrorColor(context),
                                     shape: BoxShape.circle,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).translate('home.subscription.active'),
+                                  isActive
+                                      ? AppLocalizations.of(
+                                          context,
+                                        ).translate('home.subscription.active')
+                                      : AppLocalizations.of(
+                                          context,
+                                        ).translate('myUwifiPlan.expired'),
                                   style: TextStyle(
-                                    color: AppTheme.getPrimaryColor(context),
+                                    color: isActive
+                                        ? AppTheme.getPrimaryColor(context)
+                                        : AppTheme.getErrorColor(context),
                                     fontSize: responsiveFontSizesScreen
                                         .bodySmall(context),
                                     fontWeight: FontWeight.w500,
@@ -592,6 +614,98 @@ class _SubscriptionCardState extends State<SubscriptionCard>
             ),
 
             const SizedBox(height: 8),
+
+            // Mensaje de advertencia si el servicio está expirado
+            BlocBuilder<ServiceBloc, ServiceState>(
+              builder: (context, serviceState) {
+                if (serviceState is ServiceLoaded &&
+                    serviceState.services.isNotEmpty) {
+                  final service = serviceState.services.first;
+
+                  // Solo mostrar si está expirado
+                  if (service.isExpired) {
+                    return BlocBuilder<BillingBloc, BillingState>(
+                      builder: (context, billingState) {
+                        // Obtener el monto adeudado
+                        String amount = '--';
+                        if (billingState is BillingLoaded &&
+                            billingState.balance != null) {
+                          final formatter = NumberFormat.currency(symbol: '\$');
+                          amount = formatter.format(billingState.balance);
+                        }
+
+                        return Column(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppTheme.getBackgroundRedColor(context),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppTheme.getBorderRedColor(context),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    Icons.warning_rounded,
+                                    color: AppTheme.getRedColor(context),
+                                    size: 24,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translate(
+                                            'myUwifiPlan.expiredWarningTitle',
+                                          ),
+                                          style: TextStyle(
+                                            color: AppTheme.getRedColor(
+                                              context,
+                                            ),
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          AppLocalizations.of(context)
+                                              .translate(
+                                                'myUwifiPlan.expiredWarningMessage',
+                                              )
+                                              .replaceAll('{amount}', amount),
+                                          style: TextStyle(
+                                            color: AppTheme.getRedColor(
+                                              context,
+                                            ),
+                                            fontSize: 13,
+                                            height: 1.3,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        );
+                      },
+                    );
+                  }
+                }
+                return const SizedBox.shrink();
+              },
+            ),
 
             // Botones de acción - Animated
             // Solo mostrar para usuarios NO afiliados

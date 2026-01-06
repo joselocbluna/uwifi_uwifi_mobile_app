@@ -59,6 +59,122 @@ class _NotificationsPageState extends State<NotificationsPage> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        actions: [
+          // Botón de filtros
+          BlocBuilder<NotificationBloc, NotificationState>(
+            builder: (context, state) {
+              if (state is! NotificationLoaded) return const SizedBox();
+              
+              return PopupMenuButton<String>(
+                icon: Icon(
+                  Icons.filter_list,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
+                onSelected: (filter) {
+                  context.read<NotificationBloc>().add(
+                        FilterNotificationsEvent(filter),
+                      );
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'all',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.list,
+                          color: state.currentFilter == 'all'
+                              ? AppTheme.getPrimaryColor(context)
+                              : AppTheme.getSecondaryTextColor(context),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Todas',
+                          style: TextStyle(
+                            color: state.currentFilter == 'all'
+                                ? AppTheme.getPrimaryColor(context)
+                                : AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'unread',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.mark_email_unread,
+                          color: state.currentFilter == 'unread'
+                              ? AppTheme.getPrimaryColor(context)
+                              : AppTheme.getSecondaryTextColor(context),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'No leídas',
+                          style: TextStyle(
+                            color: state.currentFilter == 'unread'
+                                ? AppTheme.getPrimaryColor(context)
+                                : AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'read',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.mark_email_read,
+                          color: state.currentFilter == 'read'
+                              ? AppTheme.getPrimaryColor(context)
+                              : AppTheme.getSecondaryTextColor(context),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Leídas',
+                          style: TextStyle(
+                            color: state.currentFilter == 'read'
+                                ? AppTheme.getPrimaryColor(context)
+                                : AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          // Botón de marcar todas como leídas
+          BlocBuilder<NotificationBloc, NotificationState>(
+            builder: (context, state) {
+              if (state is! NotificationLoaded || state.unreadCount == 0) {
+                return const SizedBox();
+              }
+              
+              return IconButton(
+                icon: Icon(
+                  Icons.done_all,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
+                tooltip: 'Marcar todas como leídas',
+                onPressed: () {
+                  final authState = context.read<AuthBloc>().state;
+                  if (authState is AuthAuthenticated &&
+                      authState.user.customerAfiliateId != null) {
+                    context.read<NotificationBloc>().add(
+                          MarkAllAsReadEvent(
+                            customerId: authState.user.customerAfiliateId!,
+                            userId: authState.user.id,
+                          ),
+                        );
+                  }
+                },
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<NotificationBloc, NotificationState>(
         builder: (context, state) {
@@ -94,9 +210,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
           }
 
           if (state is NotificationLoaded || state is NewNotificationReceived) {
-            final notifications = state is NotificationLoaded
-                ? state.notifications
-                : (state as NewNotificationReceived).allNotifications;
+            final loadedState = state is NotificationLoaded
+                ? state
+                : NotificationLoaded(
+                    notifications: (state as NewNotificationReceived).allNotifications,
+                    unreadCount: state.unreadCount,
+                  );
+            
+            final notifications = loadedState.filteredNotifications;
 
             if (notifications.isEmpty) {
               return _buildEmptyState(context);

@@ -63,3 +63,37 @@ class NewNotificationReceivedEvent extends NotificationEvent {
   @override
   List<Object?> get props => [notification];
 }
+
+/// Evento para marcar todas las notificaciones como leídas
+class MarkAllAsReadEvent extends NotificationEvent {
+  final int customerId;
+  final String userId;
+
+  const MarkAllAsReadEvent({
+    required this.customerId,
+    required this.userId,
+  });
+
+  @override
+  List<Object?> get props => [customerId, userId];
+}
+
+/// Evento para eliminar una notificación
+class DeleteNotificationEvent extends NotificationEvent {
+  final int notificationId;
+
+  const DeleteNotificationEvent(this.notificationId);
+
+  @override
+  List<Object?> get props => [notificationId];
+}
+
+/// Evento para filtrar notificaciones
+class FilterNotificationsEvent extends NotificationEvent {
+  final String filter; // 'all', 'unread', 'read'
+
+  const FilterNotificationsEvent(this.filter);
+
+  @override
+  List<Object?> get props => [filter];
+}

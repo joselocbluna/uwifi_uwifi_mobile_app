@@ -80,6 +80,46 @@ class NotificationRemoteDataSourceImpl
   }
 
   @override
+  Future<void> markAllAsRead(int customerId, String userId) async {
+    try {
+      AppLogger.navInfo(
+        'Marking all notifications as read for customer: $customerId',
+      );
+
+      // Llamar a la función RPC de Supabase
+      await supabaseClient.rpc(
+        'mark_all_notifications_as_read',
+        params: {
+          'p_customer_id': customerId,
+          'p_user_id': userId,
+        },
+      );
+
+      AppLogger.navInfo('All notifications marked as read');
+    } catch (e) {
+      AppLogger.navError('Error marking all notifications as read: $e');
+      throw ServerException('Error marking all notifications as read: $e');
+    }
+  }
+
+  @override
+  Future<void> deleteNotification(int notificationId) async {
+    try {
+      AppLogger.navInfo('Deleting notification: $notificationId');
+
+      await supabaseClient
+          .from('notification')
+          .delete()
+          .eq('notification_id', notificationId);
+
+      AppLogger.navInfo('Notification deleted successfully');
+    } catch (e) {
+      AppLogger.navError('Error deleting notification: $e');
+      throw ServerException('Error deleting notification: $e');
+    }
+  }
+
+  @override
   Stream<NotificationModel> subscribeToNotifications(int customerId) {
     try {
       AppLogger.navInfo(

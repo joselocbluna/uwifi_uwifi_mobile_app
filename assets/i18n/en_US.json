@@ -329,6 +329,9 @@
       "internetService": "U-wifi Internet",
       "recurringCharge": "Recurring Charge",
       "active": "Active",
+      "expired": "Expired",
+      "expiredWarningTitle": "Your service has an overdue balance.",
+      "expiredWarningMessage": "Please make your payment of {amount} to continue enjoying your connection.",
       "nextDue": "Next Due",
       "autopayOn": "Autopay on {date}",
       "nextDueOn": "Next Due on {date}",
@@ -694,7 +697,7 @@
     "planDetails": {
       "title": "My Plan Details",
       "serviceName": "U-wifi Internet",
-      "serviceType": "Recurring Charge",
+      "serviceType": "Unkown Charge",
       "dueDate": "Due date: {date}",
       "dueDateDefault": "Due date: --",
       "active": "Active",

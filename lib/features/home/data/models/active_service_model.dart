@@ -11,10 +11,14 @@ class ActiveServiceModel extends ActiveService {
     required super.transactionTypeFk,
     required super.type,
     required super.value,
+    required super.status,
   });
 
   factory ActiveServiceModel.fromJson(Map<String, dynamic> json) {
     AppLogger.navInfo('Procesando servicio activo: $json');
+    
+    final status = json['status'] ?? 'Active';
+    AppLogger.navInfo('📊 Status del servicio: $status (isActive: ${status == 'Active'}, isExpired: ${status == 'Expired'})');
     
     return ActiveServiceModel(
       quantity: json['quantity'] ?? 0,
@@ -25,6 +29,7 @@ class ActiveServiceModel extends ActiveService {
       transactionTypeFk: json['transaction_type_fk'] ?? 0,
       type: json['type'] ?? 'Desconocido',
       value: (json['value'] ?? 0).toDouble(),
+      status: status,
     );
   }
 
@@ -38,6 +43,7 @@ class ActiveServiceModel extends ActiveService {
       'transaction_type_fk': transactionTypeFk,
       'type': type,
       'value': value,
+      'status': status,
     };
   }
 }

@@ -54,6 +54,33 @@ class NotificationRepositoryImpl implements NotificationRepository {
   }
 
   @override
+  Future<Either<Failure, void>> markAllAsRead(
+    int customerId,
+    String userId,
+  ) async {
+    try {
+      await remoteDataSource.markAllAsRead(customerId, userId);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure('Unexpected error: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteNotification(int notificationId) async {
+    try {
+      await remoteDataSource.deleteNotification(notificationId);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure('Unexpected error: $e'));
+    }
+  }
+
+  @override
   Stream<NotificationEntity> subscribeToNotifications(int customerId) {
     return remoteDataSource.subscribeToNotifications(customerId);
   }

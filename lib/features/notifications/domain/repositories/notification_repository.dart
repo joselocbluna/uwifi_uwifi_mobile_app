@@ -19,6 +19,15 @@ abstract class NotificationRepository {
     String userId,
   );
 
+  /// Marca todas las notificaciones como leídas
+  Future<Either<Failure, void>> markAllAsRead(
+    int customerId,
+    String userId,
+  );
+
+  /// Elimina una notificación
+  Future<Either<Failure, void>> deleteNotification(int notificationId);
+
   /// Suscribe a notificaciones en tiempo real
   Stream<NotificationEntity> subscribeToNotifications(int customerId);
 }

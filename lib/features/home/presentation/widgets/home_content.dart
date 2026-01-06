@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
 import '../../../notifications/presentation/bloc/notification_bloc.dart';
@@ -97,6 +99,18 @@ class _HomeContentState extends State<HomeContent>
               listener: (context, state) {
                 // Mostrar SnackBar cuando se recibe una nueva notificación
                 if (state is NewNotificationReceived) {
+                  AppLogger.navInfo('🔔 Nueva notificación recibida - Vibrando dispositivo');
+                  
+                  // Vibrar el dispositivo con feedback más fuerte
+                  HapticFeedback.heavyImpact();
+                  
+                  // Vibración adicional para asegurar que se sienta
+                  Future.delayed(const Duration(milliseconds: 100), () {
+                    HapticFeedback.heavyImpact();
+                  });
+                  
+                  AppLogger.navInfo('🔔 Vibración ejecutada');
+                  
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Row(

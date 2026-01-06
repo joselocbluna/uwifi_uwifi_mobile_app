@@ -320,20 +320,132 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
                                               );
                                         }
 
+                                        // Obtener el servicio para verificar status
+                                        final service =
+                                            (serviceState is ServiceLoaded &&
+                                                serviceState
+                                                    .services
+                                                    .isNotEmpty)
+                                            ? serviceState.services.first
+                                            : null;
+
                                         return Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              serviceName,
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 16,
-                                                color:
-                                                    AppTheme.getPrimaryTextColor(
-                                                      context,
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    serviceName,
+                                                    style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize: 16,
+                                                      color:
+                                                          AppTheme.getPrimaryTextColor(
+                                                            context,
+                                                          ),
                                                     ),
-                                              ),
+                                                  ),
+                                                ),
+                                                // Badge dinámico de status
+                                                BlocBuilder<
+                                                  ServiceBloc,
+                                                  ServiceState
+                                                >(
+                                                  builder: (context, serviceState) {
+                                                    if (serviceState
+                                                            is ServiceLoaded &&
+                                                        serviceState
+                                                            .services
+                                                            .isNotEmpty) {
+                                                      final service =
+                                                          serviceState
+                                                              .services
+                                                              .first;
+                                                      final isActive =
+                                                          service.isActive;
+
+                                                      return Container(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 14,
+                                                              vertical: 6,
+                                                            ),
+                                                        decoration: BoxDecoration(
+                                                          color: isActive
+                                                              ? AppTheme.getSuccessColor(
+                                                                  context,
+                                                                ).withValues(
+                                                                  alpha: 0.18,
+                                                                )
+                                                              : AppTheme.getRedColor(
+                                                                  context,
+                                                                ).withValues(
+                                                                  alpha: 0.18,
+                                                                ),
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                20,
+                                                              ),
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            Container(
+                                                              width: 8,
+                                                              height: 8,
+                                                              decoration: BoxDecoration(
+                                                                color: isActive
+                                                                    ? AppTheme.getSuccessColor(
+                                                                        context,
+                                                                      )
+                                                                    : AppTheme.getRedColor(
+                                                                        context,
+                                                                      ),
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                              ),
+                                                            ),
+                                                            const SizedBox(
+                                                              width: 6,
+                                                            ),
+                                                            Text(
+                                                              isActive
+                                                                  ? AppLocalizations.of(
+                                                                      context,
+                                                                    ).translate(
+                                                                      'planDetails.active',
+                                                                    )
+                                                                  : AppLocalizations.of(
+                                                                      context,
+                                                                    ).translate(
+                                                                      'myUwifiPlan.expired',
+                                                                    ),
+                                                              style: TextStyle(
+                                                                color: isActive
+                                                                    ? AppTheme.getSuccessColor(
+                                                                        context,
+                                                                      )
+                                                                    : AppTheme.getRedColor(
+                                                                        context,
+                                                                      ),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                    // Fallback si no hay servicio cargado
+                                                    return const SizedBox.shrink();
+                                                  },
+                                                ),
+                                              ],
                                             ),
                                             Text(
                                               serviceType,
@@ -356,6 +468,124 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
                                                 fontSize: 13,
                                               ),
                                             ),
+                                            // Advertencia si está expirado
+                                            if (service != null &&
+                                                service.isExpired) ...[
+                                              const SizedBox(height: 16),
+                                              // Obtener el balance para mostrar el monto
+                                              BlocBuilder<
+                                                BillingBloc,
+                                                BillingState
+                                              >(
+                                                builder: (context, billingState) {
+                                                  // Obtener el monto adeudado
+                                                  String amount = '--';
+                                                  if (billingState
+                                                          is BillingLoaded &&
+                                                      billingState.balance !=
+                                                          null) {
+                                                    final formatter =
+                                                        NumberFormat.currency(
+                                                          symbol: '\$',
+                                                        );
+                                                    amount = formatter.format(
+                                                      billingState.balance,
+                                                    );
+                                                  }
+
+                                                  return Container(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          12,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          AppTheme.getBackgroundRedColor(
+                                                            context,
+                                                          ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            12,
+                                                          ),
+                                                      border: Border.all(
+                                                        color:
+                                                            AppTheme.getBorderRedColor(
+                                                              context,
+                                                            ),
+                                                        width: 1.5,
+                                                      ),
+                                                    ),
+                                                    child: Row(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Icon(
+                                                          Icons.warning_rounded,
+                                                          color:
+                                                              AppTheme.getRedColor(
+                                                                context,
+                                                              ),
+                                                          size: 24,
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 12,
+                                                        ),
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: [
+                                                              Text(
+                                                                AppLocalizations.of(
+                                                                  context,
+                                                                ).translate(
+                                                                  'myUwifiPlan.expiredWarningTitle',
+                                                                ),
+                                                                style: TextStyle(
+                                                                  color:
+                                                                      AppTheme.getRedColor(
+                                                                        context,
+                                                                      ),
+                                                                  fontSize: 14,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                ),
+                                                              ),
+                                                              const SizedBox(
+                                                                height: 4,
+                                                              ),
+                                                              Text(
+                                                                AppLocalizations.of(
+                                                                      context,
+                                                                    )
+                                                                    .translate(
+                                                                      'myUwifiPlan.expiredWarningMessage',
+                                                                    )
+                                                                    .replaceAll(
+                                                                      '{amount}',
+                                                                      amount,
+                                                                    ),
+                                                                style: TextStyle(
+                                                                  color:
+                                                                      AppTheme.getRedColor(
+                                                                        context,
+                                                                      ),
+                                                                  fontSize: 13,
+                                                                  height: 1.3,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ],
                                           ],
                                         );
                                       },
@@ -460,40 +690,6 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
                               );
                             }
                           },
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.getSuccessColor(
-                            context,
-                          ).withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: AppTheme.getSuccessColor(context),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              AppLocalizations.of(
-                                context,
-                              ).translate('planDetails.active'),
-                              style: TextStyle(
-                                color: AppTheme.getSuccessColor(context),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ],

@@ -42,8 +42,10 @@ import 'features/notifications/data/datasources/notification_remote_data_source.
 import 'features/notifications/data/datasources/notification_remote_data_source_impl.dart';
 import 'features/notifications/data/repositories/notification_repository_impl.dart';
 import 'features/notifications/domain/repositories/notification_repository.dart';
+import 'features/notifications/domain/usecases/delete_notification.dart';
 import 'features/notifications/domain/usecases/get_notifications.dart';
 import 'features/notifications/domain/usecases/get_unread_count.dart';
+import 'features/notifications/domain/usecases/mark_all_as_read.dart';
 import 'features/notifications/domain/usecases/mark_notification_as_read.dart';
 import 'features/notifications/domain/usecases/subscribe_to_notifications.dart';
 import 'features/notifications/presentation/bloc/notification_bloc.dart';
@@ -773,6 +775,8 @@ Future<void> init() async {
         getNotifications: getIt(),
         getUnreadCount: getIt(),
         markNotificationAsRead: getIt(),
+        markAllAsRead: getIt(),
+        deleteNotification: getIt(),
         subscribeToNotifications: getIt(),
       ));
 
@@ -780,6 +784,8 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => GetNotifications(getIt()));
   getIt.registerLazySingleton(() => GetUnreadCount(getIt()));
   getIt.registerLazySingleton(() => MarkNotificationAsRead(getIt()));
+  getIt.registerLazySingleton(() => MarkAllAsRead(getIt()));
+  getIt.registerLazySingleton(() => DeleteNotification(getIt()));
   getIt.registerLazySingleton(() => SubscribeToNotifications(getIt()));
 
   // Repository

@@ -24,23 +24,39 @@ class NotificationLoading extends NotificationState {
 class NotificationLoaded extends NotificationState {
   final List<NotificationEntity> notifications;
   final int unreadCount;
+  final String currentFilter; // 'all', 'unread', 'read'
 
   const NotificationLoaded({
     required this.notifications,
     required this.unreadCount,
+    this.currentFilter = 'all',
   });
 
   @override
-  List<Object?> get props => [notifications, unreadCount];
+  List<Object?> get props => [notifications, unreadCount, currentFilter];
+
+  /// Obtiene las notificaciones filtradas
+  List<NotificationEntity> get filteredNotifications {
+    switch (currentFilter) {
+      case 'unread':
+        return notifications.where((n) => n.isUnread).toList();
+      case 'read':
+        return notifications.where((n) => n.isRead).toList();
+      default:
+        return notifications;
+    }
+  }
 
   /// Copia el estado con valores actualizados
   NotificationLoaded copyWith({
     List<NotificationEntity>? notifications,
     int? unreadCount,
+    String? currentFilter,
   }) {
     return NotificationLoaded(
       notifications: notifications ?? this.notifications,
       unreadCount: unreadCount ?? this.unreadCount,
+      currentFilter: currentFilter ?? this.currentFilter,
     );
   }
 }
