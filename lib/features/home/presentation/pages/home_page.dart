@@ -2,14 +2,11 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/ad_manager.dart';
-import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
-import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart' as app_auth;
 import '../../../invite/presentation/pages/invite_page.dart';
@@ -37,10 +34,6 @@ class _HomePageState extends State<HomePage> {
   List<Widget> _pages =
       []; // Inicializar vacío, se llenará en didChangeDependencies
 
-  // Variables para el manejo de anuncios
-  BannerAd? _bannerAd;
-  bool _isAdLoaded = false;
-
   // Contador para limitar los reintentos
   int _connectionCheckRetries = 0;
   static const int _maxRetries = 5;
@@ -52,9 +45,6 @@ class _HomePageState extends State<HomePage> {
 
     // Inicializar controladores
     _pageController = PageController(initialPage: _currentIndex);
-
-    // Cargar el anuncio banner
-    _loadBannerAd();
 
     // Programar la verificación de conexión para después de que el widget esté completamente construido
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -342,116 +332,8 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  // Método para cargar el anuncio banner adaptativo
-  void _loadBannerAd() {
-    // Primero cargamos un banner estándar para asegurar que haya un anuncio
-    _bannerAd = AdManager.createBannerAd();
-    _bannerAd!
-        .load()
-        .then((value) {
-          if (mounted) {
-            setState(() {
-              _isAdLoaded = true;
-            });
-          }
-        })
-        .catchError((error) {
-          AppLogger.navInfo('Error al cargar el anuncio: $error');
-          _isAdLoaded = false;
-        });
-
-    // Luego, una vez que el widget esté completamente montado, intentamos cargar un banner adaptativo
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      final width = MediaQuery.of(context).size.width.truncate();
-      AdManager.createAdaptiveBannerAd(width).then((adaptiveBanner) {
-        if (adaptiveBanner != null && mounted) {
-          // Disponer del banner anterior si existe
-          _bannerAd?.dispose();
-
-          // Asignar y cargar el nuevo banner adaptativo
-          _bannerAd = adaptiveBanner;
-          _bannerAd!
-              .load()
-              .then((_) {
-                if (mounted) {
-                  setState(() {
-                    _isAdLoaded = true;
-                  });
-                }
-              })
-              .catchError((error) {
-                AppLogger.navInfo(
-                  'Error al cargar el anuncio adaptativo: $error',
-                );
-              });
-        }
-      });
-    });
-  }
-
-  // Widget para mostrar un banner de prueba cuando no se puede cargar un anuncio real
-  Widget _buildTestAdBanner(BuildContext context) {
-    return Container(
-      height: 60,
-      width: double.infinity,
-      color: AppTheme.getBannerBackgroundColor(context),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 15.0),
-            child: Text(
-              AppLocalizations.of(context).translate('ads.niceJob'),
-              style: TextStyle(
-                color: AppTheme.getBannerTextColor(context),
-                fontWeight: FontWeight.bold,
-                fontSize: responsiveFontSizesScreen.bodyMedium(context),
-              ),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 6.0),
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            decoration: BoxDecoration(
-              color: AppTheme.getBannerTestModeColor(context),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              AppLocalizations.of(context).translate('ads.testMode'),
-              style: TextStyle(
-                color: AppTheme.getBannerTestModeTextColor(context),
-                fontSize: responsiveFontSizesScreen.bodySmall(context),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 15.0),
-            child: Row(
-              children: [
-                Text(
-                  AppLocalizations.of(context).translate('ads.testAd'),
-                  style: TextStyle(
-                    color: AppTheme.getBannerTestModeTextColor(context),
-                    fontSize: responsiveFontSizesScreen.bodySmall(context),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Image.asset('assets/admob.png', width: 24, height: 24),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   void dispose() {
-    // Liberar recursos del anuncio
-    _bannerAd?.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -474,14 +356,8 @@ class _HomePageState extends State<HomePage> {
 
           // Barra de navegación flotante
           Positioned(
-            // Ajustar posición según la plataforma y si hay anuncios
-            bottom: _isAdLoaded
-                ? (Platform.isIOS
-                      ? 50
-                      : 100) // iOS: 5, Android: 110 cuando hay anuncios
-                : (Platform.isIOS
-                      ? 10
-                      : 40), // iOS: 5, Android: 30 cuando no hay anuncios
+            // Ajustar posición según la plataforma
+            bottom: Platform.isIOS ? 50 : 100,
             left: 0,
             right: 0,
             child: BlocBuilder<AuthBloc, app_auth.AuthState>(
@@ -516,15 +392,7 @@ class _HomePageState extends State<HomePage> {
             child: Container(
               width: MediaQuery.of(context).size.width,
               color: AppTheme.getCardColor(context),
-              child:
-                  // _isAdLoaded && _bannerAd != null
-                  // ? SizedBox(
-                  //     width: MediaQuery.of(context).size.width,
-                  //     height: _bannerAd!.size.height.toDouble(),
-                  //     child: AdWidget(ad: _bannerAd!),
-                  //   )
-                  // :
-                  _buildTestAdBanner(context),
+              child: const AdBannerWidget(),
             ),
           ),
         ],

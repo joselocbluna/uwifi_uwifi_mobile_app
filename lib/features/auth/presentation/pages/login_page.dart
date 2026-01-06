@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
-import 'package:uwifiapp/core/utils/ad_manager.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
@@ -31,16 +30,12 @@ class _LoginPageState extends State<LoginPage> {
   final _scrollController = ScrollController();
   bool _isPasswordVisible = false;
   late final BiometricAuthService _biometricAuthService;
-  // Variables para el manejo de anuncios
-  BannerAd? _bannerAd;
-  bool isAdLoaded = false;
 
   @override
   void initState() {
     super.initState();
     AppLogger.navInfo('LoginPage initialized');
     _biometricAuthService = di.getIt<BiometricAuthService>();
-    _loadBannerAd();
 
     // Configurar listeners para los campos de texto
     _emailController.addListener(_scrollToBottomOnFocus);
@@ -112,65 +107,7 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
-    _bannerAd?.dispose();
     super.dispose();
-  }
-
-  // Widget para mostrar un banner de prueba cuando no se puede cargar un anuncio real
-  Widget _buildTestAdBanner(BuildContext context) {
-    return Container(
-      height: 50,
-      width: double.infinity,
-      color: AppTheme.getBannerBackgroundColor(context),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 15.0),
-            child: Text(
-              AppLocalizations.of(context).translate('ads.niceJob'),
-              style: TextStyle(
-                color: AppTheme.getBannerTextColor(context),
-                fontWeight: FontWeight.bold,
-                fontSize: responsiveFontSizesScreen.bodyMedium(context),
-              ),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 6.0),
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            decoration: BoxDecoration(
-              color: AppTheme.getBannerTestModeColor(context),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              AppLocalizations.of(context).translate('ads.testMode'),
-              style: TextStyle(
-                color: AppTheme.getBannerTestModeTextColor(context),
-                fontSize: responsiveFontSizesScreen.bodySmall(context),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 15.0),
-            child: Row(
-              children: [
-                Text(
-                  AppLocalizations.of(context).translate('ads.testAd'),
-                  style: TextStyle(
-                    color: AppTheme.getBannerTestModeTextColor(context),
-                    fontSize: responsiveFontSizesScreen.bodySmall(context),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Image.asset('assets/admob.png', width: 24, height: 24),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   void _handleLogin() {
@@ -277,55 +214,6 @@ class _LoginPageState extends State<LoginPage> {
       return match.group(1)?.trim() ?? errorMessage;
     }
     return errorMessage;
-  }
-
-  // Método para cargar el anuncio banner adaptativo
-  void _loadBannerAd() {
-    // Primero cargamos un banner estándar para asegurar que haya un anuncio
-    _bannerAd = AdManager.createBannerAd();
-    _bannerAd!
-        .load()
-        .then((value) {
-          if (mounted) {
-            setState(() {
-              isAdLoaded = true;
-            });
-          }
-        })
-        .catchError((error) {
-          AppLogger.authWarning('Error al cargar el anuncio: $error');
-          isAdLoaded = false;
-        });
-
-    // Luego, una vez que el widget esté completamente montado, intentamos cargar un banner adaptativo
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      final width = MediaQuery.of(context).size.width.truncate();
-      AdManager.createAdaptiveBannerAd(width).then((adaptiveBanner) {
-        if (adaptiveBanner != null && mounted) {
-          // Disponer del banner anterior si existe
-          _bannerAd?.dispose();
-
-          // Asignar y cargar el nuevo banner adaptativo
-          _bannerAd = adaptiveBanner;
-          _bannerAd!
-              .load()
-              .then((_) {
-                if (mounted) {
-                  setState(() {
-                    isAdLoaded = true;
-                  });
-                }
-              })
-              .catchError((error) {
-                AppLogger.authWarning(
-                  'Error al cargar el anuncio adaptativo: $error',
-                );
-              });
-        }
-      });
-    });
   }
 
   @override
@@ -787,10 +675,7 @@ class _LoginPageState extends State<LoginPage> {
                                   50 +
                                   16, // Altura del banner de prueba + padding
                               child:
-                                  // _isAdLoaded && _bannerAd != null
-                                  // ? AdWidget(ad: _bannerAd!)
-                                  // :
-                                  _buildTestAdBanner(context),
+                                  const AdBannerWidget(height: 50),
                             ),
                           ),
                         ],
