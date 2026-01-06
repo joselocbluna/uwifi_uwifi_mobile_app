@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/injection_container.dart' as di;
 
+import '../../../notifications/presentation/bloc/notification_bloc.dart';
+import '../../../notifications/presentation/bloc/notification_state.dart';
 import '../../presentation/bloc/billing_bloc.dart';
 import '../../presentation/bloc/billing_state.dart';
 import '../../presentation/bloc/service_bloc.dart';
@@ -87,8 +89,61 @@ class _HomeContentState extends State<HomeContent>
               BlocProvider<ConnectionBloc>(
                 create: (_) => di.getIt<ConnectionBloc>(),
               ),
+              BlocProvider<NotificationBloc>(
+                create: (_) => di.getIt<NotificationBloc>(),
+              ),
             ],
-            child: BlocBuilder<BillingBloc, BillingState>(
+            child: BlocListener<NotificationBloc, NotificationState>(
+              listener: (context, state) {
+                // Mostrar SnackBar cuando se recibe una nueva notificación
+                if (state is NewNotificationReceived) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Row(
+                        children: [
+                          Icon(
+                            Icons.notifications_active,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  state.notification.notificationType,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  state.notification.message,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      backgroundColor: AppTheme.getPrimaryColor(context),
+                      duration: const Duration(seconds: 4),
+                      behavior: SnackBarBehavior.floating,
+                      action: SnackBarAction(
+                        label: 'Ver',
+                        textColor: Colors.white,
+                        onPressed: () {
+                          // Navegar a la página de notificaciones
+                          // Se implementará cuando se agregue la navegación
+                        },
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: BlocBuilder<BillingBloc, BillingState>(
               builder: (context, billingState) {
                 // Obtener el dueDate del BillingBloc si está disponible
                 String? dueDate;
@@ -128,6 +183,7 @@ class _HomeContentState extends State<HomeContent>
                   ],
                 );
               },
+            ),
             ),
           ),
         ),

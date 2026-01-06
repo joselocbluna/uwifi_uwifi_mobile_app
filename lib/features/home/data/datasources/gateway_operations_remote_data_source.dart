@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/errors/exceptions.dart';
 
@@ -9,7 +11,8 @@ abstract class GatewayOperationsRemoteDataSource {
   Future<bool> rebootGateway(String serialNumber);
 }
 
-class GatewayOperationsRemoteDataSourceImpl implements GatewayOperationsRemoteDataSource {
+class GatewayOperationsRemoteDataSourceImpl
+    implements GatewayOperationsRemoteDataSource {
   final http.Client client;
 
   GatewayOperationsRemoteDataSourceImpl({required this.client});
@@ -21,11 +24,9 @@ class GatewayOperationsRemoteDataSourceImpl implements GatewayOperationsRemoteDa
     try {
       final response = await client.post(
         url,
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: {'Content-Type': 'application/json'},
         body: json.encode({
-          'action': 'restart',
+          'action': 'reboot',
           'value': '0',
           'serie_no': serialNumber,
         }),
@@ -34,7 +35,9 @@ class GatewayOperationsRemoteDataSourceImpl implements GatewayOperationsRemoteDa
       if (response.statusCode == 200 || response.statusCode == 202) {
         return true;
       } else {
-        throw ServerException('Error reiniciando el gateway: ${response.statusCode}');
+        throw ServerException(
+          'Error reiniciando el gateway: ${response.statusCode}',
+        );
       }
     } catch (e) {
       throw ServerException('Error de conexión: $e');

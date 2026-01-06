@@ -9,6 +9,9 @@ import 'package:uwifiapp/injection_container.dart' as di;
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
+import '../../../../notifications/presentation/bloc/notification_bloc.dart';
+import '../../../../notifications/presentation/bloc/notification_event.dart';
+import '../../../../notifications/presentation/bloc/notification_state.dart';
 import '../../../../notifications/presentation/pages/notifications_page.dart';
 import '../../bloc/connection_bloc.dart';
 import '../../bloc/connection_event.dart';
@@ -35,6 +38,30 @@ class _ConnectionCardState extends State<ConnectionCard>
     super.initState();
     _setupAnimations();
     _loadConnectionInfo();
+    _loadNotifications();
+    _subscribeToRealtimeNotifications();
+  }
+
+  void _loadNotifications() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated &&
+        authState.user.customerAfiliateId != null) {
+      final customerId = authState.user.customerAfiliateId!;
+      context.read<NotificationBloc>().add(
+            LoadNotificationsEvent(customerId),
+          );
+    }
+  }
+
+  void _subscribeToRealtimeNotifications() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated &&
+        authState.user.customerAfiliateId != null) {
+      final customerId = authState.user.customerAfiliateId!;
+      context.read<NotificationBloc>().add(
+            SubscribeToRealtimeEvent(customerId),
+          );
+    }
   }
 
   void _setupAnimations() {
@@ -351,24 +378,46 @@ class _ConnectionCardState extends State<ConnectionCard>
           Positioned(
             top: 0,
             right: 0,
-            child: IconButton(
-              icon: Badge(
-                label: const Text('0'),
-                isLabelVisible: false, // TODO: Conectar con contador real
-                child: Icon(
-                  Icons.notifications_outlined,
-                  color: AppTheme.getPrimaryTextColor(context),
-                  size: 24,
-                ),
-              ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const NotificationsPage(),
+            child: BlocBuilder<NotificationBloc, NotificationState>(
+              builder: (context, state) {
+                int unreadCount = 0;
+                
+                if (state is NotificationLoaded) {
+                  unreadCount = state.unreadCount;
+                } else if (state is NewNotificationReceived) {
+                  unreadCount = state.unreadCount;
+                }
+
+                return IconButton(
+                  icon: Badge(
+                    label: Text('$unreadCount'),
+                    isLabelVisible: unreadCount > 0,
+                    child: Icon(
+                      Icons.notifications_outlined,
+                      color: AppTheme.getPrimaryTextColor(context),
+                      size: 24,
+                    ),
                   ),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (newContext) => MultiBlocProvider(
+                          providers: [
+                            BlocProvider.value(
+                              value: context.read<NotificationBloc>(),
+                            ),
+                            BlocProvider.value(
+                              value: context.read<AuthBloc>(),
+                            ),
+                          ],
+                          child: const NotificationsPage(),
+                        ),
+                      ),
+                    );
+                  },
+                  tooltip: AppLocalizations.of(context).translate('notifications.title'),
                 );
               },
-              tooltip: AppLocalizations.of(context).translate('notifications.title'),
             ),
           ),
         ],

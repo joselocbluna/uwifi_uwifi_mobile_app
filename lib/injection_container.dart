@@ -37,6 +37,16 @@ import 'features/customer/domain/repositories/customer_referral_repository.dart'
 import 'features/customer/domain/usecases/get_referral_log.dart';
 import 'features/customer/domain/usecases/get_referral_summary.dart';
 import 'features/customer/presentation/bloc/customer_referral_bloc.dart';
+// Notifications feature imports
+import 'features/notifications/data/datasources/notification_remote_data_source.dart';
+import 'features/notifications/data/datasources/notification_remote_data_source_impl.dart';
+import 'features/notifications/data/repositories/notification_repository_impl.dart';
+import 'features/notifications/domain/repositories/notification_repository.dart';
+import 'features/notifications/domain/usecases/get_notifications.dart';
+import 'features/notifications/domain/usecases/get_unread_count.dart';
+import 'features/notifications/domain/usecases/mark_notification_as_read.dart';
+import 'features/notifications/domain/usecases/subscribe_to_notifications.dart';
+import 'features/notifications/presentation/bloc/notification_bloc.dart';
 // Billing feature imports
 import 'features/home/data/datasources/billing_remote_data_source.dart';
 import 'features/home/data/datasources/billing_remote_data_source_impl.dart';
@@ -756,6 +766,31 @@ Future<void> init() async {
   
   // Registrar dependencias del chatbot
   registerChatbotDependencies(getIt);
+
+  //! Features - Notifications
+  // Bloc
+  getIt.registerFactory(() => NotificationBloc(
+        getNotifications: getIt(),
+        getUnreadCount: getIt(),
+        markNotificationAsRead: getIt(),
+        subscribeToNotifications: getIt(),
+      ));
+
+  // Use cases
+  getIt.registerLazySingleton(() => GetNotifications(getIt()));
+  getIt.registerLazySingleton(() => GetUnreadCount(getIt()));
+  getIt.registerLazySingleton(() => MarkNotificationAsRead(getIt()));
+  getIt.registerLazySingleton(() => SubscribeToNotifications(getIt()));
+
+  // Repository
+  getIt.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepositoryImpl(remoteDataSource: getIt()),
+  );
+
+  // Data sources
+  getIt.registerLazySingleton<NotificationRemoteDataSource>(
+    () => NotificationRemoteDataSourceImpl(supabaseClient: getIt()),
+  );
 
   // Supabase client will be registered after initialization
 }
