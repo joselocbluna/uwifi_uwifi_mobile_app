@@ -132,7 +132,7 @@ class NotificationRemoteDataSourceImpl
           .stream(primaryKey: ['notification_id'])
           .eq('customer_fk', customerId)
           .order('created_at', ascending: false)
-          .map((data) {
+          .asyncMap((data) async {
             AppLogger.navInfo('New notification received via Realtime');
             
             // Convertir el evento a NotificationModel
@@ -146,9 +146,28 @@ class NotificationRemoteDataSourceImpl
             final createdAt = DateTime.parse(notification['created_at'] as String);
             final isNew = DateTime.now().difference(createdAt).inHours < 24;
             
+            // Obtener el notification_type desde la tabla notification_type
+            String notificationType = 'Unknown';
+            final notificationTypeFk = notification['notification_type_fk'];
+            
+            if (notificationTypeFk != null) {
+              try {
+                final typeResponse = await supabaseClient
+                    .from('notification_type')
+                    .select('type')
+                    .eq('notification_type_id', notificationTypeFk)
+                    .single();
+                
+                notificationType = typeResponse['type'] as String? ?? 'Unknown';
+                AppLogger.navInfo('Notification type fetched: $notificationType');
+              } catch (e) {
+                AppLogger.navError('Error fetching notification type: $e');
+              }
+            }
+            
             return NotificationModel.fromJson({
               ...notification,
-              'notification_type': 'Unknown', // TODO: Join con notification_type
+              'notification_type': notificationType,
               'status': status,
               'is_new': isNew,
             });
