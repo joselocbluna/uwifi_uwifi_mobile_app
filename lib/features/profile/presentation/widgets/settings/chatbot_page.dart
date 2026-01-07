@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
@@ -561,6 +562,7 @@ class _ChatbotPageState extends State<ChatbotPage>
           ),
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 }

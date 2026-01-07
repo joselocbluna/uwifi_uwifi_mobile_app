@@ -7,6 +7,7 @@ import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../home/presentation/bloc/service_bloc.dart';
 import '../../../../home/presentation/bloc/service_state.dart';
+import '../../../../../core/presentation/widgets/ad_banner_widget.dart';
 
 class PaymentsPlansFaqPage extends StatefulWidget {
   const PaymentsPlansFaqPage({super.key});
@@ -229,6 +230,7 @@ class _PaymentsPlansFaqPageState extends State<PaymentsPlansFaqPage>
           ],
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
       },
     );

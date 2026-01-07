@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
@@ -191,11 +192,12 @@ class _AffiliatesReferralsFaqPageState extends State<AffiliatesReferralsFaqPage>
           ],
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 }
 
-class _FaqAccordion extends StatefulWidget {
+class _FaqAccordion extends StatefulWidget{
   final String question;
   final String answer;
   const _FaqAccordion({required this.question, required this.answer});

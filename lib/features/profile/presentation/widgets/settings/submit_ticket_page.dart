@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 
 import '../../../../../core/presentation/widgets/loading_view.dart';
 import '../../../../../core/theme/app_theme.dart';
@@ -95,21 +96,16 @@ class _SubmitTicketPageState extends State<SubmitTicketPage>
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOut,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
 
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOutCubic,
-      ),
-    );
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
 
     _animationController.forward();
 
@@ -300,315 +296,319 @@ class _SubmitTicketPageState extends State<SubmitTicketPage>
             child: SlideTransition(
               position: _slideAnimation,
               child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  ).translate('helpCenter.contact.tickets.submit.heading'),
-                  style: TextStyle(
-                    fontSize: responsiveFontSizesScreen.headingMedium(context),
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.getPrimaryTextColor(context),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _titleController,
-                  decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).translate(
-                      'helpCenter.contact.tickets.submit.form.title.label',
-                    ),
-                    filled: true,
-                    fillColor: AppTheme.getCardColor(context),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                  ),
-                  validator: (v) => v == null || v.isEmpty
-                      ? AppLocalizations.of(context).translate(
-                          'helpCenter.contact.tickets.submit.form.title.error',
-                        )
-                      : null,
-                ),
-                const SizedBox(height: 16),
-                BlocBuilder<TicketCategoryBloc, TicketCategoryState>(
-                  builder: (context, state) {
-                    if (state is TicketCategoryLoading) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16.0),
-                        child: Center(child: LoadingView()),
-                      );
-                    } else if (state is TicketCategoryError) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Error: ${state.message}',
-                              style: TextStyle(
-                                color: AppTheme.getErrorColor(context),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            OutlinedButton(
-                              onPressed: () => context
-                                  .read<TicketCategoryBloc>()
-                                  .add(const LoadTicketCategoriesEvent()),
-                              child: const Text('Retry'),
-                            ),
-                          ],
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('helpCenter.contact.tickets.submit.heading'),
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.headingMedium(
+                          context,
                         ),
-                      );
-                    } else if (state is TicketCategoryLoaded) {
-                      final categories = state.categories.toList();
-
-                      return DropdownButtonFormField<int>(
-                        value: _selectedCategoryId,
-                        items: categories
-                            .map(
-                              (category) => DropdownMenuItem(
-                                value: category.id,
-                                child: Text(category.issueName),
-                              ),
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.getPrimaryTextColor(context),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    TextFormField(
+                      controller: _titleController,
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context).translate(
+                          'helpCenter.contact.tickets.submit.form.title.label',
+                        ),
+                        filled: true,
+                        fillColor: AppTheme.getCardColor(context),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                      ),
+                      validator: (v) => v == null || v.isEmpty
+                          ? AppLocalizations.of(context).translate(
+                              'helpCenter.contact.tickets.submit.form.title.error',
                             )
-                            .toList(),
-                        onChanged: (val) =>
-                            setState(() => _selectedCategoryId = val),
-                        decoration: InputDecoration(
-                          hintText: AppLocalizations.of(context).translate(
-                            'helpCenter.contact.tickets.submit.form.category.label',
-                          ),
-                          filled: true,
-                          fillColor: AppTheme.getCardColor(context),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 16,
-                          ),
-                        ),
-                        validator: (v) => v == null
-                            ? AppLocalizations.of(context).translate(
-                                'helpCenter.contact.tickets.submit.form.category.error',
-                              )
-                            : null,
-                      );
-                    } else {
-                      // Estado inicial, mostrar un dropdown vacío
-                      return DropdownButtonFormField<int>(
-                        items: const [],
-                        onChanged: null,
-                        decoration: InputDecoration(
-                          hintText: 'Loading issue types...',
-                          filled: true,
-                          fillColor: AppTheme.getCardColor(context),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 16,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _descController,
-                  minLines: 4,
-                  maxLines: 6,
-                  decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).translate(
-                      'helpCenter.contact.tickets.submit.form.description.label',
+                          : null,
                     ),
-                    filled: true,
-                    fillColor: AppTheme.getCardColor(context),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                  ),
-                  validator: (v) => v == null || v.isEmpty
-                      ? AppLocalizations.of(context).translate(
-                          'helpCenter.contact.tickets.submit.form.description.error',
-                        )
-                      : null,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  AppLocalizations.of(context).translate(
-                    'helpCenter.contact.tickets.submit.form.image.heading',
-                  ),
-                  style: TextStyle(
-                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                    color: AppTheme.getSecondaryTextColor(context),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _selectedImage != null
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.file(
-                              File(_selectedImage!.path),
-                              height: 150,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              TextButton.icon(
-                                onPressed: _removeImage,
-                                icon: Icon(
-                                  Icons.delete_outline,
-                                  color: AppTheme.getErrorColor(context),
-                                ),
-                                label: Text(
-                                  AppLocalizations.of(context).translate(
-                                    'helpCenter.contact.tickets.submit.form.image.remove',
-                                  ),
+                    const SizedBox(height: 16),
+                    BlocBuilder<TicketCategoryBloc, TicketCategoryState>(
+                      builder: (context, state) {
+                        if (state is TicketCategoryLoading) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16.0),
+                            child: Center(child: LoadingView()),
+                          );
+                        } else if (state is TicketCategoryError) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Error: ${state.message}',
                                   style: TextStyle(
                                     color: AppTheme.getErrorColor(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                OutlinedButton(
+                                  onPressed: () => context
+                                      .read<TicketCategoryBloc>()
+                                      .add(const LoadTicketCategoriesEvent()),
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          );
+                        } else if (state is TicketCategoryLoaded) {
+                          final categories = state.categories.toList();
+
+                          return DropdownButtonFormField<int>(
+                            value: _selectedCategoryId,
+                            items: categories
+                                .map(
+                                  (category) => DropdownMenuItem(
+                                    value: category.id,
+                                    child: Text(category.issueName),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (val) =>
+                                setState(() => _selectedCategoryId = val),
+                            decoration: InputDecoration(
+                              hintText: AppLocalizations.of(context).translate(
+                                'helpCenter.contact.tickets.submit.form.category.label',
+                              ),
+                              filled: true,
+                              fillColor: AppTheme.getCardColor(context),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
+                            ),
+                            validator: (v) => v == null
+                                ? AppLocalizations.of(context).translate(
+                                    'helpCenter.contact.tickets.submit.form.category.error',
+                                  )
+                                : null,
+                          );
+                        } else {
+                          // Estado inicial, mostrar un dropdown vacío
+                          return DropdownButtonFormField<int>(
+                            items: const [],
+                            onChanged: null,
+                            decoration: InputDecoration(
+                              hintText: 'Loading issue types...',
+                              filled: true,
+                              fillColor: AppTheme.getCardColor(context),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _descController,
+                      minLines: 4,
+                      maxLines: 6,
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context).translate(
+                          'helpCenter.contact.tickets.submit.form.description.label',
+                        ),
+                        filled: true,
+                        fillColor: AppTheme.getCardColor(context),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                      ),
+                      validator: (v) => v == null || v.isEmpty
+                          ? AppLocalizations.of(context).translate(
+                              'helpCenter.contact.tickets.submit.form.description.error',
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      AppLocalizations.of(context).translate(
+                        'helpCenter.contact.tickets.submit.form.image.heading',
+                      ),
+                      style: TextStyle(
+                        fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                        color: AppTheme.getSecondaryTextColor(context),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _selectedImage != null
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.file(
+                                  File(_selectedImage!.path),
+                                  height: 150,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  TextButton.icon(
+                                    onPressed: _removeImage,
+                                    icon: Icon(
+                                      Icons.delete_outline,
+                                      color: AppTheme.getErrorColor(context),
+                                    ),
+                                    label: Text(
+                                      AppLocalizations.of(context).translate(
+                                        'helpCenter.contact.tickets.submit.form.image.remove',
+                                      ),
+                                      style: TextStyle(
+                                        color: AppTheme.getErrorColor(context),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _pickImage(ImageSource.gallery),
+                                  icon: const Icon(
+                                    Icons.photo_library_outlined,
+                                  ),
+                                  label: Text(
+                                    AppLocalizations.of(context).translate(
+                                      'helpCenter.contact.tickets.submit.form.image.gallery',
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: AppTheme.getBorderColor(context),
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                      horizontal: 18,
+                                    ),
+                                    foregroundColor:
+                                        AppTheme.getPrimaryTextColor(context),
+                                    backgroundColor:
+                                        AppTheme.getBackgroundColor(context),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _pickImage(ImageSource.camera),
+                                  icon: const Icon(Icons.add_a_photo_outlined),
+                                  label: Text(
+                                    AppLocalizations.of(context).translate(
+                                      'helpCenter.contact.tickets.submit.form.image.camera',
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: AppTheme.getBorderColor(context),
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                      horizontal: 18,
+                                    ),
+                                    foregroundColor:
+                                        AppTheme.getPrimaryTextColor(context),
+                                    backgroundColor:
+                                        AppTheme.getBackgroundColor(context),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => _pickImage(ImageSource.gallery),
-                              icon: const Icon(Icons.photo_library_outlined),
-                              label: Text(
-                                AppLocalizations.of(context).translate(
-                                  'helpCenter.contact.tickets.submit.form.image.gallery',
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                  color: AppTheme.getBorderColor(context),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                  horizontal: 18,
-                                ),
-                                foregroundColor: AppTheme.getPrimaryTextColor(
-                                  context,
-                                ),
-                                backgroundColor: AppTheme.getBackgroundColor(
-                                  context,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => _pickImage(ImageSource.camera),
-                              icon: const Icon(Icons.add_a_photo_outlined),
-                              label: Text(
-                                AppLocalizations.of(context).translate(
-                                  'helpCenter.contact.tickets.submit.form.image.camera',
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                  color: AppTheme.getBorderColor(context),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                  horizontal: 18,
-                                ),
-                                foregroundColor: AppTheme.getPrimaryTextColor(
-                                  context,
-                                ),
-                                backgroundColor: AppTheme.getBackgroundColor(
-                                  context,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                    if (_isUploading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8.0),
+                        child: LinearProgressIndicator(),
                       ),
-                if (_isUploading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                    child: LinearProgressIndicator(),
-                  ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: _isUploading ? null : _submitTicket,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.getBackgroundPrimaryColor(
-                      context,
-                    ),
-                    elevation: 5,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    side: BorderSide(
-                      color: AppTheme.getPrimaryColor(context),
-                      width: 2,
-                    ),
-                  ),
-                  child: _isUploading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: LoadingView(),
-                        )
-                      : Text(
-                          AppLocalizations.of(context).translate(
-                            'helpCenter.contact.tickets.submit.form.submit',
-                          ),
-                          style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.buttonMedium(
-                              context,
-                            ),
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.getPrimaryTextButtonColor(context),
-                          ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: _isUploading ? null : _submitTicket,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                          context,
                         ),
+                        elevation: 5,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        side: BorderSide(
+                          color: AppTheme.getPrimaryColor(context),
+                          width: 2,
+                        ),
+                      ),
+                      child: _isUploading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: LoadingView(),
+                            )
+                          : Text(
+                              AppLocalizations.of(context).translate(
+                                'helpCenter.contact.tickets.submit.form.submit',
+                              ),
+                              style: TextStyle(
+                                fontSize: responsiveFontSizesScreen
+                                    .buttonMedium(context),
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.getPrimaryTextButtonColor(
+                                  context,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
               ),
             ),
           ),
         ),
+        bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
       ),
     );
   }
