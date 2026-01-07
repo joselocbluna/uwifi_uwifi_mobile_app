@@ -833,6 +833,7 @@
       "noNotifications": "No hay notificaciones aún",
       "noNotificationsMessage": "Cuando recibas notificaciones, aparecerán aquí.",
       "markAllAsRead": "Marcar todas como leídas",
+      "view": "Ver",
       "filters": {
         "all": "Todas",
         "unread": "No leídas",

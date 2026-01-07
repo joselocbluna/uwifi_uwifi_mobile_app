@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 
 import 'core/bootstrap/app_bootstrapper.dart';
 import 'core/constants/app_constants.dart';
+import 'core/presentation/widgets/global_notification_listener.dart';
+import 'core/presentation/widgets/notification_realtime_initializer.dart';
 import 'core/providers/biometric_provider.dart';
 import 'core/providers/locale_provider.dart';
 import 'core/providers/theme_provider.dart';
@@ -23,6 +25,7 @@ import 'features/home/presentation/bloc/service_bloc.dart';
 import 'features/home/presentation/bloc/traffic_bloc.dart';
 import 'features/home/presentation/bloc/transaction_bloc.dart';
 import 'features/invite/presentation/bloc/invite_bloc.dart';
+import 'features/notifications/presentation/bloc/notification_bloc.dart';
 import 'features/profile/presentation/bloc/payment_bloc.dart';
 import 'features/profile/presentation/bloc/wallet_bloc.dart';
 import 'features/profile/presentation/widgets/uwifistore/cart_provider.dart';
@@ -168,6 +171,13 @@ class MyApp extends StatelessWidget {
             return di.getIt<ServiceBloc>();
           },
         ),
+        // Add NotificationBloc for real-time notifications across the app
+        BlocProvider<NotificationBloc>(
+          create: (_) {
+            AppLogger.navInfo('Creating global NotificationBloc instance');
+            return di.getIt<NotificationBloc>();
+          },
+        ),
       ],
       child: MultiProvider(
         providers: [
@@ -186,9 +196,10 @@ class MyApp extends StatelessWidget {
             final localeProvider = Provider.of<LocaleProvider>(context);
 
             return CustomerDetailsListener(
-              child: MaterialApp(
-                title: AppConstants.appName,
-                debugShowCheckedModeBanner: false,
+              child: NotificationRealtimeInitializer(
+                child: MaterialApp(
+                  title: AppConstants.appName,
+                  debugShowCheckedModeBanner: false,
                 // Configuración de localización
                 locale: localeProvider.locale,
                 localizationsDelegates: const [
@@ -254,9 +265,16 @@ class MyApp extends StatelessWidget {
                     ),
                   ),
                 ),
-                // ✅ Use home instead of initialRoute to avoid Navigator conflicts
-                home: const SplashScreen(),
-                onGenerateRoute: AppRouter.generateRoute,
+                  // ✅ Envolver con GlobalNotificationListener usando builder
+                  builder: (context, child) {
+                    return GlobalNotificationListener(
+                      child: child!,
+                    );
+                  },
+                  // ✅ Use home instead of initialRoute to avoid Navigator conflicts
+                  home: const SplashScreen(),
+                  onGenerateRoute: AppRouter.generateRoute,
+                ),
               ),
             );
           },

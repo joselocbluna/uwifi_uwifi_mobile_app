@@ -834,6 +834,7 @@
       "noNotifications": "No notifications yet",
       "noNotificationsMessage": "When you receive notifications, they will appear here.",
       "markAllAsRead": "Mark all as read",
+      "view": "View",
       "filters": {
         "all": "All",
         "unread": "Unread",
