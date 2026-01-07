@@ -4,6 +4,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../core/presentation/widgets/loading_view.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
@@ -177,6 +178,7 @@ class _AppInfoPageState extends State<AppInfoPage>
                 const SizedBox(height: 40),
               ],
             ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 

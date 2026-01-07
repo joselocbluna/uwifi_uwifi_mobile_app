@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
@@ -1094,6 +1095,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           ),
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 }

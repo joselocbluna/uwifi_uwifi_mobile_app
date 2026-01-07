@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
@@ -489,6 +490,7 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage>
           ),
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
@@ -472,6 +473,7 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage>
           ),
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
@@ -510,7 +511,8 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
                                                                 image: AssetImage(
                                                                   'assets/images/profile/CreditCardUI.png',
                                                                 ),
-                                                                fit: BoxFit.cover,
+                                                                fit: BoxFit
+                                                                    .cover,
                                                               ),
                                                             ),
                                                           ),
@@ -964,7 +966,8 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
                                   if (billingState is BillingLoaded &&
                                       billingState.balance != null) {
                                     // Comprobar si el balance es cero o muy cercano a cero (para manejar errores de redondeo)
-                                    isBalanceZero = billingState.balance! <= 0.001;
+                                    isBalanceZero =
+                                        billingState.balance! <= 0.001;
                                     AppLogger.info(
                                       'Balance para botón Continue to Checkout: ${billingState.balance}, isBalanceZero: $isBalanceZero',
                                     );
@@ -978,7 +981,9 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
                                           'checkoutSummary.noPaymentNeeded',
                                         ),
                                         style: TextStyle(
-                                          color: AppTheme.getSuccessColor(context),
+                                          color: AppTheme.getSuccessColor(
+                                            context,
+                                          ),
                                           fontSize: 18,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -991,8 +996,9 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
                                     child: OutlinedButton(
                                       onPressed: () {
                                         // Obtener los servicios del ServiceBloc
-                                        final serviceState =
-                                            context.read<ServiceBloc>().state;
+                                        final serviceState = context
+                                            .read<ServiceBloc>()
+                                            .state;
 
                                         // Registrar información sobre los servicios para depuración
                                         if (serviceState is ServiceLoaded &&
@@ -1021,13 +1027,15 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
                                         }
 
                                         // Obtener la tarjeta predeterminada del PaymentBloc
-                                        final paymentState =
-                                            context.read<PaymentBloc>().state;
+                                        final paymentState = context
+                                            .read<PaymentBloc>()
+                                            .state;
                                         CreditCard? defaultCard;
 
                                         if (paymentState is PaymentLoaded &&
                                             paymentState
-                                                .creditCards.isNotEmpty) {
+                                                .creditCards
+                                                .isNotEmpty) {
                                           try {
                                             defaultCard = paymentState
                                                 .creditCards
@@ -1044,19 +1052,20 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
                                         // Obtener la instancia actual del BillingBloc
                                         final billingBloc =
                                             BlocProvider.of<BillingBloc>(
-                                          context,
-                                        );
+                                              context,
+                                            );
 
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (context) =>
-                                                BlocProvider.value(
+                                            builder: (context) => BlocProvider.value(
                                               // Usar la instancia existente del BillingBloc
                                               value: billingBloc,
                                               child: CheckoutSummaryPage(
-                                                services: serviceState
+                                                services:
+                                                    serviceState
                                                             is ServiceLoaded &&
-                                                        serviceState.services
+                                                        serviceState
+                                                            .services
                                                             .isNotEmpty
                                                     ? serviceState.services
                                                     : [],
@@ -1066,38 +1075,43 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
                                           ),
                                         );
                                       },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        AppTheme.getBackgroundPrimaryColor(
-                                          context,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            AppTheme.getBackgroundPrimaryColor(
+                                              context,
+                                            ),
+                                        elevation: 5,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 18,
+                                          horizontal: 18,
                                         ),
-                                    elevation: 5,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 18,
-                                      horizontal: 18,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(32),
-                                    ),
-                                    side: BorderSide(
-                                      color: AppTheme.getPrimaryColor(context),
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    AppLocalizations.of(context).translate(
-                                      'planCheckout.continueToCheckout',
-                                    ),
-                                    style: TextStyle(
-                                      color: AppTheme.getPrimaryTextButtonColor(
-                                        context,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            32,
+                                          ),
+                                        ),
+                                        side: BorderSide(
+                                          color: AppTheme.getPrimaryColor(
+                                            context,
+                                          ),
+                                          width: 2,
+                                        ),
                                       ),
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: responsiveFontSizesScreen
-                                          .buttonLarge(context),
+                                      child: Text(
+                                        AppLocalizations.of(context).translate(
+                                          'planCheckout.continueToCheckout',
+                                        ),
+                                        style: TextStyle(
+                                          color:
+                                              AppTheme.getPrimaryTextButtonColor(
+                                                context,
+                                              ),
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: responsiveFontSizesScreen
+                                              .buttonLarge(context),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
                                   );
                                 },
                               ),
@@ -1113,6 +1127,7 @@ class _PlanPayNowPageContentState extends State<_PlanPayNowPageContent>
           ],
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 }

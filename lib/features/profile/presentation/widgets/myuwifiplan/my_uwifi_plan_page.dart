@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 
+import '../../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
@@ -695,6 +696,7 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent>
           ],
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 }
