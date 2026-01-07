@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/app_logger.dart';
@@ -289,6 +290,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           // Se eliminó el segundo conjunto de controles de navegación
         ],
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 }

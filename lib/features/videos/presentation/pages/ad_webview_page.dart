@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -107,6 +108,7 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
             if (_isLoading) const Center(child: LoadingView()),
           ],
         ),
+        bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
       ),
     );
   }

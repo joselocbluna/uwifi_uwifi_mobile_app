@@ -1,8 +1,7 @@
-import 'dart:io' show Platform;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/theme/app_theme.dart';
@@ -216,44 +215,13 @@ class _VideoExplorerPageState extends State<VideoExplorerPage> {
       },
       child: Scaffold(
         backgroundColor: AppTheme.getBackgroundColorExplorer(context),
-        body: Stack(
-          children: [
-            // Contenido principal con padding para AppBar y Banner
-            Padding(
-              padding: EdgeInsets.only(
-                top: MediaQuery.of(context).padding.top + 146, // AppBar height
-                bottom: 60, // Banner height
-              ),
-              child: Column(
-                children: [
-                  // Barra de búsqueda
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                    child: SearchBarWidget(
-                      controller: _searchController,
-                      onChanged: (query) {
-                        context.read<VideoExplorerBloc>().add(
-                          SearchVideosEvent(query),
-                        );
-                      },
-                    ),
-                  ),
-
-                  // Filtros de categorías
-                  _buildCategoryFilters(),
-
-                  // Grid de videos
-                  Expanded(child: _buildVideoGrid()),
-                ],
-              ),
-            ),
-
-            // AppBar personalizado en la parte superior
-            Positioned(
-              top: 50,
-              left: 0,
-              right: 0,
-              child: Container(
+        body: Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.of(context).padding.top + 30, // AppBar height
+          ),
+          child: Column(
+            children: [
+              Container(
                 padding: EdgeInsets.only(
                   top: MediaQuery.of(context).padding.top,
                 ),
@@ -343,74 +311,28 @@ class _VideoExplorerPageState extends State<VideoExplorerPage> {
                   ),
                 ),
               ),
-            ),
-
-            // Banner de AdMob en la parte inferior
-            Positioned(
-              bottom: Platform.isIOS ? 0 : 48, // iOS: 0, Android: 48
-              left: 0,
-              right: 0,
-              child: _buildAdBanner(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Banner de prueba de AdMob (igual que en home_page.dart)
-  Widget _buildAdBanner(BuildContext context) {
-    return Container(
-      height: 60,
-      width: MediaQuery.of(context).size.width,
-      color: AppTheme.getBannerBackgroundColor(context),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 15.0),
-            child: Text(
-              AppLocalizations.of(context).translate('ads.niceJob'),
-              style: TextStyle(
-                color: AppTheme.getBannerTextColor(context),
-                fontWeight: FontWeight.bold,
-                fontSize: responsiveFontSizesScreen.bodyMedium(context),
-              ),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 6.0),
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            decoration: BoxDecoration(
-              color: AppTheme.getBannerTestModeColor(context),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              AppLocalizations.of(context).translate('ads.testMode'),
-              style: TextStyle(
-                color: AppTheme.getBannerTestModeTextColor(context),
-                fontSize: responsiveFontSizesScreen.bodySmall(context),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 15.0),
-            child: Row(
-              children: [
-                Text(
-                  AppLocalizations.of(context).translate('ads.testAd'),
-                  style: TextStyle(
-                    color: AppTheme.getBannerTestModeTextColor(context),
-                    fontSize: responsiveFontSizesScreen.bodySmall(context),
-                  ),
+              // Barra de búsqueda
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                child: SearchBarWidget(
+                  controller: _searchController,
+                  onChanged: (query) {
+                    context.read<VideoExplorerBloc>().add(
+                      SearchVideosEvent(query),
+                    );
+                  },
                 ),
-                const SizedBox(width: 8),
-                Image.asset('assets/admob.png', width: 24, height: 24),
-              ],
-            ),
+              ),
+
+              // Filtros de categorías
+              _buildCategoryFilters(),
+
+              // Grid de videos
+              Expanded(child: _buildVideoGrid()),
+            ],
           ),
-        ],
+        ),
+        bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
       ),
     );
   }

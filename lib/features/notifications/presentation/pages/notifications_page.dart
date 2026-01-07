@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
 import '../../../../core/utils/responsive_font_sizes_screen.dart';
@@ -241,6 +242,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           return _buildEmptyState(context);
         },
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 
