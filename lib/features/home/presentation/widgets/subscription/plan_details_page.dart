@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 
 import '../../../../../core/theme/app_theme.dart';
@@ -227,7 +228,12 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
         centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: 96, // Espacio para el banner (60px) + padding
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1248,10 +1254,11 @@ class _PlanDetailsPageState extends State<PlanDetailsPage>
                 ),
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 20),
           ],
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 

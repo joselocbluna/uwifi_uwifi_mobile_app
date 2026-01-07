@@ -2,10 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
+
 import '../../bloc/service_bloc.dart';
 import '../../bloc/service_state.dart';
 
@@ -95,6 +97,9 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
           // Contenido principal
           SafeArea(
             child: SingleChildScrollView(
+              padding: const EdgeInsets.only(
+                bottom: 76.0,
+              ), // Espacio para el banner
               child: Column(
                 children: [
                   const SizedBox(height: 8),
@@ -132,15 +137,17 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                     child: SlideTransition(
                       position: _slideAnimations[0],
                       child: Text(
-                    AppLocalizations.of(
-                      context,
-                    ).translate('freeUInfo.mainTitle'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: responsiveFontSizesScreen.bodyLarge(context),
-                      color: AppTheme.getPrimaryTextColor(context),
-                      fontWeight: FontWeight.bold,
-                    ),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('freeUInfo.mainTitle'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
+                          color: AppTheme.getPrimaryTextColor(context),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -151,72 +158,72 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                     child: SlideTransition(
                       position: _slideAnimations[1],
                       child: _GlassCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.star,
-                              color: AppTheme.getPrimaryColor(context),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.star,
+                                  color: AppTheme.getPrimaryColor(context),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('freeUInfo.freeTitle'),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyMedium(context),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                AppLocalizations.of(
+                            const SizedBox(height: 8),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('freeUInfo.howItWorks'),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: responsiveFontSizesScreen.bodyMedium(
                                   context,
-                                ).translate('freeUInfo.freeTitle'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: responsiveFontSizesScreen
-                                      .bodyMedium(context),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            const Divider(),
+                            const SizedBox(height: 5),
+                            _NumberedList([
+                              AppLocalizations.of(
+                                context,
+                              ).translate('freeUInfo.steps.step1'),
+                              AppLocalizations.of(
+                                context,
+                              ).translate('freeUInfo.steps.step2'),
+                              AppLocalizations.of(
+                                context,
+                              ).translate('freeUInfo.steps.step3'),
+                              AppLocalizations.of(
+                                context,
+                              ).translate('freeUInfo.steps.step4'),
+                            ]),
+                            const SizedBox(height: 5),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              ).translate('freeUInfo.pointsInfo'),
+                              style: TextStyle(
+                                fontSize: responsiveFontSizesScreen.bodySmall(
+                                  context,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.howItWorks'),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: responsiveFontSizesScreen.bodyMedium(
-                              context,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        const Divider(),
-                        const SizedBox(height: 5),
-                        _NumberedList([
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.steps.step1'),
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.steps.step2'),
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.steps.step3'),
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.steps.step4'),
-                        ]),
-                        const SizedBox(height: 5),
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('freeUInfo.pointsInfo'),
-                          style: TextStyle(
-                            fontSize: responsiveFontSizesScreen.bodySmall(
-                              context,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                       ),
                     ),
                   ),
@@ -227,69 +234,74 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                     child: SlideTransition(
                       position: _slideAnimations[2],
                       child: _GlassCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.refresh,
-                              color: AppTheme.getSuccessColor(context),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('freeUInfo.pointsTitle'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: responsiveFontSizesScreen
-                                      .bodyMedium(context),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.refresh,
+                                  color: AppTheme.getSuccessColor(context),
                                 ),
-                              ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('freeUInfo.pointsTitle'),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyMedium(context),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            BlocBuilder<ServiceBloc, ServiceState>(
+                              builder: (context, serviceState) {
+                                // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
+                                double basePrice = 45.0; // Valor por defecto
+
+                                if (serviceState is ServiceLoaded &&
+                                    serviceState.services.isNotEmpty) {
+                                  // Buscar el servicio con serviceId = 1 (U-Wifi Internet)
+                                  try {
+                                    final baseService = serviceState.services
+                                        .firstWhere(
+                                          (service) => service.serviceId == 1,
+                                        );
+                                    basePrice = baseService.value;
+                                  } catch (e) {
+                                    // Si no se encuentra el servicio con ID 1, usar el valor por defecto
+                                    AppLogger.navInfo(
+                                      'Servicio base no encontrado en FreeUInfo, usando valor por defecto: \$basePrice',
+                                    );
+                                  }
+                                }
+
+                                // Parámetro para reemplazar {basePrice} en las traducciones
+                                final priceParam = {
+                                  'basePrice':
+                                      '\$${basePrice.toStringAsFixed(0)}',
+                                };
+
+                                return _NumberedList([
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translate('freeUInfo.resetInfo1'),
+                                  AppLocalizations.of(
+                                    context,
+                                  ).translateWithNamedParams(
+                                    'freeUInfo.resetInfo2',
+                                    priceParam,
+                                  ),
+                                ]);
+                              },
                             ),
                           ],
                         ),
-                        const SizedBox(height: 5),
-                        BlocBuilder<ServiceBloc, ServiceState>(
-                          builder: (context, serviceState) {
-                            // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
-                            double basePrice = 45.0; // Valor por defecto
-
-                            if (serviceState is ServiceLoaded &&
-                                serviceState.services.isNotEmpty) {
-                              // Buscar el servicio con serviceId = 1 (U-Wifi Internet)
-                              try {
-                                final baseService = serviceState.services.firstWhere(
-                                  (service) => service.serviceId == 1,
-                                );
-                                basePrice = baseService.value;
-                              } catch (e) {
-                                // Si no se encuentra el servicio con ID 1, usar el valor por defecto
-                                AppLogger.navInfo(
-                                  'Servicio base no encontrado en FreeUInfo, usando valor por defecto: \$basePrice',
-                                );
-                              }
-                            }
-
-                            // Parámetro para reemplazar {basePrice} en las traducciones
-                            final priceParam = {
-                              'basePrice': '\$${basePrice.toStringAsFixed(0)}'
-                            };
-
-                            return _NumberedList([
-                              AppLocalizations.of(
-                                context,
-                              ).translate('freeUInfo.resetInfo1'),
-                              AppLocalizations.of(
-                                context,
-                              ).translateWithNamedParams('freeUInfo.resetInfo2', priceParam),
-                            ]);
-                          },
-                        ),
-                      ],
-                    ),
                       ),
                     ),
                   ),
@@ -300,65 +312,69 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                     child: SlideTransition(
                       position: _slideAnimations[3],
                       child: ElevatedButton(
-                    onPressed: () {
-                      AppLogger.navInfo('Cerrando FreeUInfoPage y navegando a videos (índice 0)');
-                      // Cerrar la página actual y retornar el índice de videos
-                      Navigator.of(context).pop(0); // Retornar índice 0 (TikTokVideoFeedPage)
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.getBackgroundPrimaryColor(
-                        context,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 48,
-                        vertical: 16,
-                      ),
-                      elevation: 5,
-                      shape: const StadiumBorder(),
-                      side: BorderSide(
-                        color: AppTheme.getPrimaryColor(context),
-                        width: 2,
-                      ),
-                    ),
-                    child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.4,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            ).translate('freeUInfo.goToFreeU'),
-                            style: TextStyle(
-                              color: AppTheme.getPrimaryTextButtonColor(
-                                context,
-                              ),
-                              fontSize: responsiveFontSizesScreen.titleLarge(
-                                context,
-                              ),
-                              fontWeight: FontWeight.bold,
-                            ),
+                        onPressed: () {
+                          AppLogger.navInfo(
+                            'Cerrando FreeUInfoPage y navegando a videos (índice 0)',
+                          );
+                          // Cerrar la página actual y retornar el índice de videos
+                          Navigator.of(
+                            context,
+                          ).pop(0); // Retornar índice 0 (TikTokVideoFeedPage)
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                            context,
                           ),
-                          const SizedBox(width: 8),
-                          Image.asset(
-                            'assets/images/homeimage/FreeU.png',
-                            height: 35,
-                            fit: BoxFit.contain,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 48,
+                            vertical: 16,
                           ),
-                        ],
-                      ),
-                    ),
+                          elevation: 5,
+                          shape: const StadiumBorder(),
+                          side: BorderSide(
+                            color: AppTheme.getPrimaryColor(context),
+                            width: 2,
+                          ),
+                        ),
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.4,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('freeUInfo.goToFreeU'),
+                                style: TextStyle(
+                                  color: AppTheme.getPrimaryTextButtonColor(
+                                    context,
+                                  ),
+                                  fontSize: responsiveFontSizesScreen
+                                      .titleLarge(context),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Image.asset(
+                                'assets/images/homeimage/FreeU.png',
+                                height: 35,
+                                fit: BoxFit.contain,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
           ),
         ],
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 }

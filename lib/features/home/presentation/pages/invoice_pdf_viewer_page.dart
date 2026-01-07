@@ -5,6 +5,7 @@ import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
@@ -151,7 +152,7 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
       // Usar Share con el nombre de archivo apropiado
       // Esto abre el diálogo del sistema donde el usuario puede elegir "Guardar en archivos"
       final fileName = 'Invoice_${widget.invoiceNumber}.pdf';
-      
+
       final result = await Share.shareXFiles(
         [XFile(localPath!, name: fileName)],
         text: 'Invoice ${widget.invoiceNumber}',
@@ -171,7 +172,9 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                AppLocalizations.of(context).translate('invoice.downloadSuccessShare'),
+                AppLocalizations.of(
+                  context,
+                ).translate('invoice.downloadSuccessShare'),
               ),
               backgroundColor: AppTheme.getSuccessColor(context),
               duration: const Duration(seconds: 2),
@@ -262,6 +265,7 @@ class _InvoicePdfViewerPageState extends State<InvoicePdfViewerPage> {
         ],
       ),
       body: _buildBody(),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 

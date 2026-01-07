@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:uwifiapp/features/home/presentation/bloc/connection_bloc.dart';
@@ -453,11 +454,12 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
                   ),
                 ),
               ),
-              const SizedBox(height: 50),
+              const SizedBox(height: 16),
             ],
           ),
         ),
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 

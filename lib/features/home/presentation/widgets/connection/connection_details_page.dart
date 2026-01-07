@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart' as app_auth;
+import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart'
+    as app_auth;
 import 'package:uwifiapp/injection_container.dart' as di;
 
 import '../../../../../core/theme/app_theme.dart';
@@ -20,8 +22,9 @@ import 'data_usage_donut_chart.dart';
 import 'wifi_settings_page.dart';
 
 class ConnectionDetailsPage extends StatefulWidget {
-  final String? dueDate; // Fecha de vencimiento opcional (formato: "2025-09-23")
-  
+  final String?
+  dueDate; // Fecha de vencimiento opcional (formato: "2025-09-23")
+
   const ConnectionDetailsPage({super.key, this.dueDate});
 
   @override
@@ -44,7 +47,9 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
     _setupAnimations();
 
     // Log del dueDate recibido
-    AppLogger.navInfo('ConnectionDetailsPage iniciado con dueDate: ${widget.dueDate}');
+    AppLogger.navInfo(
+      'ConnectionDetailsPage iniciado con dueDate: ${widget.dueDate}',
+    );
 
     final authState = context.read<AuthBloc>().state;
     if (authState is app_auth.AuthAuthenticated) {
@@ -157,7 +162,10 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
         body: Container(
           color: AppTheme.getBackgroundColor(context),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.only(
+              top: 16.0,
+              bottom: 76.0, // Espacio para el banner (60px) + padding
+            ),
             child: Column(
               children: [
                 // Header with image, status, name and Settings button - Animated
@@ -317,10 +325,12 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                               BlocBuilder<AuthBloc, app_auth.AuthState>(
                                 builder: (context, authState) {
                                   // Verificar si el usuario es afiliado
-                                  final user = authState is app_auth.AuthAuthenticated
+                                  final user =
+                                      authState is app_auth.AuthAuthenticated
                                       ? authState.user
                                       : null;
-                                  final isAffiliate = user?.isAffiliate ?? false;
+                                  final isAffiliate =
+                                      user?.isAffiliate ?? false;
 
                                   // Si es afiliado, no mostrar el botón
                                   if (isAffiliate) {
@@ -334,7 +344,8 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                                       final authState = context
                                           .read<AuthBloc>()
                                           .state;
-                                      if (authState is app_auth.AuthAuthenticated &&
+                                      if (authState
+                                              is app_auth.AuthAuthenticated &&
                                           authState.user.customerAfiliateId !=
                                               null) {
                                         final customerAfiliateId =
@@ -345,7 +356,9 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                                                 BlocProvider<ConnectionBloc>(
                                                   create: (_) {
                                                     final bloc = di
-                                                        .getIt<ConnectionBloc>();
+                                                        .getIt<
+                                                          ConnectionBloc
+                                                        >();
                                                     bloc.add(
                                                       GetConnectionInfoEvent(
                                                         customerAfiliateId,
@@ -353,7 +366,8 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                                                     );
                                                     return bloc;
                                                   },
-                                                  child: const WifiSettingsPage(),
+                                                  child:
+                                                      const WifiSettingsPage(),
                                                 ),
                                           ),
                                         );
@@ -364,9 +378,8 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                                           AppTheme.getTertiaryBackgroundColor(
                                             context,
                                           ),
-                                      foregroundColor: AppTheme.getPrimaryTextColor(
-                                        context,
-                                      ),
+                                      foregroundColor:
+                                          AppTheme.getPrimaryTextColor(context),
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(20),
@@ -472,40 +485,56 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
                                 onPressed: () {
                                   // Obtener el mensaje según si tenemos fecha de vencimiento
                                   String message;
-                                  
+
                                   if (widget.dueDate != null) {
                                     try {
                                       // Obtener la fecha de vencimiento
-                                      final dueDate = DateTime.parse(widget.dueDate!);
-                                      
+                                      final dueDate = DateTime.parse(
+                                        widget.dueDate!,
+                                      );
+
                                       // Obtener el idioma actual
-                                      final locale = Localizations.localeOf(context);
-                                      
+                                      final locale = Localizations.localeOf(
+                                        context,
+                                      );
+
                                       // Formatear según el idioma
                                       String formattedDate;
                                       if (locale.languageCode == 'es') {
                                         // Español: "23 de septiembre"
-                                        formattedDate = DateFormat('d \'de\' MMMM', 'es').format(dueDate);
+                                        formattedDate = DateFormat(
+                                          'd \'de\' MMMM',
+                                          'es',
+                                        ).format(dueDate);
                                       } else {
                                         // Inglés: "September 23"
-                                        formattedDate = DateFormat('MMMM d', 'en').format(dueDate);
+                                        formattedDate = DateFormat(
+                                          'MMMM d',
+                                          'en',
+                                        ).format(dueDate);
                                       }
-                                      
+
                                       // Usar el mensaje con la fecha formateada
                                       message = AppLocalizations.of(context)
-                                          .translate('connectionDetails.usageTrackedMessage')
+                                          .translate(
+                                            'connectionDetails.usageTrackedMessage',
+                                          )
                                           .replaceAll('{date}', formattedDate);
                                     } catch (e) {
                                       // Si hay error al parsear, usar mensaje por defecto
                                       message = AppLocalizations.of(context)
-                                          .translate('connectionDetails.usageTrackedMessageDefault');
+                                          .translate(
+                                            'connectionDetails.usageTrackedMessageDefault',
+                                          );
                                     }
                                   } else {
                                     // Si no hay información de facturación, usar mensaje por defecto
                                     message = AppLocalizations.of(context)
-                                        .translate('connectionDetails.usageTrackedMessageDefault');
+                                        .translate(
+                                          'connectionDetails.usageTrackedMessageDefault',
+                                        );
                                   }
-                                  
+
                                   showDialog(
                                     context: context,
                                     builder: (context) => AlertDialog(
@@ -693,6 +722,7 @@ class _ConnectionDetailsPageState extends State<ConnectionDetailsPage>
             ),
           ),
         ),
+        bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
       ), // Cierre del BlocListener
     );
   }

@@ -55,22 +55,26 @@ class _LoginPageState extends State<LoginPage> {
       try {
         // ✅ Usar el BiometricProvider para verificar si está habilitado
         final biometricProvider = context.read<BiometricProvider>();
-        
+
         // Verificar si la biometría está disponible y habilitada
         if (!biometricProvider.isAvailable || !biometricProvider.isEnabled) {
-          AppLogger.authInfo('Biometric authentication not enabled, skipping auto-login');
+          AppLogger.authInfo(
+            'Biometric authentication not enabled, skipping auto-login',
+          );
           return;
         }
 
         // Verificar si hay un email guardado para biometría
         final savedEmail = await _biometricAuthService.getSavedBiometricEmail();
-        
+
         if (savedEmail == null || savedEmail.isEmpty) {
           AppLogger.authWarning('No saved email for biometric authentication');
           return;
         }
 
-        AppLogger.authInfo('Attempting automatic biometric login for: $savedEmail');
+        AppLogger.authInfo(
+          'Attempting automatic biometric login for: $savedEmail',
+        );
 
         // Mostrar diálogo de autenticación biométrica automáticamente
         final authenticated = await biometricProvider.authenticate(
@@ -82,7 +86,9 @@ class _LoginPageState extends State<LoginPage> {
           // Disparar el evento de login biométrico
           context.read<AuthBloc>().add(BiometricLoginRequested());
         } else {
-          AppLogger.authWarning('Automatic biometric authentication failed or cancelled');
+          AppLogger.authWarning(
+            'Automatic biometric authentication failed or cancelled',
+          );
         }
       } catch (e) {
         AppLogger.authError('Error during automatic biometric login: $e');
@@ -583,8 +589,9 @@ class _LoginPageState extends State<LoginPage> {
                                           width: 2,
                                         ),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(25),
+                                          borderRadius: BorderRadius.circular(
+                                            25,
+                                          ),
                                         ),
                                       ),
                                       child: Row(
@@ -594,19 +601,14 @@ class _LoginPageState extends State<LoginPage> {
                                           Text(
                                             AppLocalizations.of(
                                               context,
-                                            ).translate(
-                                              'login.biometricLogin',
-                                            ),
+                                            ).translate('login.biometricLogin'),
                                             style: TextStyle(
-                                              color:
-                                                  AppTheme.getSuccessColor(
-                                                    context,
-                                                  ),
+                                              color: AppTheme.getSuccessColor(
+                                                context,
+                                              ),
                                               fontSize:
                                                   responsiveFontSizesScreen
-                                                      .buttonMedium(
-                                                        context,
-                                                      ),
+                                                      .buttonMedium(context),
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
@@ -658,26 +660,6 @@ class _LoginPageState extends State<LoginPage> {
 
                           // Ad banner
                           const SizedBox(height: 24),
-                          // Banner de anuncios en la parte inferior
-                          Center(
-                            child: Container(
-                              padding: const EdgeInsets.only(bottom: 8, top: 8),
-                              alignment: Alignment.center,
-                              width:
-                                  // _isAdLoaded && _bannerAd != null
-                                  //     ? _bannerAd!.size.width.toDouble()
-                                  //     :
-                                  MediaQuery.of(context).size.width,
-                              height:
-                                  // _isAdLoaded && _bannerAd != null
-                                  //     ? _bannerAd!.size.height.toDouble() + 8
-                                  //     :
-                                  50 +
-                                  16, // Altura del banner de prueba + padding
-                              child:
-                                  const AdBannerWidget(height: 50),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -688,6 +670,7 @@ class _LoginPageState extends State<LoginPage> {
           );
         },
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget(height: 50)),
     );
   }
 }

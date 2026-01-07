@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart'
@@ -124,60 +125,64 @@ class _SpeedTestPageState extends State<SpeedTestPage>
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Row(
                   children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => setState(() => isAdvanced = false),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: isAdvanced
-                          ? AppTheme.getCardColor(context)
-                          : AppTheme.getBackgroundPrimaryColor(context),
-                      side: BorderSide(
-                        color: isAdvanced
-                            ? AppTheme.getTrasnparentColor(context)
-                            : AppTheme.getPrimaryColor(context),
-                        width: 2,
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => setState(() => isAdvanced = false),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: isAdvanced
+                              ? AppTheme.getCardColor(context)
+                              : AppTheme.getBackgroundPrimaryColor(context),
+                          side: BorderSide(
+                            color: isAdvanced
+                                ? AppTheme.getTrasnparentColor(context)
+                                : AppTheme.getPrimaryColor(context),
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wifiSettings.speedTest'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
                       ),
                     ),
-                    child: Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('wifiSettings.speedTest'),
-                      style: TextStyle(
-                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.getPrimaryTextColor(context),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => setState(() => isAdvanced = true),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: isAdvanced
+                              ? AppTheme.getBackgroundPrimaryColor(context)
+                              : AppTheme.getCardColor(context),
+                          side: BorderSide(
+                            color: isAdvanced
+                                ? AppTheme.getPrimaryColor(context)
+                                : AppTheme.getTrasnparentColor(context),
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wifiSettings.advancedTest'),
+                          style: TextStyle(
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => setState(() => isAdvanced = true),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: isAdvanced
-                          ? AppTheme.getBackgroundPrimaryColor(context)
-                          : AppTheme.getCardColor(context),
-                      side: BorderSide(
-                        color: isAdvanced
-                            ? AppTheme.getPrimaryColor(context)
-                            : AppTheme.getTrasnparentColor(context),
-                        width: 2,
-                      ),
-                    ),
-                    child: Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('wifiSettings.advancedTest'),
-                      style: TextStyle(
-                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.getPrimaryTextColor(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                  ],
                 ),
               ),
             ),
@@ -185,16 +190,22 @@ class _SpeedTestPageState extends State<SpeedTestPage>
           const SizedBox(height: 16),
           // Test view - Animated
           Expanded(
-            child: FadeTransition(
-              opacity: _fadeAnimations[1],
-              child: SlideTransition(
-                position: _slideAnimations[1],
-                child: isAdvanced ? _advancedTestView() : _speedTestView(),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                bottom: 60.0,
+              ), // Espacio para el banner
+              child: FadeTransition(
+                opacity: _fadeAnimations[1],
+                child: SlideTransition(
+                  position: _slideAnimations[1],
+                  child: isAdvanced ? _advancedTestView() : _speedTestView(),
+                ),
               ),
             ),
           ),
         ],
       ),
+      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
     );
   }
 
