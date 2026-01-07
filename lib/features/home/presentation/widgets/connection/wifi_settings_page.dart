@@ -129,9 +129,18 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
             if (Navigator.of(context).canPop()) {
               Navigator.of(context).pop();
             }
+            
             // Resetear el flag
             setState(() {
               _isRebooting = false;
+            });
+            
+            // Navegar de vuelta al HomeContent después de un pequeño delay
+            Future.delayed(const Duration(milliseconds: 500), () {
+              if (context.mounted) {
+                // Navegar de vuelta al HomeContent (pop hasta la página principal)
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              }
             });
           }
         },
