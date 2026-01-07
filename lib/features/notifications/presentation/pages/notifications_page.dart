@@ -87,9 +87,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          AppLocalizations.of(context).translate(
-                            'notifications.filters.all',
-                          ),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('notifications.filters.all'),
                           style: TextStyle(
                             color: state.currentFilter == 'all'
                                 ? AppTheme.getPrimaryColor(context)
@@ -111,9 +111,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          AppLocalizations.of(context).translate(
-                            'notifications.filters.unread',
-                          ),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('notifications.filters.unread'),
                           style: TextStyle(
                             color: state.currentFilter == 'unread'
                                 ? AppTheme.getPrimaryColor(context)
@@ -135,9 +135,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          AppLocalizations.of(context).translate(
-                            'notifications.filters.read',
-                          ),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('notifications.filters.read'),
                           style: TextStyle(
                             color: state.currentFilter == 'read'
                                 ? AppTheme.getPrimaryColor(context)
@@ -163,9 +163,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   Icons.done_all,
                   color: AppTheme.getPrimaryTextColor(context),
                 ),
-                tooltip: AppLocalizations.of(context).translate(
-                  'notifications.markAllAsRead',
-                ),
+                tooltip: AppLocalizations.of(
+                  context,
+                ).translate('notifications.markAllAsRead'),
                 onPressed: () {
                   final authState = context.read<AuthBloc>().state;
                   if (authState is AuthAuthenticated &&
@@ -301,14 +301,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       color: isUnread
-          ? AppTheme.getPrimaryColor(context).withValues(alpha: 0.05)
-          : AppTheme.getCardColor(context),
+          ? AppTheme.getCardColor(context)
+          : AppTheme.getTertiaryBackgroundColor(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: isUnread
-              ? AppTheme.getPrimaryColor(context).withValues(alpha: 0.3)
-              : Colors.transparent,
+              ? AppTheme.getPrimaryColor(context)
+              : AppTheme.getTrasnparentColor(context),
+          width: 1.5,
         ),
       ),
       child: InkWell(
