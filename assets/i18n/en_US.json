@@ -832,7 +832,13 @@
     "notifications": {
       "title": "Notifications",
       "noNotifications": "No notifications yet",
-      "noNotificationsMessage": "When you receive notifications, they will appear here."
+      "noNotificationsMessage": "When you receive notifications, they will appear here.",
+      "markAllAsRead": "Mark all as read",
+      "filters": {
+        "all": "All",
+        "unread": "Unread",
+        "read": "Read"
+      }
     },
     "modemDelivery": {
       "title": "Gateway Tracking",

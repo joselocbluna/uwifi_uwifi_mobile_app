@@ -32,9 +32,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     if (authState is AuthAuthenticated &&
         authState.user.customerAfiliateId != null) {
       final customerId = authState.user.customerAfiliateId!;
-      context.read<NotificationBloc>().add(
-            LoadNotificationsEvent(customerId),
-          );
+      context.read<NotificationBloc>().add(LoadNotificationsEvent(customerId));
     }
   }
 
@@ -65,7 +63,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           BlocBuilder<NotificationBloc, NotificationState>(
             builder: (context, state) {
               if (state is! NotificationLoaded) return const SizedBox();
-              
+
               return PopupMenuButton<String>(
                 icon: Icon(
                   Icons.filter_list,
@@ -73,8 +71,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 ),
                 onSelected: (filter) {
                   context.read<NotificationBloc>().add(
-                        FilterNotificationsEvent(filter),
-                      );
+                    FilterNotificationsEvent(filter),
+                  );
                 },
                 itemBuilder: (context) => [
                   PopupMenuItem(
@@ -89,7 +87,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Todas',
+                          AppLocalizations.of(context).translate(
+                            'notifications.filters.all',
+                          ),
                           style: TextStyle(
                             color: state.currentFilter == 'all'
                                 ? AppTheme.getPrimaryColor(context)
@@ -111,7 +111,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'No leídas',
+                          AppLocalizations.of(context).translate(
+                            'notifications.filters.unread',
+                          ),
                           style: TextStyle(
                             color: state.currentFilter == 'unread'
                                 ? AppTheme.getPrimaryColor(context)
@@ -133,7 +135,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Leídas',
+                          AppLocalizations.of(context).translate(
+                            'notifications.filters.read',
+                          ),
                           style: TextStyle(
                             color: state.currentFilter == 'read'
                                 ? AppTheme.getPrimaryColor(context)
@@ -153,23 +157,25 @@ class _NotificationsPageState extends State<NotificationsPage> {
               if (state is! NotificationLoaded || state.unreadCount == 0) {
                 return const SizedBox();
               }
-              
+
               return IconButton(
                 icon: Icon(
                   Icons.done_all,
                   color: AppTheme.getPrimaryTextColor(context),
                 ),
-                tooltip: 'Marcar todas como leídas',
+                tooltip: AppLocalizations.of(context).translate(
+                  'notifications.markAllAsRead',
+                ),
                 onPressed: () {
                   final authState = context.read<AuthBloc>().state;
                   if (authState is AuthAuthenticated &&
                       authState.user.customerAfiliateId != null) {
                     context.read<NotificationBloc>().add(
-                          MarkAllAsReadEvent(
-                            customerId: authState.user.customerAfiliateId!,
-                            userId: authState.user.id,
-                          ),
-                        );
+                      MarkAllAsReadEvent(
+                        customerId: authState.user.customerAfiliateId!,
+                        userId: authState.user.id,
+                      ),
+                    );
                   }
                 },
               );
@@ -214,10 +220,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
             final loadedState = state is NotificationLoaded
                 ? state
                 : NotificationLoaded(
-                    notifications: (state as NewNotificationReceived).allNotifications,
+                    notifications:
+                        (state as NewNotificationReceived).allNotifications,
                     unreadCount: state.unreadCount,
                   );
-            
+
             final notifications = loadedState.filteredNotifications;
 
             if (notifications.isEmpty) {
@@ -260,8 +267,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             const SizedBox(height: 24),
             Text(
-              AppLocalizations.of(context)
-                  .translate('notifications.noNotifications'),
+              AppLocalizations.of(
+                context,
+              ).translate('notifications.noNotifications'),
               style: TextStyle(
                 fontSize: responsiveFontSizesScreen.headingSmall(context),
                 fontWeight: FontWeight.w600,
@@ -271,8 +279,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context)
-                  .translate('notifications.noNotificationsMessage'),
+              AppLocalizations.of(
+                context,
+              ).translate('notifications.noNotificationsMessage'),
               style: TextStyle(
                 fontSize: responsiveFontSizesScreen.bodyMedium(context),
                 color: AppTheme.getSecondaryTextColor(context),
@@ -285,25 +294,21 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  Widget _buildNotificationCard(
-    BuildContext context,
-    notification,
-  ) {
+  Widget _buildNotificationCard(BuildContext context, notification) {
     final isUnread = notification.isUnread;
     final dateFormat = DateFormat('MMM d, yyyy • h:mm a');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       color: isUnread
-          ? AppTheme.getPrimaryColor(context).withOpacity(0.05)
+          ? AppTheme.getPrimaryColor(context).withValues(alpha: 0.05)
           : AppTheme.getCardColor(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: isUnread
-              ? AppTheme.getPrimaryColor(context).withOpacity(0.3)
+              ? AppTheme.getPrimaryColor(context).withValues(alpha: 0.3)
               : Colors.transparent,
-          width: 1,
         ),
       ),
       child: InkWell(
@@ -312,11 +317,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
             final authState = context.read<AuthBloc>().state;
             if (authState is AuthAuthenticated) {
               context.read<NotificationBloc>().add(
-                    MarkAsReadEvent(
-                      notificationId: notification.notificationId,
-                      userId: authState.user.id,
-                    ),
-                  );
+                MarkAsReadEvent(
+                  notificationId: notification.notificationId,
+                  userId: authState.user.id,
+                ),
+              );
             }
           }
         },
@@ -331,7 +336,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppTheme.getPrimaryColor(context).withOpacity(0.1),
+                  color: AppTheme.getPrimaryColor(
+                    context,
+                  ).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Icon(
@@ -352,8 +359,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           child: Text(
                             notification.notificationType,
                             style: TextStyle(
-                              fontSize:
-                                  responsiveFontSizesScreen.bodyMedium(context),
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
+                                context,
+                              ),
                               fontWeight: FontWeight.bold,
                               color: AppTheme.getPrimaryTextColor(context),
                             ),
@@ -383,8 +391,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       dateFormat.format(notification.createdAt),
                       style: TextStyle(
                         fontSize: responsiveFontSizesScreen.bodySmall(context),
-                        color: AppTheme.getSecondaryTextColor(context)
-                            .withOpacity(0.7),
+                        color: AppTheme.getSecondaryTextColor(
+                          context,
+                        ).withValues(alpha: 0.7),
                       ),
                     ),
                   ],
