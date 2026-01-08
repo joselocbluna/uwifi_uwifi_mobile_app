@@ -234,6 +234,27 @@ class VideoInfoBottomSheet extends StatelessWidget {
 
         final mediaFileId = ad.id;
 
+        // Obtener pointsEarned del ad (pointsPerClick)
+        final pointsEarned = ad.pointsPerClick ?? 0;
+
+        // Calcular dollarsEarned: pointsPerClick / pointsDollarConversionFactor
+        double dollarsEarned = 0.0;
+        if (ad.pointsDollarConversionFactor != null &&
+            ad.pointsDollarConversionFactor! > 0 &&
+            ad.pointsPerClick != null) {
+          dollarsEarned = ad.pointsPerClick! / ad.pointsDollarConversionFactor!;
+          AppLogger.videoInfo(
+            '💵 Calculated dollarsEarned for click: $dollarsEarned (${ad.pointsPerClick} / ${ad.pointsDollarConversionFactor})',
+          );
+        } else {
+          AppLogger.videoWarning(
+            '⚠️ pointsDollarConversionFactor or pointsPerClick is null/zero, dollarsEarned will be 0.0',
+          );
+        }
+
+        // Obtener customerAfiliateId (si es nulo, usar customerId)
+        final customerAfiliateId = user.customerAfiliateId ?? customerId;
+
         // Registrar el click usando el caso de uso
         final registerCustomerClicked =
             GetIt.instance<RegisterCustomerClicked>();
@@ -241,6 +262,9 @@ class VideoInfoBottomSheet extends StatelessWidget {
           RegisterCustomerClickedParams(
             mediaFileId: mediaFileId,
             customerId: customerId,
+            pointsEarned: pointsEarned,
+            dollarsEarned: dollarsEarned,
+            customerAfiliateId: customerAfiliateId,
           ),
         );
 
@@ -328,6 +352,7 @@ class VideoInfoBottomSheet extends StatelessWidget {
                           title: AppLocalizations.of(
                             context,
                           ).translate('videos.videoInfo.freeU'),
+                          rewardPoints: ad.pointsPerClick ?? 0,
                         ),
                       ),
                     );

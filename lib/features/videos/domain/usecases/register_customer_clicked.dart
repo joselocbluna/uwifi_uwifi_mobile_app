@@ -17,6 +17,9 @@ class RegisterCustomerClicked implements UseCase<bool, RegisterCustomerClickedPa
       CustomerClicked(
         mediaFileId: params.mediaFileId,
         customerId: params.customerId,
+        pointsEarned: params.pointsEarned,
+        dollarsEarned: params.dollarsEarned,
+        customerAfiliateId: params.customerAfiliateId,
       ),
     );
   }
@@ -26,15 +29,24 @@ class RegisterCustomerClicked implements UseCase<bool, RegisterCustomerClickedPa
 class RegisterCustomerClickedParams extends Equatable {
   final String mediaFileId;
   final int customerId;
+  final int pointsEarned;
+  final double dollarsEarned;
+  final int customerAfiliateId;
 
   const RegisterCustomerClickedParams({
     required this.mediaFileId,
     required this.customerId,
+    required this.pointsEarned,
+    required this.dollarsEarned,
+    required this.customerAfiliateId,
   });
 
   @override
   List<Object?> get props => [
         mediaFileId,
         customerId,
+        pointsEarned,
+        dollarsEarned,
+        customerAfiliateId,
       ];
 }

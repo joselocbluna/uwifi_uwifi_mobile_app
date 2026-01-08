@@ -19,7 +19,7 @@ class CustomerClickedRemoteDataSourceImpl implements CustomerClickedRemoteDataSo
           .insert(clicked.toJson());
 
       AppLogger.videoInfo(
-        '✅ Customer clicked registered successfully: ${clicked.mediaFileId}',
+        '✅ Customer clicked registered successfully: ${clicked.mediaFileId} - Points: ${clicked.pointsEarned} - Dollars: \$${clicked.dollarsEarned.toStringAsFixed(4)}',
       );
       
       return true;

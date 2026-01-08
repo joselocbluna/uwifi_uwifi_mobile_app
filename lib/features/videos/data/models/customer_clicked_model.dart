@@ -5,6 +5,9 @@ class CustomerClickedModel extends CustomerClicked {
   const CustomerClickedModel({
     required super.mediaFileId,
     required super.customerId,
+    required super.pointsEarned,
+    required super.dollarsEarned,
+    required super.customerAfiliateId,
   });
 
   /// Crea una instancia desde un mapa de datos (JSON)
@@ -12,6 +15,9 @@ class CustomerClickedModel extends CustomerClicked {
     return CustomerClickedModel(
       mediaFileId: json['media_file_fk'],
       customerId: json['customer_fk'],
+      pointsEarned: json['points_earned'] ?? 0,
+      dollarsEarned: (json['dollars_earned'] as num?)?.toDouble() ?? 0.0,
+      customerAfiliateId: json['customer_afiliate_id'],
     );
   }
 
@@ -20,6 +26,9 @@ class CustomerClickedModel extends CustomerClicked {
     return {
       'media_file_fk': mediaFileId,
       'customer_fk': customerId,
+      'points_earned': pointsEarned,
+      'dollars_earned': dollarsEarned,
+      'customer_afiliate_id': customerAfiliateId,
     };
   }
 
@@ -28,6 +37,9 @@ class CustomerClickedModel extends CustomerClicked {
     return CustomerClickedModel(
       mediaFileId: entity.mediaFileId,
       customerId: entity.customerId,
+      pointsEarned: entity.pointsEarned,
+      dollarsEarned: entity.dollarsEarned,
+      customerAfiliateId: entity.customerAfiliateId,
     );
   }
 }
