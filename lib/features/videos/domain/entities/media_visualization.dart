@@ -8,12 +8,14 @@ class MediaVisualization extends Equatable {
   final int customerAfiliateId;
   final int? secondsWatched;
   final bool isComplete;
+  final double dollarsEarned; // dollars_earned
 
   const MediaVisualization({
     required this.mediaFileId,
     required this.customerId,
     required this.pointsEarned,
     required this.customerAfiliateId,
+    required this.dollarsEarned,
     this.secondsWatched,
     this.isComplete = true,
   });
@@ -26,5 +28,6 @@ class MediaVisualization extends Equatable {
         customerAfiliateId,
         secondsWatched,
         isComplete,
+        dollarsEarned,
       ];
 }

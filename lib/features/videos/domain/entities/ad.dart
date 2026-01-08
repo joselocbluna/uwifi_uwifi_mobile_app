@@ -24,6 +24,12 @@ class Ad extends Equatable {
   final int? points;
   final int? seconds;
   final List<String>? categories; // Array de nombres de categorías
+  final int? organizationFk; // organization_fk
+  final double? costPerClick; // cost_per_click
+  final double? costPerImpression; // cost_per_impression
+  final double? ratio; // ratio
+  final int? pointsPerClick; // points_per_click
+  final int? pointsDollarConversionFactor; // points_dollar_conversion_factor
 
   const Ad({
     required this.id,
@@ -46,6 +52,12 @@ class Ad extends Equatable {
     this.points,
     this.seconds,
     this.categories,
+    this.organizationFk,
+    this.costPerClick,
+    this.costPerImpression,
+    this.ratio,
+    this.pointsPerClick,
+    this.pointsDollarConversionFactor,
   });
 
   @override
@@ -70,6 +82,12 @@ class Ad extends Equatable {
     points,
     seconds,
     categories,
+    organizationFk,
+    costPerClick,
+    costPerImpression,
+    ratio,
+    pointsPerClick,
+    pointsDollarConversionFactor,
   ];
 
   /// Crea una copia con algunos campos modificados
@@ -93,6 +111,12 @@ class Ad extends Equatable {
     int? points,
     int? seconds,
     List<String>? categories,
+    int? organizationFk,
+    double? costPerClick,
+    double? costPerImpression,
+    double? ratio,
+    int? pointsPerClick,
+    int? pointsDollarConversionFactor,
   }) {
     return Ad(
       id: id ?? this.id,
@@ -114,6 +138,12 @@ class Ad extends Equatable {
       points: points ?? this.points,
       seconds: seconds ?? this.seconds,
       categories: categories ?? this.categories,
+      organizationFk: organizationFk ?? this.organizationFk,
+      costPerClick: costPerClick ?? this.costPerClick,
+      costPerImpression: costPerImpression ?? this.costPerImpression,
+      ratio: ratio ?? this.ratio,
+      pointsPerClick: pointsPerClick ?? this.pointsPerClick,
+      pointsDollarConversionFactor: pointsDollarConversionFactor ?? this.pointsDollarConversionFactor,
     );
   }
 }

@@ -19,7 +19,7 @@ class MediaVisualizationRemoteDataSourceImpl implements MediaVisualizationRemote
           .insert(visualization.toJson());
 
       AppLogger.videoInfo(
-        '✅ Media visualization registered successfully: ${visualization.mediaFileId} - Points: ${visualization.pointsEarned}',
+        '✅ Media visualization registered successfully: ${visualization.mediaFileId} - Points: ${visualization.pointsEarned} - Dollars: \$${visualization.dollarsEarned.toStringAsFixed(4)}',
       );
       
       return true;

@@ -19,6 +19,7 @@ class RegisterMediaVisualization implements UseCase<bool, RegisterMediaVisualiza
         customerId: params.customerId,
         pointsEarned: params.pointsEarned,
         customerAfiliateId: params.customerAfiliateId,
+        dollarsEarned: params.dollarsEarned,
         secondsWatched: params.secondsWatched,
         isComplete: params.isComplete,
       ),
@@ -34,12 +35,14 @@ class RegisterMediaVisualizationParams extends Equatable {
   final int customerAfiliateId;
   final int? secondsWatched;
   final bool isComplete;
+  final double dollarsEarned;
 
   const RegisterMediaVisualizationParams({
     required this.mediaFileId,
     required this.customerId,
     required this.pointsEarned,
     required this.customerAfiliateId,
+    required this.dollarsEarned,
     this.secondsWatched,
     this.isComplete = true,
   });
@@ -52,5 +55,6 @@ class RegisterMediaVisualizationParams extends Equatable {
         customerAfiliateId,
         secondsWatched,
         isComplete,
+        dollarsEarned,
       ];
 }

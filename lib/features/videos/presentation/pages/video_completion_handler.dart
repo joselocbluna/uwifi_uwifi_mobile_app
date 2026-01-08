@@ -207,6 +207,20 @@ class VideoCompletionHandler {
         final customerAfiliateId = user.customerAfiliateId ?? customerId;
         final mediaFileId = video.id;
 
+        // Calcular dollarsEarned: points / pointsDollarConversionFactor
+        double dollarsEarned = 0.0;
+        if (video.pointsDollarConversionFactor != null &&
+            video.pointsDollarConversionFactor! > 0) {
+          dollarsEarned = pointsEarned / video.pointsDollarConversionFactor!;
+          AppLogger.videoInfo(
+            '💵 Calculated dollarsEarned: $dollarsEarned ($pointsEarned / ${video.pointsDollarConversionFactor})',
+          );
+        } else {
+          AppLogger.videoWarning(
+            '⚠️ pointsDollarConversionFactor is null or zero, dollarsEarned will be 0.0',
+          );
+        }
+
         // Registrar la visualización usando el caso de uso
         final registerMediaVisualization =
             GetIt.instance<RegisterMediaVisualization>();
@@ -216,6 +230,7 @@ class VideoCompletionHandler {
             customerId: customerId,
             pointsEarned: pointsEarned,
             customerAfiliateId: customerAfiliateId,
+            dollarsEarned: dollarsEarned,
             secondsWatched: secondsWatched ?? video.seconds,
             isComplete: isComplete,
           ),

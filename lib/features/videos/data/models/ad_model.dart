@@ -24,6 +24,12 @@ class AdModel extends Ad {
     super.points,
     super.seconds,
     super.categories,
+    super.organizationFk,
+    super.costPerClick,
+    super.costPerImpression,
+    super.ratio,
+    super.pointsPerClick,
+    super.pointsDollarConversionFactor,
   });
 
   /// Crea una instancia desde un mapa de datos (JSON de Supabase)
@@ -57,6 +63,18 @@ class AdModel extends Ad {
       categories: json['categories'] != null
           ? List<String>.from(json['categories'])
           : null,
+      organizationFk: json['organization_fk'],
+      costPerClick: json['cost_per_click'] != null
+          ? (json['cost_per_click'] as num).toDouble()
+          : null,
+      costPerImpression: json['cost_per_impression'] != null
+          ? (json['cost_per_impression'] as num).toDouble()
+          : null,
+      ratio: json['ratio'] != null
+          ? (json['ratio'] as num).toDouble()
+          : null,
+      pointsPerClick: json['points_per_click'],
+      pointsDollarConversionFactor: json['points_dollar_conversion_factor'],
     );
   }
 
@@ -83,6 +101,12 @@ class AdModel extends Ad {
       'points': points,
       'seconds': seconds,
       'categories': categories,
+      'organization_fk': organizationFk,
+      'cost_per_click': costPerClick,
+      'cost_per_impression': costPerImpression,
+      'ratio': ratio,
+      'points_per_click': pointsPerClick,
+      'points_dollar_conversion_factor': pointsDollarConversionFactor,
     };
   }
 
@@ -109,6 +133,12 @@ class AdModel extends Ad {
     int? points,
     int? seconds,
     List<String>? categories,
+    int? organizationFk,
+    double? costPerClick,
+    double? costPerImpression,
+    double? ratio,
+    int? pointsPerClick,
+    int? pointsDollarConversionFactor,
   }) {
     return AdModel(
       id: id ?? this.id,
@@ -131,6 +161,12 @@ class AdModel extends Ad {
       points: points ?? this.points,
       seconds: seconds ?? this.seconds,
       categories: categories ?? this.categories,
+      organizationFk: organizationFk ?? this.organizationFk,
+      costPerClick: costPerClick ?? this.costPerClick,
+      costPerImpression: costPerImpression ?? this.costPerImpression,
+      ratio: ratio ?? this.ratio,
+      pointsPerClick: pointsPerClick ?? this.pointsPerClick,
+      pointsDollarConversionFactor: pointsDollarConversionFactor ?? this.pointsDollarConversionFactor,
     );
   }
 }
