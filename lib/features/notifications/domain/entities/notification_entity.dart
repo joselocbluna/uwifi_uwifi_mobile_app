@@ -21,11 +21,11 @@ class NotificationEntity extends Equatable {
     required this.message,
     required this.organizationFk,
     required this.notificationTypeFk,
-    this.viewedBy,
-    this.viewedAt,
     required this.notificationType,
     required this.status,
     required this.isNew,
+    required this.viewedBy,
+    this.viewedAt,
   });
 
   /// Indica si la notificación está leída
@@ -36,16 +36,16 @@ class NotificationEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        notificationId,
-        createdAt,
-        customerFk,
-        message,
-        organizationFk,
-        notificationTypeFk,
-        viewedBy,
-        viewedAt,
-        notificationType,
-        status,
-        isNew,
-      ];
+    notificationId,
+    createdAt,
+    customerFk,
+    message,
+    organizationFk,
+    notificationTypeFk,
+    viewedBy,
+    viewedAt,
+    notificationType,
+    status,
+    isNew,
+  ];
 }

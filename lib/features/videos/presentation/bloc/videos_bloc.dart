@@ -401,7 +401,6 @@ class VideosBloc extends Bloc<VideosEvent, VideosState> {
           VideosLoaded(
             videos: videos,
             hasReachedEnd: true, // No hay paginación en videos aleatorios
-            currentCategory: null, // Videos aleatorios no tienen categoría específica
             isRandomMode: true, // Indicar que estamos en modo aleatorio
           ),
         );

@@ -68,7 +68,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
       );
     }
   }
-  
+
   Future<void> _onUpdateAutomaticCharge(
     UpdateAutomaticChargeEvent event,
     Emitter<BillingState> emit,
@@ -76,21 +76,21 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     // Solo actualizamos el estado de AutoPay si ya tenemos un estado cargado
     if (state is BillingLoaded) {
       final currentState = state as BillingLoaded;
-      
+
       // Optimistic update - actualizamos inmediatamente la UI
       emit(currentState.copyWith(automaticCharge: event.value));
-      
+
       AppLogger.navInfo(
         'Actualizando AutoPay para customerId: ${event.customerId}, valor: ${event.value}',
       );
-      
+
       final params = UpdateAutomaticChargeParams(
         customerId: event.customerId,
         value: event.value,
       );
-      
+
       final result = await updateAutomaticCharge(params);
-      
+
       result.fold(
         (failure) {
           // Si hay un error, revertimos al estado anterior
@@ -110,29 +110,31 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     Emitter<BillingState> emit,
   ) async {
     emit(BillingProcessing());
-    
+
     AppLogger.navInfo(
       'Creando facturación manual para customerId: ${event.customerId}, fecha: ${event.billingDate}, descuento: ${event.discount}, autoPay: ${event.autoPayment}',
     );
-    
+
     final params = CreateManualBillingParams(
       customerId: event.customerId,
       billingDate: event.billingDate,
       discount: event.discount,
       autoPayment: event.autoPayment,
     );
-    
+
     final result = await createManualBilling(params);
-    
+
     result.fold(
       (failure) {
-        AppLogger.navError('Error al crear facturación manual: ${failure.message}');
+        AppLogger.navError(
+          'Error al crear facturación manual: ${failure.message}',
+        );
         emit(BillingError(message: failure.message));
       },
       (success) {
         AppLogger.navInfo('Facturación manual creada exitosamente');
-        emit(BillingSuccess(message: 'Pago procesado exitosamente'));
-        
+        emit(const BillingSuccess(message: 'Pago procesado exitosamente'));
+
         // Después de crear la facturación, recargar el periodo de facturación
         // si tenemos un customerId en formato string
         final customerIdStr = event.customerId.toString();

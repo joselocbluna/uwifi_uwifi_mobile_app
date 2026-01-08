@@ -64,7 +64,6 @@ class CustomerReferralLog extends Equatable {
     required this.referralFirstName,
     required this.referralLastName,
     required this.referralEmail,
-    this.referralPhone,
     required this.referralStatus,
     required this.referralCreatedAt,
     required this.creditAmount,
@@ -72,6 +71,7 @@ class CustomerReferralLog extends Equatable {
     required this.creditPending,
     required this.referralCreditStatus,
     required this.referralDate,
+    this.referralPhone,
   });
 
   /// Nombre completo del cliente que hizo el referral
@@ -103,24 +103,24 @@ class CustomerReferralLog extends Equatable {
 
   @override
   List<Object?> get props => [
-        customerId,
-        customerFirstName,
-        customerLastName,
-        customerEmail,
-        customerReferralsId,
-        customerReferralId,
-        referralFirstName,
-        referralLastName,
-        referralEmail,
-        referralPhone,
-        referralStatus,
-        referralCreatedAt,
-        creditAmount,
-        creditAmountRedeemed,
-        creditPending,
-        referralCreditStatus,
-        referralDate,
-      ];
+    customerId,
+    customerFirstName,
+    customerLastName,
+    customerEmail,
+    customerReferralsId,
+    customerReferralId,
+    referralFirstName,
+    referralLastName,
+    referralEmail,
+    referralPhone,
+    referralStatus,
+    referralCreatedAt,
+    creditAmount,
+    creditAmountRedeemed,
+    creditPending,
+    referralCreditStatus,
+    referralDate,
+  ];
 
   /// Crea una copia con valores modificados
   CustomerReferralLog copyWith({

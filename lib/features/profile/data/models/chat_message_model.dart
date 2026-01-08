@@ -6,20 +6,13 @@ import '../../domain/entities/chat_message.dart';
 class ChatMessageModel extends ChatMessage {
   /// Constructor
   const ChatMessageModel({
-    required String id,
-    required String text,
-    required ChatMessageType type,
-    required DateTime timestamp,
-    String senderInitials = '',
-    bool isLoading = false,
-  }) : super(
-          id: id,
-          text: text,
-          type: type,
-          timestamp: timestamp,
-          senderInitials: senderInitials,
-          isLoading: isLoading,
-        );
+    required super.id,
+    required super.text,
+    required super.type,
+    required super.timestamp,
+    super.senderInitials,
+    super.isLoading,
+  });
 
   /// Crear un modelo desde un mapa JSON
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
@@ -67,9 +60,12 @@ class ChatMessageModel extends ChatMessage {
       isLoading: isLoading ?? this.isLoading,
     );
   }
-  
+
   /// Crear un mensaje de usuario
-  static ChatMessageModel createUserMessage(String text, {String senderInitials = ''}) {
+  static ChatMessageModel createUserMessage(
+    String text, {
+    String senderInitials = '',
+  }) {
     return ChatMessageModel(
       id: const Uuid().v4(),
       text: text,
@@ -78,7 +74,7 @@ class ChatMessageModel extends ChatMessage {
       senderInitials: senderInitials,
     );
   }
-  
+
   /// Crear un mensaje de IA
   static ChatMessageModel createAiMessage(String text) {
     return ChatMessageModel(
@@ -88,7 +84,7 @@ class ChatMessageModel extends ChatMessage {
       timestamp: DateTime.now(),
     );
   }
-  
+
   /// Crear un mensaje de carga para la IA
   static ChatMessageModel createLoadingAiMessage() {
     return ChatMessageModel(

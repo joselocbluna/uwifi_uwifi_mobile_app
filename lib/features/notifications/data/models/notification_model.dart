@@ -9,11 +9,11 @@ class NotificationModel extends NotificationEntity {
     required super.message,
     required super.organizationFk,
     required super.notificationTypeFk,
-    super.viewedBy,
-    super.viewedAt,
     required super.notificationType,
     required super.status,
     required super.isNew,
+    required super.viewedBy,
+    super.viewedAt,
   });
 
   /// Crea un modelo desde JSON (Supabase response)

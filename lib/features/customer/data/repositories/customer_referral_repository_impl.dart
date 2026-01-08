@@ -30,9 +30,7 @@ class CustomerReferralRepositoryImpl implements CustomerReferralRepository {
         return Left(ServerFailure(e.message));
       }
     } else {
-      return const Left(
-        NetworkFailure('No internet connection'),
-      );
+      return const Left(NetworkFailure());
     }
   }
 
@@ -48,9 +46,7 @@ class CustomerReferralRepositoryImpl implements CustomerReferralRepository {
         return Left(ServerFailure(e.message));
       }
     } else {
-      return const Left(
-        NetworkFailure('No internet connection'),
-      );
+      return const Left(NetworkFailure());
     }
   }
 }

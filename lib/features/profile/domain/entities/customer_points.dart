@@ -20,22 +20,22 @@ class CustomerPoints extends Equatable {
     required this.secondsWatched,
     required this.adsWatched,
     required this.adsLiked,
-    this.affiliatesArray,
     required this.billingStart,
     required this.billingEnd,
+    this.affiliatesArray,
   });
 
   @override
   List<Object?> get props => [
-        customerId,
-        principalPoints,
-        affiliatePoints,
-        totalPointsEarned,
-        secondsWatched,
-        adsWatched,
-        adsLiked,
-        affiliatesArray,
-        billingStart,
-        billingEnd,
-      ];
+    customerId,
+    principalPoints,
+    affiliatePoints,
+    totalPointsEarned,
+    secondsWatched,
+    adsWatched,
+    adsLiked,
+    affiliatesArray,
+    billingStart,
+    billingEnd,
+  ];
 }

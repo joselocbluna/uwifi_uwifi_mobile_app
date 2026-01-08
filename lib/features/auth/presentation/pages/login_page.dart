@@ -77,6 +77,8 @@ class _LoginPageState extends State<LoginPage> {
         );
 
         // Mostrar diálogo de autenticación biométrica automáticamente
+        if (!mounted) return;
+
         final authenticated = await biometricProvider.authenticate(
           context: context,
         );

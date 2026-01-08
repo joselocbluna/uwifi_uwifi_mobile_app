@@ -130,6 +130,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         final modemDeliveryService = ModemDeliveryService();
 
         // Verificar bundles y redirigir según corresponda
+        if (!mounted) return;
         await modemDeliveryService.checkBundlesAndRedirect(
           context,
           widget.user!,

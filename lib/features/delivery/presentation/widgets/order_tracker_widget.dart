@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../domain/entities/customer_order.dart';
 
 class OrderTrackerWidget extends StatefulWidget {
   const OrderTrackerWidget({
+    required this.order,
     super.key,
     this.width,
     this.height,
-    required this.order,
   });
 
   final double? width;
@@ -75,7 +76,6 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6), // Reducido de 10 a 6
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _buildActiveCircle(isActive, icon),
           const SizedBox(width: 10),
@@ -108,7 +108,7 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: Colors.green.withOpacity(0.5),
+                      color: Colors.green.withValues(alpha: 0.5),
                       spreadRadius: 2,
                       blurRadius: 8, // Reducido de 10 a 8
                     ),
@@ -120,11 +120,15 @@ class _OrderTrackerWidgetState extends State<OrderTrackerWidget>
             children: [
               if (isActive)
                 Container(
-                  width: 50 + (_controller.value * 20), // Reducido de 60+30 a 50+20
-                  height: 50 + (_controller.value * 20), // Reducido de 60+30 a 50+20
+                  width:
+                      50 +
+                      (_controller.value * 20), // Reducido de 60+30 a 50+20
+                  height:
+                      50 +
+                      (_controller.value * 20), // Reducido de 60+30 a 50+20
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.green.withOpacity(0.6),
+                    color: Colors.green.withValues(alpha: 0.6),
                   ),
                 ),
               Icon(icon, color: Colors.white, size: 24), // Reducido de 30 a 24

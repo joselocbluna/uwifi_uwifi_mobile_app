@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failures.dart';
@@ -177,7 +176,7 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
       if (event.categoryId == null || event.categoryName == 'All') {
         // Mostrar todos los videos (sin duplicados)
         AppLogger.videoInfo('🔍 Mostrando todos los videos');
-        
+
         // Usar un Set para eliminar duplicados basados en el ID del video
         final uniqueVideosMap = <String, Ad>{};
         for (var category in currentState.categories) {
@@ -186,19 +185,17 @@ class VideoExplorerBloc extends Bloc<VideoExplorerEvent, VideoExplorerState> {
           }
         }
         videos = uniqueVideosMap.values.toList();
-        
-        AppLogger.videoInfo(
-          '📊 Total de videos únicos: ${videos.length}',
-        );
+
+        AppLogger.videoInfo('📊 Total de videos únicos: ${videos.length}');
       } else {
         // Filtrar por categoría específica usando los videos ya cargados
         final categoryToFilter = currentState.categories.firstWhere(
           (cat) => cat.id == event.categoryId,
           orElse: () => currentState.categories.first,
         );
-        
+
         videos = categoryToFilter.videos;
-        
+
         AppLogger.videoInfo(
           '🔍 Filtrando por categoría "${categoryToFilter.name}": ${videos.length} videos',
         );

@@ -241,11 +241,10 @@ class _SettingsModalState extends State<SettingsModal> {
                                   );
                               await localeProvider.setLanguageFromDropdown(val);
                               AppLogger.navInfo('Language changed to: $val');
-                              
+
                               // Cerrar el modal después de cambiar el idioma
-                              if (mounted) {
-                                Navigator.of(context).pop();
-                              }
+                              if (!context.mounted) return;
+                              Navigator.of(context).pop();
                             }
                           },
                         ),
@@ -389,9 +388,9 @@ class _SettingsModalState extends State<SettingsModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppLocalizations.of(context).translate(
-                                  'settings.updatePassword',
-                                ),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.updatePassword'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: responsiveFontSizesScreen.bodyLarge(
@@ -402,9 +401,9 @@ class _SettingsModalState extends State<SettingsModal> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                AppLocalizations.of(context).translate(
-                                  'settings.changeYourPassword',
-                                ),
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('settings.changeYourPassword'),
                                 style: TextStyle(
                                   color: AppTheme.getSecondaryTextColor(
                                     context,
@@ -424,29 +423,29 @@ class _SettingsModalState extends State<SettingsModal> {
                           ),
                           onPressed: () async {
                             // ✅ Verificar si la biometría está habilitada
-                            final biometricProvider = Provider.of<BiometricProvider>(
-                              context,
-                              listen: false,
-                            );
+                            final biometricProvider =
+                                Provider.of<BiometricProvider>(
+                                  context,
+                                  listen: false,
+                                );
 
                             // Si la biometría está disponible y habilitada, requerir autenticación
-                            if (biometricProvider.isAvailable && 
+                            if (biometricProvider.isAvailable &&
                                 biometricProvider.isEnabled) {
                               AppLogger.authInfo(
                                 'Biometric authentication required for password update',
                               );
 
                               // Solicitar autenticación biométrica
-                              final authenticated = await biometricProvider.authenticate(
-                                context: context,
-                              );
+                              final authenticated = await biometricProvider
+                                  .authenticate(context: context);
 
                               if (!authenticated) {
                                 // Si la autenticación falla, mostrar mensaje y no continuar
                                 AppLogger.authWarning(
                                   'Biometric authentication failed for password update',
                                 );
-                                
+
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
@@ -455,7 +454,9 @@ class _SettingsModalState extends State<SettingsModal> {
                                           'settings.biometricAuthRequired',
                                         ),
                                       ),
-                                      backgroundColor: AppTheme.getErrorColor(context),
+                                      backgroundColor: AppTheme.getErrorColor(
+                                        context,
+                                      ),
                                       behavior: SnackBarBehavior.floating,
                                     ),
                                   );
@@ -471,7 +472,9 @@ class _SettingsModalState extends State<SettingsModal> {
                             // Si la autenticación fue exitosa o no se requiere, continuar
                             if (context.mounted) {
                               Navigator.of(context).pop();
-                              Navigator.of(context).pushNamed('/update-password');
+                              Navigator.of(
+                                context,
+                              ).pushNamed('/update-password');
                             }
                           },
                         ),

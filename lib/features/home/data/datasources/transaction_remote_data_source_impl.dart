@@ -43,7 +43,9 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
         double totalAmount = 0;
         for (var service in invoice.services) {
           final amount = service['amount'];
-          AppLogger.navInfo('Service amount: $amount (type: ${amount.runtimeType})');
+          AppLogger.navInfo(
+            'Service amount: $amount (type: ${amount.runtimeType})',
+          );
           if (amount != null) {
             if (amount is int) {
               totalAmount += amount.toDouble();
@@ -80,24 +82,25 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
           totalAmount = invoice.balance;
         }
 
-        AppLogger.navInfo('Monto final para invoice ${invoice.invoiceNumber}: $totalAmount');
+        AppLogger.navInfo(
+          'Monto final para invoice ${invoice.invoiceNumber}: $totalAmount',
+        );
 
         return TransactionModel(
           transactionId: invoice.invoiceId,
           customerId: invoice.customerId,
           createdAt: invoice.createdAt,
-          transactionTypeFk: invoice.paymentId != null ? 1 : 2, // 1=Payment, 2=Pending
+          transactionTypeFk: invoice.paymentId != null
+              ? 1
+              : 2, // 1=Payment, 2=Pending
           amount: totalAmount,
-          serviceFk: null,
           // Campos adicionales para invoice
           invoiceNumber: invoice.invoiceNumber,
           invoiceData: invoice,
         );
       }).toList();
 
-      AppLogger.navInfo(
-        'Facturas obtenidas: ${transactions.length}',
-      );
+      AppLogger.navInfo('Facturas obtenidas: ${transactions.length}');
 
       return Right(transactions);
     } catch (e) {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:provider/provider.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 
@@ -78,7 +77,9 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
         return BlocProvider<ConnectionBloc>(
           create: (_) => di.getIt<ConnectionBloc>(),
           child: HomePage(
-            key: ValueKey('home_affiliate_${DateTime.now().millisecondsSinceEpoch}'),
+            key: ValueKey(
+              'home_affiliate_${DateTime.now().millisecondsSinceEpoch}',
+            ),
           ),
         );
       }
@@ -178,12 +179,12 @@ class _AuthWrapperWidgetState extends State<AuthWrapperWidget> {
 
   void _handleUnauthentication() {
     AppLogger.authInfo('Handling user unauthentication');
-    
+
     // Reinicializar BiometricProvider para limpiar el estado
     final biometricProvider = context.read<BiometricProvider>();
     biometricProvider.reinitialize();
     AppLogger.authInfo('BiometricProvider reinitialized after logout');
-    
+
     setState(() {
       _lastAuthenticatedUserId = null;
       _refreshKey = 0;
