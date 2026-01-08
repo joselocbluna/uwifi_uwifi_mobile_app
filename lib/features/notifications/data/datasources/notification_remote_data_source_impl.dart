@@ -6,8 +6,7 @@ import '../models/notification_model.dart';
 import 'notification_remote_data_source.dart';
 
 /// Implementación del DataSource remoto para notificaciones usando Supabase
-class NotificationRemoteDataSourceImpl
-    implements NotificationRemoteDataSource {
+class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
   final SupabaseClient supabaseClient;
 
   NotificationRemoteDataSourceImpl({required this.supabaseClient});
@@ -37,9 +36,7 @@ class NotificationRemoteDataSourceImpl
   @override
   Future<int> getUnreadCount(int customerId) async {
     try {
-      AppLogger.navInfo(
-        'Fetching unread count for customer: $customerId',
-      );
+      AppLogger.navInfo('Fetching unread count for customer: $customerId');
 
       // Llamar a la función RPC de Supabase
       final response = await supabaseClient.rpc(
@@ -66,10 +63,7 @@ class NotificationRemoteDataSourceImpl
       // Llamar a la función RPC de Supabase
       await supabaseClient.rpc(
         'mark_notification_as_read',
-        params: {
-          'p_notification_id': notificationId,
-          'p_user_id': userId,
-        },
+        params: {'p_notification_id': notificationId, 'p_user_id': userId},
       );
 
       AppLogger.navInfo('Notification marked as read');
@@ -89,10 +83,7 @@ class NotificationRemoteDataSourceImpl
       // Llamar a la función RPC de Supabase
       await supabaseClient.rpc(
         'mark_all_notifications_as_read',
-        params: {
-          'p_customer_id': customerId,
-          'p_user_id': userId,
-        },
+        params: {'p_customer_id': customerId, 'p_user_id': userId},
       );
 
       AppLogger.navInfo('All notifications marked as read');
@@ -131,25 +122,29 @@ class NotificationRemoteDataSourceImpl
           .from('notification')
           .stream(primaryKey: ['notification_id'])
           .eq('customer_fk', customerId)
-          .order('created_at', ascending: false)
+          .order('created_at')
           .asyncMap((data) async {
             AppLogger.navInfo('New notification received via Realtime');
-            
+
             // Convertir el evento a NotificationModel
             // Necesitamos agregar los campos calculados manualmente
             final notification = data.first;
-            
+
             // Calcular status
-            final status = notification['viewed_at'] != null ? 'read' : 'unread';
-            
+            final status = notification['viewed_at'] != null
+                ? 'read'
+                : 'unread';
+
             // Calcular isNew (menos de 24 horas)
-            final createdAt = DateTime.parse(notification['created_at'] as String);
+            final createdAt = DateTime.parse(
+              notification['created_at'] as String,
+            );
             final isNew = DateTime.now().difference(createdAt).inHours < 24;
-            
+
             // Obtener el notification_type desde la tabla notification_type
             String notificationType = 'Unknown';
             final notificationTypeFk = notification['notification_type_fk'];
-            
+
             if (notificationTypeFk != null) {
               try {
                 final typeResponse = await supabaseClient
@@ -157,14 +152,16 @@ class NotificationRemoteDataSourceImpl
                     .select('type')
                     .eq('notification_type_id', notificationTypeFk)
                     .single();
-                
+
                 notificationType = typeResponse['type'] as String? ?? 'Unknown';
-                AppLogger.navInfo('Notification type fetched: $notificationType');
+                AppLogger.navInfo(
+                  'Notification type fetched: $notificationType',
+                );
               } catch (e) {
                 AppLogger.navError('Error fetching notification type: $e');
               }
             }
-            
+
             return NotificationModel.fromJson({
               ...notification,
               'notification_type': notificationType,

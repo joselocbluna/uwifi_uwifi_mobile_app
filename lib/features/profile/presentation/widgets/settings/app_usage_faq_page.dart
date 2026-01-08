@@ -36,15 +36,13 @@ class _AppUsageFaqPageState extends State<AppUsageFaqPage>
       ),
     );
 
-    _titleSlideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
-      ),
-    );
+    _titleSlideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _faqFadeAnimations = List.generate(_faqCount, (index) {
       final start = 0.2 + (index * 0.08);
@@ -169,7 +167,9 @@ class _AppUsageFaqPageState extends State<AppUsageFaqPage>
                       ).translate('appUsageFaq.title'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: responsiveFontSizesScreen.headingMedium(context),
+                        fontSize: responsiveFontSizesScreen.headingMedium(
+                          context,
+                        ),
                         color: AppTheme.getPrimaryTextColor(context),
                       ),
                     ),
@@ -181,7 +181,7 @@ class _AppUsageFaqPageState extends State<AppUsageFaqPage>
             Expanded(
               child: ListView.separated(
                 itemCount: faqs.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final faq = faqs[index];
                   return FadeTransition(

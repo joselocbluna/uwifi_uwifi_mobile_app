@@ -66,7 +66,9 @@ class QrReferralModal extends StatelessWidget {
                 border: Border.all(color: AppTheme.getBorderColor(context)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
+                    color: AppTheme.getDarkCardColor(
+                      context,
+                    ).withValues(alpha: 0.06),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -77,7 +79,13 @@ class QrReferralModal extends StatelessWidget {
                 data: referralLink,
                 size: MediaQuery.of(context).size.width * 0.6,
                 backgroundColor: AppTheme.getCardColor(context),
-                foregroundColor: AppTheme.getPrimaryTextColor(context),
+                eyeStyle: QrEyeStyle(
+                  eyeShape: QrEyeShape.square,
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
+                dataModuleStyle: QrDataModuleStyle(
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
               ),
             ),
             const SizedBox(height: 24),

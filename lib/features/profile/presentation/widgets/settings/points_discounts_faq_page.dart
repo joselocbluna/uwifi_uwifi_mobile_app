@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/app_localizations.dart';
 import '../../../../../core/utils/app_logger.dart';
 import '../../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../../home/presentation/bloc/service_bloc.dart';
 import '../../../../home/presentation/bloc/service_state.dart';
-import '../../../../../core/presentation/widgets/ad_banner_widget.dart';
 
 class PointsDiscountsFaqPage extends StatefulWidget {
   const PointsDiscountsFaqPage({super.key});
@@ -40,15 +40,13 @@ class _PointsDiscountsFaqPageState extends State<PointsDiscountsFaqPage>
       ),
     );
 
-    _titleSlideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
-      ),
-    );
+    _titleSlideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _faqFadeAnimations = List.generate(_faqCount, (index) {
       final start = 0.2 + (index * 0.08);
@@ -91,8 +89,7 @@ class _PointsDiscountsFaqPageState extends State<PointsDiscountsFaqPage>
         // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
         double basePrice = 45.0; // Valor por defecto
 
-        if (serviceState is ServiceLoaded &&
-            serviceState.services.isNotEmpty) {
+        if (serviceState is ServiceLoaded && serviceState.services.isNotEmpty) {
           // Buscar el servicio con serviceId = 1 (U-Wifi Internet)
           try {
             final baseService = serviceState.services.firstWhere(
@@ -108,114 +105,115 @@ class _PointsDiscountsFaqPageState extends State<PointsDiscountsFaqPage>
         }
 
         // Parámetro para reemplazar {basePrice} en las traducciones
-        final priceParam = {
-          'basePrice': '\$${basePrice.toStringAsFixed(0)}'
-        };
+        final priceParam = {'basePrice': '\$${basePrice.toStringAsFixed(0)}'};
 
         final List<Map<String, String>> faqs = [
-      {
-        'question': AppLocalizations.of(
-          context,
-        ).translate('pointsDiscountsFaq.faqs.question1'),
-        'answer': AppLocalizations.of(
-          context,
-        ).translateWithNamedParams('pointsDiscountsFaq.faqs.answer1', priceParam),
-      },
-      {
-        'question': AppLocalizations.of(
-          context,
-        ).translate('pointsDiscountsFaq.faqs.question2'),
-        'answer': AppLocalizations.of(
-          context,
-        ).translate('pointsDiscountsFaq.faqs.answer2'),
-      },
-      {
-        'question': AppLocalizations.of(
-          context,
-        ).translate('pointsDiscountsFaq.faqs.question3'),
-        'answer': AppLocalizations.of(
-          context,
-        ).translate('pointsDiscountsFaq.faqs.answer3'),
-      },
-    ];
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: AppTheme.getPrimaryTextColor(context),
+          {
+            'question': AppLocalizations.of(
+              context,
+            ).translate('pointsDiscountsFaq.faqs.question1'),
+            'answer': AppLocalizations.of(context).translateWithNamedParams(
+              'pointsDiscountsFaq.faqs.answer1',
+              priceParam,
+            ),
+          },
+          {
+            'question': AppLocalizations.of(
+              context,
+            ).translate('pointsDiscountsFaq.faqs.question2'),
+            'answer': AppLocalizations.of(
+              context,
+            ).translate('pointsDiscountsFaq.faqs.answer2'),
+          },
+          {
+            'question': AppLocalizations.of(
+              context,
+            ).translate('pointsDiscountsFaq.faqs.question3'),
+            'answer': AppLocalizations.of(
+              context,
+            ).translate('pointsDiscountsFaq.faqs.answer3'),
+          },
+        ];
+        return Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              icon: Icon(
+                Icons.arrow_back,
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            title: Text(
+              AppLocalizations.of(context).translate('helpCenter.title'),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: responsiveFontSizesScreen.headingMedium(context),
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+            ),
+            centerTitle: true,
+            backgroundColor: AppTheme.getBackgroundColor(context),
+            elevation: 0,
           ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          AppLocalizations.of(context).translate('helpCenter.title'),
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: responsiveFontSizesScreen.headingMedium(context),
-            color: AppTheme.getPrimaryTextColor(context),
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: AppTheme.getBackgroundColor(context),
-        elevation: 0,
-      ),
-      backgroundColor: AppTheme.getBackgroundColor(context),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FadeTransition(
-              opacity: _titleFadeAnimation,
-              child: SlideTransition(
-                position: _titleSlideAnimation,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.emoji_events,
-                      size: 36,
-                      color: AppTheme.getPrimaryTextColor(context),
+          backgroundColor: AppTheme.getBackgroundColor(context),
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FadeTransition(
+                  opacity: _titleFadeAnimation,
+                  child: SlideTransition(
+                    position: _titleSlideAnimation,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.emoji_events,
+                          size: 36,
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('pointsDiscountsFaq.title'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: responsiveFontSizesScreen.headingMedium(
+                              context,
+                            ),
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('pointsDiscountsFaq.title'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: responsiveFontSizesScreen.headingMedium(context),
-                        color: AppTheme.getPrimaryTextColor(context),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 18),
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: faqs.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final faq = faqs[index];
+                      return FadeTransition(
+                        opacity: _faqFadeAnimations[index],
+                        child: SlideTransition(
+                          position: _faqSlideAnimations[index],
+                          child: _FaqAccordion(
+                            question: faq['question'] as String,
+                            answer: faq['answer'] as String,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 18),
-            Expanded(
-              child: ListView.separated(
-                itemCount: faqs.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final faq = faqs[index];
-                  return FadeTransition(
-                    opacity: _faqFadeAnimations[index],
-                    child: SlideTransition(
-                      position: _faqSlideAnimations[index],
-                      child: _FaqAccordion(
-                        question: faq['question'] as String,
-                        answer: faq['answer'] as String,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
-    );
+          ),
+          bottomNavigationBar: const SafeArea(child: AdBannerWidget()),
+        );
       },
     );
   }

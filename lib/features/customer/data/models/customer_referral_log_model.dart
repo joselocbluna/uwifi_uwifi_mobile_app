@@ -12,7 +12,6 @@ class CustomerReferralLogModel extends CustomerReferralLog {
     required super.referralFirstName,
     required super.referralLastName,
     required super.referralEmail,
-    super.referralPhone,
     required super.referralStatus,
     required super.referralCreatedAt,
     required super.creditAmount,
@@ -20,6 +19,7 @@ class CustomerReferralLogModel extends CustomerReferralLog {
     required super.creditPending,
     required super.referralCreditStatus,
     required super.referralDate,
+    required super.referralPhone,
   });
 
   /// Crea una instancia desde JSON (respuesta de Supabase)
@@ -40,7 +40,8 @@ class CustomerReferralLogModel extends CustomerReferralLog {
       creditAmount: json['credit_amount'] as int? ?? 0,
       creditAmountRedeemed: json['credit_amount_redeemed'] as int? ?? 0,
       creditPending: json['credit_pending'] as int? ?? 0,
-      referralCreditStatus: json['referral_credit_status'] as String? ?? 'pending',
+      referralCreditStatus:
+          json['referral_credit_status'] as String? ?? 'pending',
       referralDate: _parseDateTime(json['referral_date']),
     );
   }

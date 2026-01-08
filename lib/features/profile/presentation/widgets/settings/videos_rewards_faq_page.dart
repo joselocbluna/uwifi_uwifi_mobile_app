@@ -218,7 +218,7 @@ class _VideosRewardsFaqPageState extends State<VideosRewardsFaqPage>
                 Expanded(
                   child: ListView.separated(
                     itemCount: faqs.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final faq = faqs[index];
                       return FadeTransition(

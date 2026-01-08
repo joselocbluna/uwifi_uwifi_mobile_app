@@ -67,7 +67,8 @@ class ChatbotBloc extends Bloc<ChatbotEvent, ChatbotState> {
       // Crear mensaje del usuario
       final userMessage = ChatMessageModel.createUserMessage(
         event.message,
-        senderInitials: event.senderInitials, // Usar las iniciales proporcionadas en el evento
+        senderInitials: event
+            .senderInitials, // Usar las iniciales proporcionadas en el evento
       );
 
       // Añadir mensaje del usuario a la lista

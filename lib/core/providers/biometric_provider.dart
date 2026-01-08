@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../services/biometric_preferences_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/app_logger.dart';
@@ -25,8 +26,10 @@ class BiometricProvider extends ChangeNotifier {
   String get biometricType => _biometricType;
 
   // Constructor
-  BiometricProvider({required SharedPreferences preferences}) : 
-      _preferencesService = BiometricPreferencesService(preferences: preferences) {
+  BiometricProvider({required SharedPreferences preferences})
+    : _preferencesService = BiometricPreferencesService(
+        preferences: preferences,
+      ) {
     _initBiometrics();
   }
 
@@ -92,27 +95,39 @@ class BiometricProvider extends ChangeNotifier {
   // Enable or disable biometrics
   Future<bool> toggleBiometric(bool enable, {String? userEmail}) async {
     try {
-      AppLogger.authInfo('toggleBiometric called with enable=$enable, userEmail=$userEmail');
-      
+      AppLogger.authInfo(
+        'toggleBiometric called with enable=$enable, userEmail=$userEmail',
+      );
+
       if (enable) {
         // If we're enabling, verify authentication first
         AppLogger.authInfo('Requesting biometric authentication to enable');
-        final authenticated = await authenticate(customReason: 'Authenticate to enable biometric login');
-        
+        final authenticated = await authenticate(
+          customReason: 'Authenticate to enable biometric login',
+        );
+
         if (!authenticated) {
-          AppLogger.authWarning('Biometric authentication failed when enabling');
+          AppLogger.authWarning(
+            'Biometric authentication failed when enabling',
+          );
           return false;
         }
-        
+
         AppLogger.authInfo('Biometric authentication successful when enabling');
-        
+
         // If an email is provided, save it for biometric authentication
         if (userEmail != null) {
-          AppLogger.authInfo('Saving email for biometric authentication: $userEmail');
-          final emailSaved = await _preferencesService.saveBiometricUserEmail(userEmail);
+          AppLogger.authInfo(
+            'Saving email for biometric authentication: $userEmail',
+          );
+          final emailSaved = await _preferencesService.saveBiometricUserEmail(
+            userEmail,
+          );
           AppLogger.authInfo('Email saved successfully: $emailSaved');
         } else {
-          AppLogger.authWarning('No email provided to save in biometric preferences');
+          AppLogger.authWarning(
+            'No email provided to save in biometric preferences',
+          );
         }
       } else {
         // If we're disabling, clear the saved email
@@ -123,15 +138,17 @@ class BiometricProvider extends ChangeNotifier {
       // Save preference
       AppLogger.authInfo('Saving biometric preference: $enable');
       final success = await _preferencesService.saveBiometricEnabled(enable);
-      
+
       if (success) {
         _isEnabled = enable;
         notifyListeners();
-        AppLogger.authInfo('Biometric preference successfully updated: $enable');
+        AppLogger.authInfo(
+          'Biometric preference successfully updated: $enable',
+        );
       } else {
         AppLogger.authWarning('Error saving biometric preference');
       }
-      
+
       return success;
     } catch (e) {
       AppLogger.navError('Error changing biometric state: $e');
@@ -153,13 +170,13 @@ class BiometricProvider extends ChangeNotifier {
         localizedReason = customReason;
       } else if (context != null) {
         if (Platform.isIOS) {
-          localizedReason = AppLocalizations.of(context).translate(
-            'settings.biometricAuthIOS',
-          );
+          localizedReason = AppLocalizations.of(
+            context,
+          ).translate('settings.biometricAuthIOS');
         } else {
-          localizedReason = AppLocalizations.of(context).translate(
-            'settings.biometricAuthAndroid',
-          );
+          localizedReason = AppLocalizations.of(
+            context,
+          ).translate('settings.biometricAuthAndroid');
         }
       } else {
         localizedReason = 'Authenticate to continue';
@@ -167,17 +184,16 @@ class BiometricProvider extends ChangeNotifier {
 
       final authenticated = await _localAuth.authenticate(
         localizedReason: localizedReason,
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: false, // ✅ Permite patrón/PIN como alternativa
-        ),
+        options: const AuthenticationOptions(stickyAuth: true),
       );
 
       return authenticated;
     } on PlatformException catch (e) {
       // ✅ Manejo de errores específicos
-      AppLogger.authError('Biometric authentication error: ${e.code} - ${e.message}');
-      
+      AppLogger.authError(
+        'Biometric authentication error: ${e.code} - ${e.message}',
+      );
+
       if (e.code == auth_error.notAvailable) {
         AppLogger.authWarning('Biometric authentication not available');
       } else if (e.code == auth_error.notEnrolled) {
@@ -186,7 +202,7 @@ class BiometricProvider extends ChangeNotifier {
           e.code == auth_error.permanentlyLockedOut) {
         AppLogger.authWarning('Biometric authentication locked out');
       }
-      
+
       return false;
     } catch (e) {
       AppLogger.navError('Error during biometric authentication: $e');
