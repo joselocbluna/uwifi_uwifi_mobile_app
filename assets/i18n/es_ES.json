@@ -364,12 +364,19 @@
       "exploreProducts": "Explorar Productos",
       "searchHint": "Buscar productos...",
       "categories": {
-        "giftCards": "Tarjetas de Regalo",
+        "merchandise": "Mercancía",
+        "iptv": "IPTV",
         "devices": "Dispositivos",
+        "phone": "Teléfono",
+        "giftCards": "Tarjetas de Regalo",
         "addons": "Add-ons"
       },
-      "freeGiftCard": "Tarjeta de regalo gratuita"
-
+      "freeGiftCard": "Tarjeta de regalo gratuita",
+      "iptvOptions": "Opciones de IPTV",
+      "iptvDescription": "Explora servicios de TV y streaming para mejorar tu experiencia de entretenimiento",
+      "phoneOptions": "Opciones de Teléfono",
+      "phoneDescription": "Obtén los últimos smartphones y planes móviles",
+      "errorOpeningLink": "No se pudo abrir el enlace. Por favor, inténtalo de nuevo."
     },
     "paymentsPlansFaq": {
       "title": "Pagos y Planes",

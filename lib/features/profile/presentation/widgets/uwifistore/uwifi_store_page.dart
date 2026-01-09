@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../../core/theme/app_theme.dart';
@@ -73,16 +74,34 @@ class _UwifiStorePageState extends State<UwifiStorePage>
   List<Map<String, dynamic>> _getCategories(BuildContext context) {
     return [
       {
-        'icon': Icons.card_giftcard,
+        'icon': Icons.shopping_bag,
         'label': AppLocalizations.of(
           context,
-        ).translate('uwifiStore.categories.giftCards'),
+        ).translate('uwifiStore.categories.merchandise'),
+      },
+      {
+        'icon': Icons.live_tv,
+        'label': AppLocalizations.of(
+          context,
+        ).translate('uwifiStore.categories.iptv'),
       },
       {
         'icon': Icons.router,
         'label': AppLocalizations.of(
           context,
         ).translate('uwifiStore.categories.devices'),
+      },
+      {
+        'icon': Icons.phone_android,
+        'label': AppLocalizations.of(
+          context,
+        ).translate('uwifiStore.categories.phone'),
+      },
+      {
+        'icon': Icons.card_giftcard,
+        'label': AppLocalizations.of(
+          context,
+        ).translate('uwifiStore.categories.giftCards'),
       },
       {
         'icon': Icons.add_box_outlined,
@@ -125,6 +144,130 @@ class _UwifiStorePageState extends State<UwifiStorePage>
     },
   ];
 
+  // Merchandise products para la categoría Merchandise
+  final List<Map<String, dynamic>> merchandiseProducts = [
+    {
+      'name': 'Black Hoodie',
+      'price': 45,
+      'image': 'assets/images/store/BlackHoodie.png',
+      'category': 0,
+      'description': 'Comfortable U-Wifi branded hoodie',
+    },
+    {
+      'name': 'White Hoodie',
+      'price': 45,
+      'image': 'assets/images/store/WhiteHoodie.png',
+      'category': 0,
+      'description': 'Comfortable U-Wifi branded hoodie',
+    },
+    {
+      'name': 'Black T-Shirt',
+      'price': 25,
+      'image': 'assets/images/store/BlackShirt.png',
+      'category': 0,
+      'description': 'Classic U-Wifi t-shirt',
+    },
+    {
+      'name': 'White T-Shirt',
+      'price': 25,
+      'image': 'assets/images/store/WhiteShirt.png',
+      'category': 0,
+      'description': 'Classic U-Wifi t-shirt',
+    },
+    {
+      'name': 'Black Tumbler',
+      'price': 20,
+      'image': 'assets/images/store/BlackTumbler.png',
+      'category': 0,
+      'description': 'Insulated tumbler for hot or cold drinks',
+    },
+    {
+      'name': 'Green Tumbler',
+      'price': 20,
+      'image': 'assets/images/store/GreenTumbler.png',
+      'category': 0,
+      'description': 'Insulated tumbler for hot or cold drinks',
+    },
+    {
+      'name': 'Purple Tumbler',
+      'price': 20,
+      'image': 'assets/images/store/PurpleTumbler.png',
+      'category': 0,
+      'description': 'Insulated tumbler for hot or cold drinks',
+    },
+    {
+      'name': 'Green Mug',
+      'price': 15,
+      'image': 'assets/images/store/GreenMug.png',
+      'category': 0,
+      'description': 'Ceramic mug with U-Wifi logo',
+    },
+    {
+      'name': 'Purple Mug',
+      'price': 15,
+      'image': 'assets/images/store/PurpleMug.png',
+      'category': 0,
+      'description': 'Ceramic mug with U-Wifi logo',
+    },
+    {
+      'name': 'White Mug',
+      'price': 15,
+      'image': 'assets/images/store/WhiteMug.png',
+      'category': 0,
+      'description': 'Ceramic mug with U-Wifi logo',
+    },
+    {
+      'name': 'Green Tote Bag',
+      'price': 18,
+      'image': 'assets/images/store/GreenToteBag.png',
+      'category': 0,
+      'description': 'Reusable tote bag',
+    },
+    {
+      'name': 'White Tote Bag',
+      'price': 18,
+      'image': 'assets/images/store/WhiteToteBag.png',
+      'category': 0,
+      'description': 'Reusable tote bag',
+    },
+  ];
+
+  // IPTV options para la categoría IPTV
+  final List<Map<String, dynamic>> iptvOptions = [
+    {
+      'name': 'HDTV Antenna',
+      'description': 'Local Channels - GE Extendable HDTV Antenna',
+      'icon': Icons.settings_input_antenna,
+      'url': 'https://www.amazon.com/GE-Extendable-Adjustable-Compatible-33681/dp/B01IAN1C28',
+      'type': 'amazon',
+    },
+    {
+      'name': 'DirectTV',
+      'description': 'Premium satellite TV service',
+      'icon': Icons.satellite_alt,
+      'url': 'https://www.directv.com',
+      'type': 'referral',
+    },
+    {
+      'name': 'Hulu',
+      'description': 'Stream TV shows and movies',
+      'icon': Icons.live_tv,
+      'url': 'https://www.hulu.com',
+      'type': 'referral',
+    },
+  ];
+
+  // Phone options para la categoría Phone
+  final List<Map<String, dynamic>> phoneOptions = [
+    {
+      'name': 'T-Mobile',
+      'description': 'Get the latest smartphones and plans',
+      'icon': Icons.phone_android,
+      'url': 'https://www.t-mobile.com',
+      'type': 'referral',
+    },
+  ];
+
   // Add-ons para la categoría Add-ons
   final List<Map<String, dynamic>> addOns = [
     {
@@ -164,15 +307,411 @@ class _UwifiStorePageState extends State<UwifiStorePage>
   // Construye el contenido según la categoría seleccionada
   Widget _buildCategoryContent() {
     switch (selectedCategory) {
-      case 0: // Gift Cards
-        return _buildGiftCardsContent();
-      case 1: // Devices
+      case 0: // Merchandise
+        return _buildMerchandiseContent();
+      case 1: // IPTV
+        return _buildIPTVContent();
+      case 2: // Devices
         return _buildDevicesContent();
-      case 2: // Add-ons
+      case 3: // Phone
+        return _buildPhoneContent();
+      case 4: // Gift Cards
+        return _buildGiftCardsContent();
+      case 5: // Add-ons
         return _buildAddOnsContent();
       default:
         return const SizedBox.shrink();
     }
+  }
+
+  // Helper method to launch URLs
+  Future<void> _launchURL(String url) async {
+    final Uri uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).translate('uwifiStore.errorOpeningLink'),
+            ),
+            backgroundColor: AppTheme.getErrorColor(context),
+          ),
+        );
+      }
+    }
+  }
+
+  // Contenido para Merchandise
+  Widget _buildMerchandiseContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              AppLocalizations.of(
+                context,
+              ).translate('uwifiStore.availableProducts'),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: responsiveFontSizesScreen.headingSmall(context),
+                color: AppTheme.getPrimaryTextColor(context),
+              ),
+            ),
+            TextButton(
+              onPressed: () {},
+              child: Text(
+                AppLocalizations.of(context).translate('uwifiStore.seeAll'),
+                style: TextStyle(
+                  color: AppTheme.getPrimaryColor(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 0.75,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          itemCount: merchandiseProducts.length,
+          itemBuilder: (context, index) {
+            final product = merchandiseProducts[index];
+            return Consumer<CartProvider>(
+              builder: (context, cart, child) {
+                final isInCart = cart.isInCart(product['name']);
+                final quantity = cart.getItemQuantity(product['name']);
+
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.getCardColor(context),
+                    gradient: AppTheme.getCardGradient(context),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppTheme.getBorderColor(context),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.getCardColor(context).withAlpha(13),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            product['image'],
+                            fit: BoxFit.contain,
+                            width: double.infinity,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: AppTheme.getCardColor(context),
+                                child: Icon(
+                                  Icons.shopping_bag,
+                                  size: 48,
+                                  color: AppTheme.getSecondaryTextColor(context),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        product['name'],
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "\$${product['price']}",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                          color: AppTheme.getPrimaryColor(context),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () => addToCart(product),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: isInCart
+                                ? AppTheme.getSuccessColor(context)
+                                : AppTheme.getBackgroundPrimaryColor(context),
+                            foregroundColor: isInCart
+                                ? AppTheme.getPrimaryTextColor(context)
+                                : AppTheme.getPrimaryTextButtonColor(context),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: isInCart
+                                    ? AppTheme.getSuccessColor(context)
+                                    : AppTheme.getPrimaryColor(context),
+                                width: 2,
+                              ),
+                            ),
+                            elevation: 2,
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                          ),
+                          child: Text(
+                            isInCart
+                                ? AppLocalizations.of(context)
+                                      .translate('uwifiStore.inCart')
+                                      .replaceAll('{quantity}', quantity.toString())
+                                : AppLocalizations.of(context)
+                                    .translate('uwifiStore.add'),
+                            style: TextStyle(
+                              fontSize: responsiveFontSizesScreen.buttonSmall(context),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // Contenido para IPTV
+  Widget _buildIPTVContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppLocalizations.of(context).translate('uwifiStore.iptvOptions'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          AppLocalizations.of(context).translate('uwifiStore.iptvDescription'),
+          style: TextStyle(
+            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+            color: AppTheme.getSecondaryTextColor(context),
+          ),
+        ),
+        const SizedBox(height: 16),
+        ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: iptvOptions.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final option = iptvOptions[index];
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.getCardColor(context),
+                gradient: AppTheme.getCardGradient(context),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppTheme.getBorderColor(context),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.getCardColor(context).withAlpha(13),
+                    blurRadius: 5,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Icon(
+                      option['icon'],
+                      color: AppTheme.getPrimaryColor(context),
+                      size: 30,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          option['name'],
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          option['description'],
+                          style: TextStyle(
+                            color: AppTheme.getSecondaryTextColor(context),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _launchURL(option['url']),
+                    icon: Icon(
+                      Icons.open_in_new,
+                      color: AppTheme.getPrimaryColor(context),
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // Contenido para Phone
+  Widget _buildPhoneContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppLocalizations.of(context).translate('uwifiStore.phoneOptions'),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: responsiveFontSizesScreen.headingSmall(context),
+            color: AppTheme.getPrimaryTextColor(context),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          AppLocalizations.of(context).translate('uwifiStore.phoneDescription'),
+          style: TextStyle(
+            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+            color: AppTheme.getSecondaryTextColor(context),
+          ),
+        ),
+        const SizedBox(height: 16),
+        ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: phoneOptions.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final option = phoneOptions[index];
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.getCardColor(context),
+                gradient: AppTheme.getCardGradient(context),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppTheme.getBorderColor(context),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.getCardColor(context).withAlpha(13),
+                    blurRadius: 5,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Icon(
+                      option['icon'],
+                      color: AppTheme.getPrimaryColor(context),
+                      size: 30,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          option['name'],
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            color: AppTheme.getPrimaryTextColor(context),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          option['description'],
+                          style: TextStyle(
+                            color: AppTheme.getSecondaryTextColor(context),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _launchURL(option['url']),
+                    icon: Icon(
+                      Icons.open_in_new,
+                      color: AppTheme.getPrimaryColor(context),
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
   }
 
   // Contenido para Gift Cards

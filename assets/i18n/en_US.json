@@ -365,12 +365,19 @@
       "exploreProducts": "Explore Products",
       "searchHint": "Search products...",
       "categories": {
-        "giftCards": "Gift Cards",
+        "merchandise": "Merchandise",
+        "iptv": "IPTV",
         "devices": "Devices",
+        "phone": "Phone",
+        "giftCards": "Gift Cards",
         "addons": "Add-ons"
       },
-      "freeGiftCard": "Free Gift Card"
-      
+      "freeGiftCard": "Free Gift Card",
+      "iptvOptions": "IPTV Options",
+      "iptvDescription": "Explore TV and streaming services to enhance your entertainment experience",
+      "phoneOptions": "Phone Options",
+      "phoneDescription": "Get the latest smartphones and mobile plans",
+      "errorOpeningLink": "Could not open the link. Please try again."
     },
     "paymentsPlansFaq": {
       "title": "Payments & Plans",
