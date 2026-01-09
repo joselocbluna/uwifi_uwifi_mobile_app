@@ -238,7 +238,8 @@ class _UwifiStorePageState extends State<UwifiStorePage>
       'name': 'HDTV Antenna',
       'description': 'Local Channels - GE Extendable HDTV Antenna',
       'icon': Icons.settings_input_antenna,
-      'url': 'https://www.amazon.com/GE-Extendable-Adjustable-Compatible-33681/dp/B01IAN1C28',
+      'url':
+          'https://www.amazon.com/GE-Extendable-Adjustable-Compatible-33681/dp/B01IAN1C28',
       'type': 'amazon',
     },
     {
@@ -332,7 +333,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).translate('uwifiStore.errorOpeningLink'),
+              AppLocalizations.of(
+                context,
+              ).translate('uwifiStore.errorOpeningLink'),
             ),
             backgroundColor: AppTheme.getErrorColor(context),
           ),
@@ -423,7 +426,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                                 child: Icon(
                                   Icons.shopping_bag,
                                   size: 48,
-                                  color: AppTheme.getSecondaryTextColor(context),
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
                                 ),
                               );
                             },
@@ -435,7 +440,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                         product['name'],
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                          fontSize: responsiveFontSizesScreen.bodyMedium(
+                            context,
+                          ),
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
                         maxLines: 2,
@@ -446,7 +453,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                         "\$${product['price']}",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                            context,
+                          ),
                           color: AppTheme.getPrimaryColor(context),
                         ),
                       ),
@@ -478,11 +487,17 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                             isInCart
                                 ? AppLocalizations.of(context)
                                       .translate('uwifiStore.inCart')
-                                      .replaceAll('{quantity}', quantity.toString())
-                                : AppLocalizations.of(context)
-                                    .translate('uwifiStore.add'),
+                                      .replaceAll(
+                                        '{quantity}',
+                                        quantity.toString(),
+                                      )
+                                : AppLocalizations.of(
+                                    context,
+                                  ).translate('uwifiStore.add'),
                             style: TextStyle(
-                              fontSize: responsiveFontSizesScreen.buttonSmall(context),
+                              fontSize: responsiveFontSizesScreen.buttonSmall(
+                                context,
+                              ),
                             ),
                           ),
                         ),
@@ -524,7 +539,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: iptvOptions.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final option = iptvOptions[index];
             return Container(
@@ -551,10 +566,14 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                      color: AppTheme.getPrimaryColor(
+                        context,
+                      ).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.2),
+                        color: AppTheme.getPrimaryColor(
+                          context,
+                        ).withValues(alpha: 0.2),
                       ),
                     ),
                     child: Icon(
@@ -572,7 +591,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                           option['name'],
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                              context,
+                            ),
                             color: AppTheme.getPrimaryTextColor(context),
                           ),
                         ),
@@ -581,7 +602,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                           option['description'],
                           style: TextStyle(
                             color: AppTheme.getSecondaryTextColor(context),
-                            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
                           ),
                         ),
                       ],
@@ -594,7 +617,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                       color: AppTheme.getPrimaryColor(context),
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                      backgroundColor: AppTheme.getPrimaryColor(
+                        context,
+                      ).withValues(alpha: 0.1),
                     ),
                   ),
                 ],
@@ -632,7 +657,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: phoneOptions.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final option = phoneOptions[index];
             return Container(
@@ -659,10 +684,14 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                      color: AppTheme.getPrimaryColor(
+                        context,
+                      ).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.2),
+                        color: AppTheme.getPrimaryColor(
+                          context,
+                        ).withValues(alpha: 0.2),
                       ),
                     ),
                     child: Icon(
@@ -680,7 +709,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                           option['name'],
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                            fontSize: responsiveFontSizesScreen.bodyLarge(
+                              context,
+                            ),
                             color: AppTheme.getPrimaryTextColor(context),
                           ),
                         ),
@@ -689,7 +720,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                           option['description'],
                           style: TextStyle(
                             color: AppTheme.getSecondaryTextColor(context),
-                            fontSize: responsiveFontSizesScreen.bodyMedium(context),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
                           ),
                         ),
                       ],
@@ -702,7 +735,9 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                       color: AppTheme.getPrimaryColor(context),
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
+                      backgroundColor: AppTheme.getPrimaryColor(
+                        context,
+                      ).withValues(alpha: 0.1),
                     ),
                   ),
                 ],
@@ -1408,44 +1443,46 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                 child: SlideTransition(
                   position: _slideAnimations[0],
                   child: Container(
-                margin: const EdgeInsets.only(bottom: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: AppTheme.getCardColor(context),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppTheme.getBorderColor(context)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.search,
-                      color: AppTheme.getSecondaryTextColor(context),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: AppTheme.getCardColor(context),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: AppTheme.getBorderColor(context),
+                      ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: AppLocalizations.of(
-                            context,
-                          ).translate('uwifiStore.searchHint'),
-                          border: InputBorder.none,
-                          hintStyle: TextStyle(
-                            color: AppTheme.getSecondaryTextColor(context),
-                            fontSize: responsiveFontSizesScreen.bodyMedium(
-                              context,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.search,
+                          color: AppTheme.getSecondaryTextColor(context),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: AppLocalizations.of(
+                                context,
+                              ).translate('uwifiStore.searchHint'),
+                              border: InputBorder.none,
+                              hintStyle: TextStyle(
+                                color: AppTheme.getSecondaryTextColor(context),
+                                fontSize: responsiveFontSizesScreen.bodyMedium(
+                                  context,
+                                ),
+                              ),
+                            ),
+                            style: TextStyle(
+                              color: AppTheme.getPrimaryTextColor(context),
+                              fontSize: responsiveFontSizesScreen.bodyMedium(
+                                context,
+                              ),
                             ),
                           ),
                         ),
-                        style: TextStyle(
-                          color: AppTheme.getPrimaryTextColor(context),
-                          fontSize: responsiveFontSizesScreen.bodyMedium(
-                            context,
-                          ),
-                        ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
                   ),
                 ),
               ),
@@ -1455,91 +1492,95 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                 child: SlideTransition(
                   position: _slideAnimations[1],
                   child: Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 18),
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppTheme.getPrimaryColor(context),
-                      AppTheme.getSecondaryColor(context),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.getBoxShadowColor(context),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 18),
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppTheme.getPrimaryColor(context),
+                          AppTheme.getSecondaryColor(context),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.getBoxShadowColor(context),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('uwifiStore.boostSignal'),
-                      style: TextStyle(
-                        color: AppTheme.getLightColor(context),
-                        fontWeight: FontWeight.bold,
-                        fontSize: responsiveFontSizesScreen.headingSmall(
-                          context,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('uwifiStore.boostSignalDescription'),
-                      style: TextStyle(
-                        color: AppTheme.getLightColor(context),
-                        fontSize: responsiveFontSizesScreen.bodyMedium(context),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    ElevatedButton.icon(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.getBackgroundPrimaryColor(
-                          context,
-                        ),
-                        elevation: 5,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 12,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        side: BorderSide(
-                          color: AppTheme.getPrimaryColor(context),
-                          width: 2,
-                        ),
-                      ),
-                      icon: Icon(
-                        Icons.arrow_right_alt,
-                        color: AppTheme.getPrimaryTextButtonColor(context),
-                      ),
-                      label: Text(
-                        AppLocalizations.of(
-                          context,
-                        ).translate('uwifiStore.exploreProducts'),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: responsiveFontSizesScreen.bodyLarge(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppLocalizations.of(
                             context,
+                          ).translate('uwifiStore.boostSignal'),
+                          style: TextStyle(
+                            color: AppTheme.getLightColor(context),
+                            fontWeight: FontWeight.bold,
+                            fontSize: responsiveFontSizesScreen.headingSmall(
+                              context,
+                            ),
                           ),
-                          color: AppTheme.getPrimaryTextButtonColor(context),
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('uwifiStore.boostSignalDescription'),
+                          style: TextStyle(
+                            color: AppTheme.getLightColor(context),
+                            fontSize: responsiveFontSizesScreen.bodyMedium(
+                              context,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        ElevatedButton.icon(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.getBackgroundPrimaryColor(
+                              context,
+                            ),
+                            elevation: 5,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            side: BorderSide(
+                              color: AppTheme.getPrimaryColor(context),
+                              width: 2,
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.arrow_right_alt,
+                            color: AppTheme.getPrimaryTextButtonColor(context),
+                          ),
+                          label: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).translate('uwifiStore.exploreProducts'),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: responsiveFontSizesScreen.bodyLarge(
+                                context,
+                              ),
+                              color: AppTheme.getPrimaryTextButtonColor(
+                                context,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
                   ),
                 ),
               ),
@@ -1549,74 +1590,75 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                 child: SlideTransition(
                   position: _slideAnimations[2],
                   child: SizedBox(
-                height: 48,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _getCategories(context).length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final cat = _getCategories(context)[index];
-                    final bool selected = index == selectedCategory;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() => selectedCategory = index);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? AppTheme.getPrimaryColor(context)
-                              : AppTheme.getCardColor(context),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: selected
-                                ? AppTheme.getPrimaryColor(context)
-                                : AppTheme.getBorderColor(context),
-                            width: 1.5,
-                          ),
-                          boxShadow: selected
-                              ? [
-                                  BoxShadow(
-                                    color: AppTheme.getPrimaryColor(
-                                      context,
-                                    ).withValues(alpha: 0.3),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              cat['icon'],
+                    height: 48,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _getCategories(context).length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) {
+                        final cat = _getCategories(context)[index];
+                        final bool selected = index == selectedCategory;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() => selectedCategory = index);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
                               color: selected
-                                  ? AppTheme.getInfoColor(context)
-                                  : AppTheme.getSecondaryTextColor(context),
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              cat['label'],
-                              style: TextStyle(
+                                  ? AppTheme.getPrimaryColor(context)
+                                  : AppTheme.getCardColor(context),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
                                 color: selected
-                                    ? AppTheme.getInfoColor(context)
-                                    : AppTheme.getSecondaryTextColor(context),
-                                fontSize: responsiveFontSizesScreen.bodyMedium(
-                                  context,
-                                ),
-                                fontWeight: FontWeight.w600,
+                                    ? AppTheme.getPrimaryColor(context)
+                                    : AppTheme.getBorderColor(context),
+                                width: 1.5,
                               ),
+                              boxShadow: selected
+                                  ? [
+                                      BoxShadow(
+                                        color: AppTheme.getPrimaryColor(
+                                          context,
+                                        ).withValues(alpha: 0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ]
+                                  : null,
                             ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  cat['icon'],
+                                  color: selected
+                                      ? AppTheme.getInfoColor(context)
+                                      : AppTheme.getSecondaryTextColor(context),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  cat['label'],
+                                  style: TextStyle(
+                                    color: selected
+                                        ? AppTheme.getInfoColor(context)
+                                        : AppTheme.getSecondaryTextColor(
+                                            context,
+                                          ),
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodyMedium(context),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
