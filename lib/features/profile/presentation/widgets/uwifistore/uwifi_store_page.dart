@@ -238,6 +238,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
       'name': 'HDTV Antenna',
       'description': 'Local Channels - GE Extendable HDTV Antenna',
       'icon': Icons.settings_input_antenna,
+      'image': null, // No tiene imagen, usa icono
       'url':
           'https://www.amazon.com/GE-Extendable-Adjustable-Compatible-33681/dp/B01IAN1C28',
       'type': 'amazon',
@@ -246,6 +247,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
       'name': 'DirectTV',
       'description': 'Premium satellite TV service',
       'icon': Icons.satellite_alt,
+      'image': 'assets/images/store/directv.png',
       'url': 'https://www.directv.com',
       'type': 'referral',
     },
@@ -253,6 +255,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
       'name': 'Hulu',
       'description': 'Stream TV shows and movies',
       'icon': Icons.live_tv,
+      'image': 'assets/images/store/hulu.png',
       'url': 'https://www.hulu.com',
       'type': 'referral',
     },
@@ -264,6 +267,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
       'name': 'T-Mobile',
       'description': 'Get the latest smartphones and plans',
       'icon': Icons.phone_android,
+      'image': 'assets/images/store/T-Mobile.png',
       'url': 'https://www.t-mobile.com',
       'type': 'referral',
     },
@@ -392,25 +396,31 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                 final isInCart = cart.isInCart(product['name']);
                 final quantity = cart.getItemQuantity(product['name']);
 
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.getCardColor(context),
-                    gradient: AppTheme.getCardGradient(context),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppTheme.getBorderColor(context),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.getCardColor(context).withAlpha(13),
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.of(
+                      context,
+                    ).pushNamed('/productdetails', arguments: product);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.getCardColor(context),
+                      gradient: AppTheme.getCardGradient(context),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppTheme.getBorderColor(context),
+                        width: 2,
                       ),
-                    ],
-                  ),
-                  child: Column(
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.getCardColor(context).withAlpha(13),
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
@@ -503,6 +513,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                         ),
                       ),
                     ],
+                    ),
                   ),
                 );
               },
@@ -566,21 +577,39 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: AppTheme.getPrimaryColor(
-                        context,
-                      ).withValues(alpha: 0.1),
+                      color: option['image'] != null
+                          ? Colors.transparent
+                          : AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppTheme.getPrimaryColor(
-                          context,
-                        ).withValues(alpha: 0.2),
-                      ),
+                      border: option['image'] != null
+                          ? null
+                          : Border.all(
+                              color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.2),
+                            ),
                     ),
-                    child: Icon(
-                      option['icon'],
-                      color: AppTheme.getPrimaryColor(context),
-                      size: 30,
-                    ),
+                    child: option['image'] != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Image.asset(
+                                option['image'],
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Icon(
+                                    option['icon'],
+                                    color: AppTheme.getPrimaryColor(context),
+                                    size: 30,
+                                  );
+                                },
+                              ),
+                            ),
+                          )
+                        : Icon(
+                            option['icon'],
+                            color: AppTheme.getPrimaryColor(context),
+                            size: 30,
+                          ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -684,21 +713,39 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: AppTheme.getPrimaryColor(
-                        context,
-                      ).withValues(alpha: 0.1),
+                      color: option['image'] != null
+                          ? Colors.transparent
+                          : AppTheme.getPrimaryColor(context).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppTheme.getPrimaryColor(
-                          context,
-                        ).withValues(alpha: 0.2),
-                      ),
+                      border: option['image'] != null
+                          ? null
+                          : Border.all(
+                              color: AppTheme.getPrimaryColor(context).withValues(alpha: 0.2),
+                            ),
                     ),
-                    child: Icon(
-                      option['icon'],
-                      color: AppTheme.getPrimaryColor(context),
-                      size: 30,
-                    ),
+                    child: option['image'] != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Image.asset(
+                                option['image'],
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Icon(
+                                    option['icon'],
+                                    color: AppTheme.getPrimaryColor(context),
+                                    size: 30,
+                                  );
+                                },
+                              ),
+                            ),
+                          )
+                        : Icon(
+                            option['icon'],
+                            color: AppTheme.getPrimaryColor(context),
+                            size: 30,
+                          ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
