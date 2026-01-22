@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_localizations.dart';
+import '../../../../core/utils/icon_mapping.dart';
 import '../../../../core/utils/responsive_font_sizes_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -343,7 +344,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Icon(
-                  _getIconForType(notification.notificationType),
+                  _getIconForCategory(notification.categoryIcon),
                   color: AppTheme.getPrimaryColor(context),
                   size: 20,
                 ),
@@ -358,7 +359,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            notification.notificationType,
+                            notification.categoryName,
                             style: TextStyle(
                               fontSize: responsiveFontSizesScreen.bodyMedium(
                                 context,
@@ -407,14 +408,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  IconData _getIconForType(String type) {
-    switch (type.toLowerCase()) {
-      case 'contact us form':
-        return Icons.contact_support;
-      case 'expired invoice':
-        return Icons.receipt_long;
-      default:
-        return Icons.notifications;
-    }
+  IconData _getIconForCategory(String iconName) {
+    // Usar el mapeo de iconos desde core/utils/icon_mapping.dart
+    return IconMapping.getIconData(iconName);
   }
 }

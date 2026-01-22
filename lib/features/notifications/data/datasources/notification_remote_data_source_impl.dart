@@ -16,9 +16,14 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
     try {
       AppLogger.navInfo('Fetching notifications for customer: $customerId');
 
+      // Consulta con JOINs para obtener notification_type y notification_template
       final response = await supabaseClient
-          .from('customer_notifications')
-          .select()
+          .from('notification')
+          .select('''
+            *,
+            notification_type!notification_type_fk(*),
+            notification_template!template_fk(*)
+          ''')
           .eq('customer_fk', customerId)
           .order('created_at', ascending: false);
 
@@ -126,47 +131,45 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
           .asyncMap((data) async {
             AppLogger.navInfo('New notification received via Realtime');
 
-            // Convertir el evento a NotificationModel
-            // Necesitamos agregar los campos calculados manualmente
             final notification = data.first;
-
-            // Calcular status
-            final status = notification['viewed_at'] != null
-                ? 'read'
-                : 'unread';
-
-            // Calcular isNew (menos de 24 horas)
-            final createdAt = DateTime.parse(
-              notification['created_at'] as String,
-            );
-            final isNew = DateTime.now().difference(createdAt).inHours < 24;
-
-            // Obtener el notification_type desde la tabla notification_type
-            String notificationType = 'Unknown';
             final notificationTypeFk = notification['notification_type_fk'];
+            final templateFk = notification['template_fk'];
 
+            // Obtener notification_type
+            Map<String, dynamic>? notificationType;
             if (notificationTypeFk != null) {
               try {
-                final typeResponse = await supabaseClient
+                notificationType = await supabaseClient
                     .from('notification_type')
-                    .select('type')
+                    .select()
                     .eq('notification_type_id', notificationTypeFk)
                     .single();
-
-                notificationType = typeResponse['type'] as String? ?? 'Unknown';
-                AppLogger.navInfo(
-                  'Notification type fetched: $notificationType',
-                );
+                AppLogger.navInfo('Notification type fetched');
               } catch (e) {
                 AppLogger.navError('Error fetching notification type: $e');
               }
             }
 
+            // Obtener notification_template si existe
+            Map<String, dynamic>? template;
+            if (templateFk != null) {
+              try {
+                template = await supabaseClient
+                    .from('notification_template')
+                    .select()
+                    .eq('template_id', templateFk)
+                    .single();
+                AppLogger.navInfo('Notification template fetched');
+              } catch (e) {
+                AppLogger.navError('Error fetching notification template: $e');
+              }
+            }
+
+            // Construir el JSON con los datos relacionados
             return NotificationModel.fromJson({
               ...notification,
               'notification_type': notificationType,
-              'status': status,
-              'is_new': isNew,
+              'notification_template': template,
             });
           });
     } catch (e) {

@@ -8,11 +8,28 @@ class NotificationEntity extends Equatable {
   final String message;
   final int organizationFk;
   final int notificationTypeFk;
+  final int? templateFk;
   final String? viewedBy;
   final DateTime? viewedAt;
-  final String notificationType;
-  final String status; // 'read' o 'unread'
-  final bool isNew; // true si es menor a 24 horas
+  final bool isRead;
+  final String priority;
+  final bool actionTaken;
+  final DateTime? actionTakenAt;
+  final Map<String, dynamic>? variables;
+
+  // Campos de la categoría (notification_type)
+  final String categoryType;
+  final String categoryName;
+  final String categoryColor;
+  final String categoryIcon;
+  final String categoryPriority;
+
+  // Campos del template (si existe)
+  final String? templateKey;
+  final String? templateIcon;
+  final bool? requiresAction;
+  final String? actionLabel;
+  final String? actionRoute;
 
   const NotificationEntity({
     required this.notificationId,
@@ -21,18 +38,37 @@ class NotificationEntity extends Equatable {
     required this.message,
     required this.organizationFk,
     required this.notificationTypeFk,
-    required this.notificationType,
-    required this.status,
-    required this.isNew,
-    required this.viewedBy,
+    required this.isRead,
+    required this.priority,
+    required this.actionTaken,
+    required this.categoryType,
+    required this.categoryName,
+    required this.categoryColor,
+    required this.categoryIcon,
+    required this.categoryPriority,
+    required this.templateFk,
+    this.viewedBy,
     this.viewedAt,
+    this.actionTakenAt,
+    this.variables,
+    this.templateKey,
+    this.templateIcon,
+    this.requiresAction,
+    this.actionLabel,
+    this.actionRoute,
   });
 
-  /// Indica si la notificación está leída
-  bool get isRead => status == 'read';
-
   /// Indica si la notificación no está leída
-  bool get isUnread => status == 'unread';
+  bool get isUnread => !isRead;
+
+  /// Indica si es una notificación nueva (menos de 24 horas)
+  bool get isNew => DateTime.now().difference(createdAt).inHours < 24;
+
+  /// Obtiene el icono a mostrar (prioriza template icon sobre category icon)
+  String get displayIcon => templateIcon ?? categoryIcon;
+
+  /// Obtiene el color de la categoría
+  String get displayColor => categoryColor;
 
   @override
   List<Object?> get props => [
@@ -42,10 +78,23 @@ class NotificationEntity extends Equatable {
     message,
     organizationFk,
     notificationTypeFk,
+    templateFk,
     viewedBy,
     viewedAt,
-    notificationType,
-    status,
-    isNew,
+    isRead,
+    priority,
+    actionTaken,
+    actionTakenAt,
+    variables,
+    categoryType,
+    categoryName,
+    categoryColor,
+    categoryIcon,
+    categoryPriority,
+    templateKey,
+    templateIcon,
+    requiresAction,
+    actionLabel,
+    actionRoute,
   ];
 }

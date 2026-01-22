@@ -40,13 +40,13 @@ class _GlobalNotificationListenerState
         // Mostrar SnackBar cuando se recibe una nueva notificación
         if (state is NewNotificationReceived) {
           AppLogger.navInfo('🔔 Nueva notificación recibida globalmente');
-          AppLogger.navInfo('📋 Tipo: ${state.notification.notificationType}');
+          AppLogger.navInfo('📑 Tipo: ${state.notification.categoryType}');
           AppLogger.navInfo('💬 Mensaje: ${state.notification.message}');
           AppLogger.navInfo(
             '🆔 Notification ID: ${state.notification.notificationId}',
           );
           AppLogger.navInfo('👤 Customer FK: ${state.notification.customerFk}');
-          AppLogger.navInfo('📊 Estado: ${state.notification.status}');
+          AppLogger.navInfo('📊 Estado: ${state.notification.isRead ? "read" : "unread"}');
           AppLogger.navInfo('🆕 Es nueva: ${state.notification.isNew}');
           AppLogger.navInfo('📅 Creada: ${state.notification.createdAt}');
           AppLogger.navInfo('🔔 Vibrando dispositivo...');
@@ -109,7 +109,7 @@ class _GlobalNotificationListenerState
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              state.notification.notificationType,
+                              state.notification.categoryName,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,

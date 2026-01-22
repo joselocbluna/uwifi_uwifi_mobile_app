@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/app_logger.dart';
+import '../../data/models/notification_model.dart';
 import '../../domain/entities/notification_entity.dart';
 import '../../domain/usecases/delete_notification.dart';
 import '../../domain/usecases/get_notifications.dart';
@@ -133,19 +134,16 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
           // Actualizar la notificación en la lista
           final updatedNotifications = currentState.notifications.map((n) {
             if (n.notificationId == event.notificationId) {
-              return NotificationEntity(
-                notificationId: n.notificationId,
-                createdAt: n.createdAt,
-                customerFk: n.customerFk,
-                message: n.message,
-                organizationFk: n.organizationFk,
-                notificationTypeFk: n.notificationTypeFk,
-                viewedBy: event.userId,
-                viewedAt: DateTime.now(),
-                notificationType: n.notificationType,
-                status: 'read',
-                isNew: n.isNew,
-              );
+              // Usar copyWith si es NotificationModel, sino crear nueva entidad
+              if (n is NotificationModel) {
+                return n.copyWith(
+                  viewedBy: event.userId,
+                  viewedAt: DateTime.now(),
+                  isRead: true,
+                );
+              }
+              // Fallback: retornar la misma notificación
+              return n;
             }
             return n;
           }).toList();
@@ -263,19 +261,14 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
           
           // Actualizar todas las notificaciones como leídas
           final updatedNotifications = currentState.notifications.map((n) {
-            return NotificationEntity(
-              notificationId: n.notificationId,
-              createdAt: n.createdAt,
-              customerFk: n.customerFk,
-              message: n.message,
-              organizationFk: n.organizationFk,
-              notificationTypeFk: n.notificationTypeFk,
-              viewedBy: event.userId,
-              viewedAt: DateTime.now(),
-              notificationType: n.notificationType,
-              status: 'read',
-              isNew: n.isNew,
-            );
+            if (n is NotificationModel) {
+              return n.copyWith(
+                viewedBy: event.userId,
+                viewedAt: DateTime.now(),
+                isRead: true,
+              );
+            }
+            return n;
           }).toList();
 
           emit(NotificationLoaded(
