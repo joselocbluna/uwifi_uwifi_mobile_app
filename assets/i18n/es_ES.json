@@ -315,6 +315,7 @@
       "deleteMessage": "¿Estás seguro de que quieres eliminar la tarjeta terminada en {last4}?",
       "deletingCard": "Eliminando tarjeta...",
       "delete": "Eliminar",
+      "operationSuccess": "Operación completada exitosamente",
       "accumulatedPointsInfoTitle": "¡Gana Puntos, Obtén Descuentos o Servicio Gratis!",
       "accumulatedPointsInfoMessage": "Puedes acumular hasta $10, $20, $30 o incluso {priceMax} en Puntos U GRATIS. Ten en cuenta que los puntos se reinician al comienzo de cada mes. Si alcanzas cualquiera de estos objetivos, el monto correspondiente se deducirá de tu pago. ¡Y si alcanzas el objetivo máximo, tu servicio será completamente gratis!",
       "affiliatedUsersInfoTitle": "Usuarios Afiliados",
