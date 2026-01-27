@@ -169,7 +169,16 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
         AppLogger.navError(
           'Error al registrar nueva tarjeta. Código: ${response.statusCode}, Respuesta: ${response.body}',
         );
-        return const Left(ServerFailure('Error al registrar nueva tarjeta'));
+
+        // Intentar parsear el mensaje de error del API
+        try {
+          final errorData = jsonDecode(response.body);
+          final errorMessage =
+              errorData['message'] ?? 'Error al registrar nueva tarjeta';
+          return Left(ServerFailure(errorMessage.toString().trim()));
+        } catch (e) {
+          return const Left(ServerFailure('Error al registrar nueva tarjeta'));
+        }
       }
 
       AppLogger.navInfo('Tarjeta registrada correctamente');

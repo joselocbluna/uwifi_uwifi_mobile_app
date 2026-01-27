@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_credit_card/flutter_credit_card.dart';
 import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
+import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
@@ -229,10 +231,14 @@ class _AddCardPageState extends State<AddCardPage>
                                   context,
                                 ).translate('addCard.fields.cardNumber'),
                                 keyboardType: TextInputType.number,
-                                maxLength: 16,
+                                maxLength: 19,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  _CardNumberFormatter(),
+                                ],
                                 onChanged: (value) {
                                   setState(() {
-                                    cardNumber = value;
+                                    cardNumber = value.replaceAll(' ', '');
                                     isCvvFocused = false;
                                   });
                                 },
@@ -242,9 +248,10 @@ class _AddCardPageState extends State<AddCardPage>
                                   });
                                 },
                                 validator: (value) {
-                                  if (value == null ||
-                                      value.isEmpty ||
-                                      value.length < 16) {
+                                  final cleanValue =
+                                      value?.replaceAll(' ', '') ?? '';
+                                  if (cleanValue.isEmpty ||
+                                      cleanValue.length < 16) {
                                     return AppLocalizations.of(
                                       context,
                                     ).translate(
@@ -456,6 +463,7 @@ class _AddCardPageState extends State<AddCardPage>
     int? maxLength,
     String? counterText,
     Function()? onTap,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     final responsiveFontSize = ResponsiveFontSizesScreen();
 
@@ -464,6 +472,7 @@ class _AddCardPageState extends State<AddCardPage>
         fontSize: responsiveFontSize.bodyMedium(context),
         color: AppTheme.getPrimaryTextColor(context),
       ),
+      inputFormatters: inputFormatters,
       decoration: InputDecoration(
         labelText: hintText,
         hintText: hintText,
@@ -602,20 +611,21 @@ class _AddCardPageState extends State<AddCardPage>
       barrierDismissible: false,
       builder: (BuildContext context) {
         return BlocListener<PaymentBloc, PaymentState>(
-          listener: (context, state) {
+          listener: (listenerContext, state) {
             if (state is PaymentLoaded) {
-              Navigator.of(context).pop(); // Cerrar diálogo de carga
-              _showSuccessDialog(context);
-            } else if (state is PaymentError) {
-              Navigator.of(context).pop(); // Cerrar diálogo de carga
+              Navigator.of(listenerContext).pop(); // Cerrar diálogo de carga
+              // Usar el contexto del widget principal, no del listener
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                _showSuccessDialog(this.context);
+              }
+            } else if (state is PaymentError) {
+              Navigator.of(listenerContext).pop(); // Cerrar diálogo de carga
+              if (mounted) {
+                ScaffoldMessenger.of(this.context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      AppLocalizations.of(context).translateWithParams(
-                        'addCard.errors.savingError',
-                        [state.message],
-                      ),
+                      state.message,
+                      style: const TextStyle(color: Colors.white),
                     ),
                     backgroundColor: AppTheme.getErrorColor(context),
                     behavior: SnackBarBehavior.floating,
@@ -634,9 +644,7 @@ class _AddCardPageState extends State<AddCardPage>
             ),
             content: Row(
               children: [
-                CircularProgressIndicator(
-                  color: AppTheme.getPrimaryColor(context),
-                ),
+                const SizedBox(height: 40, child: LoadingView(size: 30)),
                 const SizedBox(width: 20),
                 Expanded(
                   child: Text(
@@ -659,6 +667,7 @@ class _AddCardPageState extends State<AddCardPage>
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           backgroundColor: AppTheme.getCardColor(context),
@@ -683,8 +692,29 @@ class _AddCardPageState extends State<AddCardPage>
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(dialogContext).pop(); // Close dialog
-                Navigator.of(context).pop(); // Return to previous screen
+                AppLogger.navInfo('Botón OK presionado - Cerrando diálogo');
+                // Cerrar el diálogo primero
+                Navigator.of(dialogContext).pop();
+
+                AppLogger.navInfo(
+                  'Diálogo cerrado - Esperando para cerrar página',
+                );
+                // Pequeño delay para asegurar que el diálogo se cerró
+                Future.delayed(const Duration(milliseconds: 100), () {
+                  AppLogger.navInfo(
+                    'Verificando si context está montado: ${context.mounted}',
+                  );
+                  if (context.mounted) {
+                    AppLogger.navInfo(
+                      'Cerrando página AddCard y regresando a Wallet',
+                    );
+                    Navigator.of(context).pop(); // Regresar a pantalla anterior
+                  } else {
+                    AppLogger.navError(
+                      'Context no está montado, no se puede cerrar la página',
+                    );
+                  }
+                });
               },
               style: TextButton.styleFrom(
                 foregroundColor: AppTheme.getPrimaryColor(context),
@@ -702,6 +732,47 @@ class _AddCardPageState extends State<AddCardPage>
           ],
         );
       },
+    );
+  }
+}
+
+// Formateador personalizado para el número de tarjeta
+class _CardNumberFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+
+    // Si el texto está vacío, retornar tal cual
+    if (text.isEmpty) {
+      return newValue;
+    }
+
+    // Eliminar todos los espacios existentes
+    final digitsOnly = text.replaceAll(' ', '');
+
+    // Limitar a 16 dígitos
+    final limitedDigits = digitsOnly.substring(
+      0,
+      digitsOnly.length > 16 ? 16 : digitsOnly.length,
+    );
+
+    // Agregar espacios cada 4 dígitos
+    final buffer = StringBuffer();
+    for (int i = 0; i < limitedDigits.length; i++) {
+      if (i > 0 && i % 4 == 0) {
+        buffer.write(' ');
+      }
+      buffer.write(limitedDigits[i]);
+    }
+
+    final formattedText = buffer.toString();
+
+    return TextEditingValue(
+      text: formattedText,
+      selection: TextSelection.collapsed(offset: formattedText.length),
     );
   }
 }
