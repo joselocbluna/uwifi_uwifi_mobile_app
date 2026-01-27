@@ -110,7 +110,7 @@ class _InvitePageState extends State<InvitePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+      backgroundColor: AppTheme.getBackgroundColor(context),
       body: SafeArea(
         // Primero escuchamos los cambios en CustomerDetailsBloc
         child: BlocListener<CustomerDetailsBloc, CustomerDetailsState>(

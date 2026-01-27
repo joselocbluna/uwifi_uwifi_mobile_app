@@ -227,7 +227,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.getSecondaryBackgroundColor(context),
+      backgroundColor: AppTheme.getBackgroundColor(context),
       // Configurar para que el contenido se ajuste cuando aparece el teclado
       resizeToAvoidBottomInset: true,
       body: BlocConsumer<AuthBloc, AuthState>(
