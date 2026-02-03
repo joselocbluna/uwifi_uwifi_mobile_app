@@ -318,7 +318,7 @@
       "delete": "Delete",
       "operationSuccess": "Operation completed successfully",
       "accumulatedPointsInfoTitle": "Earn Points, Get Discounts or Free Service!",
-      "accumulatedPointsInfoMessage": "You can accumulate up to $10, $20, $30 or even {priceMax} in FREE U Points. Please note that points reset at the beginning of each month. If you reach any of these goals, the corresponding amount will be deducted from your payment. And if you reach the maximum goal, your service will be completely free!",
+      "accumulatedPointsInfoMessage": "You can accumulate up to $10, $20, $30, $40 or even {priceMax} in FREE U Points. Please note that points reset at the beginning of each month. If you reach any of these goals, the corresponding amount will be deducted from your payment. And if you reach the maximum goal, your service will be completely free!",
       "affiliatedUsersInfoTitle": "Affiliated Users",
       "affiliatedUsersInfoMessage": "Affiliates are friends or family who can use the app and earn U-points for your account. You can have up to 8, plus yourself.",
       "ok": "Ok"
@@ -399,9 +399,9 @@
         "question3": "Where can I see my next payment date?",
         "answer3": "You'll find it in the Home screen or in Profile > My U-wifi Plan. We'll also email you reminders and invoices before your due date.",
         "question4": "Can I use my points to pay for part or all of my plan?",
-        "answer4": "Yes! You can collect $10, $20, $30 or up to {basePrice} in FREE U Points. Accumulate enough and pay part or all of your monthly bill! Check your balance in Profile > My Wallet.",
+        "answer4": "Yes! You can collect $10, $20, $30, $40 or up to {basePrice} in FREE U Points. Accumulate enough and pay part or all of your monthly bill! Check your balance in Profile > My Wallet.",
         "question5": "How are discounts applied when paying?",
-        "answer5": "In the checkout screen, you'll see a toggle to apply your points (if available). $10, $20, $30 or {basePrice} will be deducted depending on your balance."
+        "answer5": "In the checkout screen, you'll see a toggle to apply your points (if available). $10, $20, $30, $40 or {basePrice} will be deducted depending on your balance."
       }
     },
     "appUsageFaq": {
@@ -673,7 +673,7 @@
       },
       "pointsInfo": "Each ad you watch adds points to your account, which you can check anytime in the \"U-Wallet\" section.",
       "resetInfo1": "Your points reset at the beginning of your service cycle (not the calendar month).",
-      "resetInfo2": "If you reach a milestone ($10, $20, $30 or the max {basePrice}), that amount will automatically be applied as a discount on your next payment.",
+      "resetInfo2": "If you reach a milestone ($10, $20, $30, $40 or the max {basePrice}), that amount will automatically be applied as a discount on your next payment.",
       "goToFreeU": "Go to "
     },
     "navigation": {

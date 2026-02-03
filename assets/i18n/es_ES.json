@@ -317,7 +317,7 @@
       "delete": "Eliminar",
       "operationSuccess": "Operación completada exitosamente",
       "accumulatedPointsInfoTitle": "¡Gana Puntos, Obtén Descuentos o Servicio Gratis!",
-      "accumulatedPointsInfoMessage": "Puedes acumular hasta $10, $20, $30 o incluso {priceMax} en Puntos U GRATIS. Ten en cuenta que los puntos se reinician al comienzo de cada mes. Si alcanzas cualquiera de estos objetivos, el monto correspondiente se deducirá de tu pago. ¡Y si alcanzas el objetivo máximo, tu servicio será completamente gratis!",
+      "accumulatedPointsInfoMessage": "Puedes acumular hasta $10, $20, $30, $40 o incluso {priceMax} en Puntos U GRATIS. Ten en cuenta que los puntos se reinician al comienzo de cada mes. Si alcanzas cualquiera de estos objetivos, el monto correspondiente se deducirá de tu pago. ¡Y si alcanzas el objetivo máximo, tu servicio será completamente gratis!",
       "affiliatedUsersInfoTitle": "Usuarios Afiliados",
       "affiliatedUsersInfoMessage": "Los afiliados son amigos o familiares que pueden usar la aplicación y ganar U-puntos para tu cuenta. Puedes tener hasta 8, más tú mismo.",
       "ok": "Ok"
@@ -398,9 +398,9 @@
         "question3": "¿Dónde puedo ver mi próxima fecha de pago?",
         "answer3": "La encontrarás en la pantalla de Inicio o en Perfil > Mi Plan U-wifi. También te enviaremos recordatorios y facturas por correo electrónico antes de tu fecha de vencimiento.",
         "question4": "¿Puedo usar mis puntos para pagar parte o todo mi plan?",
-        "answer4": "¡Sí! Puedes acumular $10, $20, $30 o hasta {basePrice} en Puntos FREE U. ¡Acumula suficiente y paga parte o toda tu factura mensual! Verifica tu saldo en Perfil > Mi Billetera.",
+        "answer4": "¡Sí! Puedes acumular $10, $20, $30, $40 o hasta {basePrice} en Puntos FREE U. ¡Acumula suficiente y paga parte o toda tu factura mensual! Verifica tu saldo en Perfil > Mi Billetera.",
         "question5": "¿Cómo se aplican los descuentos al pagar?",
-        "answer5": "En la pantalla de pago, verás una opción para aplicar tus puntos (si están disponibles). Se deducirán $10, $20, $30 o {basePrice} dependiendo de tu saldo."
+        "answer5": "En la pantalla de pago, verás una opción para aplicar tus puntos (si están disponibles). Se deducirán $10, $20, $30, $40 o {basePrice} dependiendo de tu saldo."
       }
     },
     "appUsageFaq": {
@@ -620,7 +620,7 @@
       },
       "pointsInfo": "Cada anuncio que veas suma puntos a tu cuenta, que puedes consultar en cualquier momento en la sección \"U-Wallet\".",
       "resetInfo1": "Tus puntos se reinician al comienzo de tu ciclo de servicio (no del mes calendario).",
-      "resetInfo2": "Si alcanzas una meta ($10, $20, $30 o el máximo de {basePrice}), ese monto se aplicará automáticamente como descuento en tu próximo pago.",
+      "resetInfo2": "Si alcanzas una meta ($10, $20, $30, $40 o el máximo de {basePrice}), ese monto se aplicará automáticamente como descuento en tu próximo pago.",
       "goToFreeU": "Ir a "
     },
     "settings": {

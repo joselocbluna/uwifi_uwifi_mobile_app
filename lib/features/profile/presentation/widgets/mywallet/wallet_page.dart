@@ -732,6 +732,7 @@ class _WalletPageState extends State<WalletPage>
                             bool isSecondActive = false;
                             bool isThirdActive = false;
                             bool isFourthActive = false;
+                            bool isFifthActive = false;
 
                             if (state is WalletLoaded &&
                                 state.customerPoints != null) {
@@ -743,21 +744,27 @@ class _WalletPageState extends State<WalletPage>
                               isFirstActive = totalPoints >= 1000; // $10
                               isSecondActive = totalPoints >= 2000; // $20
                               isThirdActive = totalPoints >= 3000; // $30
-                              isFourthActive =
-                                  totalPoints >= 4000; // Precio máximo
+                              isFourthActive = totalPoints >= 4000; // $40
+                              isFifthActive =
+                                  totalPoints >= 5500; // Precio máximo
 
                               // Calcular el progreso para la línea (solo después de $20)
                               // ✅ NUEVO: La línea solo se muestra después de alcanzar $20 (2000 puntos)
                               if (totalPoints < 2000) {
                                 progress =
                                     0.0; // Sin progreso visible hasta $20
-                              } else if (totalPoints >= 4000) {
+                              } else if (totalPoints >= 5500) {
                                 progress = 1.0; // 100% de progreso
-                              } else if (totalPoints >= 3000) {
-                                // Entre $30 y precio máximo (3000 a 4000 puntos)
-                                // Mapear de 0.66 a 1.0 (desde $20 hasta el final)
+                              } else if (totalPoints >= 4000) {
+                                // Entre $40 y precio máximo (4000 a 5500 puntos)
+                                // Mapear de 0.88 a 1.0 (desde $30 hasta el final)
                                 progress =
-                                    0.66 + ((totalPoints - 3000) / 1000) * 0.34;
+                                    0.88 + ((totalPoints - 4000) / 1500) * 0.12;
+                              } else if (totalPoints >= 3000) {
+                                // Entre $30 y $40 (3000 a 4000 puntos)
+                                // Mapear de 0.66 a 0.88 (desde $20 hasta $30)
+                                progress =
+                                    0.66 + ((totalPoints - 3000) / 1000) * 0.22;
                               } else if (totalPoints >= 2000) {
                                 // Entre $20 y $30 (2000 a 3000 puntos)
                                 // Mapear de 0.0 a 0.66 (comienza en $20)
@@ -855,9 +862,19 @@ class _WalletPageState extends State<WalletPage>
                                             context,
                                           ),
                                           _buildPointCircle(
-                                            '\$${basePrice.toStringAsFixed(0)}',
+                                            '\$40',
                                             isFourthActive,
                                             isFourthActive
+                                                ? AppTheme.getTealColor(context)
+                                                : AppTheme.getDetailsGreyColor(
+                                                    context,
+                                                  ),
+                                            context,
+                                          ),
+                                          _buildPointCircle(
+                                            '\$${basePrice.toStringAsFixed(0)}',
+                                            isFifthActive,
+                                            isFifthActive
                                                 ? AppTheme.getTealColor(context)
                                                 : AppTheme.getDetailsGreyColor(
                                                     context,
