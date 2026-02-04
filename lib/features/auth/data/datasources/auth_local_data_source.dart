@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../models/user_model.dart';
 
@@ -46,6 +48,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       await sharedPreferences.remove('cached_user');
       await sharedPreferences.remove(AppConstants.userTokenKey);
       await sharedPreferences.remove(AppConstants.userIdKey);
+      // NO limpiar las preferencias biométricas aquí
+      // Las preferencias biométricas deben persistir entre sesiones
+      // Solo se limpian cuando el usuario desactiva manualmente la biometría
     } catch (e) {
       throw Exception('Failed to clear cache: $e');
     }

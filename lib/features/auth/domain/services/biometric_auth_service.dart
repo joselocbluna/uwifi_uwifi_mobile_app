@@ -51,13 +51,14 @@ class BiometricAuthService {
   /// Verifica si la biometría está habilitada en las preferencias del usuario
   Future<bool> isBiometricEnabled() async {
     try {
-      // Si tenemos acceso al BiometricProvider, usarlo para verificar si está habilitado
-      if (_biometricProvider != null) {
-        return _biometricProvider.isEnabled;
-      }
-
-      // Usar el servicio de preferencias directamente si no tenemos el provider
-      return await _preferencesService.isBiometricEnabled();
+      // IMPORTANTE: Siempre leer directamente de SharedPreferences
+      // No usar el estado en memoria del BiometricProvider porque puede estar
+      // desactualizado durante la reinicialización después del logout
+      final isEnabled = await _preferencesService.isBiometricEnabled();
+      AppLogger.authInfo(
+        '🔐 isBiometricEnabled - Leyendo de SharedPreferences: $isEnabled',
+      );
+      return isEnabled;
     } catch (e) {
       AppLogger.authError('Error checking if biometric is enabled: $e');
       return false;

@@ -35,16 +35,36 @@ class BiometricProvider extends ChangeNotifier {
 
   // Initialize biometric state
   Future<void> _initBiometrics() async {
+    AppLogger.authInfo(
+      '🔐 _initBiometrics - Iniciando inicialización de biometría',
+    );
     _isLoading = true;
     notifyListeners();
 
     try {
       // Verificar disponibilidad de biometría
       await _checkBiometricAvailability();
+      AppLogger.authInfo(
+        '🔐 _initBiometrics - Disponibilidad verificada: $_isAvailable',
+      );
 
       // Si está disponible, verificar si está habilitada
       if (_isAvailable) {
         _isEnabled = await _preferencesService.isBiometricEnabled();
+        AppLogger.authInfo(
+          '🔐 _initBiometrics - Estado habilitado: $_isEnabled',
+        );
+
+        // Obtener el email guardado para debug
+        final savedEmail = await _preferencesService.getBiometricUserEmail();
+        AppLogger.authInfo(
+          '🔐 _initBiometrics - Email guardado: ${savedEmail ?? "ninguno"}',
+        );
+      } else {
+        _isEnabled = false;
+        AppLogger.authInfo(
+          '🔐 _initBiometrics - Biometría no disponible, deshabilitando',
+        );
       }
     } catch (e) {
       AppLogger.navError('Error initializing biometrics: $e');
@@ -52,6 +72,9 @@ class BiometricProvider extends ChangeNotifier {
       _isEnabled = false;
     } finally {
       _isLoading = false;
+      AppLogger.authInfo(
+        '🔐 _initBiometrics - Finalizado. isAvailable=$_isAvailable, isEnabled=$_isEnabled, isLoading=$_isLoading',
+      );
       notifyListeners();
     }
   }
