@@ -262,7 +262,7 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                             BlocBuilder<ServiceBloc, ServiceState>(
                               builder: (context, serviceState) {
                                 // Obtener el precio del servicio base (U-Wifi Internet, serviceId = 1)
-                                double basePrice = 45.0; // Valor por defecto
+                                double basePrice = 55.0; // Valor por defecto
 
                                 if (serviceState is ServiceLoaded &&
                                     serviceState.services.isNotEmpty) {
