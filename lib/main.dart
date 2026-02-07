@@ -72,8 +72,6 @@ void main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
-
-  runApp(const MyApp());
 }
 
 /// Inicializa los servicios no críticos en segundo plano sin bloquear la UI
@@ -200,76 +198,74 @@ class MyApp extends StatelessWidget {
                 child: MaterialApp(
                   title: AppConstants.appName,
                   debugShowCheckedModeBanner: false,
-                // Configuración de localización
-                locale: localeProvider.locale,
-                localizationsDelegates: const [
-                  AppLocalizationsDelegate(),
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                supportedLocales: const [
-                  Locale('en', 'US'), // Inglés
-                  Locale('es', 'ES'), // Español
-                ],
-                // Configuración de tema dinámico
-                themeMode: themeProvider.themeMode,
-                // Tema claro
-                theme: ThemeData(
-                  brightness: Brightness.light,
-                  colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-                  useMaterial3: true,
-                  appBarTheme: const AppBarTheme(
-                    centerTitle: true,
-                    elevation: 0,
-                  ),
-                  elevatedButtonTheme: ElevatedButtonThemeData(
-                    style: ElevatedButton.styleFrom(
+                  // Configuración de localización
+                  locale: localeProvider.locale,
+                  localizationsDelegates: const [
+                    AppLocalizationsDelegate(),
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  supportedLocales: const [
+                    Locale('en', 'US'), // Inglés
+                    Locale('es', 'ES'), // Español
+                  ],
+                  // Configuración de tema dinámico
+                  themeMode: themeProvider.themeMode,
+                  // Tema claro
+                  theme: ThemeData(
+                    brightness: Brightness.light,
+                    colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+                    useMaterial3: true,
+                    appBarTheme: const AppBarTheme(
+                      centerTitle: true,
+                      elevation: 0,
+                    ),
+                    elevatedButtonTheme: ElevatedButtonThemeData(
+                      style: ElevatedButton.styleFrom(
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    cardTheme: CardThemeData(
                       elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
-                  cardTheme: CardThemeData(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                // Tema oscuro
-                darkTheme: ThemeData(
-                  brightness: Brightness.dark,
-                  colorScheme: ColorScheme.fromSeed(
-                    seedColor: Colors.blue,
+                  // Tema oscuro
+                  darkTheme: ThemeData(
                     brightness: Brightness.dark,
-                  ),
-                  useMaterial3: true,
-                  appBarTheme: const AppBarTheme(
-                    centerTitle: true,
-                    elevation: 0,
-                  ),
-                  elevatedButtonTheme: ElevatedButtonThemeData(
-                    style: ElevatedButton.styleFrom(
+                    colorScheme: ColorScheme.fromSeed(
+                      seedColor: Colors.blue,
+                      brightness: Brightness.dark,
+                    ),
+                    useMaterial3: true,
+                    appBarTheme: const AppBarTheme(
+                      centerTitle: true,
+                      elevation: 0,
+                    ),
+                    elevatedButtonTheme: ElevatedButtonThemeData(
+                      style: ElevatedButton.styleFrom(
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    cardTheme: CardThemeData(
                       elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
-                  cardTheme: CardThemeData(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
                   // ✅ Envolver con GlobalNotificationListener usando builder
                   builder: (context, child) {
-                    return GlobalNotificationListener(
-                      child: child!,
-                    );
+                    return GlobalNotificationListener(child: child!);
                   },
                   // ✅ Use home instead of initialRoute to avoid Navigator conflicts
                   home: const SplashScreen(),

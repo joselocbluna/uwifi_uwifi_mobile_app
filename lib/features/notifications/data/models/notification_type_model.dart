@@ -20,8 +20,8 @@ class NotificationTypeModel extends Equatable {
     required this.priority,
     required this.color,
     required this.icon,
-    this.description,
     required this.isActive,
+    this.description,
   });
 
   /// Crea un modelo desde JSON (Supabase response)
@@ -56,14 +56,14 @@ class NotificationTypeModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        notificationTypeId,
-        createdAt,
-        type,
-        category,
-        priority,
-        color,
-        icon,
-        description,
-        isActive,
-      ];
+    notificationTypeId,
+    createdAt,
+    type,
+    category,
+    priority,
+    color,
+    icon,
+    description,
+    isActive,
+  ];
 }

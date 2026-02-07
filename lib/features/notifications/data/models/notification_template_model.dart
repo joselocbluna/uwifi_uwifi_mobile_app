@@ -24,9 +24,9 @@ class NotificationTemplateModel extends Equatable {
     required this.icon,
     required this.priority,
     required this.requiresAction,
+    required this.isActive,
     this.actionLabel,
     this.actionRoute,
-    required this.isActive,
     this.description,
   });
 
@@ -68,17 +68,17 @@ class NotificationTemplateModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        templateId,
-        createdAt,
-        notificationTypeFk,
-        templateKey,
-        messageTemplate,
-        icon,
-        priority,
-        requiresAction,
-        actionLabel,
-        actionRoute,
-        isActive,
-        description,
-      ];
+    templateId,
+    createdAt,
+    notificationTypeFk,
+    templateKey,
+    messageTemplate,
+    icon,
+    priority,
+    requiresAction,
+    actionLabel,
+    actionRoute,
+    isActive,
+    description,
+  ];
 }

@@ -119,7 +119,10 @@ class BiometricAuthService {
       // Autenticación tradicional si no tenemos el provider
       final bool authenticated = await _localAuth.authenticate(
         localizedReason: 'Autentícate para acceder a tu cuenta',
-        options: const AuthenticationOptions(stickyAuth: true),
+        options: const AuthenticationOptions(
+          stickyAuth: true,
+          biometricOnly: true,
+        ),
       );
 
       if (authenticated) {

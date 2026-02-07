@@ -552,7 +552,7 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent>
                           return Switch(
                             value: _localAutoPay,
                             onChanged: _onAutoPayChanged,
-                            activeColor: AppTheme.getPrimaryColor(context),
+                            activeThumbColor: AppTheme.getPrimaryColor(context),
                           );
                         },
                       ),

@@ -370,7 +370,7 @@ class _SubmitTicketPageState extends State<SubmitTicketPage>
                           final categories = state.categories.toList();
 
                           return DropdownButtonFormField<int>(
-                            value: _selectedCategoryId,
+                            initialValue: _selectedCategoryId,
                             items: categories
                                 .map(
                                   (category) => DropdownMenuItem(

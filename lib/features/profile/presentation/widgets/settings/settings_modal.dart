@@ -154,7 +154,7 @@ class _SettingsModalState extends State<SettingsModal> {
                                       ),
                                 );
                               },
-                              activeColor: AppTheme.getPrimaryColor(context),
+                              activeThumbColor: AppTheme.getPrimaryColor(context),
                             );
                           },
                         ),
@@ -358,7 +358,7 @@ class _SettingsModalState extends State<SettingsModal> {
                                   biometricProvider.toggleBiometric(value);
                                 }
                               },
-                              activeColor: AppTheme.getPrimaryColor(context),
+                              activeThumbColor: AppTheme.getPrimaryColor(context),
                             ),
                           ],
                         ),

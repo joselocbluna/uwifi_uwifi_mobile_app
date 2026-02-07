@@ -135,7 +135,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
           );
           context.read<VideosBloc>().add(
             const LoadVideosPaginatedEvent(
-              categoryName: null, // null = Todos
+              
             ),
           );
         }
@@ -1039,7 +1039,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
         // Usar el mismo modo de carga que en _changeCategory
         if (_isRandomMode) {
           context.read<VideosBloc>().add(
-            LoadRandomVideosEvent(categoryId: 0, limit: 20), // TODO: Actualizar también
+            const LoadRandomVideosEvent(categoryId: 0, limit: 20), // TODO: Actualizar también
           );
         } else {
           context.read<VideosBloc>().add(
@@ -1284,7 +1284,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
         '🎲 Cargando videos aleatorios para categoría $categoryName',
       );
       context.read<VideosBloc>().add(
-        LoadRandomVideosEvent(categoryId: 0, limit: 20), // TODO: Actualizar LoadRandomVideosEvent también
+        const LoadRandomVideosEvent(categoryId: 0, limit: 20), // TODO: Actualizar LoadRandomVideosEvent también
       );
     } else {
       // Cargar videos ordenados por fecha de la categoría seleccionada

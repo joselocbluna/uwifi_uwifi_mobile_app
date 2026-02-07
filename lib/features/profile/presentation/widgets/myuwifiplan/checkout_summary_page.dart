@@ -747,7 +747,7 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
                           Switch(
                             value: _localAutoPay,
                             onChanged: _onAutoPayChanged,
-                            activeColor: AppTheme.getPrimaryColor(context),
+                            activeThumbColor: AppTheme.getPrimaryColor(context),
                           ),
                         ],
                       ),
