@@ -24,7 +24,7 @@ android {
         applicationId = "com.example.uwifiapp"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23 // Actualizado para soportar Google Mobile Ads
+        minSdk = flutter.minSdkVersion // Actualizado para soportar Google Mobile Ads
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
