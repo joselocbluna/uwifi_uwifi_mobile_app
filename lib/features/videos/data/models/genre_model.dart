@@ -25,7 +25,7 @@ class GenreModel extends Genre {
       createdBy: json['created_by'],
       // Usamos una imagen por defecto para mantener compatibilidad con la UI
       posterImg:
-          '${AppConstants.supabaseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
+          '${AppConstants.baseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : DateTime.now(),

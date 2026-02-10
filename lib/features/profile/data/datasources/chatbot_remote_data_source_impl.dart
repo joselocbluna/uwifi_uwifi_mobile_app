@@ -14,7 +14,7 @@ class ChatbotRemoteDataSourceImpl implements ChatbotRemoteDataSource {
 
   /// URL del endpoint de chat
   final String _apiUrl =
-      '${ApiEndpoints.baseUrl}/e6bb7cc3-ea9d-4f55-8a3a-652e7308149c/chat';
+      '${ApiEndpoints.n8nBaseUrl}/e6bb7cc3-ea9d-4f55-8a3a-652e7308149c/chat';
 
   /// Constructor
   ChatbotRemoteDataSourceImpl({required Dio dio})

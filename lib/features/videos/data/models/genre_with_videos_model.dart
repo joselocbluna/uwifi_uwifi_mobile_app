@@ -87,7 +87,7 @@ class GenreWithVideosModel extends GenreWithVideos {
       posterImg:
           json['poster_img'] ??
           json['category_image_url'] ??
-          '${AppConstants.supabaseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
+          '${AppConstants.baseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
       totalVideos: videos.length,
       videos: videos,
     );

@@ -47,7 +47,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       // 2. Obtener los datos adicionales del cliente desde la tabla customer
       final customerData = await supabaseClient
           .from('customer')
-          .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name')
+          .select(
+            'customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name',
+          )
           .eq('auth_id', user.id)
           .single();
 
@@ -55,18 +57,18 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       // 3. Validar que el usuario tenga un rol permitido en la app móvil
       final customerCategoryId = customerData['customer_category_fk'] as int?;
-      
+
       // Solo permitir Residential Customer (3) y Affiliate Customer (4)
-      if (customerCategoryId != null && 
-          customerCategoryId != 3 && 
+      if (customerCategoryId != null &&
+          customerCategoryId != 3 &&
           customerCategoryId != 4) {
         AppLogger.authWarning(
           'Login denied: User has category_id $customerCategoryId which is not allowed in mobile app',
         );
-        
+
         // Cerrar la sesión ya que no está permitido
         await supabaseClient.auth.signOut();
-        
+
         throw Exception(
           'UNAUTHORIZED_USER_TYPE: Los usuarios empresariales no tienen acceso a la aplicación móvil. Por favor, contacte a soporte.',
         );
@@ -80,7 +82,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final firstName = customerData['first_name'] as String?;
       final lastName = customerData['last_name'] as String?;
       String? fullName;
-      
+
       if (firstName != null && lastName != null) {
         fullName = '$firstName $lastName'.trim();
       } else if (firstName != null) {
@@ -134,7 +136,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       try {
         final customerData = await supabaseClient
             .from('customer')
-            .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name')
+            .select(
+              'customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name',
+            )
             .eq('auth_id', user.id)
             .single();
 
@@ -146,7 +150,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         final firstName = customerData['first_name'] as String?;
         final lastName = customerData['last_name'] as String?;
         String? fullName;
-        
+
         if (firstName != null && lastName != null) {
           fullName = '$firstName $lastName'.trim();
         } else if (firstName != null) {
@@ -204,7 +208,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
 
       // URL del endpoint para restablecer contraseña
-      const url = '${ApiEndpoints.baseUrl}/uwifi_customer_reset_password';
+      const url = ApiEndpoints.resetPassword;
 
       // Realizar la solicitud HTTP POST
       final response = await http.post(
@@ -249,7 +253,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           try {
             final customerData = await supabaseClient
                 .from('customer')
-                .select('customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
+                .select(
+                  'customer_id, customer_afiliate_id, shared_link_id, customer_category_fk',
+                )
                 .eq('auth_id', currentUser.id)
                 .single();
 
@@ -296,7 +302,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       // Nota: Esto solo funcionará si tenemos permisos para consultar la tabla auth.users
       final userData = await supabaseClient
           .from('customer')
-          .select('auth_id, customer_id, customer_afiliate_id, shared_link_id, customer_category_fk')
+          .select(
+            'auth_id, customer_id, customer_afiliate_id, shared_link_id, customer_category_fk',
+          )
           .eq('email', email.toLowerCase())
           .maybeSingle();
 
@@ -354,8 +362,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       AppLogger.authInfo('Contraseña actualizada exitosamente');
       return response as bool? ?? true;
     } on PostgrestException catch (e) {
-      AppLogger.authError('Error de Postgres al actualizar contraseña: ${e.message}');
-      
+      AppLogger.authError(
+        'Error de Postgres al actualizar contraseña: ${e.message}',
+      );
+
       // Mapear códigos de error de la función
       if (e.message.contains('CURRENT_PASSWORD_EMPTY')) {
         throw Exception('CURRENT_PASSWORD_EMPTY');

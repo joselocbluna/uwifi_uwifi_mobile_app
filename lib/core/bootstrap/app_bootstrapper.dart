@@ -10,20 +10,20 @@ class AppBootstrapper {
 
     // Initialize Supabase
     await Supabase.initialize(
-      url: AppConstants.supabaseUrl,
+      url: AppConstants.baseUrl,
       anonKey: AppConstants.supabaseAnonKey,
     );
 
     // Crear cliente específico para el esquema media_library
     final mediaLibraryClient = SupabaseClient(
-      AppConstants.supabaseUrl,
+      AppConstants.baseUrl,
       AppConstants.supabaseAnonKey,
       postgrestOptions: const PostgrestClientOptions(schema: 'media_library'),
     );
-    
+
     // Crear cliente específico para el esquema transactions
     final transactionsClient = SupabaseClient(
-      AppConstants.supabaseUrl,
+      AppConstants.baseUrl,
       AppConstants.supabaseAnonKey,
       postgrestOptions: const PostgrestClientOptions(schema: 'transactions'),
     );
