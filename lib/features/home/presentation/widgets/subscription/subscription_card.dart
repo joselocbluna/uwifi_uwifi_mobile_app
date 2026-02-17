@@ -191,25 +191,25 @@ class _SubscriptionCardState extends State<SubscriptionCard>
               opacity: _fadeAnimations[0],
               child: SlideTransition(
                 position: _slideAnimations[0],
-                child: Row(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppTheme.getSuccessColor(context),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/homeimage/launcher.png',
-                            fit: BoxFit.cover,
-                            width: 40,
-                            height: 40,
-                          ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppTheme.getSuccessColor(context),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          'assets/images/homeimage/launcher.png',
+                          fit: BoxFit.cover,
+                          width: 40,
+                          height: 40,
                         ),
                       ),
                     ),
@@ -344,7 +344,6 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                         }
                       },
                     ),
-                    const Spacer(),
                     BlocBuilder<ServiceBloc, ServiceState>(
                       builder: (context, state) {
                         if (state is ServiceLoading) {
@@ -381,8 +380,10 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                           final isActive = service.isActive;
 
                           return Container(
-                            width:
-                                115, // Ancho fijo para el indicador de estado
+                            constraints: const BoxConstraints(
+                              minWidth: 90,
+                              maxWidth: 115,
+                            ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,
                               vertical: 6,
@@ -396,6 +397,7 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                               borderRadius: BorderRadius.circular(25),
                             ),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment
                                   .center, // Centrar el contenido
                               children: [

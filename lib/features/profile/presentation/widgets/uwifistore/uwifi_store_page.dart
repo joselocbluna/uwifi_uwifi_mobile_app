@@ -810,17 +810,24 @@ class _UwifiStorePageState extends State<UwifiStorePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Título y botón Ver Todo
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              AppLocalizations.of(
-                context,
-              ).translate('uwifiStore.recommendedForYou'),
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: responsiveFontSizesScreen.headingSmall(context),
-                color: AppTheme.getPrimaryTextColor(context),
+            Flexible(
+              child: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('uwifiStore.recommendedForYou'),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: responsiveFontSizesScreen.headingSmall(context),
+                  color: AppTheme.getPrimaryTextColor(context),
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
               ),
             ),
             TextButton(
@@ -1465,27 +1472,36 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                     icon: Icon(
                       Icons.shopping_cart_outlined,
                       color: AppTheme.getPrimaryTextColor(context),
+                      size: responsiveFontSizesScreen.iconBadge(context),
                     ),
                     onPressed: goToCart,
                   ),
                   if (cart.totalQuantity > 0)
                     Positioned(
-                      right: 12,
-                      top: 6,
+                      right: 8,
+                      top: 4,
                       child: Container(
                         padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(
+                          minWidth: 18,
+                          minHeight: 18,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.getErrorColor(context),
                           shape: BoxShape.circle,
                         ),
-                        child: Text(
-                          cart.totalQuantity.toString(),
-                          style: TextStyle(
-                            color: AppTheme.getLightColor(context),
-                            fontSize: responsiveFontSizesScreen.bodySmall(
-                              context,
+                        child: Center(
+                          child: Text(
+                            cart.totalQuantity > 99
+                                ? '99+'
+                                : cart.totalQuantity.toString(),
+                            style: TextStyle(
+                              color: AppTheme.getLightColor(context),
+                              fontSize: responsiveFontSizesScreen.badgeNumber(
+                                context,
+                              ),
+                              fontWeight: FontWeight.bold,
                             ),
-                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),

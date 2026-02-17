@@ -371,11 +371,16 @@ class _SubmitTicketPageState extends State<SubmitTicketPage>
 
                           return DropdownButtonFormField<int>(
                             initialValue: _selectedCategoryId,
+                            isExpanded: true,
                             items: categories
                                 .map(
                                   (category) => DropdownMenuItem(
                                     value: category.id,
-                                    child: Text(category.issueName),
+                                    child: Text(
+                                      category.issueName,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                    ),
                                   ),
                                 )
                                 .toList(),
@@ -405,6 +410,7 @@ class _SubmitTicketPageState extends State<SubmitTicketPage>
                         } else {
                           // Estado inicial, mostrar un dropdown vacío
                           return DropdownButtonFormField<int>(
+                            isExpanded: true,
                             items: const [],
                             onChanged: null,
                             decoration: InputDecoration(

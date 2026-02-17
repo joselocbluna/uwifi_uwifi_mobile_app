@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../domain/entities/credit_card.dart';
 
 class CreditCardWidget extends StatelessWidget {
@@ -18,8 +20,9 @@ class CreditCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final responsiveFontSize = ResponsiveFontSizesScreen();
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         // Add white border only to the front card
@@ -37,7 +40,7 @@ class CreditCardWidget extends StatelessWidget {
         ],
       ),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
@@ -65,16 +68,21 @@ class CreditCardWidget extends StatelessWidget {
                           color: Colors.green,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
-                          'Default',
+                        child: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('wallet.default'),
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 12,
+                            fontSize: responsiveFontSize.bodyMedium(context),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       )
-                    : Row(
+                    : Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        alignment: WrapAlignment.end,
                         children: [
                           // Botón Set Default
                           if (onSetDefault != null)
@@ -90,17 +98,22 @@ class CreditCardWidget extends StatelessWidget {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                minimumSize: const Size(80, 30),
+                                minimumSize: const Size(60, 30),
                               ),
-                              child: const Text(
-                                'Set Default',
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('wallet.setDefault'),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: responsiveFontSize.bodyMedium(
+                                    context,
+                                  ),
                                   fontWeight: FontWeight.bold,
                                 ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
                               ),
                             ),
-                          const SizedBox(width: 8),
                           // Botón Delete
                           if (onDelete != null)
                             ElevatedButton(
@@ -115,14 +128,20 @@ class CreditCardWidget extends StatelessWidget {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                minimumSize: const Size(60, 30),
+                                minimumSize: const Size(50, 30),
                               ),
-                              child: const Text(
-                                'Delete',
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).translate('wallet.delete'),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: responsiveFontSize.bodyMedium(
+                                    context,
+                                  ),
                                   fontWeight: FontWeight.bold,
                                 ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
                               ),
                             ),
                         ],
@@ -132,44 +151,55 @@ class CreditCardWidget extends StatelessWidget {
             const Spacer(),
             Text(
               card.cardHolder,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: responsiveFontSize.bodyLarge(context),
+              ),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text(
+                Text(
                   '•••• •••• •••• ',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: responsiveFontSize.bodyLarge(context),
                     letterSpacing: 2,
                   ),
                 ),
                 Text(
                   card.last4Digits,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: responsiveFontSize.bodyLarge(context),
                     letterSpacing: 2,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'VALID THRU',
-                      style: TextStyle(color: Colors.white70, fontSize: 10),
+                    Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('wallet.validThru'),
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: responsiveFontSize.bodySmall(context),
+                      ),
                     ),
                     Text(
                       '${card.expirationMonth}/${card.expirationYear}',
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: responsiveFontSize.bodySmall(context),
+                      ),
                     ),
                   ],
                 ),

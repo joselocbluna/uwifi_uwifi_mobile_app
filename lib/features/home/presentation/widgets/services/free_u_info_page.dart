@@ -326,7 +326,7 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                             context,
                           ),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 48,
+                            horizontal: 24,
                             vertical: 16,
                           ),
                           elevation: 5,
@@ -336,13 +336,12 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                             width: 2,
                           ),
                         ),
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.4,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
                                 AppLocalizations.of(
                                   context,
                                 ).translate('freeUInfo.goToFreeU'),
@@ -354,15 +353,17 @@ class _FreeUInfoPageState extends State<FreeUInfoPage>
                                       .titleLarge(context),
                                   fontWeight: FontWeight.bold,
                                 ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
                               ),
-                              const SizedBox(width: 8),
-                              Image.asset(
-                                'assets/images/homeimage/FreeU.png',
-                                height: 35,
-                                fit: BoxFit.contain,
-                              ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 8),
+                            Image.asset(
+                              'assets/images/homeimage/FreeU.png',
+                              height: 35,
+                              fit: BoxFit.contain,
+                            ),
+                          ],
                         ),
                       ),
                     ),
