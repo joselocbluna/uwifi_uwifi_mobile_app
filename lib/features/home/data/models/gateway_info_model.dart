@@ -15,7 +15,10 @@ class GatewayInfoModel extends GatewayInfo {
     super.devices5G,
   });
 
-  factory GatewayInfoModel.fromJson(Map<String, dynamic> json, {String? serialNumber}) {
+  factory GatewayInfoModel.fromJson(
+    Map<String, dynamic> json, {
+    String? serialNumber,
+  }) {
     // Valores predeterminados
     String connectionStatus = 'Disconnected';
     String wifiName = 'U-wifi';
@@ -29,64 +32,76 @@ class GatewayInfoModel extends GatewayInfo {
     // Extraer los valores de la respuesta
     if (json['results'] != null && json['results'] is List) {
       final results = json['results'] as List;
-      
+
       // Buscar el estado de conexión
       final connectionStatusItem = results.firstWhere(
-        (item) => item['name'] == 'Device.X_Web.MobileNetwork.ConnectionStatus.ConnectionStatus',
+        (item) =>
+            item['name'] ==
+            'Device.X_Web.MobileNetwork.ConnectionStatus.ConnectionStatus',
         orElse: () => {'value': 'Disconnected'},
       );
-      
+
       // Buscar el nombre del WiFi principal (usado para mostrar en la tarjeta de conexión)
       final wifiNameItem = results.firstWhere(
         (item) => item['name'] == 'Device.WiFi.SSID.1.SSID',
         orElse: () => {'value': 'U-wifi'},
       );
-      
+
       // Buscar el nombre del WiFi 2.4 GHz
       final wifi24GItem = results.firstWhere(
         (item) => item['name'] == 'Device.WiFi.SSID.1.SSID',
         orElse: () => {'value': 'U-wifi 2.4G'},
       );
-      
+
       // Buscar el nombre del WiFi 5 GHz
       final wifi5GItem = results.firstWhere(
         (item) => item['name'] == 'Device.WiFi.SSID.3.SSID',
         orElse: () => {'value': 'U-wifi 5G'},
       );
-      
+
       connectionStatus = connectionStatusItem['value'] ?? 'Disconnected';
       wifiName = wifiNameItem['value'] ?? 'U-wifi';
       wifi24GName = wifi24GItem['value'] ?? 'U-wifi 2.4G';
       wifi5GName = wifi5GItem['value'] ?? 'U-wifi 5G';
-      
+
       // Buscar las contraseñas de WiFi
       final wifi24GPasswordItem = results.firstWhere(
         (item) => item['name'] == 'Device.WiFi.SSID.1.Password',
         orElse: () => {'value': null},
       );
-      
+
       final wifi5GPasswordItem = results.firstWhere(
         (item) => item['name'] == 'Device.WiFi.SSID.3.Password',
         orElse: () => {'value': null},
       );
-      
-      wifi24GPassword = wifi24GPasswordItem['value'];
-      wifi5GPassword = wifi5GPasswordItem['value'];
-      
+
+      // Asignar contraseñas, convirtiendo cadenas vacías a null
+      final password24G = wifi24GPasswordItem['value'];
+      final password5G = wifi5GPasswordItem['value'];
+
+      wifi24GPassword =
+          (password24G != null && password24G.toString().isNotEmpty)
+          ? password24G.toString()
+          : null;
+      wifi5GPassword = (password5G != null && password5G.toString().isNotEmpty)
+          ? password5G.toString()
+          : null;
+
       // Buscar información de dispositivos conectados a la red de 2.4GHz
       final devices24GItem = results.firstWhere(
         (item) => item['name'] == 'Device.WiFi.Accesspoint.1.AssociatedDevice.',
         orElse: () => {'value': '', 'type': 'table'},
       );
-      
+
       // Buscar información de dispositivos conectados a la red de 5GHz
       final devices5GItem = results.firstWhere(
         (item) => item['name'] == 'Device.WiFi.Accesspoint.3.AssociatedDevice.',
         orElse: () => {'value': '', 'type': 'table'},
       );
-      
+
       // Procesar dispositivos conectados a 2.4GHz
-      if (devices24GItem['type'] == 'table' && devices24GItem['value'] != null) {
+      if (devices24GItem['type'] == 'table' &&
+          devices24GItem['value'] != null) {
         // Aquí procesaríamos la información de los dispositivos conectados
         // Por ahora, como no tenemos la estructura exacta, creamos dispositivos de ejemplo
         // En una implementación real, esto vendría de la API
@@ -110,7 +125,7 @@ class GatewayInfoModel extends GatewayInfo {
           // En caso de error, dejamos la lista vacía
         }
       }
-      
+
       // Procesar dispositivos conectados a 5GHz
       if (devices5GItem['type'] == 'table' && devices5GItem['value'] != null) {
         try {
@@ -147,24 +162,28 @@ class GatewayInfoModel extends GatewayInfo {
       devices5G: devices5G,
     );
   }
-  
+
   // Método auxiliar para parsear dispositivos conectados
-  static List<ConnectedDevice> _parseConnectedDevices(List<dynamic> devicesData) {
+  static List<ConnectedDevice> _parseConnectedDevices(
+    List<dynamic> devicesData,
+  ) {
     final List<ConnectedDevice> devices = [];
-    
+
     for (var device in devicesData) {
       try {
-        devices.add(ConnectedDevice(
-          macAddress: device['mac_address'] ?? device['macAddress'],
-          name: device['name'] ?? device['hostname'] ?? 'Unknown Device',
-          ipAddress: device['ip_address'] ?? device['ipAddress'],
-          connectionType: 'WiFi',
-        ));
+        devices.add(
+          ConnectedDevice(
+            macAddress: device['mac_address'] ?? device['macAddress'],
+            name: device['name'] ?? device['hostname'] ?? 'Unknown Device',
+            ipAddress: device['ip_address'] ?? device['ipAddress'],
+            connectionType: 'WiFi',
+          ),
+        );
       } catch (e) {
         // Si hay un error al parsear un dispositivo, lo ignoramos
       }
     }
-    
+
     return devices;
   }
 
@@ -177,18 +196,26 @@ class GatewayInfoModel extends GatewayInfo {
       'serial_number': serialNumber,
       'wifi_24g_password': wifi24GPassword,
       'wifi_5g_password': wifi5GPassword,
-      'devices_24g': devices24G.map((device) => {
-        'mac_address': device.macAddress,
-        'name': device.name,
-        'ip_address': device.ipAddress,
-        'connection_type': device.connectionType,
-      }).toList(),
-      'devices_5g': devices5G.map((device) => {
-        'mac_address': device.macAddress,
-        'name': device.name,
-        'ip_address': device.ipAddress,
-        'connection_type': device.connectionType,
-      }).toList(),
+      'devices_24g': devices24G
+          .map(
+            (device) => {
+              'mac_address': device.macAddress,
+              'name': device.name,
+              'ip_address': device.ipAddress,
+              'connection_type': device.connectionType,
+            },
+          )
+          .toList(),
+      'devices_5g': devices5G
+          .map(
+            (device) => {
+              'mac_address': device.macAddress,
+              'name': device.name,
+              'ip_address': device.ipAddress,
+              'connection_type': device.connectionType,
+            },
+          )
+          .toList(),
     };
   }
 }

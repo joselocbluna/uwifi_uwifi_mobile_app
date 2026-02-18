@@ -840,6 +840,7 @@
       "updatingPassword": "Updating {network} network password...",
       "passwordNotMatch": "Password confirmation does not match",
       "password": "Password",
+      "noPasswordSet": "No password set",
       "network24G": "2.4 GHz Network",
       "network5G": "5 GHz Network",
       "network24GInfo": "This network covers a larger area and goes through walls better, but it's a bit slower. It's great for older devices or when you're farther from the router.",

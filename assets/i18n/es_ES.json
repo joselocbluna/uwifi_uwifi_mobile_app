@@ -761,6 +761,7 @@
       "updatingPassword": "Actualizando contraseña de red {network}...",
       "passwordNotMatch": "La confirmación de la contraseña no coincide",
       "password": "Contraseña",
+      "noPasswordSet": "Sin contraseña configurada",
       "network24G": "Red 2.4 GHz",
       "network5G": "Red 5 GHz",
       "network24GInfo": "Esta red cubre un área más grande y atraviesa mejor las paredes, pero es un poco más lenta. Es ideal para dispositivos antiguos o cuando estás lejos del router.",

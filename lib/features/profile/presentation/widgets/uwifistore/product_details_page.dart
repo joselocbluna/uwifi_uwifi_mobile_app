@@ -242,6 +242,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             const SizedBox(height: 24),
             // Selector de cantidad y botón agregar al carrito
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               color: AppTheme.getCardColor(context),
               child: Consumer<CartProvider>(
@@ -249,7 +250,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   final isInCart = cart.isInCart(name);
                   final cartQuantity = cart.getItemQuantity(name);
 
-                  return Row(
+                  return Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.center,
                     children: [
                       Text(
                         '\$${price.toStringAsFixed(2)}',
@@ -259,7 +264,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
-                      const SizedBox(width: 18),
                       Container(
                         decoration: BoxDecoration(
                           color: AppTheme.getBackgroundColor(context),
@@ -269,6 +273,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           ),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               icon: const Icon(Icons.remove),
@@ -295,7 +300,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           ],
                         ),
                       ),
-                      const Spacer(),
                       if (isInCart)
                         Flexible(
                           child: GestureDetector(

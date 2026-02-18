@@ -129,12 +129,12 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
             if (Navigator.of(context).canPop()) {
               Navigator.of(context).pop();
             }
-            
+
             // Resetear el flag
             setState(() {
               _isRebooting = false;
             });
-            
+
             // Navegar de vuelta al HomeContent después de un pequeño delay
             Future.delayed(const Duration(milliseconds: 500), () {
               if (context.mounted) {
@@ -1305,6 +1305,10 @@ class _WifiSettingsPageState extends State<WifiSettingsPage>
                   (title == '2.4 GHz' && !_showWifi24GPassword) ||
                           (title == '5 GHz' && !_showWifi5GPassword)
                       ? '••••••••'
+                      : (password.isEmpty || password == '••••••••')
+                      ? AppLocalizations.of(
+                          context,
+                        ).translate('wifiSettings.noPasswordSet')
                       : password,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,

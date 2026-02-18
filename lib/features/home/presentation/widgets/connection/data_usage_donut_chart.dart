@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
 import 'package:uwifiapp/core/utils/app_localizations.dart';
+import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../bloc/data_usage_bloc.dart';
 import '../../bloc/data_usage_event.dart';
@@ -118,14 +119,14 @@ class DataUsageDonutChart extends StatelessWidget {
                   // Usar RepaintBoundary para optimizar el rendimiento
                   RepaintBoundary(
                     child: SizedBox(
-                      height: 150,
-                      width: 150,
+                      height: 190,
+                      width: 189,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           // Donut chart
                           CustomPaint(
-                            size: const Size(150, 150),
+                            size: const Size(190, 190),
                             painter: DonutChartPainter(
                               downloadPercentage: downloadPercentage,
                               uploadPercentage: uploadPercentage,
@@ -134,37 +135,56 @@ class DataUsageDonutChart extends StatelessWidget {
                             ),
                           ),
                           // Textos centrales
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Porcentaje de descarga
-                              Text(
-                                '${downloadGB.toStringAsFixed(1)} GB',
-                                style: TextStyle(
-                                  color: downloadColor,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Porcentaje de descarga
+                                Text(
+                                  '${downloadGB.toStringAsFixed(1)} GB',
+                                  style: TextStyle(
+                                    color: downloadColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodyMedium(context),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
                                 ),
-                              ),
-                              const Text(
-                                'Download',
-                                style: TextStyle(fontSize: 12),
-                              ),
-                              const SizedBox(height: 4),
-                              // Porcentaje de subida
-                              Text(
-                                '${uploadGB.toStringAsFixed(1)} GB',
-                                style: TextStyle(
-                                  color: uploadColor,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                                Text(
+                                  'Download',
+                                  style: TextStyle(
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodySmall(context),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
                                 ),
-                              ),
-                              const Text(
-                                'Upload',
-                                style: TextStyle(fontSize: 12),
-                              ),
-                            ],
+                                const SizedBox(height: 4),
+                                // Porcentaje de subida
+                                Text(
+                                  '${uploadGB.toStringAsFixed(1)} GB',
+                                  style: TextStyle(
+                                    color: uploadColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodyMedium(context),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                ),
+                                Text(
+                                  'Upload',
+                                  style: TextStyle(
+                                    fontSize: responsiveFontSizesScreen
+                                        .bodySmall(context),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
