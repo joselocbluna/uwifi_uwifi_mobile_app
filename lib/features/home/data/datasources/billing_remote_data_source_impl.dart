@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -117,57 +118,104 @@ class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
     }
   }
 
+  // @override
+  // Future<Either<Failure, bool>> processPaymentNewCard({
+  //   required int customerId,
+  //   required String billingDate,
+  //   required double discount,
+  //   required bool autoPayment,
+  //   required Map<String, dynamic> cardData,
+  // }) async {
+  //   try {
+  //     // Convertir el monto a centavos (amount debe ser integer en centavos)
+  //     final amountInCents = (discount * 100).round();
+
+  //     // Preparar el cuerpo de la solicitud según swagger.yaml
+  //     final requestBody = {
+  //       'customer_id': customerId,
+  //       'amount': amountInCents, // Monto en centavos
+  //       'credit_card': {
+  //         'card_number': cardData['card_number'],
+  //         'exp_month': cardData['exp_month'],
+  //         'exp_year': cardData['exp_year'],
+  //         'cvv': cardData['cvv'],
+  //         'card_holder': cardData['cardholder_name'],
+  //       },
+  //       'set_as_default': true,
+  //     };
+
+  //     AppLogger.navInfo(
+  //       'Procesando pago con tarjeta nueva para customerId: $customerId, amount: $amountInCents centavos (\$$discount)',
+  //     );
+
+  //     // Llamar al endpoint de IPPAY para procesar pago con tarjeta nueva
+  //     final response = await http.post(
+  //       Uri.parse(ApiEndpoints.processPaymentNewCreditCard),
+  //       headers: {'Content-Type': 'application/json'},
+  //       body: jsonEncode(requestBody),
+  //     );
+
+  //     if (response.statusCode != 200) {
+  //       return Left(
+  //         ServerFailure(
+  //           'Error al procesar pago con tarjeta nueva: ${response.body}',
+  //         ),
+  //       );
+  //     }
+
+  //     AppLogger.navInfo('Pago con tarjeta nueva procesado exitosamente');
+  //     return const Right(true);
+  //   } catch (e) {
+  //     return Left(
+  //       ServerFailure('Error al procesar pago con tarjeta nueva: $e'),
+  //     );
+  //   }
+  // }
+  // NOTA: processPaymentNewCard solo se usa en onboarding web, no en app móvil
+
   @override
-  Future<Either<Failure, bool>> createManualBilling({
+  Future<Either<Failure, bool>> chargeExistingCard({
     required int customerId,
     required String billingDate,
     required double discount,
     required bool autoPayment,
+    required String cardId,
   }) async {
     try {
-      // Preparar el cuerpo de la solicitud
+      // Convertir cardId a integer y amount a centavos
+      final cardIdInt = int.parse(cardId);
+      final amountInCents = (discount * 100).round();
+
+      // Preparar el cuerpo de la solicitud según swagger.yaml
       final requestBody = {
         'customer_id': customerId,
-        'billing_date': billingDate,
-        'discount': discount,
-        'auto_payment': autoPayment,
+        'credit_card_id': cardIdInt, // Debe ser integer
+        'amount': amountInCents, // Monto en centavos
       };
 
-      // Log para depuración
       AppLogger.navInfo(
-        'Creando facturación manual para customerId: $customerId, fecha: $billingDate, descuento: $discount, autoPay: $autoPayment',
+        'Cobrando con tarjeta existente (ID: $cardIdInt) para customerId: $customerId, amount: $amountInCents centavos (\$$discount)',
       );
 
-      // Realizar la solicitud HTTP POST al endpoint de Airflow
+      // Llamar al endpoint de IPPAY para cobrar con tarjeta existente
       final response = await http.post(
-        Uri.parse(ApiEndpoints.createManualBilling),
+        Uri.parse(ApiEndpoints.chargeExistingCard),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(requestBody),
       );
 
       if (response.statusCode != 200) {
         return Left(
-          ServerFailure('Error al crear facturación manual: ${response.body}'),
-        );
-      }
-
-      // Parsear la respuesta
-      final responseData = jsonDecode(response.body);
-      
-      // Verificar si la respuesta indica éxito
-      if (responseData['success'] == true) {
-        return const Right(true);
-      } else {
-        return Left(
           ServerFailure(
-            'Error al crear facturación manual: ${responseData['message'] ?? "Respuesta inválida"}',
+            'Error al cobrar con tarjeta existente: ${response.body}',
           ),
         );
       }
+
+      AppLogger.navInfo('Cobro con tarjeta existente exitoso');
+      return const Right(true);
     } catch (e) {
-      return Left(
-        ServerFailure('Error al crear facturación manual: $e'),
-      );
+      return Left(ServerFailure('Error al cobrar con tarjeta existente: $e'));
     }
   }
 }

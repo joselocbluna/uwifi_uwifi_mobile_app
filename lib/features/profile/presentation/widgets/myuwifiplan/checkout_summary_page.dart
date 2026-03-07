@@ -282,21 +282,43 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
     final now = DateTime.now();
     final billingDate = DateFormat('yyyy-MM-dd').format(now);
 
-    // Calcular el descuento basado en los puntos aplicados
-    final discount = totalPoints > 0 ? (totalPoints / 100) : 0.0;
+    // Obtener el balance del cliente del BillingBloc
+    final billingState = context.read<BillingBloc>().state;
+    double amountToCharge = 0.0;
 
-    // Enviar el evento al BillingBloc para crear la facturación manual
+    if (billingState is BillingLoaded && billingState.balance != null) {
+      amountToCharge = billingState.balance!;
+      AppLogger.info(
+        'Balance del cliente a cobrar: \$${amountToCharge.toStringAsFixed(2)}',
+      );
+    } else {
+      AppLogger.navError('No se pudo obtener el balance del cliente');
+      if (mounted) {
+        setState(() {
+          isProcessing = false;
+        });
+      }
+      return;
+    }
+
+    // Cobrar con tarjeta existente (selectedCard siempre es una tarjeta tokenizada)
+    AppLogger.info(
+      'Cobrando con tarjeta existente - ID: ${selectedCard.id}, Monto: \$${amountToCharge.toStringAsFixed(2)}',
+    );
+
     context.read<BillingBloc>().add(
-      CreateManualBillingEvent(
+      ChargeExistingCardEvent(
         customerId: customerId,
         billingDate: billingDate,
-        discount: discount,
+        discount: amountToCharge, // Monto a cobrar (balance del cliente)
         autoPayment: _localAutoPay,
+        cardId: selectedCard.id
+            .toString(), // Usar el ID de la tarjeta (no el token)
       ),
     );
 
     // Escuchar el estado del BillingBloc para mostrar el resultado
-    final billingState = await _listenForBillingState();
+    final finalBillingState = await _listenForBillingState();
 
     // Desactivar el indicador de procesamiento
     if (mounted) {
@@ -305,10 +327,10 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
       });
     }
 
-    AppLogger.info('Estado de facturación recibido: $billingState');
+    AppLogger.info('Estado de facturación recibido: $finalBillingState');
 
     // Manejar el resultado según el estado del BillingBloc
-    if (billingState is BillingSuccess) {
+    if (finalBillingState is BillingSuccess) {
       // Aplicar los puntos acumulados si están disponibles
       if (totalPoints > 0) {
         AppLogger.info('Aplicando $totalPoints puntos al pago');
@@ -348,7 +370,7 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
       // Regresamos a la página principal
       if (!mounted) return;
       Navigator.of(context).pop(true); // Retornamos true para indicar éxito
-    } else if (billingState is BillingError) {
+    } else if (finalBillingState is BillingError) {
       // Mostrar mensaje de error
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -356,7 +378,7 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
           content: Text(
             AppLocalizations.of(context)
                 .translate('checkoutSummary.error')
-                .replaceAll('{message}', billingState.message),
+                .replaceAll('{message}', finalBillingState.message),
           ),
         ),
       );

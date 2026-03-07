@@ -12,18 +12,21 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
   final GetCurrentBillingPeriod getCurrentBillingPeriod;
   final GetCustomerBalance getCustomerBalance;
   final UpdateAutomaticCharge updateAutomaticCharge;
-  final CreateManualBilling createManualBilling;
+  // final ProcessPaymentNewCard processPaymentNewCard; // Solo onboarding web
+  final ChargeExistingCard chargeExistingCard;
 
   BillingBloc({
     required this.getCurrentBillingPeriod,
     required this.getCustomerBalance,
     required this.updateAutomaticCharge,
-    required this.createManualBilling,
+    // required this.processPaymentNewCard, // Solo onboarding web
+    required this.chargeExistingCard,
   }) : super(BillingInitial()) {
     on<GetBillingPeriodEvent>(_onGetBillingPeriod);
     on<GetCustomerBalanceEvent>(_onGetCustomerBalance);
     on<UpdateAutomaticChargeEvent>(_onUpdateAutomaticCharge);
-    on<CreateManualBillingEvent>(_onCreateManualBilling);
+    // on<ProcessPaymentNewCardEvent>(_onProcessPaymentNewCard); // Solo onboarding web
+    on<ChargeExistingCardEvent>(_onChargeExistingCard);
   }
 
   Future<void> _onGetBillingPeriod(
@@ -105,38 +108,71 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     }
   }
 
-  Future<void> _onCreateManualBilling(
-    CreateManualBillingEvent event,
+  // Future<void> _onProcessPaymentNewCard(
+  //   ProcessPaymentNewCardEvent event,
+  //   Emitter<BillingState> emit,
+  // ) async {
+  //   emit(BillingProcessing());
+
+  //   AppLogger.navInfo(
+  //     'Procesando pago con tarjeta nueva para customerId: ${event.customerId}, fecha: ${event.billingDate}, descuento: ${event.discount}, autoPay: ${event.autoPayment}',
+  //   );
+
+  //   final params = ProcessPaymentNewCardParams(
+  //     customerId: event.customerId,
+  //     billingDate: event.billingDate,
+  //     discount: event.discount,
+  //     autoPayment: event.autoPayment,
+  //     cardData: event.cardData,
+  //   );
+
+  //   final result = await processPaymentNewCard(params);
+
+  //   result.fold(
+  //     (failure) {
+  //       AppLogger.navError(
+  //         'Error al procesar pago con tarjeta nueva: ${failure.toString()}',
+  //       );
+  //       emit(BillingError(failure.toString()));
+  //     },
+  //     (success) {
+  //       AppLogger.navInfo('Pago con tarjeta nueva procesado exitosamente');
+  //       emit(BillingSuccess());
+  //     },
+  //   );
+  // }
+
+  Future<void> _onChargeExistingCard(
+    ChargeExistingCardEvent event,
     Emitter<BillingState> emit,
   ) async {
     emit(BillingProcessing());
 
     AppLogger.navInfo(
-      'Creando facturación manual para customerId: ${event.customerId}, fecha: ${event.billingDate}, descuento: ${event.discount}, autoPay: ${event.autoPayment}',
+      'Cobrando con tarjeta existente (ID: ${event.cardId}) para customerId: ${event.customerId}, fecha: ${event.billingDate}, descuento: ${event.discount}, autoPay: ${event.autoPayment}',
     );
 
-    final params = CreateManualBillingParams(
+    final params = ChargeExistingCardParams(
       customerId: event.customerId,
       billingDate: event.billingDate,
       discount: event.discount,
       autoPayment: event.autoPayment,
+      cardId: event.cardId,
     );
 
-    final result = await createManualBilling(params);
+    final result = await chargeExistingCard(params);
 
     result.fold(
       (failure) {
         AppLogger.navError(
-          'Error al crear facturación manual: ${failure.message}',
+          'Error al cobrar con tarjeta existente: ${failure.message}',
         );
         emit(BillingError(message: failure.message));
       },
       (success) {
-        AppLogger.navInfo('Facturación manual creada exitosamente');
+        AppLogger.navInfo('Cobro con tarjeta existente exitoso');
         emit(const BillingSuccess(message: 'Pago procesado exitosamente'));
 
-        // Después de crear la facturación, recargar el periodo de facturación
-        // si tenemos un customerId en formato string
         final customerIdStr = event.customerId.toString();
         add(GetBillingPeriodEvent(customerId: customerIdStr));
       },

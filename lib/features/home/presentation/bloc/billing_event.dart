@@ -38,19 +38,55 @@ class UpdateAutomaticChargeEvent extends BillingEvent {
   List<Object> get props => [customerId, value];
 }
 
-class CreateManualBillingEvent extends BillingEvent {
+// /// Evento para procesar pago con tarjeta nueva
+// class ProcessPaymentNewCardEvent extends BillingEvent {
+//   final int customerId;
+//   final String billingDate;
+//   final double discount;
+//   final bool autoPayment;
+//   final Map<String, dynamic> cardData;
+
+//   const ProcessPaymentNewCardEvent({
+//     required this.customerId,
+//     required this.billingDate,
+//     required this.discount,
+//     required this.autoPayment,
+//     required this.cardData,
+//   });
+
+//   @override
+//   List<Object> get props => [
+//         customerId,
+//         billingDate,
+//         discount,
+//         autoPayment,
+//         cardData,
+//       ];
+// }
+// NOTA: Solo se usa en onboarding web, no en app móvil
+
+/// Evento para cobrar con tarjeta existente
+class ChargeExistingCardEvent extends BillingEvent {
   final int customerId;
   final String billingDate;
   final double discount;
   final bool autoPayment;
+  final String cardId;
 
-  const CreateManualBillingEvent({
+  const ChargeExistingCardEvent({
     required this.customerId,
     required this.billingDate,
     required this.discount,
     required this.autoPayment,
+    required this.cardId,
   });
 
   @override
-  List<Object> get props => [customerId, billingDate, discount, autoPayment];
+  List<Object> get props => [
+    customerId,
+    billingDate,
+    discount,
+    autoPayment,
+    cardId,
+  ];
 }

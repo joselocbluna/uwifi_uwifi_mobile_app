@@ -47,7 +47,7 @@ class BillingRepositoryImpl implements BillingRepository {
       return const Left(NetworkFailure());
     }
   }
-  
+
   @override
   Future<Either<Failure, bool>> updateAutomaticCharge({
     required String customerId,
@@ -67,20 +67,48 @@ class BillingRepositoryImpl implements BillingRepository {
     }
   }
 
+  // @override
+  // Future<Either<Failure, bool>> processPaymentNewCard({
+  //   required int customerId,
+  //   required String billingDate,
+  //   required double discount,
+  //   required bool autoPayment,
+  //   required Map<String, dynamic> cardData,
+  // }) async {
+  //   if (await networkInfo.isConnected) {
+  //     try {
+  //       return await remoteDataSource.processPaymentNewCard(
+  //         customerId: customerId,
+  //         billingDate: billingDate,
+  //         discount: discount,
+  //         autoPayment: autoPayment,
+  //         cardData: cardData,
+  //       );
+  //     } catch (e) {
+  //       return Left(ServerFailure(e.toString()));
+  //     }
+  //   } else {
+  //     return const Left(NetworkFailure());
+  //   }
+  // }
+  // NOTA: Solo se usa en onboarding web, no en app móvil
+
   @override
-  Future<Either<Failure, bool>> createManualBilling({
+  Future<Either<Failure, bool>> chargeExistingCard({
     required int customerId,
     required String billingDate,
     required double discount,
     required bool autoPayment,
+    required String cardId,
   }) async {
     if (await networkInfo.isConnected) {
       try {
-        return await remoteDataSource.createManualBilling(
+        return await remoteDataSource.chargeExistingCard(
           customerId: customerId,
           billingDate: billingDate,
           discount: discount,
           autoPayment: autoPayment,
+          cardId: cardId,
         );
       } catch (e) {
         return Left(ServerFailure(e.toString()));
