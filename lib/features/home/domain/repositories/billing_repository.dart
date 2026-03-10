@@ -45,4 +45,10 @@ abstract class BillingRepository {
     required bool autoPayment,
     required String cardId,
   });
+
+  /// Reactiva un cliente con status 'Expired'
+  Future<Either<Failure, bool>> reactivateExpiredCustomer({
+    required int customerId,
+    required String cardId,
+  });
 }

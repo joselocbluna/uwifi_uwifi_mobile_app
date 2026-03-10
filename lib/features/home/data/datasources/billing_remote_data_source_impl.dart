@@ -218,4 +218,43 @@ class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
       return Left(ServerFailure('Error al cobrar con tarjeta existente: $e'));
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> reactivateExpiredCustomer({
+    required int customerId,
+    required String cardId,
+  }) async {
+    try {
+      // Convertir cardId a integer
+      final cardIdInt = int.parse(cardId);
+
+      // Preparar el cuerpo de la solicitud según swagger.yaml
+      final requestBody = {
+        'customer_id': customerId,
+        'credit_card_id': cardIdInt, // Debe ser integer
+      };
+
+      AppLogger.navInfo(
+        'Reactivando cliente Expired (ID: $customerId) con tarjeta (ID: $cardIdInt)',
+      );
+
+      // Llamar al endpoint para reactivar cliente Expired
+      final response = await http.post(
+        Uri.parse(ApiEndpoints.reactivateExpiredCustomer),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(requestBody),
+      );
+
+      if (response.statusCode != 200) {
+        return Left(
+          ServerFailure('Error al reactivar cliente: ${response.body}'),
+        );
+      }
+
+      AppLogger.navInfo('Cliente reactivado exitosamente');
+      return const Right(true);
+    } catch (e) {
+      return Left(ServerFailure('Error al reactivar cliente: $e'));
+    }
+  }
 }

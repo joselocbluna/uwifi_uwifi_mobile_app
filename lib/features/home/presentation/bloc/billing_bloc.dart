@@ -4,6 +4,7 @@ import 'package:uwifiapp/core/utils/app_logger.dart';
 import '../../domain/usecases/create_manual_billing.dart';
 import '../../domain/usecases/get_current_billing_period.dart';
 import '../../domain/usecases/get_customer_balance.dart';
+import '../../domain/usecases/reactivate_expired_customer.dart';
 import '../../domain/usecases/update_automatic_charge.dart';
 import 'billing_event.dart';
 import 'billing_state.dart';
@@ -14,6 +15,7 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
   final UpdateAutomaticCharge updateAutomaticCharge;
   // final ProcessPaymentNewCard processPaymentNewCard; // Solo onboarding web
   final ChargeExistingCard chargeExistingCard;
+  final ReactivateExpiredCustomer reactivateExpiredCustomer;
 
   BillingBloc({
     required this.getCurrentBillingPeriod,
@@ -21,12 +23,14 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
     required this.updateAutomaticCharge,
     // required this.processPaymentNewCard, // Solo onboarding web
     required this.chargeExistingCard,
+    required this.reactivateExpiredCustomer,
   }) : super(BillingInitial()) {
     on<GetBillingPeriodEvent>(_onGetBillingPeriod);
     on<GetCustomerBalanceEvent>(_onGetCustomerBalance);
     on<UpdateAutomaticChargeEvent>(_onUpdateAutomaticCharge);
     // on<ProcessPaymentNewCardEvent>(_onProcessPaymentNewCard); // Solo onboarding web
     on<ChargeExistingCardEvent>(_onChargeExistingCard);
+    on<ReactivateExpiredCustomerEvent>(_onReactivateExpiredCustomer);
   }
 
   Future<void> _onGetBillingPeriod(
@@ -175,6 +179,43 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
 
         final customerIdStr = event.customerId.toString();
         add(GetBillingPeriodEvent(customerId: customerIdStr));
+      },
+    );
+  }
+
+  Future<void> _onReactivateExpiredCustomer(
+    ReactivateExpiredCustomerEvent event,
+    Emitter<BillingState> emit,
+  ) async {
+    emit(BillingProcessing());
+
+    AppLogger.navInfo(
+      'Reactivando cliente Expired (ID: ${event.customerId}) con tarjeta (ID: ${event.cardId})',
+    );
+
+    final params = ReactivateExpiredCustomerParams(
+      customerId: event.customerId,
+      cardId: event.cardId,
+    );
+
+    final result = await reactivateExpiredCustomer(params);
+
+    result.fold(
+      (failure) {
+        AppLogger.navError('Error al reactivar cliente: ${failure.message}');
+        emit(BillingError(message: failure.message));
+      },
+      (success) {
+        AppLogger.navInfo('Cliente reactivado exitosamente');
+        emit(
+          const BillingSuccess(
+            message: 'Cliente reactivado y servicio habilitado',
+          ),
+        );
+
+        // Recargar el balance después de la reactivación
+        final customerIdStr = event.customerId.toString();
+        add(GetCustomerBalanceEvent(customerId: customerIdStr));
       },
     );
   }

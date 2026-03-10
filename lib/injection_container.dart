@@ -85,6 +85,7 @@ import 'features/home/domain/usecases/get_gateway_info.dart';
 import 'features/home/domain/usecases/get_traffic_information.dart';
 import 'features/home/domain/usecases/get_traffic_information_with_fallback.dart';
 import 'features/home/domain/usecases/get_transaction_history.dart';
+import 'features/home/domain/usecases/reactivate_expired_customer.dart';
 import 'features/home/domain/usecases/reboot_gateway.dart';
 import 'features/home/domain/usecases/restart_gateway.dart';
 import 'features/home/domain/usecases/update_automatic_charge.dart';
@@ -426,6 +427,7 @@ Future<void> init() async {
       updateAutomaticCharge: getIt(),
       // processPaymentNewCard: getIt(), // Solo onboarding web
       chargeExistingCard: getIt(),
+      reactivateExpiredCustomer: getIt(),
     ),
   );
 
@@ -435,6 +437,7 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => UpdateAutomaticCharge(getIt()));
   // getIt.registerLazySingleton(() => ProcessPaymentNewCard(getIt())); // Solo onboarding web
   getIt.registerLazySingleton(() => ChargeExistingCard(getIt()));
+  getIt.registerLazySingleton(() => ReactivateExpiredCustomer(getIt()));
 
   // Repository
   getIt.registerLazySingleton<BillingRepository>(

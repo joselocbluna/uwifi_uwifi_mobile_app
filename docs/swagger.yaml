@@ -455,6 +455,112 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /payments/reactivate-expired:
+    post:
+      tags:
+        - Payments
+      summary: Reactivar cliente Expired
+      description: |
+        Reactiva un cliente con status 'Expired' cobrando el balance completo pendiente.
+        
+        **Flujo completo**:
+        1. Valida que el cliente esté Expired
+        2. Obtiene balance actual con `get_customer_balance`
+        3. Cobra el balance completo automáticamente
+        4. Actualiza status a 'Active'
+        5. Rehabilita servicio de internet (webhook n8n)
+        6. Genera y envía factura de pago
+        
+        **Uso desde app móvil**:
+        - Detectar que `customer.status == 'Expired'`
+        - Llamar a este endpoint con `customer_id` y `credit_card_id`
+        - El endpoint cobra automáticamente el monto del balance
+        
+        **Validaciones**:
+        - Cliente debe existir
+        - Cliente debe tener status 'Expired'
+        - Balance debe ser > 0
+        - Tarjeta debe existir y estar activa
+        
+        **Manejo de errores**:
+        - Si webhook n8n falla → continúa (log error)
+        - Si no tiene router → continúa (log warning)
+        - Si factura falla → continúa (log error)
+        - Solo falla si el pago no se procesa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_id
+                - credit_card_id
+              properties:
+                customer_id:
+                  type: integer
+                  description: ID del cliente a reactivar
+                  example: 855
+                credit_card_id:
+                  type: integer
+                  description: ID de la tarjeta registrada para cobrar
+                  example: 123
+      responses:
+        '200':
+          description: Cliente reactivado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  customer_id:
+                    type: integer
+                    example: 855
+                  payment_id:
+                    type: integer
+                    example: 789
+                  amount_charged:
+                    type: number
+                    format: double
+                    description: Monto cobrado (balance completo)
+                    example: 55.00
+                  previous_status:
+                    type: string
+                    example: "Expired"
+                  new_status:
+                    type: string
+                    example: "Active"
+                  service_enabled:
+                    type: boolean
+                    description: Si el servicio de internet fue rehabilitado
+                    example: true
+                  invoice_id:
+                    type: integer
+                    nullable: true
+                    example: 456
+                  invoice_number:
+                    type: string
+                    nullable: true
+                    example: "855-2026-03-06"
+        '400':
+          description: Error de validación
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: "Customer is not expired. Current status: Active"
+        '500':
+          $ref: '#/components/responses/InternalError'
+
   # ==================== PAYMENTS - PAYPAL ====================
   /payments/paypal/create-order:
     post:

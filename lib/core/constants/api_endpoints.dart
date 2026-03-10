@@ -32,6 +32,8 @@ class ApiEndpoints {
   //     '$apiGatewayBaseUrlV2/payments/ippay/process'; // Solo para onboarding web
   static const String chargeExistingCard =
       '$apiGatewayBaseUrlV2/payments/ippay/charge-existing';
+  static const String reactivateExpiredCustomer =
+      '$apiGatewayBaseUrlV2/payments/reactivate-expired';
 
   // Cards endpoints (Gestión de tarjetas de crédito)
   static const String registerNewCreditCard =

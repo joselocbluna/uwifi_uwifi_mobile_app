@@ -62,4 +62,16 @@ abstract class BillingRemoteDataSource {
     required bool autoPayment,
     required String cardId,
   });
+
+  /// Reactiva un cliente con status 'Expired'
+  ///
+  /// [customerId] - ID del cliente a reactivar
+  /// [cardId] - ID de la tarjeta registrada para cobrar
+  ///
+  /// Retorna [true] si la reactivación fue exitosa
+  /// Retorna un [Failure] si hay un error
+  Future<Either<Failure, bool>> reactivateExpiredCustomer({
+    required int customerId,
+    required String cardId,
+  });
 }

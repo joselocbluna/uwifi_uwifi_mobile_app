@@ -117,4 +117,23 @@ class BillingRepositoryImpl implements BillingRepository {
       return const Left(NetworkFailure());
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> reactivateExpiredCustomer({
+    required int customerId,
+    required String cardId,
+  }) async {
+    if (await networkInfo.isConnected) {
+      try {
+        return await remoteDataSource.reactivateExpiredCustomer(
+          customerId: customerId,
+          cardId: cardId,
+        );
+      } catch (e) {
+        return Left(ServerFailure(e.toString()));
+      }
+    } else {
+      return const Left(NetworkFailure());
+    }
+  }
 }

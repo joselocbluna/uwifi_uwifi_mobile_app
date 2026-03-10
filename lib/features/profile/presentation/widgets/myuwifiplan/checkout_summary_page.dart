@@ -11,6 +11,7 @@ import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:uwifiapp/features/customer/presentation/bloc/customer_details_bloc.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 import 'package:uwifiapp/features/home/presentation/bloc/billing_bloc.dart';
 import 'package:uwifiapp/features/home/presentation/bloc/billing_event.dart';
@@ -282,6 +283,15 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
     final now = DateTime.now();
     final billingDate = DateFormat('yyyy-MM-dd').format(now);
 
+    // Obtener el status del cliente del CustomerDetailsBloc
+    final customerDetailsState = context.read<CustomerDetailsBloc>().state;
+    String customerStatus = 'Active'; // Default
+
+    if (customerDetailsState is CustomerDetailsLoaded) {
+      customerStatus = customerDetailsState.customerDetails.status;
+      AppLogger.info('Status del cliente: $customerStatus');
+    }
+
     // Obtener el balance del cliente del BillingBloc
     final billingState = context.read<BillingBloc>().state;
     double amountToCharge = 0.0;
@@ -301,21 +311,36 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
       return;
     }
 
-    // Cobrar con tarjeta existente (selectedCard siempre es una tarjeta tokenizada)
-    AppLogger.info(
-      'Cobrando con tarjeta existente - ID: ${selectedCard.id}, Monto: \$${amountToCharge.toStringAsFixed(2)}',
-    );
+    // Decidir qué endpoint usar según el status del cliente
+    if (customerStatus == 'Expired') {
+      // Cliente Expired: usar endpoint de reactivación
+      AppLogger.info(
+        'Cliente Expired - Reactivando con tarjeta ID: ${selectedCard.id}',
+      );
 
-    context.read<BillingBloc>().add(
-      ChargeExistingCardEvent(
-        customerId: customerId,
-        billingDate: billingDate,
-        discount: amountToCharge, // Monto a cobrar (balance del cliente)
-        autoPayment: _localAutoPay,
-        cardId: selectedCard.id
-            .toString(), // Usar el ID de la tarjeta (no el token)
-      ),
-    );
+      context.read<BillingBloc>().add(
+        ReactivateExpiredCustomerEvent(
+          customerId: customerId,
+          cardId: selectedCard.id.toString(),
+        ),
+      );
+    } else {
+      // Cliente Active: usar endpoint de pago normal
+      AppLogger.info(
+        'Cliente Active - Cobrando con tarjeta existente - ID: ${selectedCard.id}, Monto: \$${amountToCharge.toStringAsFixed(2)}',
+      );
+
+      context.read<BillingBloc>().add(
+        ChargeExistingCardEvent(
+          customerId: customerId,
+          billingDate: billingDate,
+          discount: amountToCharge, // Monto a cobrar (balance del cliente)
+          autoPayment: _localAutoPay,
+          cardId: selectedCard.id
+              .toString(), // Usar el ID de la tarjeta (no el token)
+        ),
+      );
+    }
 
     // Escuchar el estado del BillingBloc para mostrar el resultado
     final finalBillingState = await _listenForBillingState();

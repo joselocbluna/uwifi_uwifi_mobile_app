@@ -90,3 +90,17 @@ class ChargeExistingCardEvent extends BillingEvent {
     cardId,
   ];
 }
+
+/// Evento para reactivar un cliente con status 'Expired'
+class ReactivateExpiredCustomerEvent extends BillingEvent {
+  final int customerId;
+  final String cardId;
+
+  const ReactivateExpiredCustomerEvent({
+    required this.customerId,
+    required this.cardId,
+  });
+
+  @override
+  List<Object> get props => [customerId, cardId];
+}
