@@ -762,6 +762,20 @@
       "noPaymentMethods": "No payment methods available",
       "continueToCheckout": "Continue to Checkout"
     },
+    "autoPay": {
+      "activateTitle": "Activate AutoPay?",
+      "deactivateTitle": "Deactivate AutoPay?",
+      "activateMessage": "Are you sure you want to activate AutoPay? Your payments will be processed automatically on the due date. You can disable this setting anytime.",
+      "deactivateMessage": "Are you sure you want to deactivate AutoPay? You will need to make payments manually before the due date. You can enable this setting anytime.",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "cancel": "Cancel",
+      "activatedConfirmTitle": "Auto Payment Activated",
+      "deactivatedConfirmTitle": "Auto Payment Turned Off",
+      "activatedConfirmMessage": "Your auto payment is now active. Monthly charges will be made automatically using your saved payment method. Thanks for staying up to date!",
+      "deactivatedConfirmMessage": "You've successfully turned off auto payment. Future charges will need to be made manually to keep your plan active.",
+      "ok": "OK"
+    },
     "checkoutSummary": {
       "title": "Payment Summary",
       "yourInvoice": "Your Invoice",

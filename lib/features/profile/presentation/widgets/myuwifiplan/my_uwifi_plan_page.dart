@@ -544,25 +544,17 @@ class _MyUwifiPlanPageContentState extends State<_MyUwifiPlanPageContent>
                               // Actualizar el estado local cuando cambia el estado del bloc
                               if (state is CustomerDetailsLoaded &&
                                   state.customerDetails.billingCycle != null) {
-                                _localAutoPay = state
-                                    .customerDetails
-                                    .billingCycle!
-                                    .automaticCharge;
+                                setState(() {
+                                  _localAutoPay = state
+                                      .customerDetails
+                                      .billingCycle!
+                                      .automaticCharge;
+                                });
                               }
                             },
                             builder: (context, state) {
-                              // Inicializar el valor desde el estado del bloc si es la primera carga
-                              if (state is CustomerDetailsLoaded &&
-                                  state.customerDetails.billingCycle != null &&
-                                  !_localAutoPay) {
-                                _localAutoPay = state
-                                    .customerDetails
-                                    .billingCycle!
-                                    .automaticCharge;
-                              }
-
                               // Usar el estado local para el valor del switch
-                              // Esto permite que la UI se actualice inmediatamente
+                              // El listener ya maneja la sincronización con el backend
                               return Switch(
                                 value: _localAutoPay,
                                 onChanged: _onAutoPayChanged,

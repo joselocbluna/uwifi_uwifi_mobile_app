@@ -816,6 +816,20 @@
       "noPaymentMethods": "No hay métodos de pago disponibles",
       "continueToCheckout": "Continuar al Pago"
     },
+    "autoPay": {
+      "activateTitle": "¿Activar AutoPago?",
+      "deactivateTitle": "¿Desactivar AutoPago?",
+      "activateMessage": "¿Estás seguro que deseas activar el AutoPago? Tus pagos se procesarán automáticamente en la fecha de vencimiento. Puedes desactivar esta opción en cualquier momento.",
+      "deactivateMessage": "¿Estás seguro que deseas desactivar el AutoPago? Necesitarás realizar los pagos manualmente antes de la fecha de vencimiento. Puedes activar esta opción en cualquier momento.",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "cancel": "Cancelar",
+      "activatedConfirmTitle": "Pago Automático Activado",
+      "deactivatedConfirmTitle": "Pago Automático Desactivado",
+      "activatedConfirmMessage": "Tu pago automático está ahora activo. Los cargos mensuales se realizarán automáticamente usando tu método de pago guardado. ¡Gracias por mantenerte al día!",
+      "deactivatedConfirmMessage": "Has desactivado exitosamente el pago automático. Los cargos futuros deberán realizarse manualmente para mantener tu plan activo.",
+      "ok": "OK"
+    },
     "checkoutSummary": {
       "title": "Resumen del Pago",
       "yourInvoice": "Tu Factura",
