@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uwifiapp/core/constants/api_endpoints.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
+import 'package:uwifiapp/core/api/postgrest_token_store.dart';
 
 import '../../../../core/utils/app_logger.dart';
+import 'auth_local_data_source.dart';
 import '../models/user_model.dart';
 
 abstract class AuthRemoteDataSource {
@@ -22,9 +24,15 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
+  final PostgrestTokenStore tokenStore;
+  final AuthLocalDataSource localDataSource;
 
-  AuthRemoteDataSourceImpl({required this.supabaseClient});
+  AuthRemoteDataSourceImpl({
+    required this.apiClient,
+    required this.tokenStore,
+    required this.localDataSource,
+  });
 
   @override
   Future<UserModel> login({
@@ -32,33 +40,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String password,
   }) async {
     try {
-      // 1. Autenticar al usuario con Supabase Auth
-      final response = await supabaseClient.auth.signInWithPassword(
-        email: email,
-        password: password,
-      );
+      await apiClient.login(username: email, password: password);
 
-      if (response.user == null) {
-        throw Exception('Login failed: No user returned');
+      final customerData = await _getCustomerByEmail(email);
+      if (customerData == null) {
+        throw Exception('Login failed: No customer profile returned');
       }
-
-      final user = response.user!;
-
-      // 2. Obtener los datos adicionales del cliente desde la tabla customer
-      final customerData = await supabaseClient
-          .from('customer')
-          .select(
-            'customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name',
-          )
-          .eq('auth_id', user.id)
-          .single();
 
       AppLogger.navInfo('Customer data: $customerData'); // Log para depuración
 
-      // 3. Validar que el usuario tenga un rol permitido en la app móvil
       final customerCategoryId = customerData['customer_category_fk'] as int?;
 
-      // Solo permitir Residential Customer (3) y Affiliate Customer (4)
       if (customerCategoryId != null &&
           customerCategoryId != 3 &&
           customerCategoryId != 4) {
@@ -66,8 +58,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           'Login denied: User has category_id $customerCategoryId which is not allowed in mobile app',
         );
 
-        // Cerrar la sesión ya que no está permitido
-        await supabaseClient.auth.signOut();
+        await apiClient.logout();
 
         throw Exception(
           'UNAUTHORIZED_USER_TYPE: Los usuarios empresariales no tienen acceso a la aplicación móvil. Por favor, contacte a soporte.',
@@ -78,39 +69,37 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'User category validated: $customerCategoryId - Access granted',
       );
 
-      // 4. Construir el nombre completo desde first_name y last_name
       final firstName = customerData['first_name'] as String?;
       final lastName = customerData['last_name'] as String?;
-      String? fullName;
-
-      if (firstName != null && lastName != null) {
-        fullName = '$firstName $lastName'.trim();
-      } else if (firstName != null) {
-        fullName = firstName;
-      } else if (lastName != null) {
-        fullName = lastName;
-      } else {
-        // Si no hay nombre en customer, intentar desde userMetadata
-        fullName = user.userMetadata?['name'] as String?;
-      }
+      final usersData = await _getUserProfileByEmail(email);
+      final fullName = _buildFullName(
+        firstName: firstName,
+        lastName: lastName,
+        fallback:
+            usersData?['first_name'] != null || usersData?['last_name'] != null
+                ? _buildFullName(
+                    firstName: usersData?['first_name']?.toString(),
+                    lastName: usersData?['last_name']?.toString(),
+                  )
+                : null,
+      );
 
       AppLogger.authInfo('User full name: $fullName');
 
-      // 5. Crear y devolver el modelo de usuario con todos los datos
       return UserModel(
-        id: user.id,
-        email: user.email!,
+        id: _resolveUserId(customerData, usersData),
+        email: email,
         name: fullName,
-        profileImageUrl: user.userMetadata?['avatar_url'] as String?,
-        createdAt: DateTime.parse(user.createdAt),
-        updatedAt: DateTime.parse(user.updatedAt ?? user.createdAt),
+        profileImageUrl: _stringOrNull(customerData['userphoto']),
+        createdAt: _parseDateTime(customerData['created_at']),
+        updatedAt: _parseDateTime(
+          usersData?['updated_at_timestamp'] ?? customerData['created_at'],
+        ),
         customerId: customerData['customer_id'] as int?,
         customerAfiliateId: customerData['customer_afiliate_id'] as int?,
         sharedLinkId: customerData['shared_link_id'] as String?,
         customerCategoryId: customerCategoryId,
       );
-    } on AuthException catch (e) {
-      throw Exception('Authentication failed: ${e.message}');
     } catch (e) {
       AppLogger.navInfo('Error in login: $e'); // Log para depuración
       throw Exception('Login failed: $e');
@@ -120,7 +109,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> logout() async {
     try {
-      await supabaseClient.auth.signOut();
+      await apiClient.logout();
     } catch (e) {
       throw Exception('Logout failed: $e');
     }
@@ -129,46 +118,37 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<UserModel?> getCurrentUser() async {
     try {
-      final user = supabaseClient.auth.currentUser;
-      if (user == null) return null;
+      final accessToken = await tokenStore.readAccessToken();
+      if (accessToken == null || accessToken.isEmpty) {
+        return null;
+      }
 
-      // Obtener los datos adicionales del cliente desde la tabla customer
+      final cachedUser = await localDataSource.getCachedUser();
+      if (cachedUser == null) {
+        return null;
+      }
+
       try {
-        final customerData = await supabaseClient
-            .from('customer')
-            .select(
-              'customer_id, customer_afiliate_id, shared_link_id, customer_category_fk, first_name, last_name',
-            )
-            .eq('auth_id', user.id)
-            .single();
-
-        AppLogger.navInfo(
-          'Customer data retrieved for current user: $customerData',
-        );
-
-        // Construir el nombre completo desde first_name y last_name
-        final firstName = customerData['first_name'] as String?;
-        final lastName = customerData['last_name'] as String?;
-        String? fullName;
-
-        if (firstName != null && lastName != null) {
-          fullName = '$firstName $lastName'.trim();
-        } else if (firstName != null) {
-          fullName = firstName;
-        } else if (lastName != null) {
-          fullName = lastName;
-        } else {
-          // Si no hay nombre en customer, intentar desde userMetadata
-          fullName = user.userMetadata?['name'] as String?;
+        final customerData = await _getCustomerByEmail(cachedUser.email);
+        if (customerData == null) {
+          return cachedUser;
         }
 
+        final usersData = await _getUserProfileByEmail(cachedUser.email);
         return UserModel(
-          id: user.id,
-          email: user.email!,
-          name: fullName,
-          profileImageUrl: user.userMetadata?['avatar_url'] as String?,
-          createdAt: DateTime.parse(user.createdAt),
-          updatedAt: DateTime.parse(user.updatedAt ?? user.createdAt),
+          id: _resolveUserId(customerData, usersData),
+          email: cachedUser.email,
+          name: _buildFullName(
+            firstName: _stringOrNull(customerData['first_name']),
+            lastName: _stringOrNull(customerData['last_name']),
+            fallback: cachedUser.name,
+          ),
+          profileImageUrl: _stringOrNull(customerData['userphoto']) ??
+              cachedUser.profileImageUrl,
+          createdAt: _parseDateTime(customerData['created_at']),
+          updatedAt: _parseDateTime(
+            usersData?['updated_at_timestamp'] ?? customerData['created_at'],
+          ),
           customerId: customerData['customer_id'] as int?,
           customerAfiliateId: customerData['customer_afiliate_id'] as int?,
           sharedLinkId: customerData['shared_link_id'] as String?,
@@ -176,15 +156,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         );
       } catch (customerError) {
         AppLogger.navInfo('Error retrieving customer data: $customerError');
-        // Si no podemos obtener los datos del cliente, devolvemos el usuario básico
-        return UserModel(
-          id: user.id,
-          email: user.email!,
-          name: user.userMetadata?['name'] as String?,
-          profileImageUrl: user.userMetadata?['avatar_url'] as String?,
-          createdAt: DateTime.parse(user.createdAt),
-          updatedAt: DateTime.parse(user.updatedAt ?? user.createdAt),
-        );
+        return cachedUser;
       }
     } catch (e) {
       throw Exception('Failed to get current user: $e');
@@ -194,7 +166,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<bool> isUserLoggedIn() async {
     try {
-      return supabaseClient.auth.currentUser != null;
+      final accessToken = await tokenStore.readAccessToken();
+      final refreshToken = await tokenStore.readRefreshToken();
+      return (accessToken != null && accessToken.isNotEmpty) ||
+          (refreshToken != null && refreshToken.isNotEmpty);
     } catch (e) {
       return false;
     }
@@ -239,89 +214,25 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       AppLogger.authInfo('Buscando usuario por email: $email');
 
-      // Intentamos iniciar sesión con el email usando la sesión actual
-      // Esto es una alternativa ya que no podemos buscar directamente por email sin credenciales
-      final currentSession = supabaseClient.auth.currentSession;
-
-      if (currentSession != null) {
-        // Si hay una sesión activa, verificamos si el email coincide con el usuario actual
-        final currentUser = supabaseClient.auth.currentUser;
-
-        if (currentUser != null &&
-            currentUser.email?.toLowerCase() == email.toLowerCase()) {
-          // El email coincide con el usuario actual, obtenemos sus datos
-          try {
-            final customerData = await supabaseClient
-                .from('customer')
-                .select(
-                  'customer_id, customer_afiliate_id, shared_link_id, customer_category_fk',
-                )
-                .eq('auth_id', currentUser.id)
-                .single();
-
-            AppLogger.authInfo(
-              'Datos de cliente encontrados para email: $email',
-            );
-
-            return UserModel(
-              id: currentUser.id,
-              email: currentUser.email!,
-              name: currentUser.userMetadata?['name'] as String?,
-              profileImageUrl:
-                  currentUser.userMetadata?['avatar_url'] as String?,
-              createdAt: DateTime.parse(currentUser.createdAt),
-              updatedAt: DateTime.parse(
-                currentUser.updatedAt ?? currentUser.createdAt,
-              ),
-              customerId: customerData['customer_id'] as int?,
-              customerAfiliateId: customerData['customer_afiliate_id'] as int?,
-              sharedLinkId: customerData['shared_link_id'] as String?,
-              customerCategoryId: customerData['customer_category_fk'] as int?,
-            );
-          } catch (customerError) {
-            AppLogger.authWarning(
-              'Error al obtener datos de cliente: $customerError',
-            );
-            // Si no podemos obtener los datos del cliente, devolvemos el usuario básico
-            return UserModel(
-              id: currentUser.id,
-              email: currentUser.email!,
-              name: currentUser.userMetadata?['name'] as String?,
-              profileImageUrl:
-                  currentUser.userMetadata?['avatar_url'] as String?,
-              createdAt: DateTime.parse(currentUser.createdAt),
-              updatedAt: DateTime.parse(
-                currentUser.updatedAt ?? currentUser.createdAt,
-              ),
-            );
-          }
-        }
-      }
-
-      // Si no hay sesión o el email no coincide, intentamos buscar en la base de datos
-      // Nota: Esto solo funcionará si tenemos permisos para consultar la tabla auth.users
-      final userData = await supabaseClient
-          .from('customer')
-          .select(
-            'auth_id, customer_id, customer_afiliate_id, shared_link_id, customer_category_fk',
-          )
-          .eq('email', email.toLowerCase())
-          .maybeSingle();
-
+      final userData = await _getCustomerByEmail(email);
       if (userData != null) {
-        final authId = userData['auth_id'] as String;
-
-        // Construimos un modelo de usuario con los datos disponibles
+        final usersData = await _getUserProfileByEmail(email);
         return UserModel(
-          id: authId,
+          id: _resolveUserId(userData, usersData),
           email: email,
+          name: _buildFullName(
+            firstName: _stringOrNull(userData['first_name']),
+            lastName: _stringOrNull(userData['last_name']),
+          ),
+          profileImageUrl: _stringOrNull(userData['userphoto']),
           customerId: userData['customer_id'] as int?,
           customerAfiliateId: userData['customer_afiliate_id'] as int?,
           sharedLinkId: userData['shared_link_id'] as String?,
           customerCategoryId: userData['customer_category_fk'] as int?,
-          // Estos campos no los tenemos disponibles sin acceso a auth.users
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
+          createdAt: _parseDateTime(userData['created_at']),
+          updatedAt: _parseDateTime(
+            usersData?['updated_at_timestamp'] ?? userData['created_at'],
+          ),
         );
       }
 
@@ -343,46 +254,76 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String currentPassword,
     required String newPassword,
   }) async {
-    try {
-      AppLogger.authInfo('Actualizando contraseña para usuario: $userId');
+    AppLogger.authWarning(
+      'Password update requested for $userId but the new backend does not expose a compatible change-password endpoint yet.',
+    );
+    throw Exception('UPDATE_PASSWORD_NOT_SUPPORTED');
+  }
 
-      // Preparar los parámetros para la función RPC
-      final params = {
-        'user_id': userId,
-        'current_password': currentPassword,
-        'new_password': newPassword,
-      };
+  Future<Map<String, dynamic>?> _getCustomerByEmail(String email) {
+    return apiClient.getSingle(
+      'customer',
+      queryParameters: {
+        'email': email.toLowerCase(),
+        'limit': 1,
+      },
+    );
+  }
 
-      // Llamar a la función RPC de Supabase
-      final response = await supabaseClient.rpc(
-        'update_user_password',
-        params: params,
-      );
+  Future<Map<String, dynamic>?> _getUserProfileByEmail(String email) {
+    return apiClient.getSingle(
+      'users',
+      queryParameters: {
+        'email': email.toLowerCase(),
+        'limit': 1,
+      },
+    );
+  }
 
-      AppLogger.authInfo('Contraseña actualizada exitosamente');
-      return response as bool? ?? true;
-    } on PostgrestException catch (e) {
-      AppLogger.authError(
-        'Error de Postgres al actualizar contraseña: ${e.message}',
-      );
-
-      // Mapear códigos de error de la función
-      if (e.message.contains('CURRENT_PASSWORD_EMPTY')) {
-        throw Exception('CURRENT_PASSWORD_EMPTY');
-      } else if (e.message.contains('NEW_PASSWORD_EMPTY')) {
-        throw Exception('NEW_PASSWORD_EMPTY');
-      } else if (e.message.contains('PASSWORD_TOO_SHORT')) {
-        throw Exception('PASSWORD_TOO_SHORT');
-      } else if (e.message.contains('USER_NOT_FOUND')) {
-        throw Exception('USER_NOT_FOUND');
-      } else if (e.message.contains('INCORRECT_CURRENT_PASSWORD')) {
-        throw Exception('INCORRECT_CURRENT_PASSWORD');
-      } else {
-        throw Exception('UPDATE_PASSWORD_FAILED: ${e.message}');
-      }
-    } catch (e) {
-      AppLogger.authError('Error al actualizar contraseña: $e');
-      throw Exception('UPDATE_PASSWORD_FAILED: $e');
+  String _resolveUserId(
+    Map<String, dynamic> customerData,
+    Map<String, dynamic>? usersData,
+  ) {
+    final authId = _stringOrNull(customerData['auth_id']);
+    if (authId != null && authId.isNotEmpty) {
+      return authId;
     }
+
+    final profileId = usersData?['user_profile_id'];
+    if (profileId != null) {
+      return profileId.toString();
+    }
+
+    return (customerData['customer_id'] ?? '').toString();
+  }
+
+  DateTime _parseDateTime(dynamic value) {
+    if (value is DateTime) {
+      return value;
+    }
+    if (value is String && value.isNotEmpty) {
+      return DateTime.tryParse(value) ?? DateTime.now();
+    }
+    return DateTime.now();
+  }
+
+  String? _stringOrNull(dynamic value) {
+    final text = value?.toString();
+    return (text == null || text.isEmpty) ? null : text;
+  }
+
+  String? _buildFullName({
+    String? firstName,
+    String? lastName,
+    String? fallback,
+  }) {
+    final parts = [
+      if (firstName != null) firstName,
+      if (lastName != null) lastName
+    ].where((part) => part.trim().isNotEmpty).toList();
+    if (parts.isNotEmpty) {
+      return parts.join(' ').trim();
+    }
+    return fallback;
   }
 }

@@ -38,11 +38,11 @@ class _AccountSecurityFaqPageState extends State<AccountSecurityFaqPage>
 
     _titleSlideAnimation =
         Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
-          ),
-        );
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
+      ),
+    );
 
     // Animaciones escalonadas para 4 FAQs
     _faqFadeAnimations = List.generate(4, (index) {
@@ -179,7 +179,8 @@ class _AccountSecurityFaqPageState extends State<AccountSecurityFaqPage>
             Expanded(
               child: ListView.separated(
                 itemCount: faqs.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final faq = faqs[index];
                   // Cada FAQ con animación escalonada

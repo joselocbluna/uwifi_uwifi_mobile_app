@@ -1,5 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../models/gateway_daily_data_model.dart';
@@ -7,9 +6,9 @@ import '../models/traffic_data_model.dart';
 import 'traffic_remote_data_source.dart';
 
 class TrafficRemoteDataSourceImpl implements TrafficRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  TrafficRemoteDataSourceImpl({required this.supabaseClient});
+  TrafficRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<List<TrafficDataModel>> getTrafficInformation(
@@ -34,9 +33,9 @@ class TrafficRemoteDataSourceImpl implements TrafficRemoteDataSource {
       AppLogger.navInfo(
         'Enviando solicitud a get_traffic_information con params: $requestBody',
       );
-      final response = await supabaseClient.rpc(
+      final response = await apiClient.rpc(
         'get_traffic_information',
-        params: requestBody,
+        body: requestBody,
       );
       AppLogger.navInfo('Respuesta recibida: $response');
 
@@ -125,13 +124,15 @@ class TrafficRemoteDataSourceImpl implements TrafficRemoteDataSource {
         '📊 [TRAFFIC FALLBACK] Consultando gateway_information_daily para serial: $serialNumber',
       );
 
-      final response = await supabaseClient
-          .from('gateway_information_daily')
-          .select()
-          .eq('device_name', serialNumber)
-          .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle();
+      final response = await apiClient.getSingle(
+        'gateway_information_daily',
+        queryParameters: {
+          'device_name': serialNumber,
+          'sort_by': 'created_at',
+          'order': 'desc',
+          'limit': 1,
+        },
+      );
 
       if (response != null) {
         // Hay datos en gateway_information_daily

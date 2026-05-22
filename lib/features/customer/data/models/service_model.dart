@@ -20,10 +20,11 @@ class ServiceModel extends Service {
       value: json['value'],
       name: json['name'],
       description: json['description'],
-      transactionTypeFk: json['transaction_type_fk'],
-      transactionTypeId: json['transaction_type_id'],
-      type: json['type'],
-      category: json['category'],
+      transactionTypeFk: json['transaction_type_fk'] ?? 0,
+      transactionTypeId:
+          json['transaction_type_id'] ?? json['transaction_type_fk'] ?? 0,
+      type: json['type']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
     );
   }
 

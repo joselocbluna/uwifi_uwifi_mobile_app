@@ -39,11 +39,11 @@ class _AffiliatesReferralsFaqPageState extends State<AffiliatesReferralsFaqPage>
 
     _titleSlideAnimation =
         Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
-          ),
-        );
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
+      ),
+    );
 
     _faqFadeAnimations = List.generate(_faqCount, (index) {
       final start = 0.2 + (index * 0.1);
@@ -178,7 +178,8 @@ class _AffiliatesReferralsFaqPageState extends State<AffiliatesReferralsFaqPage>
             Expanded(
               child: ListView.separated(
                 itemCount: faqs.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final faq = faqs[index];
                   return FadeTransition(

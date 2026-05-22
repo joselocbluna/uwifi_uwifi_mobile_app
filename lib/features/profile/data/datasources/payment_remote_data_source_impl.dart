@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
 import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/errors/failures.dart';
@@ -11,11 +11,11 @@ import '../models/credit_card_model.dart';
 import 'payment_remote_data_source.dart';
 
 class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
   final http.Client client;
 
   PaymentRemoteDataSourceImpl({
-    required this.supabaseClient,
+    required this.apiClient,
     required this.client,
   });
 
@@ -29,14 +29,19 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
       );
 
       // Realizar la solicitud GET a la tabla credit_card
-      final response = await supabaseClient
-          .from('credit_card')
-          .select()
-          .eq('customer_fk', customerId)
-          .eq('is_active', true);
+      final response = await apiClient.getList(
+        'credit_card',
+        queryParameters: {
+          'customer_fk': customerId,
+          'is_active': true,
+          'sort_by': 'created_at',
+          'order': 'desc',
+          'limit': 50,
+        },
+      );
 
       // Convertir la respuesta a una lista de modelos
-      final creditCards = (response as List)
+      final creditCards = response
           .map((item) => CreditCardModel.fromJson(item as Map<String, dynamic>))
           .toList();
 

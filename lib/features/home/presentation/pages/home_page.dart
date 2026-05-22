@@ -2,11 +2,11 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/presentation/widgets/ad_banner_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../injection_container.dart' as di;
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart' as app_auth;
 import '../../../invite/presentation/pages/invite_page.dart';
@@ -62,9 +62,8 @@ class _HomePageState extends State<HomePage> {
     // Inicializar las páginas según el rol del usuario
     if (_pages.isEmpty) {
       final authState = context.read<AuthBloc>().state;
-      final user = authState is app_auth.AuthAuthenticated
-          ? authState.user
-          : null;
+      final user =
+          authState is app_auth.AuthAuthenticated ? authState.user : null;
 
       _pages = [
         // ✅ Nueva página de videos ultra optimizada y modular
@@ -211,7 +210,7 @@ class _HomePageState extends State<HomePage> {
 
       // Crear el servicio de ubicación del router con el contexto para mostrar diálogos
       final routerLocationService = RouterLocationService(
-        supabaseClient: Supabase.instance.client,
+        apiClient: di.getIt(),
         context: context, // Pasar el contexto para mostrar diálogos de permisos
       );
 

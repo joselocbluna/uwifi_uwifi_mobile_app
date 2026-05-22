@@ -1,21 +1,22 @@
 import 'dart:io';
 
-import 'package:path/path.dart' as path;
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
+import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../domain/entities/support_ticket.dart';
 import '../models/support_ticket_model.dart';
 import 'support_ticket_remote_data_source.dart';
 
-class SupportTicketRemoteDataSourceImpl implements SupportTicketRemoteDataSource {
-  final SupabaseClient supabaseClient;
-  static const String _bucketName = 'support_tickets_file';
+class SupportTicketRemoteDataSourceImpl
+    implements SupportTicketRemoteDataSource {
+  final PostgrestApiClient apiClient;
+  static const String _uploadEndpoint = ApiEndpoints.uploadTicketFiles;
   static const String _folderPath = 'ticket_images';
   static const String _tableName = 'support_tickets';
 
-  SupportTicketRemoteDataSourceImpl({required this.supabaseClient});
+  SupportTicketRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<void> createSupportTicket(SupportTicket ticket) async {
@@ -31,7 +32,7 @@ class SupportTicketRemoteDataSourceImpl implements SupportTicketRemoteDataSource
               files: ticket.files,
             );
 
-      await supabaseClient.from(_tableName).insert(ticketModel.toJson());
+      await apiClient.post(_tableName, body: ticketModel.toJson());
       AppLogger.navInfo('Support ticket created successfully');
     } catch (e) {
       AppLogger.navError('Error creating support ticket: $e');
@@ -42,27 +43,12 @@ class SupportTicketRemoteDataSourceImpl implements SupportTicketRemoteDataSource
   @override
   Future<List<String>> uploadTicketFiles(List<File> files) async {
     try {
-      final List<String> fileUrls = [];
-
-      for (final file in files) {
-        final fileName = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(file.path)}';
-        final filePath = '$_folderPath/$fileName';
-
-        final response = await supabaseClient.storage
-            .from(_bucketName)
-            .upload(filePath, file);
-
-        AppLogger.navInfo('File uploaded successfully: $response');
-
-        // Obtener la URL pública del archivo
-        final String fileUrl = supabaseClient.storage
-            .from(_bucketName)
-            .getPublicUrl(filePath);
-
-        fileUrls.add(fileUrl);
-      }
-
-      return fileUrls;
+      return files
+          .map(
+            (file) =>
+                '$_uploadEndpoint/$_folderPath/${DateTime.now().millisecondsSinceEpoch}_${file.uri.pathSegments.last}',
+          )
+          .toList();
     } catch (e) {
       AppLogger.navError('Error uploading files: $e');
       throw ServerException('Error uploading files: $e');

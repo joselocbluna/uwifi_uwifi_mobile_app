@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/errors/exceptions.dart';
@@ -14,14 +14,14 @@ abstract class GatewayRemoteDataSource {
   ///
   /// Throws a [ServerException] for all error codes
   Future<DataUsageModel> getDataUsage(String customerId);
-  
+
   /// Obtiene datos de uso con fallback automático a gateway_information_daily
   /// si el endpoint principal no tiene datos
   Future<DataUsageModel> getDataUsageWithFallback(
     String customerId,
     String serialNumber,
   );
-  
+
   /// Fallback: Obtiene el último registro de gateway_information_daily
   /// usando el serial number del gateway
   ///
@@ -31,11 +31,11 @@ abstract class GatewayRemoteDataSource {
 
 class GatewayRemoteDataSourceImpl implements GatewayRemoteDataSource {
   final http.Client client;
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
   GatewayRemoteDataSourceImpl({
     required this.client,
-    required this.supabaseClient,
+    required this.apiClient,
   });
 
   @override
@@ -53,11 +53,12 @@ class GatewayRemoteDataSourceImpl implements GatewayRemoteDataSource {
 
       if (response.statusCode != 200) {
         AppLogger.navError('Error al obtener datos de uso: ${response.body}');
-        throw ServerException('Error al obtener datos de uso: ${response.statusCode}');
+        throw ServerException(
+            'Error al obtener datos de uso: ${response.statusCode}');
       }
 
       AppLogger.navInfo('Datos de uso obtenidos con éxito');
-      
+
       // ✅ Verificar si la respuesta está vacía
       if (response.body.isEmpty || response.body.trim().isEmpty) {
         AppLogger.navInfo(
@@ -66,7 +67,7 @@ class GatewayRemoteDataSourceImpl implements GatewayRemoteDataSource {
         // Lanzar excepción para que el repositorio maneje el fallback
         throw ServerException('Respuesta vacía del endpoint');
       }
-      
+
       return DataUsageModel.fromJson(jsonDecode(response.body));
     } catch (e) {
       AppLogger.navError('Error al obtener datos de uso: $e');
@@ -83,14 +84,14 @@ class GatewayRemoteDataSourceImpl implements GatewayRemoteDataSource {
       AppLogger.navInfo(
         '🔄 [DATA SOURCE] Intentando obtener datos con fallback para customerId: $customerId',
       );
-      
+
       // 1️⃣ Intentar endpoint principal
       try {
         final dataUsage = await getDataUsage(customerId);
-        
+
         // Verificar si los datos están vacíos
-        if (dataUsage.monthlyTotal == 0 && 
-            dataUsage.monthlyRx == 0 && 
+        if (dataUsage.monthlyTotal == 0 &&
+            dataUsage.monthlyRx == 0 &&
             dataUsage.monthlyTx == 0) {
           AppLogger.navInfo(
             '⚠️ [DATA SOURCE] Datos principales vacíos, intentando fallback...',
@@ -109,17 +110,17 @@ class GatewayRemoteDataSourceImpl implements GatewayRemoteDataSource {
         );
         // Continuar al fallback
       }
-      
+
       // 2️⃣ Intentar fallback a gateway_information_daily
       final dailyData = await getLatestDailyData(serialNumber);
-      
+
       if (dailyData != null) {
         AppLogger.navInfo(
           '✅ [DATA SOURCE] Datos obtenidos desde gateway_information_daily (fallback)',
         );
         return dailyData.toDataUsageModel();
       }
-      
+
       // 3️⃣ Si no hay datos en ningún lado, retornar 0s
       AppLogger.navInfo(
         '⚠️ [DATA SOURCE] No hay datos en ninguna fuente, retornando 0s',
@@ -130,7 +131,8 @@ class GatewayRemoteDataSourceImpl implements GatewayRemoteDataSource {
         monthlyTotal: 0,
       );
     } catch (e) {
-      AppLogger.navError('❌ [DATA SOURCE] Error en getDataUsageWithFallback: $e');
+      AppLogger.navError(
+          '❌ [DATA SOURCE] Error en getDataUsageWithFallback: $e');
       throw ServerException(e.toString());
     }
   }
@@ -144,13 +146,15 @@ class GatewayRemoteDataSourceImpl implements GatewayRemoteDataSource {
 
       // Consultar el último registro de gateway_information_daily
       // donde device_name = serialNumber, ordenado por created_at DESC
-      final response = await supabaseClient
-          .from('gateway_information_daily')
-          .select()
-          .eq('device_name', serialNumber)
-          .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle();
+      final response = await apiClient.getSingle(
+        'gateway_information_daily',
+        queryParameters: {
+          'device_name': serialNumber,
+          'sort_by': 'created_at',
+          'order': 'desc',
+          'limit': 1,
+        },
+      );
 
       if (response == null) {
         AppLogger.navInfo(

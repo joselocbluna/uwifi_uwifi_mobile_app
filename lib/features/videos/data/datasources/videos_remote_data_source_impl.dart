@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:get_it/get_it.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uwifiapp/core/constants/app_constants.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/errors/exceptions.dart';
 import '../models/ad_model.dart';
@@ -9,15 +8,9 @@ import '../models/genre_with_videos_model.dart';
 import 'videos_remote_data_source.dart';
 
 class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
-  final SupabaseClient supabaseClient;
-  late final SupabaseClient _mediaLibraryClient;
+  final PostgrestApiClient apiClient;
 
-  VideosRemoteDataSourceImpl({required this.supabaseClient}) {
-    // Obtener el cliente específico para el esquema media_library
-    _mediaLibraryClient = GetIt.instance.get<SupabaseClient>(
-      instanceName: 'mediaLibraryClient',
-    );
-  }
+  VideosRemoteDataSourceImpl({required this.apiClient});
 
   /// Método helper para reintentar requests con backoff exponencial
   Future<T> _retryRequest<T>(
@@ -53,13 +46,19 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
   @override
   Future<List<AdModel>> getVideos() async {
     return _retryRequest(() async {
-      final response = await _mediaLibraryClient
-          .from('vw_media_files_with_posters')
-          .select()
-          .eq('media_type', 'video') // Solo archivos de tipo video
-          .order('media_created_at', ascending: false);
+      final response = await apiClient.getList(
+        'media_library.media_files',
+        queryParameters: {
+          'file_type': 'video',
+          'sort_by': 'created_at_timestamp',
+          'order': 'desc',
+          'limit': 200,
+        },
+      );
 
-      return (response as List).map((json) => AdModel.fromJson(json)).toList();
+      return response
+          .map((json) => AdModel.fromJson(json as Map<String, dynamic>))
+          .toList();
     }, functionName: 'getVideos');
   }
 
@@ -75,16 +74,19 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
       );
 
       // Obtener todos los videos de tipo video
-      final offset = (page - 1) * limit;
-      final response = await _mediaLibraryClient
-          .from('vw_media_files_with_posters')
-          .select()
-          .eq('media_type', 'video')
-          .order('media_created_at', ascending: false)
-          .range(offset, offset + limit - 1);
+      final response = await apiClient.getList(
+        'media_library.media_files',
+        queryParameters: {
+          'file_type': 'video',
+          'sort_by': 'created_at_timestamp',
+          'order': 'desc',
+          'page': page,
+          'limit': limit,
+        },
+      );
 
-      final allVideos = (response as List)
-          .map((json) => AdModel.fromJson(json))
+      final allVideos = response
+          .map((json) => AdModel.fromJson(json as Map<String, dynamic>))
           .toList();
 
       // Si se especifica una categoría, filtrar localmente por el array categories
@@ -129,33 +131,39 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
         '🎲 Obteniendo videos aleatorios usando RPC (límite: $limit, categoría: $categoryId)',
       );
 
-      // Llamar a la función RPC get_random_videos_by_genre
-      final response = await _mediaLibraryClient.rpc(
-        'get_random_videos_by_genre',
-        params: {
-          'p_category_id': categoryId != null && categoryId > 0
-              ? categoryId
-              : null,
+      final response = await apiClient.getList(
+        'media_library.media_files',
+        queryParameters: {
+          'file_type': 'video',
+          'is_active': true,
+          'limit': 200,
         },
       );
 
-      debugPrint('🎬 Obtenidos ${response.length} videos aleatorios desde RPC');
+      var videos = response
+          .map((json) => AdModel.fromJson(json as Map<String, dynamic>))
+          .where((video) {
+        if (categoryId == null || categoryId <= 0) {
+          return true;
+        }
+        return video.categoryId == categoryId ||
+            (video.categories?.contains(categoryId.toString()) ?? false);
+      }).toList();
 
-      // Log para verificar el orden aleatorio
-      if (response.isNotEmpty && response.length > 1) {
+      videos.shuffle();
+      if (videos.length > limit) {
+        videos = videos.take(limit).toList();
+      }
+
+      if (videos.isNotEmpty && videos.length > 1) {
         debugPrint('🔍 Verificando orden aleatorio de los primeros 5 videos:');
-        for (int i = 0; i < response.length && i < 5; i++) {
-          final video = response[i];
+        for (int i = 0; i < videos.length && i < 5; i++) {
+          final video = videos[i];
           debugPrint(
-            '  Video #$i: ${video['id']} - ${video['media_title']} (prioridad: ${video['priority']})',
+            '  Video #$i: ${video.id} - ${video.title} (prioridad: ${video.priority})',
           );
         }
       }
-
-      // Convertir la respuesta a una lista de AdModel
-      final videos = (response as List)
-          .map((json) => AdModel.fromJson(json))
-          .toList();
 
       return videos;
     }, functionName: 'getRandomVideos');
@@ -168,22 +176,25 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
 
       // 1. Primero obtener todos los géneros desde la nueva tabla media_categories
       final genresResponse = await _retryRequest(() async {
-        return await _mediaLibraryClient
-            .from('categories_posters')
-            .select(
-              'media_categories_id, category_name, category_description, file_url',
-            )
-            .order('category_name');
+        return await apiClient.getList(
+          'media_library.media_categories',
+          queryParameters: {
+            'visible': true,
+            'sort_by': 'name',
+            'order': 'asc',
+            'limit': 100,
+          },
+        );
       }, functionName: 'getVideosByGenre.getGenres');
 
-      final genres = (genresResponse as List).map((json) {
+      final genres = genresResponse.map((item) {
+        final json = item as Map<String, dynamic>;
         return {
-          'id': json['media_categories_id']
-              .toString(), // Convertir explícitamente de int a String
-          'name': json['category_name'] as String,
-          'description': json['category_description'] as String?,
+          'id': (json['id'] ?? 0).toString(),
+          'name': json['name'] as String,
+          'description': json['description'] as String?,
           // Usamos una imagen por defecto para mantener compatibilidad con la UI
-          'poster_img': json['file_url'] as String,
+          'poster_img': json['poster_img'] as String?,
         };
       }).toList();
 
@@ -194,14 +205,18 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
       // 2. Ahora agrupamos videos por categoría usando la vista de media_files
       // Primero obtenemos todos los videos
       final videosResponse = await _retryRequest(() async {
-        return await _mediaLibraryClient
-            .from('vw_media_files_with_posters')
-            .select()
-            .eq('media_type', 'video')
-            .order('media_created_at', ascending: false);
+        return await apiClient.getList(
+          'media_library.media_files',
+          queryParameters: {
+            'file_type': 'video',
+            'sort_by': 'created_at_timestamp',
+            'order': 'desc',
+            'limit': 500,
+          },
+        );
       }, functionName: 'getVideosByGenre.getVideos');
 
-      final videos = videosResponse as List;
+      final videos = videosResponse;
       debugPrint(
         '🎥 Obtenidos ${videos.length} videos desde vw_media_files_with_posters',
       );
@@ -209,10 +224,11 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
       // Agrupamos los videos por categoría usando el array 'categories'
       final Map<String, List<Map<String, dynamic>>> videosByCategory = {};
 
-      for (var video in videos) {
+      for (final item in videos) {
+        final video = item as Map<String, dynamic>;
         // Obtener el array de categorías del video
         final categoriesArray = video['categories'] as List<dynamic>?;
-        final videoTitle = video['media_title'] ?? 'Sin título';
+        final videoTitle = video['title'] ?? video['name'] ?? 'Sin título';
 
         if (categoriesArray != null && categoriesArray.isNotEmpty) {
           // El video pertenece a múltiples categorías
@@ -230,7 +246,8 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
           }
         } else {
           // Fallback: usar category_name si no existe el array categories
-          final categoryName = video['category_name'] ?? 'Sin categoría';
+          final categoryName =
+              video['category_name'] ?? video['name'] ?? 'Sin categoría';
           debugPrint(
             '⚠️ Video "$videoTitle" no tiene array categories, usando category_name: $categoryName',
           );
@@ -261,7 +278,7 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
             'name': genreName,
             'description': null,
             'poster_img':
-                '${AppConstants.baseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
+                '${AppConstants.baseUrl}/assets/placeholder_no_image.jpg',
           },
         );
 
@@ -286,11 +303,14 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
   @override
   Future<AdModel> getVideo(String id) async {
     return _retryRequest(() async {
-      final response = await _mediaLibraryClient
-          .from('vw_media_files_with_posters')
-          .select()
-          .eq('media_file_id', id)
-          .single();
+      final response = await apiClient.getSingle(
+        'media_library.media_files',
+        queryParameters: {'media_file_id': id, 'limit': 1},
+      );
+
+      if (response == null) {
+        throw ServerException();
+      }
 
       return AdModel.fromJson(response);
     }, functionName: 'getVideo');

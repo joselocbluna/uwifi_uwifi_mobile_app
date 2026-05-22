@@ -1,7 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/errors/exceptions.dart';
@@ -31,11 +32,11 @@ abstract class SupportRemoteDataSource {
 
 class SupportRemoteDataSourceImpl implements SupportRemoteDataSource {
   final http.Client client;
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
   SupportRemoteDataSourceImpl({
     required this.client,
-    required this.supabaseClient,
+    required this.apiClient,
   });
 
   @override
@@ -53,11 +54,45 @@ class SupportRemoteDataSourceImpl implements SupportRemoteDataSource {
 
   @override
   Future<List<String>> uploadTicketFiles(List files) async {
-    // Implementación para subir archivos
-    // Esta es una implementación simplificada
     try {
-      // Simulamos una respuesta exitosa con URLs de archivos
-      return ['https://example.com/file1.jpg', 'https://example.com/file2.jpg'];
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse(ApiEndpoints.uploadTicketFiles),
+      );
+
+      for (final item in files) {
+        if (item is! File) {
+          continue;
+        }
+
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'files',
+            item.path,
+          ),
+        );
+      }
+
+      final streamedResponse = await client.send(request);
+      final response = await http.Response.fromStream(streamedResponse);
+
+      if (response.statusCode != 200) {
+        throw ServerException('Error uploading files: ${response.body}');
+      }
+
+      final decoded = jsonDecode(response.body);
+      if (decoded is List) {
+        return decoded.map((item) => item.toString()).toList();
+      }
+      if (decoded is Map<String, dynamic>) {
+        final filesValue =
+            decoded['files'] ?? decoded['urls'] ?? decoded['data'];
+        if (filesValue is List) {
+          return filesValue.map((item) => item.toString()).toList();
+        }
+      }
+
+      return const [];
     } catch (e) {
       throw ServerException('Error uploading files: $e');
     }
@@ -65,17 +100,10 @@ class SupportRemoteDataSourceImpl implements SupportRemoteDataSource {
 
   @override
   Future<List> getTicketCategories() async {
-    final response = await client.post(
-      Uri.parse(ApiEndpoints.ticketCategories),
+    return apiClient.getList(
+      'support_ticket_category',
+      queryParameters: {'limit': 100},
     );
-
-    if (response.statusCode != 200) {
-      throw ServerException(
-        'Error getting ticket categories: ${response.body}',
-      );
-    }
-
-    return jsonDecode(response.body) as List;
   }
 
   @override
@@ -88,44 +116,37 @@ class SupportRemoteDataSourceImpl implements SupportRemoteDataSource {
         'Getting tickets for customerId: $customerId, status: $status',
       );
 
-      // Preparar los parámetros para la función RPC
-      final params = {'p_customer_id': customerId};
-      
-      // Si se especifica un estado, agregarlo a la consulta (esto requeriría modificar la función RPC)
-      // Por ahora, filtramos después de obtener los resultados
-      
-      // Llamar a la función RPC
-      final response = await supabaseClient.rpc(
-        'get_customer_tickets',
-        params: params,
+      final queryParameters = {
+        'customer_id_fk': customerId,
+        'sort_by': 'created_at',
+        'order': 'desc',
+        'limit': 200,
+      };
+      final response = await apiClient.getList(
+        'support_tickets',
+        queryParameters: queryParameters,
       );
 
       AppLogger.navInfo('Response received: $response');
 
-      if (response == null) {
-        AppLogger.navError('Error getting customer tickets: null response');
-        throw ServerException('Error getting customer tickets: null response');
-      }
+      final List<dynamic> ticketsJson = response;
 
-      // Convertir la respuesta a una lista de SupportTicketModel
-      final List<dynamic> ticketsJson = response as List;
-      
       // Filtrar por estado si se especificó
       final filteredTickets = status != null
           ? ticketsJson.where((ticket) => ticket['status'] == status).toList()
           : ticketsJson;
-          
+
       return filteredTickets.map((ticketJson) {
         // Manejar el campo 'file' que puede ser null, string vacío o array
         var files = ticketJson['file'];
         List<String>? filesList;
-        
-        if (files != null && files is List) {
-          filesList = List<String>.from(files);
-        } else if (files is String && files.isNotEmpty) {
+
+        if (files is String && files.isNotEmpty) {
           filesList = [files];
+        } else if (files is List) {
+          filesList = List<String>.from(files);
         }
-        
+
         // Crear un mapa con las claves correctas para el modelo
         final Map<String, dynamic> mappedJson = {
           'id': ticketJson['ticket_id'],
@@ -140,7 +161,7 @@ class SupportRemoteDataSourceImpl implements SupportRemoteDataSource {
           'title': null, // No parece estar en la respuesta
           'assigned_to': ticketJson['agent_name'],
         };
-        
+
         return SupportTicketModel.fromJson(mappedJson);
       }).toList();
     } catch (e) {

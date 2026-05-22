@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/location_permission_handler.dart';
@@ -12,17 +12,17 @@ import '../../domain/entities/gateway_info.dart';
 /// la ubicación del router en Supabase.
 class RouterLocationService {
   final NetworkInfo _networkInfo = NetworkInfo();
-  final SupabaseClient _supabaseClient;
+  final PostgrestApiClient _apiClient;
   final BuildContext? _context;
 
   // Clave para almacenar la última fecha de actualización
   static const String _lastUpdateKey = 'last_router_location_update';
 
   RouterLocationService({
-    required SupabaseClient supabaseClient,
+    required PostgrestApiClient apiClient,
     BuildContext? context,
-  }) : _supabaseClient = supabaseClient,
-       _context = context;
+  })  : _apiClient = apiClient,
+        _context = context;
 
   /// Verifica si el usuario está conectado a su gateway y actualiza la ubicación
   /// si es necesario. Retorna true si se actualizó la ubicación.
@@ -33,7 +33,8 @@ class RouterLocationService {
     try {
       // Verificar si han pasado 7 días desde la última actualización
       if (!await _shouldUpdate()) {
-        AppLogger.navInfo('No es necesario actualizar la ubicación del router todavía');
+        AppLogger.navInfo(
+            'No es necesario actualizar la ubicación del router todavía');
         return false;
       }
       AppLogger.navInfo('Es momento de actualizar la ubicación del router');
@@ -46,7 +47,7 @@ class RouterLocationService {
         );
         return false;
       }
-      
+
       // 3. Comparar el SSID actual con los SSIDs del gateway
       final String normalizedCurrentSsid = _normalizeSSID(currentSsid);
       final String normalized24GSsid = _normalizeSSID(
@@ -58,12 +59,12 @@ class RouterLocationService {
         'Verificando conexión al gateway. SSID actual: $normalizedCurrentSsid, '
         'Gateway SSIDs: $normalized24GSsid, $normalized5GSsid',
       );
-      
+
       // Verificar si el usuario está conectado a su gateway
       final bool isConnectedToGateway =
           normalizedCurrentSsid == normalized24GSsid ||
-          normalizedCurrentSsid == normalized5GSsid;
-      
+              normalizedCurrentSsid == normalized5GSsid;
+
       if (!isConnectedToGateway) {
         AppLogger.navInfo(
           'El usuario no está conectado a su gateway. SSID actual: $normalizedCurrentSsid, '
@@ -71,7 +72,7 @@ class RouterLocationService {
         );
         return false;
       }
-      
+
       AppLogger.navInfo(
         'Usuario conectado a su gateway. Procediendo con la actualización de ubicación.',
       );
@@ -142,27 +143,30 @@ class RouterLocationService {
   Future<bool> _shouldUpdate() async {
     final prefs = await SharedPreferences.getInstance();
     final lastUpdate = prefs.getInt(_lastUpdateKey);
-    
+
     // Si no hay última actualización, permitir actualizar
     if (lastUpdate == null) {
-      AppLogger.navInfo('No hay registro de última actualización, permitiendo actualizar');
+      AppLogger.navInfo(
+          'No hay registro de última actualización, permitiendo actualizar');
       return true;
     }
-    
+
     // Calcular la diferencia de tiempo
     final lastUpdateDate = DateTime.fromMillisecondsSinceEpoch(lastUpdate);
     final now = DateTime.now();
     final difference = now.difference(lastUpdateDate);
-    
+
     // Permitir actualizar si han pasado 7 días
     final shouldUpdate = difference.inDays >= 7;
-    
+
     if (shouldUpdate) {
-      AppLogger.navInfo('Han pasado ${difference.inDays} días desde la última actualización, permitiendo actualizar');
+      AppLogger.navInfo(
+          'Han pasado ${difference.inDays} días desde la última actualización, permitiendo actualizar');
     } else {
-      AppLogger.navInfo('Solo han pasado ${difference.inDays} días desde la última actualización, no es necesario actualizar aún');
+      AppLogger.navInfo(
+          'Solo han pasado ${difference.inDays} días desde la última actualización, no es necesario actualizar aún');
     }
-    
+
     return shouldUpdate;
   }
 
@@ -180,7 +184,7 @@ class RouterLocationService {
         AppLogger.navInfo(
           '_checkLocationPermission - Usando LocationPermissionHandler para solicitar permisos',
         );
-        return await LocationPermissionHandler.requestPermission(_context);
+        return await LocationPermissionHandler.requestPermission(_context!);
       }
 
       // Fallback al método original si no hay contexto disponible
@@ -258,20 +262,25 @@ class RouterLocationService {
         '_updateRouterLocation - Ejecutando query en Supabase para actualizar ubicación',
       );
 
-      final response = await _supabaseClient
-          .from('router_detail')
-          .update({'latitude': latitude, 'longitude': longitude})
-          .eq('serie_no', serialNumber);
+      final response = await _apiClient.patch(
+        'router_detail',
+        queryParameters: {'serie_no': serialNumber},
+        body: {'latitude': latitude, 'longitude': longitude},
+      );
 
       AppLogger.navInfo(
         '_updateRouterLocation - Actualización completada con respuesta: $response',
       );
 
       // Verificar si la actualización fue exitosa consultando los datos actualizados
-      final updatedData = await _supabaseClient
-          .from('router_detail')
-          .select('latitude, longitude')
-          .eq('serie_no', serialNumber);
+      final updatedData = await _apiClient.getList(
+        'router_detail',
+        queryParameters: {
+          'serie_no': serialNumber,
+          'select': 'latitude,longitude',
+          'limit': 1,
+        },
+      );
 
       AppLogger.navInfo(
         '_updateRouterLocation - Datos actualizados: $updatedData',

@@ -1,15 +1,15 @@
 import 'package:dartz/dartz.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uwifiapp/core/errors/failures.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 
 import '../models/active_service_model.dart';
 import 'service_remote_data_source.dart';
 
 class ServiceRemoteDataSourceImpl implements ServiceRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  ServiceRemoteDataSourceImpl({required this.supabaseClient});
+  ServiceRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<Either<Failure, List<ActiveServiceModel>>> getCustomerActiveServices(
@@ -24,9 +24,9 @@ class ServiceRemoteDataSourceImpl implements ServiceRemoteDataSource {
       );
 
       // Realizar la solicitud a la función RPC de Supabase
-      final response = await supabaseClient.rpc(
+      final response = await apiClient.rpc(
         'get_customer_active_services',
-        params: requestBody,
+        body: requestBody,
       );
 
       AppLogger.navInfo('Respuesta recibida: $response');
@@ -60,9 +60,6 @@ class ServiceRemoteDataSourceImpl implements ServiceRemoteDataSource {
       );
 
       return Right(servicesList);
-    } on PostgrestException catch (e) {
-      AppLogger.navError('Error de Postgrest: ${e.message}');
-      return Left(ServerFailure(e.message));
     } catch (e) {
       AppLogger.navError('Error al obtener servicios activos: $e');
       return Left(ServerFailure(e.toString()));

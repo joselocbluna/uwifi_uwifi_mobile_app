@@ -1,5 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../models/ticket_category_model.dart';
@@ -13,19 +12,19 @@ abstract class TicketCategoryRemoteDataSource {
 
 class TicketCategoryRemoteDataSourceImpl
     implements TicketCategoryRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  TicketCategoryRemoteDataSourceImpl({required this.supabaseClient});
+  TicketCategoryRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<List<TicketCategoryModel>> getTicketCategories() async {
     try {
       AppLogger.navInfo('Getting support ticket categories');
 
-      // Llamar a la función RPC en Supabase
-      final response = await supabaseClient
-          .from('support_ticket_category')
-          .select();
+      final response = await apiClient.getList(
+        'support_ticket_category',
+        queryParameters: {'limit': 100},
+      );
 
       AppLogger.navInfo('Response received: $response');
 

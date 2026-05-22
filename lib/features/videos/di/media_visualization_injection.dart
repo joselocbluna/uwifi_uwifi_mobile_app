@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 import '../data/datasources/customer_clicked_remote_data_source.dart';
 import '../data/datasources/customer_clicked_remote_data_source_impl.dart';
 import '../data/datasources/media_visualization_remote_data_source.dart';
@@ -16,7 +16,7 @@ import '../domain/usecases/register_media_visualization.dart';
 void registerMediaVisualizationDependencies(GetIt getIt) {
   // Services
   getIt.registerLazySingleton<VideoSearchService>(
-    () => VideoSearchService(supabaseClient: getIt<SupabaseClient>(instanceName: 'mediaLibraryClient')),
+    () => VideoSearchService(apiClient: getIt<PostgrestApiClient>()),
   );
 
   // Use cases
@@ -40,12 +40,12 @@ void registerMediaVisualizationDependencies(GetIt getIt) {
   // Data sources
   getIt.registerLazySingleton<MediaVisualizationRemoteDataSource>(
     () => MediaVisualizationRemoteDataSourceImpl(
-      transactionsClient: getIt<SupabaseClient>(instanceName: 'transactionsClient'),
+      apiClient: getIt<PostgrestApiClient>(),
     ),
   );
   getIt.registerLazySingleton<CustomerClickedRemoteDataSource>(
     () => CustomerClickedRemoteDataSourceImpl(
-      transactionsClient: getIt<SupabaseClient>(instanceName: 'transactionsClient'),
+      apiClient: getIt<PostgrestApiClient>(),
     ),
   );
 }

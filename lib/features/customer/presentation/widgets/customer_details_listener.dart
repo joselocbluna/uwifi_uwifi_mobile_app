@@ -18,8 +18,7 @@ class CustomerDetailsListener extends StatelessWidget {
       listener: (context, state) {
         if (state is AuthAuthenticated) {
           // When the user authenticates, we load the customer details
-          // Convert the user ID to integer for the FetchCustomerDetails event
-          final customerId = int.tryParse(state.user.id) ?? 0;
+          final customerId = state.user.customerId ?? 0;
           if (customerId > 0) {
             BlocProvider.of<CustomerDetailsBloc>(
               context,

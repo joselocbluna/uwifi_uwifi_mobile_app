@@ -18,14 +18,14 @@ class GenreModel extends Genre {
   /// Crea una instancia desde un mapa de datos (JSON de Supabase)
   factory GenreModel.fromJson(Map<String, dynamic> json) {
     return GenreModel(
-      id: json['media_categories_id'] ?? 0,
-      name: json['category_name'] ?? '',
-      description: json['category_description'],
-      mediaFileFK: json['media_file_fk'],
-      createdBy: json['created_by'],
-      // Usamos una imagen por defecto para mantener compatibilidad con la UI
-      posterImg:
-          '${AppConstants.baseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
+      id: json['media_categories_id'] ?? json['id'] ?? 0,
+      name: json['category_name'] ?? json['name'] ?? '',
+      description: json['category_description'] ?? json['description'],
+      mediaFileFK: json['media_file_fk']?.toString(),
+      createdBy: json['created_by']?.toString(),
+      posterImg: json['poster_img']?.toString() ??
+          '${AppConstants.baseUrl}/assets/placeholder_no_image.jpg',
+      visible: json['visible'] != false,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : DateTime.now(),

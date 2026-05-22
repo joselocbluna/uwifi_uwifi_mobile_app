@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/app_logger.dart';
@@ -8,9 +8,9 @@ import '../models/transaction_model.dart';
 import 'transaction_remote_data_source.dart';
 
 class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  TransactionRemoteDataSourceImpl({required this.supabaseClient});
+  TransactionRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<Either<Failure, List<TransactionModel>>> getTransactionHistory(
@@ -22,14 +22,18 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
       );
 
       // Realizar la solicitud GET a la vista invoice_media_file
-      final response = await supabaseClient
-          .from('invoice_media_file')
-          .select()
-          .eq('customer_id', int.parse(customerId))
-          .order('created_at', ascending: false);
+      final response = await apiClient.getList(
+        'invoice_media_file',
+        queryParameters: {
+          'customer_id': customerId,
+          'sort_by': 'created_at',
+          'order': 'desc',
+          'limit': 200,
+        },
+      );
 
       // Convertir la respuesta a una lista de modelos de Invoice
-      final invoices = (response as List)
+      final invoices = response
           .map((item) => InvoiceModel.fromJson(item as Map<String, dynamic>))
           .toList();
 
@@ -90,9 +94,8 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
           transactionId: invoice.invoiceId,
           customerId: invoice.customerId,
           createdAt: invoice.createdAt,
-          transactionTypeFk: invoice.paymentId != null
-              ? 1
-              : 2, // 1=Payment, 2=Pending
+          transactionTypeFk:
+              invoice.paymentId != null ? 1 : 2, // 1=Payment, 2=Pending
           amount: totalAmount,
           // Campos adicionales para invoice
           invoiceNumber: invoice.invoiceNumber,

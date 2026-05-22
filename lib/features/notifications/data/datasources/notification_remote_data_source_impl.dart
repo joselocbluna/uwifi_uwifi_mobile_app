@@ -1,5 +1,6 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:async';
 
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../models/notification_model.dart';
@@ -7,31 +8,53 @@ import 'notification_remote_data_source.dart';
 
 /// Implementación del DataSource remoto para notificaciones usando Supabase
 class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  NotificationRemoteDataSourceImpl({required this.supabaseClient});
+  NotificationRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<List<NotificationModel>> getNotifications(int customerId) async {
     try {
       AppLogger.navInfo('Fetching notifications for customer: $customerId');
 
-      // Consulta con JOINs para obtener notification_type y notification_template
-      final response = await supabaseClient
-          .from('notification')
-          .select('''
-            *,
-            notification_type!notification_type_fk(*),
-            notification_template!template_fk(*)
-          ''')
-          .eq('customer_fk', customerId)
-          .order('created_at', ascending: false);
+      final notifications = await apiClient.getList(
+        'notification',
+        queryParameters: {
+          'customer_fk': customerId,
+          'sort_by': 'created_at',
+          'order': 'desc',
+          'limit': 200,
+        },
+      );
 
-      AppLogger.navInfo('Notifications fetched: ${response.length}');
+      AppLogger.navInfo('Notifications fetched: ${notifications.length}');
 
-      return (response as List)
-          .map((json) => NotificationModel.fromJson(json))
-          .toList();
+      final types = await apiClient.getList(
+        'notification_type',
+        queryParameters: {'limit': 200},
+      );
+      final templates = await apiClient.getList(
+        'notification_template',
+        queryParameters: {'limit': 200},
+      );
+
+      final typeById = {
+        for (final item in types)
+          (item as Map<String, dynamic>)['notification_type_id']: item,
+      };
+      final templateById = {
+        for (final item in templates)
+          (item as Map<String, dynamic>)['template_id']: item,
+      };
+
+      return notifications.map((json) {
+        final map = json as Map<String, dynamic>;
+        return NotificationModel.fromJson({
+          ...map,
+          'notification_type': typeById[map['notification_type_fk']],
+          'notification_template': templateById[map['template_fk']],
+        });
+      }).toList();
     } catch (e) {
       AppLogger.navError('Error fetching notifications: $e');
       throw ServerException('Error fetching notifications: $e');
@@ -43,15 +66,18 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
     try {
       AppLogger.navInfo('Fetching unread count for customer: $customerId');
 
-      // Llamar a la función RPC de Supabase
-      final response = await supabaseClient.rpc(
-        'get_unread_notifications_count',
-        params: {'p_customer_id': customerId},
+      final response = await apiClient.getList(
+        'notification',
+        queryParameters: {
+          'customer_fk': customerId,
+          'is_read': false,
+          'limit': 200,
+        },
       );
 
-      AppLogger.navInfo('Unread count: $response');
+      AppLogger.navInfo('Unread count: ${response.length}');
 
-      return response as int;
+      return response.length;
     } catch (e) {
       AppLogger.navError('Error fetching unread count: $e');
       throw ServerException('Error fetching unread count: $e');
@@ -65,10 +91,14 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
         'Marking notification $notificationId as read by $userId',
       );
 
-      // Llamar a la función RPC de Supabase
-      await supabaseClient.rpc(
-        'mark_notification_as_read',
-        params: {'p_notification_id': notificationId, 'p_user_id': userId},
+      await apiClient.patch(
+        'notification',
+        queryParameters: {'notification_id': notificationId},
+        body: {
+          'is_read': true,
+          'viewed_by': userId,
+          'viewed_at': DateTime.now().toIso8601String(),
+        },
       );
 
       AppLogger.navInfo('Notification marked as read');
@@ -85,11 +115,27 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
         'Marking all notifications as read for customer: $customerId',
       );
 
-      // Llamar a la función RPC de Supabase
-      await supabaseClient.rpc(
-        'mark_all_notifications_as_read',
-        params: {'p_customer_id': customerId, 'p_user_id': userId},
+      final notifications = await apiClient.getList(
+        'notification',
+        queryParameters: {
+          'customer_fk': customerId,
+          'is_read': false,
+          'limit': 200,
+        },
       );
+
+      for (final item in notifications) {
+        final map = item as Map<String, dynamic>;
+        await apiClient.patch(
+          'notification',
+          queryParameters: {'notification_id': map['notification_id']},
+          body: {
+            'is_read': true,
+            'viewed_by': userId,
+            'viewed_at': DateTime.now().toIso8601String(),
+          },
+        );
+      }
 
       AppLogger.navInfo('All notifications marked as read');
     } catch (e) {
@@ -103,10 +149,10 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
     try {
       AppLogger.navInfo('Deleting notification: $notificationId');
 
-      await supabaseClient
-          .from('notification')
-          .delete()
-          .eq('notification_id', notificationId);
+      await apiClient.delete(
+        'notification',
+        queryParameters: {'notification_id': notificationId},
+      );
 
       AppLogger.navInfo('Notification deleted successfully');
     } catch (e) {
@@ -122,56 +168,7 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
         'Subscribing to notifications for customer: $customerId',
       );
 
-      // Suscribirse a cambios en la tabla notification usando Realtime
-      return supabaseClient
-          .from('notification')
-          .stream(primaryKey: ['notification_id'])
-          .eq('customer_fk', customerId)
-          .order('created_at')
-          .asyncMap((data) async {
-            AppLogger.navInfo('New notification received via Realtime');
-
-            final notification = data.first;
-            final notificationTypeFk = notification['notification_type_fk'];
-            final templateFk = notification['template_fk'];
-
-            // Obtener notification_type
-            Map<String, dynamic>? notificationType;
-            if (notificationTypeFk != null) {
-              try {
-                notificationType = await supabaseClient
-                    .from('notification_type')
-                    .select()
-                    .eq('notification_type_id', notificationTypeFk)
-                    .single();
-                AppLogger.navInfo('Notification type fetched');
-              } catch (e) {
-                AppLogger.navError('Error fetching notification type: $e');
-              }
-            }
-
-            // Obtener notification_template si existe
-            Map<String, dynamic>? template;
-            if (templateFk != null) {
-              try {
-                template = await supabaseClient
-                    .from('notification_template')
-                    .select()
-                    .eq('template_id', templateFk)
-                    .single();
-                AppLogger.navInfo('Notification template fetched');
-              } catch (e) {
-                AppLogger.navError('Error fetching notification template: $e');
-              }
-            }
-
-            // Construir el JSON con los datos relacionados
-            return NotificationModel.fromJson({
-              ...notification,
-              'notification_type': notificationType,
-              'notification_template': template,
-            });
-          });
+      return const Stream<NotificationModel>.empty();
     } catch (e) {
       AppLogger.navError('Error subscribing to notifications: $e');
       throw ServerException('Error subscribing to notifications: $e');

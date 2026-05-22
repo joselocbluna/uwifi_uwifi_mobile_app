@@ -3,9 +3,10 @@ import 'package:http/http.dart' as http;
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 
+import 'core/api/postgrest_api_client.dart';
+import 'core/api/postgrest_token_store.dart';
 import 'core/network/network_info.dart';
 import 'core/providers/biometric_provider.dart';
 import 'core/services/biometric_preferences_service.dart';
@@ -249,7 +250,7 @@ Future<void> init() async {
     ),
   );
   getIt.registerLazySingleton<TicketCategoryRemoteDataSource>(
-    () => TicketCategoryRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => TicketCategoryRemoteDataSourceImpl(apiClient: getIt()),
   );
   getIt.registerFactory(
     () => SupportTicketBloc(
@@ -270,12 +271,12 @@ Future<void> init() async {
         SupportRepositoryImpl(remoteDataSource: getIt(), networkInfo: getIt()),
   );
   getIt.registerLazySingleton<SupportTicketRemoteDataSource>(
-    () => SupportTicketRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => SupportTicketRemoteDataSourceImpl(apiClient: getIt()),
   );
   getIt.registerLazySingleton<SupportRemoteDataSource>(
     () => SupportRemoteDataSourceImpl(
       client: getIt(),
-      supabaseClient: getIt<SupabaseClient>(),
+      apiClient: getIt(),
     ),
   );
   getIt.registerLazySingleton(() => GenresBloc(getGenres: getIt()));
@@ -330,7 +331,7 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<VideosRemoteDataSource>(
-    () => VideosRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => VideosRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   getIt.registerLazySingleton<VideosLocalDataSource>(
@@ -339,11 +340,11 @@ Future<void> init() async {
 
   // Video Likes Data Sources
   getIt.registerLazySingleton<VideoLikesRemoteDataSource>(
-    () => VideoLikesRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => VideoLikesRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   getIt.registerLazySingleton<GenresRemoteDataSource>(
-    () => GenresRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => GenresRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   //! Features - Auth
@@ -409,7 +410,7 @@ Future<void> init() async {
     }
 
     return InviteRemoteDataSourceImpl(
-      supabaseClient: getIt(),
+      apiClient: getIt(),
       customerDetails: customerDetails,
     );
   });
@@ -447,7 +448,7 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<BillingRemoteDataSource>(
-    () => BillingRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => BillingRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   //! Features - Wallet
@@ -497,15 +498,15 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<WalletRemoteDataSource>(
-    () => WalletRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => WalletRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   getIt.registerLazySingleton<TransactionRemoteDataSource>(
-    () => TransactionRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => TransactionRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   getIt.registerLazySingleton<PaymentRemoteDataSource>(
-    () => PaymentRemoteDataSourceImpl(supabaseClient: getIt(), client: getIt()),
+    () => PaymentRemoteDataSourceImpl(apiClient: getIt(), client: getIt()),
   );
 
   //! Features - Data Usage
@@ -543,13 +544,12 @@ Future<void> init() async {
   getIt.registerLazySingleton<GatewayRemoteDataSource>(
     () => GatewayRemoteDataSourceImpl(
       client: getIt(),
-      supabaseClient:
-          getIt<SupabaseClient>(), // Cliente principal (public schema)
+      apiClient: getIt(),
     ),
   );
 
   getIt.registerLazySingleton<TrafficRemoteDataSource>(
-    () => TrafficRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => TrafficRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   //! Features - Service
@@ -577,7 +577,7 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<CustomerRemoteDataSource>(
-    () => CustomerRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => CustomerRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   getIt.registerLazySingleton<CustomerLocalDataSource>(
@@ -607,7 +607,7 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<CustomerReferralRemoteDataSource>(
-    () => CustomerReferralRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => CustomerReferralRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   //! Features - Connection
@@ -649,7 +649,7 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<CustomerBundleRemoteDataSource>(
-    () => CustomerBundleRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => CustomerBundleRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   getIt.registerLazySingleton<GatewayInfoRemoteDataSource>(
@@ -686,7 +686,7 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<ServiceRemoteDataSource>(
-    () => ServiceRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => ServiceRemoteDataSourceImpl(apiClient: getIt()),
   );
 
   // Auth Use Cases
@@ -708,7 +708,11 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<AuthRemoteDataSource>(
-    () => AuthRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => AuthRemoteDataSourceImpl(
+      apiClient: getIt(),
+      tokenStore: getIt(),
+      localDataSource: getIt(),
+    ),
   );
 
   getIt.registerLazySingleton<AuthLocalDataSource>(
@@ -740,6 +744,7 @@ Future<void> init() async {
     () => NetworkInfoImpl(connectionChecker: getIt()),
   );
   getIt.registerLazySingleton(() => SecureStorageService());
+  getIt.registerLazySingleton(() => PostgrestTokenStore());
 
   //! External
   final sharedPreferences = await SharedPreferences.getInstance();
@@ -759,6 +764,9 @@ Future<void> init() async {
 
   // Register http.Client for HTTP calls
   getIt.registerLazySingleton(() => http.Client());
+  getIt.registerLazySingleton(
+    () => PostgrestApiClient(httpClient: getIt(), tokenStore: getIt()),
+  );
 
   // Registrar dependencias de visualización de medios
   registerMediaVisualizationDependencies(getIt);
@@ -794,20 +802,6 @@ Future<void> init() async {
 
   // Data sources
   getIt.registerLazySingleton<NotificationRemoteDataSource>(
-    () => NotificationRemoteDataSourceImpl(supabaseClient: getIt()),
+    () => NotificationRemoteDataSourceImpl(apiClient: getIt()),
   );
-
-  // Supabase client will be registered after initialization
-}
-
-void registerSupabaseClient(SupabaseClient client) {
-  getIt.registerLazySingleton(() => client);
-}
-
-void registerMediaLibraryClient(SupabaseClient client) {
-  getIt.registerLazySingleton(() => client, instanceName: 'mediaLibraryClient');
-}
-
-void registerTransactionsClient(SupabaseClient client) {
-  getIt.registerLazySingleton(() => client, instanceName: 'transactionsClient');
 }

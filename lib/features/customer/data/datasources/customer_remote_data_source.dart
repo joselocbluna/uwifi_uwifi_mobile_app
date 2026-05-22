@@ -1,5 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../models/customer_details_model.dart';
@@ -12,9 +11,9 @@ abstract class CustomerRemoteDataSource {
 }
 
 class CustomerRemoteDataSourceImpl implements CustomerRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  CustomerRemoteDataSourceImpl({required this.supabaseClient});
+  CustomerRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<CustomerDetailsModel> getCustomerDetails(int customerId) async {
@@ -23,51 +22,84 @@ class CustomerRemoteDataSourceImpl implements CustomerRemoteDataSource {
         'Getting customer details for customerId: $customerId',
       );
 
-      // Prepare the request body
-      final requestBody = {'customer_id': customerId};
-
-      // Make the POST request to the RPC function
-      final response = await supabaseClient.rpc(
-        'get_customer_details',
-        params: requestBody,
+      final customer = await apiClient.getSingle(
+        'customer',
+        queryParameters: {'customer_id': customerId, 'limit': 1},
       );
 
-      AppLogger.navInfo('Response received: $response');
-
-      if (response == null) {
+      if (customer == null) {
         AppLogger.navError(
           'Error getting customer details: null response',
         );
         throw ServerException('Error getting customer details');
       }
 
-      // The response is already the list of results
-      if (response is List) {
-        // If the response is directly a list
-        final List<dynamic> responseData = response;
-        
-        if (responseData.isEmpty) {
-          throw ServerException('No details found for the customer');
+      final billingAddress = customer['billing_address_fk'] == null
+          ? null
+          : await apiClient.getSingle(
+              'address',
+              queryParameters: {
+                'address_id': customer['billing_address_fk'],
+                'limit': 1,
+              },
+            );
+      final physicalAddress = customer['physical_address_fk'] == null
+          ? null
+          : await apiClient.getSingle(
+              'address',
+              queryParameters: {
+                'address_id': customer['physical_address_fk'],
+                'limit': 1,
+              },
+            );
+
+      final billingAccount = await apiClient.getSingle(
+        'billing_account',
+        queryParameters: {'customer_fk': customerId, 'limit': 1},
+      );
+
+      final customerServices = await apiClient.getList(
+        'customer_service',
+        queryParameters: {
+          'customer_fk': customerId,
+          'limit': 50,
+        },
+      );
+
+      final services = <Map<String, dynamic>>[];
+      for (final link in customerServices) {
+        final linkMap = link as Map<String, dynamic>;
+        final serviceFk = linkMap['service_fk'];
+        if (serviceFk == null) {
+          continue;
         }
-        
-        // Convert the response to a model
-        return CustomerDetailsModel.fromJson(responseData[0]);
-      } else {
-        // If the response is a map or other type
-        AppLogger.navInfo('Response type: ${response.runtimeType}');
-        
-        // Try to convert the response directly to a model
-        try {
-          if (response is Map<String, dynamic>) {
-            return CustomerDetailsModel.fromJson(response);
-          } else {
-            throw ServerException('Unexpected response format');
-          }
-        } catch (e) {
-          AppLogger.navError('Error parsing the response: $e');
-          throw ServerException('Error parsing the response: $e');
+        final service = await apiClient.getSingle(
+          'service',
+          queryParameters: {'service_id': serviceFk, 'limit': 1},
+        );
+        if (service != null) {
+          services.add(service);
         }
       }
+
+      return CustomerDetailsModel.fromJson({
+        ...customer,
+        'billing_address': billingAddress,
+        'physical_address': physicalAddress,
+        'billing_cycle': billingAccount == null
+            ? null
+            : {
+                'customer_id': customerId,
+                'created_at': billingAccount['created_at'],
+                'day': null,
+                'bill_due_day': null,
+                'frequency': billingAccount['timezone'],
+                'automatic_charge': billingAccount['autopay_enabled'] ?? false,
+                'grace_days': 0,
+              },
+        'services': services,
+        'notes': const [],
+      });
     } catch (e) {
       AppLogger.navError('Error in getCustomerDetails: $e');
       throw ServerException(e.toString());

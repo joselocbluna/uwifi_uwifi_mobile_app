@@ -45,20 +45,20 @@ class InvoiceModel extends Invoice {
       invoiceId: json['invoice_id'] as int,
       createdAt: DateTime.parse(json['created_at'] as String),
       customerId: json['customer_id'] as int,
-      invoiceNumber: json['invoice_number'] as String,
-      customer: json['customer'] as Map<String, dynamic>,
-      services: (json['services'] as List)
+      invoiceNumber: json['invoice_number']?.toString() ?? '',
+      customer: (json['customer'] as Map<String, dynamic>?) ?? const {},
+      services: ((json['services'] as List?) ?? const [])
           .map((e) => e as Map<String, dynamic>)
           .toList(),
       currentBillingPeriod:
-          json['current_billing_period'] as Map<String, dynamic>,
+          (json['current_billing_period'] as Map<String, dynamic>?) ?? const {},
       paymentId: json['payment_id'] as int?,
       balance: toDouble(json['balance']),
       closingBalance: toDouble(json['closing_balance']),
-      dueDate: json['due_date'] as String,
+      dueDate: json['due_date']?.toString() ?? '',
       uPoints: toDouble(json['u_points']),
       discount: toDouble(json['discount']),
-      invoiceTypeId: json['invoice_type_id'] as int,
+      invoiceTypeId: json['invoice_type_id'] as int? ?? 0,
       enterpriseMetadata: json['enterprise_metadata'] as Map<String, dynamic>?,
       mediaFileId: json['media_file_id'] as String?,
       id: json['id'] as int?,

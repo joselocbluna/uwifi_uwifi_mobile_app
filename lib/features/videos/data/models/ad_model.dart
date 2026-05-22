@@ -34,24 +34,38 @@ class AdModel extends Ad {
 
   /// Crea una instancia desde un mapa de datos (JSON de Supabase)
   factory AdModel.fromJson(Map<String, dynamic> json) {
+    final createdAtValue = json['media_created_at'] ??
+        json['created_at_timestamp'] ??
+        json['created_at'];
+    final mediaTypeValue = json['media_type'] ?? json['file_type'] ?? '';
+    final mediaMimeTypeValue =
+        json['media_mime_type'] ?? json['mime_type'] ?? '';
+    final titleValue =
+        json['media_title'] ?? json['title'] ?? json['name'] ?? '';
+    final descriptionValue =
+        json['file_description'] ?? json['description'] ?? '';
+    final mediaUrlValue = json['media_url'] ?? json['file_url'] ?? '';
+    final categoriesValue = json['categories'];
+
     return AdModel(
-      id: json['media_file_id'] ?? '',
-      title: json['media_title'] ?? '',
-      description: json['file_description'] ?? '',
-      videoUrl: json['media_url'] ?? '',
-      thumbnailUrl: json['poster_url'],
-      categoryId: json['category_id'],
-      categoryName: json['category_name'],
+      id: (json['media_file_id'] ?? json['id'] ?? '').toString(),
+      title: titleValue.toString(),
+      description: descriptionValue.toString(),
+      videoUrl: mediaUrlValue.toString(),
+      thumbnailUrl:
+          json['poster_url']?.toString() ?? json['poster_img']?.toString(),
+      categoryId: json['category_id'] ?? json['media_category_fk'],
+      categoryName: json['category_name'] ?? json['name'],
       categoryImageUrl: json['category_image_url'],
-      createdAt: json['media_created_at'] != null
-          ? DateTime.parse(json['media_created_at'])
+      createdAt: createdAtValue != null
+          ? DateTime.parse(createdAtValue.toString())
           : DateTime.now(),
       posterCreatedAt: json['poster_created_at'] != null
           ? DateTime.parse(json['poster_created_at'])
           : null,
-      mediaType: json['media_type'] ?? '',
-      mediaMimeType: json['media_mime_type'] ?? '',
-      priority: json['priority'] ?? '',
+      mediaType: mediaTypeValue.toString(),
+      mediaMimeType: mediaMimeTypeValue.toString(),
+      priority: json['priority']?.toString() ?? '',
       posterTitle: json['poster_title'],
       metadata: json['metadata_json'] != null
           ? MetadataJson.fromJson(json['metadata_json'])
@@ -60,8 +74,8 @@ class AdModel extends Ad {
       partner: json['partner'],
       points: json['points'],
       seconds: json['seconds'],
-      categories: json['categories'] != null
-          ? List<String>.from(json['categories'])
+      categories: categoriesValue != null
+          ? List<String>.from(categoriesValue as List)
           : null,
       organizationFk: json['organization_fk'],
       costPerClick: json['cost_per_click'] != null
@@ -70,9 +84,7 @@ class AdModel extends Ad {
       costPerImpression: json['cost_per_impression'] != null
           ? (json['cost_per_impression'] as num).toDouble()
           : null,
-      ratio: json['ratio'] != null
-          ? (json['ratio'] as num).toDouble()
-          : null,
+      ratio: json['ratio'] != null ? (json['ratio'] as num).toDouble() : null,
       pointsPerClick: json['points_per_click'],
       pointsDollarConversionFactor: json['points_dollar_conversion_factor'],
     );
@@ -166,7 +178,8 @@ class AdModel extends Ad {
       costPerImpression: costPerImpression ?? this.costPerImpression,
       ratio: ratio ?? this.ratio,
       pointsPerClick: pointsPerClick ?? this.pointsPerClick,
-      pointsDollarConversionFactor: pointsDollarConversionFactor ?? this.pointsDollarConversionFactor,
+      pointsDollarConversionFactor:
+          pointsDollarConversionFactor ?? this.pointsDollarConversionFactor,
     );
   }
 }

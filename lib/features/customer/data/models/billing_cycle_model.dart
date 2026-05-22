@@ -15,11 +15,13 @@ class BillingCycleModel extends BillingCycle {
     return BillingCycleModel(
       customerId: json['customer_id'],
       createdAt: DateTime.parse(json['created_at']),
-      day: json['day'],
-      billDueDay: json['bill_due_day'],
-      frequency: json['frequency'],
-      automaticCharge: json['automatic_charge'],
-      graceDays: json['grace_days'],
+      day: json['day'] ?? 0,
+      billDueDay: json['bill_due_day'] ?? 0,
+      frequency: json['frequency'] is int
+          ? json['frequency'] as int
+          : int.tryParse(json['frequency']?.toString() ?? '') ?? 0,
+      automaticCharge: json['automatic_charge'] == true,
+      graceDays: json['grace_days'] ?? 0,
     );
   }
 
@@ -34,6 +36,6 @@ class BillingCycleModel extends BillingCycle {
       'grace_days': graceDays,
     };
   }
-  
+
   Map<String, dynamic> toJson() => toMap();
 }

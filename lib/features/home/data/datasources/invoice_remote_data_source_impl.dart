@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/app_logger.dart';
@@ -7,9 +7,9 @@ import '../models/invoice_model.dart';
 import 'invoice_remote_data_source.dart';
 
 class InvoiceRemoteDataSourceImpl implements InvoiceRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  InvoiceRemoteDataSourceImpl({required this.supabaseClient});
+  InvoiceRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<Either<Failure, List<InvoiceModel>>> getInvoiceHistory(
@@ -21,14 +21,18 @@ class InvoiceRemoteDataSourceImpl implements InvoiceRemoteDataSource {
       );
 
       // Realizar la solicitud GET a la vista invoice_media_file
-      final response = await supabaseClient
-          .from('invoice_media_file')
-          .select()
-          .eq('customer_id', int.parse(customerId))
-          .order('created_at', ascending: false);
+      final response = await apiClient.getList(
+        'invoice_media_file',
+        queryParameters: {
+          'customer_id': customerId,
+          'sort_by': 'created_at',
+          'order': 'desc',
+          'limit': 200,
+        },
+      );
 
       // Convertir la respuesta a una lista de modelos
-      final invoices = (response as List)
+      final invoices = response
           .map((item) => InvoiceModel.fromJson(item as Map<String, dynamic>))
           .toList();
 

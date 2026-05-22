@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/app_logger.dart';
@@ -8,59 +8,60 @@ import '../models/customer_points_model.dart';
 import 'wallet_remote_data_source.dart';
 
 class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
-  final SupabaseClient supabaseClient;
+  final PostgrestApiClient apiClient;
 
-  WalletRemoteDataSourceImpl({required this.supabaseClient});
+  WalletRemoteDataSourceImpl({required this.apiClient});
 
   @override
   Future<Either<Failure, List<AffiliatedUserModel>>> getAffiliatedUsers(
     String customerId,
   ) async {
     try {
-      // Preparar el cuerpo de la solicitud
-      final requestBody = {'customerid': customerId};
-
       AppLogger.navInfo(
-        'Obteniendo usuarios afiliados para customerId: $customerId con params: $requestBody',
+        'Obteniendo usuarios afiliados para customerId: $customerId',
       );
 
-      // Realizar la solicitud a la función RPC de Supabase
-      final response = await supabaseClient.rpc(
-        'get_afiliate_customers',
-        params: requestBody,
+      final links = await apiClient.getList(
+        'customer_affiliated',
+        queryParameters: {
+          'affiliate_fk': customerId,
+          'limit': 500,
+        },
       );
 
       // Log de la respuesta completa para diagnóstico
-      AppLogger.navInfo('Respuesta RPC raw: $response');
+      AppLogger.navInfo('Respuesta afiliados raw: $links');
 
-      if (response == null) {
-        AppLogger.navError(
-          'Error al obtener usuarios afiliados: respuesta nula',
-        );
-        return const Left(ServerFailure('Error al obtener usuarios afiliados'));
-      }
-
-      // Verificar si la respuesta es una lista
-      if (response is! List) {
-        AppLogger.navError(
-          'Error al obtener usuarios afiliados: formato incorrecto. Tipo: ${response.runtimeType}',
-        );
-        return const Left(ServerFailure('Formato de respuesta incorrecto'));
-      }
-
-      // Si la lista está vacía, retornar una lista vacía válida en lugar de error
-      if (response.isEmpty) {
-        AppLogger.navInfo('No se encontraron usuarios afiliados para este cliente');
+      if (links.isEmpty) {
+        AppLogger.navInfo(
+            'No se encontraron usuarios afiliados para este cliente');
         return const Right([]);
       }
 
       try {
-        // Convertir la respuesta a una lista de modelos
-        final affiliatedUsers = (response)
-            .map(
-              (item) => AffiliatedUserModel.fromJson(item as Map<String, dynamic>),
-            )
-            .toList();
+        final affiliatedUsers = <AffiliatedUserModel>[];
+        for (final item in links) {
+          final link = item as Map<String, dynamic>;
+          final customer = await apiClient.getSingle(
+            'customer',
+            queryParameters: {
+              'customer_id': link['customer_fk'],
+              'limit': 1,
+            },
+          );
+          if (customer == null) {
+            continue;
+          }
+          affiliatedUsers.add(
+            AffiliatedUserModel.fromJson({
+              'customer_id': customer['customer_id'],
+              'customer_name':
+                  '${customer['first_name'] ?? ''} ${customer['last_name'] ?? ''}'
+                      .trim(),
+              'is_affiliate': true,
+            }),
+          );
+        }
 
         AppLogger.navInfo(
           'Usuarios afiliados obtenidos y procesados: ${affiliatedUsers.length}',
@@ -69,8 +70,9 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
         return Right(affiliatedUsers);
       } catch (parseError) {
         AppLogger.navError('Error al parsear usuarios afiliados: $parseError');
-        AppLogger.navError('Contenido de la respuesta: $response');
-        return Left(ServerFailure('Error al procesar datos de usuarios afiliados: $parseError'));
+        AppLogger.navError('Contenido de la respuesta: $links');
+        return Left(ServerFailure(
+            'Error al procesar datos de usuarios afiliados: $parseError'));
       }
     } catch (e) {
       AppLogger.navError('Error al obtener usuarios afiliados: $e');
@@ -84,52 +86,58 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
     String customerAfiliateId,
   ) async {
     try {
-      // Preparar el cuerpo de la solicitud
-      final requestBody = {
-        'var_customer_id': int.parse(customerId),
-        'var_customer_afiliate_id': int.parse(customerAfiliateId)
-      };
-
       AppLogger.navInfo(
         'Obteniendo puntos del cliente para customerId: $customerId',
       );
 
-      // Realizar la solicitud a la función RPC de Supabase
-      final response = await supabaseClient.rpc(
-        'customer_current_point',
-        params: requestBody,
+      final currentPoints = await apiClient.getSingle(
+        'view_customer_current_point',
+        queryParameters: {
+          'customer_id': customerAfiliateId,
+          'limit': 1,
+        },
+      );
+      final walletRows = await apiClient.getList(
+        'transactions.customer_wallet',
+        queryParameters: {
+          'customer_fk': customerAfiliateId,
+          'limit': 500,
+        },
       );
 
-      if (response == null) {
-        AppLogger.navError(
-          'Error al obtener puntos del cliente: respuesta nula',
-        );
-        return const Left(ServerFailure('Error al obtener puntos del cliente'));
-      }
+      final totalDollars = walletRows.fold<double>(0.0, (sum, item) {
+        final map = item as Map<String, dynamic>;
+        final earned = (map['dollars_earned'] as num?)?.toDouble() ?? 0.0;
+        final used = (map['dollars_used'] as num?)?.toDouble() ?? 0.0;
+        return sum + earned - used;
+      });
 
-      // Verificar si la respuesta es una lista
-      if (response is! List) {
-        AppLogger.navError(
-          'Error al obtener puntos del cliente: formato de respuesta inválido',
-        );
-        return const Left(
-          ServerFailure('Formato de respuesta inválido para puntos del cliente'),
-        );
-      }
+      final totalPoints =
+          (currentPoints?['points_earned'] as num?)?.toInt() ?? 0;
+      final secondsWatched =
+          (currentPoints?['seconds_watched'] as num?)?.toInt() ?? 0;
+      final adsWatchedRaw = currentPoints?['array_agg'];
 
-      // Verificar si la lista está vacía
-      if (response.isEmpty) {
-        AppLogger.navError(
-          'Error al obtener puntos del cliente: no se encontraron datos',
-        );
-        return const Left(
-          ServerFailure('No se encontraron datos de puntos para este cliente'),
-        );
-      }
-
-      // Convertir la respuesta a un modelo
-      final customerPointsData = response[0] as Map<String, dynamic>;
-      final customerPoints = CustomerPointsModel.fromJson(customerPointsData);
+      final customerPoints = CustomerPointsModel.fromJson({
+        'customer_id': int.parse(customerId),
+        'principal_impression_points': totalPoints,
+        'affiliate_impression_points': 0,
+        'total_impression_points': totalPoints,
+        'principal_click_points': 0,
+        'affiliate_click_points': 0,
+        'total_click_points': 0,
+        'total_points': totalPoints,
+        'principal_dollars': totalDollars,
+        'affiliate_dollars': 0.0,
+        'total_dollars': totalDollars,
+        'seconds_watched': secondsWatched,
+        'ads_watched': adsWatchedRaw is List ? adsWatchedRaw : const <String>[],
+        'ads_clicked': const <String>[],
+        'ads_liked': const <String>[],
+        'affiliates_array': const <int>[],
+        'billing_start': '',
+        'billing_end': '',
+      });
 
       AppLogger.navInfo(
         'Puntos del cliente obtenidos correctamente: ${customerPoints.totalPointsEarned}',

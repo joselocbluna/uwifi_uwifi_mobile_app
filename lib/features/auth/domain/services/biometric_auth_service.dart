@@ -16,15 +16,15 @@ class BiometricAuthService {
     required BiometricPreferencesService preferencesService,
     LocalAuthentication? localAuth,
     BiometricProvider? biometricProvider,
-  }) : _localAuth = localAuth ?? LocalAuthentication(),
-       _preferencesService = preferencesService,
-       _biometricProvider = biometricProvider;
+  })  : _localAuth = localAuth ?? LocalAuthentication(),
+        _preferencesService = preferencesService,
+        _biometricProvider = biometricProvider;
 
   Future<bool> isBiometricAvailable() async {
     try {
       // Si tenemos acceso al BiometricProvider, usarlo para verificar la disponibilidad
       if (_biometricProvider != null) {
-        return _biometricProvider.isAvailable;
+        return _biometricProvider!.isAvailable;
       }
 
       // Verificación tradicional si no tenemos el provider
@@ -99,7 +99,7 @@ class BiometricAuthService {
 
       // Si tenemos acceso al BiometricProvider, usarlo para autenticar
       if (_biometricProvider != null) {
-        final authenticated = await _biometricProvider.authenticate(
+        final authenticated = await _biometricProvider!.authenticate(
           context: context,
         );
 

@@ -1,21 +1,14 @@
 import 'package:flutter/foundation.dart';
-import 'package:get_it/get_it.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uwifiapp/core/api/postgrest_api_client.dart';
 import 'package:uwifiapp/core/errors/exceptions.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/features/videos/data/datasources/video_likes_remote_data_source.dart';
 import 'package:uwifiapp/features/videos/data/models/like_response_model.dart';
 
 class VideoLikesRemoteDataSourceImpl implements VideoLikesRemoteDataSource {
-  final SupabaseClient supabaseClient;
-  late final SupabaseClient _transactionsClient;
+  final PostgrestApiClient apiClient;
 
-  VideoLikesRemoteDataSourceImpl({required this.supabaseClient}) {
-    // Obtener el cliente específico para el esquema transactions
-    _transactionsClient = GetIt.instance.get<SupabaseClient>(
-      instanceName: 'transactionsClient',
-    );
-  }
+  VideoLikesRemoteDataSourceImpl({required this.apiClient});
 
   /// Método helper para reintentar requests con backoff exponencial
   Future<T> _retryRequest<T>(
@@ -56,21 +49,17 @@ class VideoLikesRemoteDataSourceImpl implements VideoLikesRemoteDataSource {
         );
 
         // Insertar en la tabla customer_liked
-        final response = await _transactionsClient
-            .from('customer_liked')
-            .insert({
-              'customer_fk': customerId,
-              'media_file_fk': videoId,
-            })
-            .select()
-            .single();
+        await apiClient.post('transactions.customer_liked', body: {
+          'customer_fk': customerId,
+          'media_file_fk': videoId,
+        });
 
-        AppLogger.navInfo('Like registrado con éxito: $response');
+        AppLogger.navInfo('Like registrado con éxito');
 
-        return LikeResponseModel(
+        return const LikeResponseModel(
           success: true,
           message: 'Like registrado con éxito',
-          likeId: response['customer_liked_id'],
+          likeId: 1,
         );
       } catch (e) {
         AppLogger.navError('Error al registrar like: $e');
@@ -91,11 +80,13 @@ class VideoLikesRemoteDataSourceImpl implements VideoLikesRemoteDataSource {
         );
 
         // Eliminar de la tabla customer_liked
-        await _transactionsClient
-            .from('customer_liked')
-            .delete()
-            .eq('customer_fk', customerId)
-            .eq('media_file_fk', videoId);
+        await apiClient.delete(
+          'transactions.customer_liked',
+          queryParameters: {
+            'customer_fk': customerId,
+            'media_file_fk': videoId,
+          },
+        );
 
         AppLogger.navInfo('Like eliminado con éxito');
 
@@ -122,17 +113,20 @@ class VideoLikesRemoteDataSourceImpl implements VideoLikesRemoteDataSource {
         );
 
         // Consultar si existe un registro en la tabla customer_liked
-        final response = await _transactionsClient
-            .from('customer_liked')
-            .select()
-            .eq('customer_fk', customerId)
-            .eq('media_file_fk', videoId);
+        final response = await apiClient.getList(
+          'transactions.customer_liked',
+          queryParameters: {
+            'customer_fk': customerId,
+            'media_file_fk': videoId,
+            'limit': 1,
+          },
+        );
 
         // Si hay resultados, el usuario ha dado like al video
         final hasLiked = response.isNotEmpty;
-        
+
         AppLogger.navInfo('Usuario ha dado like: $hasLiked');
-        
+
         return hasLiked;
       } catch (e) {
         AppLogger.navError('Error al verificar like: $e');

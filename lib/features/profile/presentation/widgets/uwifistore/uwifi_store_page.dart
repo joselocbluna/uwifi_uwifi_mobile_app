@@ -496,11 +496,11 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                             child: Text(
                               isInCart
                                   ? AppLocalizations.of(context)
-                                        .translate('uwifiStore.inCart')
-                                        .replaceAll(
-                                          '{quantity}',
-                                          quantity.toString(),
-                                        )
+                                      .translate('uwifiStore.inCart')
+                                      .replaceAll(
+                                        '{quantity}',
+                                        quantity.toString(),
+                                      )
                                   : AppLocalizations.of(
                                       context,
                                     ).translate('uwifiStore.add'),
@@ -550,7 +550,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: iptvOptions.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final option = iptvOptions[index];
             return Container(
@@ -690,7 +690,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: phoneOptions.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final option = phoneOptions[index];
             return Container(
@@ -850,7 +850,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: giftCards.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 16),
+            separatorBuilder: (context, index) => const SizedBox(width: 16),
             itemBuilder: (context, index) {
               final giftCard = giftCards[index];
               // Aseguramos que tenga la propiedad category para consistencia
@@ -957,11 +957,11 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                             child: Text(
                               isInCart
                                   ? AppLocalizations.of(context)
-                                        .translate('uwifiStore.inCart')
-                                        .replaceAll(
-                                          '{quantity}',
-                                          quantity.toString(),
-                                        )
+                                      .translate('uwifiStore.inCart')
+                                      .replaceAll(
+                                        '{quantity}',
+                                        quantity.toString(),
+                                      )
                                   : AppLocalizations.of(
                                       context,
                                     ).translate('uwifiStore.addToCart'),
@@ -1087,7 +1087,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: deviceProducts.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 16),
+            separatorBuilder: (context, index) => const SizedBox(width: 16),
             itemBuilder: (context, index) {
               final product = deviceProducts[index];
               return Consumer<CartProvider>(
@@ -1190,11 +1190,11 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                               child: Text(
                                 isInCart
                                     ? AppLocalizations.of(context)
-                                          .translate('uwifiStore.inCart')
-                                          .replaceAll(
-                                            '{quantity}',
-                                            quantity.toString(),
-                                          )
+                                        .translate('uwifiStore.inCart')
+                                        .replaceAll(
+                                          '{quantity}',
+                                          quantity.toString(),
+                                        )
                                     : AppLocalizations.of(
                                         context,
                                       ).translate('uwifiStore.addToCart'),
@@ -1238,7 +1238,7 @@ class _UwifiStorePageState extends State<UwifiStorePage>
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: addOns.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final addon = addOns[index];
             return Consumer<CartProvider>(
@@ -1287,8 +1287,8 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                             index == 0
                                 ? Icons.support_agent
                                 : index == 1
-                                ? Icons.data_usage
-                                : Icons.family_restroom,
+                                    ? Icons.data_usage
+                                    : Icons.family_restroom,
                             color: AppTheme.getPrimaryColor(context),
                             size: 30,
                           ),
@@ -1377,11 +1377,11 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                           child: Text(
                             isInCart
                                 ? AppLocalizations.of(context)
-                                      .translate('uwifiStore.added')
-                                      .replaceAll(
-                                        '{quantity}',
-                                        quantity.toString(),
-                                      )
+                                    .translate('uwifiStore.added')
+                                    .replaceAll(
+                                      '{quantity}',
+                                      quantity.toString(),
+                                    )
                                 : AppLocalizations.of(
                                     context,
                                   ).translate('uwifiStore.add'),
@@ -1675,7 +1675,8 @@ class _UwifiStorePageState extends State<UwifiStorePage>
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _getCategories(context).length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 12),
                       itemBuilder: (context, index) {
                         final cat = _getCategories(context)[index];
                         final bool selected = index == selectedCategory;

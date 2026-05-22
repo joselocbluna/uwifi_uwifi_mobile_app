@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
@@ -18,6 +17,7 @@ import '../../data/services/customer_order_service.dart';
 import '../../domain/repositories/customer_order_repository.dart';
 import '../bloc/customer_order_bloc.dart';
 import '../widgets/order_tracker_widget.dart';
+import '../../../../injection_container.dart' as di;
 
 class ModemDeliveryProgressPage extends StatefulWidget {
   const ModemDeliveryProgressPage({super.key});
@@ -44,8 +44,7 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage>
     _setupAnimations();
 
     // Inicializar el bloc
-    final supabase = Supabase.instance.client;
-    final customerOrderService = CustomerOrderService(supabase);
+    final customerOrderService = CustomerOrderService(di.getIt());
     final customerOrderRepository = CustomerOrderRepository(
       customerOrderService,
     );
@@ -275,10 +274,10 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage>
                                               style: TextStyle(
                                                 fontSize: responsiveFontSize
                                                     .bodySmall(context),
-                                                color:
-                                                    AppTheme.getSecondaryTextColor(
-                                                      context,
-                                                    ),
+                                                color: AppTheme
+                                                    .getSecondaryTextColor(
+                                                  context,
+                                                ),
                                                 fontStyle: FontStyle.italic,
                                               ),
                                             ),
@@ -300,97 +299,93 @@ class _ModemDeliveryProgressPageState extends State<ModemDeliveryProgressPage>
                         opacity: _fadeAnimations[1],
                         child: SlideTransition(
                           position: _slideAnimations[1],
-                          child:
-                              BlocBuilder<
-                                CustomerOrderBloc,
-                                CustomerOrderState
-                              >(
-                                bloc: _customerOrderBloc,
-                                builder: (context, state) {
-                                  if (state is CustomerOrderLoading) {
-                                    return const Center(
-                                      child: Padding(
-                                        padding: EdgeInsets.all(32.0),
-                                        child: LoadingView(),
-                                      ),
-                                    );
-                                  } else if (state is CustomerOrderLoaded) {
-                                    return OrderTrackerWidget(
-                                      order: state.order,
-                                    );
-                                  } else if (state is CustomerOrderError) {
-                                    return Center(
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(32.0),
-                                        child: Column(
-                                          children: [
-                                            Icon(
-                                              Icons.error_outline,
-                                              color: AppTheme.getErrorColor(
-                                                context,
-                                              ),
-                                              size: 48,
-                                            ),
-                                            const SizedBox(height: 16),
-                                            Text(
-                                              AppLocalizations.of(
-                                                context,
-                                              ).translateWithParams(
-                                                'modemDelivery.error.message',
-                                                [state.message],
-                                              ),
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                color: AppTheme.getErrorColor(
-                                                  context,
-                                                ),
-                                                fontSize: responsiveFontSize
-                                                    .bodyMedium(context),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 16),
-                                            ElevatedButton(
-                                              onPressed: _refreshDeliveryStatus,
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor:
-                                                    AppTheme.getPrimaryColor(
-                                                      context,
-                                                    ),
-                                                foregroundColor:
-                                                    AppTheme.getInfoColor(
-                                                      context,
-                                                    ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 24,
-                                                      vertical: 12,
-                                                    ),
-                                              ),
-                                              child: Text(
-                                                AppLocalizations.of(
-                                                  context,
-                                                ).translate(
-                                                  'modemDelivery.error.retry',
-                                                ),
-                                                style: TextStyle(
-                                                  fontSize: responsiveFontSize
-                                                      .buttonMedium(context),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
+                          child: BlocBuilder<CustomerOrderBloc,
+                              CustomerOrderState>(
+                            bloc: _customerOrderBloc,
+                            builder: (context, state) {
+                              if (state is CustomerOrderLoading) {
+                                return const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(32.0),
+                                    child: LoadingView(),
+                                  ),
+                                );
+                              } else if (state is CustomerOrderLoaded) {
+                                return OrderTrackerWidget(
+                                  order: state.order,
+                                );
+                              } else if (state is CustomerOrderError) {
+                                return Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(32.0),
+                                    child: Column(
+                                      children: [
+                                        Icon(
+                                          Icons.error_outline,
+                                          color: AppTheme.getErrorColor(
+                                            context,
+                                          ),
+                                          size: 48,
                                         ),
-                                      ),
-                                    );
-                                  } else {
-                                    // Estado inicial o desconocido
-                                    return _buildPlaceholderTimeline(
-                                      context,
-                                      responsiveFontSize,
-                                    );
-                                  }
-                                },
-                              ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          ).translateWithParams(
+                                            'modemDelivery.error.message',
+                                            [state.message],
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: AppTheme.getErrorColor(
+                                              context,
+                                            ),
+                                            fontSize: responsiveFontSize
+                                                .bodyMedium(context),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        ElevatedButton(
+                                          onPressed: _refreshDeliveryStatus,
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor:
+                                                AppTheme.getPrimaryColor(
+                                              context,
+                                            ),
+                                            foregroundColor:
+                                                AppTheme.getInfoColor(
+                                              context,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 24,
+                                              vertical: 12,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            ).translate(
+                                              'modemDelivery.error.retry',
+                                            ),
+                                            style: TextStyle(
+                                              fontSize: responsiveFontSize
+                                                  .buttonMedium(context),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                // Estado inicial o desconocido
+                                return _buildPlaceholderTimeline(
+                                  context,
+                                  responsiveFontSize,
+                                );
+                              }
+                            },
+                          ),
                         ),
                       ),
 
