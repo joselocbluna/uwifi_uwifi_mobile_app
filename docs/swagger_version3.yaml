@@ -1,0 +1,4102 @@
+openapi: 3.0.3
+info:
+  title: U-WiFi API Gateway v3 + Enterprise
+  version: 3.0.0
+  description: |
+    Especificación consolidada de los flujos activos de `v3` y `enterprise`.
+
+    Estado funcional actual:
+    - Activo: Option B (billing account + 1..3 gateway subscriptions), Stripe, InvoiceCloud, endpoints internos para n8n.
+    - Activo: onboarding y billing enterprise en modo individual y consolidado.
+    - Legacy/no objetivo actual: IPPAY y PayPal.
+    - Superficies activas para consumo: `/uapi-v2/v3` y `/uapi-v2/enterprise`.
+
+    Wallet/discount en facturación:
+    - El ajuste se aplica en dólares (`allocation_amount`), no por puntos.
+    - El consumo se registra en `wallet_allocation` y se refleja en `invoice_line`.
+
+    Convención de este documento:
+    - En el runtime actual de `bin/server.dart`, los paths `v3` usan el server base `/uapi-v2/v3`.
+    - Los paths `enterprise` incluyen un `servers` override para apuntar a `/uapi-v2/enterprise`.
+    - En enterprise, `branch.email` debe interpretarse como email operativo/contacto.
+      Si ya existe en `customer.email`, el sistema genera un alias técnico interno
+      para el customer y conserva el email real en `contact.email`.
+
+servers:
+  - url: https://db-dev.u-wifi.cbluna-dev.com/uapi-v2/v3
+    description: Development
+  - url: https://db.u-wifi.com/uapi-v2/v3
+    description: Production
+  - url: http://localhost:8080/uapi-v2/v3
+    description: Local
+  - url: https://tiara-unplanned-filled.ngrok-free.dev/uapi-v2/v3
+    description: Ngrok (Development)
+
+tags:
+  - name: Onboarding
+  - name: Gateways
+  - name: Invoices
+  - name: Payments
+  - name: Customers
+  - name: Cards
+  - name: Billing
+  - name: Notifications
+  - name: Internal
+  - name: Webhooks
+  - name: Enterprise
+  - name: Deprecated
+
+paths:
+  /onboarding/gateway-bundle:
+    post:
+      tags: [Onboarding]
+      summary: Alta Option B con 1..3 gateways
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Alta inicial de una cuenta residencial con 1, 2 o 3 gateways.
+        - Migración desde lead a cuenta facturable con modelo Option B.
+
+        Flujo funcional actual:
+        1. Crea lead/customer (si no viene `customer_id`).
+        2. Genera invoice de onboarding en `PENDING` con sus líneas y PDF.
+        3. Si se envía `stripe_payment_method_id` o `credit_card_id` Stripe:
+           intenta cobrar la invoice directamente por API.
+        4. Si no se envía método de pago:
+           crea o reutiliza Stripe Checkout y retorna `payment_url`.
+        5. La provisión final (`billing_account`, `gateway_subscription`,
+           activación y shipping) se completa al confirmarse el pago.
+
+        Impacto de datos:
+        - Tablas: `customer` (opcional), `invoice`, `invoice_line`, `payment`.
+        - Post-pago: `billing_account`, `gateway_subscription`, `credit_card` (opcional).
+        - RPC: `create_lead` (opcional).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayBundleRequest'
+      responses:
+        '200':
+          description: Bundle creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /onboarding/invoicecloud-card:
+    post:
+      tags: [Onboarding]
+      summary: Alta residencial con tarjeta directa en InvoiceCloud
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Alta inicial residencial cuando el usuario captura su tarjeta dentro del formulario.
+
+        Flujo funcional:
+        1. Crea lead/customer local si no viene `customer_id`.
+        2. Sincroniza el customer en InvoiceCloud.
+        3. Valida y tokeniza la tarjeta en InvoiceCloud.
+        4. Genera invoice local de onboarding con reglas completas.
+        5. Sincroniza la invoice a InvoiceCloud.
+        6. Cobra la invoice tokenizada por InvoiceCloud.
+        7. Si aprueba, completa provisión/activación post-pago.
+        8. Si falla, conserva lead + token + invoice `PENDING`.
+
+        Impacto de datos:
+        - Tablas: `customer`, `credit_card`, `invoice`, `invoice_line`, `payment`.
+        - Integración: `invoicecloud_customer_map`, `invoicecloud_invoice_map`.
+        - Post-pago: `billing_account`, `gateway_subscription`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingInvoiceCloudCardRequest'
+      responses:
+        '200':
+          description: Onboarding completado o invoice pendiente para retry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /onboarding/ippay-single:
+    post:
+      tags: [Onboarding, Deprecated]
+      deprecated: true
+      summary: Onboarding IPPAY manual (legacy)
+      description: |
+        Endpoint legado conservado por compatibilidad.
+
+        Dirección actual del proyecto residencial:
+        - Stripe para checkout, setup y cobro online.
+        - InvoiceCloud para tokenización/cobro alterno y sincronización.
+
+        No debe considerarse el flujo objetivo para nuevas integraciones.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingIppayRequest'
+      responses:
+        '200':
+          description: Onboarding completado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /onboarding/ippay-subscription:
+    post:
+      tags: [Onboarding, Deprecated]
+      deprecated: true
+      summary: Onboarding IPPAY autopay (legacy)
+      description: |
+        Endpoint legado conservado por compatibilidad.
+
+        El autopay residencial vigente debe resolverse por `payment_gateway_assignment`
+        y ejecutarse con Stripe o InvoiceCloud según el `usage_type=AUTOPAY`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingIppayRequest'
+      responses:
+        '200':
+          description: Onboarding completado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /onboarding/paypal-single:
+    post:
+      tags: [Onboarding, Deprecated]
+      deprecated: true
+      summary: Onboarding PayPal single (deshabilitado)
+      description: |
+        Endpoint legado deshabilitado en runtime.
+        Retorna `410 Gone`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '410':
+          $ref: '#/components/responses/Gone'
+
+  /onboarding/paypal-subscription:
+    post:
+      tags: [Onboarding, Deprecated]
+      deprecated: true
+      summary: Onboarding PayPal subscription (deshabilitado)
+      description: |
+        Endpoint legado deshabilitado en runtime.
+        Retorna `410 Gone`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '410':
+          $ref: '#/components/responses/Gone'
+
+  /gateways/add:
+    post:
+      tags: [Gateways]
+      summary: Agregar gateway a una cuenta
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Cliente existente solicita gateway adicional.
+
+        Flujo funcional:
+        1. Crea `gateway_subscription` para `billing_account_id` o para `customer_id`.
+        2. Si `create_onboarding_invoice=true`, crea invoice de onboarding y sus líneas.
+
+        Impacto de datos:
+        - Tablas: `gateway_subscription`, `invoice`, `invoice_line` (opcional).
+        - RPC: `build_onboarding_invoice_lines`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddGatewayRequest'
+      responses:
+        '200':
+          description: Gateway creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gateways/{gateway_subscription_id}/cancel:
+    post:
+      tags: [Gateways]
+      summary: Cancelar gateway
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - El cliente solicita baja de un gateway específico.
+
+        Flujo funcional:
+        1. Cambia estado operativo/cobranza del gateway a cancelación pendiente de retorno.
+        2. Calcula fecha límite de devolución (`return_window_days`).
+        3. Abre caso en `gateway_return_case`.
+
+        Impacto de datos:
+        - Tablas: `gateway_subscription`, `gateway_return_case`, `billing_policy` (lectura).
+      parameters:
+        - $ref: '#/components/parameters/GatewaySubscriptionId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelGatewayRequest'
+      responses:
+        '200':
+          description: Gateway cancelado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /gateways/{gateway_subscription_id}/return-received:
+    post:
+      tags: [Gateways]
+      summary: Confirmar devolución recibida
+      description: |
+        Actor: Logística / Operaciones.
+
+        Cuándo usarlo:
+        - Se confirma físicamente la recepción del equipo.
+
+        Flujo funcional:
+        1. Marca el gateway como `RETURNED/CLOSED`.
+        2. Cierra casos de retorno abiertos para ese gateway.
+
+        Impacto de datos:
+        - Tablas: `gateway_subscription`, `gateway_return_case`.
+      parameters:
+        - $ref: '#/components/parameters/GatewaySubscriptionId'
+      responses:
+        '200':
+          description: Devolución aplicada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /gateways/by-account/{billing_account_id}:
+    get:
+      tags: [Gateways]
+      summary: Listar gateways por billing account
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Vista de gestión de activos por cuenta de cobro.
+
+        Flujo funcional:
+        - Consulta todos los `gateway_subscription` de la cuenta solicitada.
+
+        Impacto de datos:
+        - Tablas: `gateway_subscription` (solo lectura).
+      parameters:
+        - $ref: '#/components/parameters/BillingAccountId'
+      responses:
+        '200':
+          description: Lista de gateways
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /invoices:
+    get:
+      tags: [Invoices]
+      summary: Listar facturas
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Búsqueda de facturas por cuenta, gateway, cliente o estatus.
+
+        Flujo funcional:
+        - Aplica filtros opcionales y devuelve facturas ordenadas por fecha de creación.
+
+        Impacto de datos:
+        - Tablas: `invoice` (solo lectura).
+      parameters:
+        - name: billing_account_id
+          in: query
+          schema:
+            type: integer
+        - name: gateway_subscription_id
+          in: query
+          schema:
+            type: integer
+        - name: customer_id
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            example: PENDING
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Facturas filtradas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /invoices/{invoice_id}:
+    get:
+      tags: [Invoices]
+      summary: Obtener factura por id
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Consulta de detalle de una factura específica.
+
+        Flujo funcional:
+        - Retorna encabezado de `invoice` y sus `invoice_line`.
+        - Si existe una sesión Stripe vigente, expone `stripe_payment_url`
+          para redirección web/app.
+
+        Impacto de datos:
+        - Tablas: `invoice`, `invoice_line` (solo lectura).
+      parameters:
+        - $ref: '#/components/parameters/InvoiceId'
+      responses:
+        '200':
+          description: Factura encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /invoices/{invoice_id}/apply-wallet:
+    post:
+      tags: [Invoices]
+      summary: Aplicar wallet a invoice
+      description: |
+        Aplica descuento en dólares sobre una factura.
+        `allocation_amount` representa monto USD a aplicar.
+      parameters:
+        - $ref: '#/components/parameters/InvoiceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyWalletRequest'
+      responses:
+        '200':
+          description: Wallet aplicado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /invoices/{invoice_id}/record-manual-payment:
+    post:
+      tags: [Invoices]
+      summary: Registrar pago manual de una factura
+      description: |
+        Actor: U-boss / Backoffice.
+
+        Cuándo usarlo:
+        - Registrar pago recibido fuera de una pasarela activa.
+        - Marcar factura como pagada con evidencia operativa.
+
+        Flujo funcional:
+        1. Valida que la factura exista y no esté pagada/void.
+        2. Rechaza pagos parciales o montos distintos al saldo.
+        3. Inserta `customer_transaction` crédito.
+        4. Inserta `payment` con `payment_provider=MANUAL` y `source=UBOSS_MANUAL`.
+        5. Marca invoice como `PAID` y cancela retries pendientes.
+
+        Impacto de datos:
+        - Tablas: `invoice`, `payment`, `customer_transaction`, `payment_retry_schedule`.
+      parameters:
+        - $ref: '#/components/parameters/InvoiceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceManualPaymentRequest'
+      responses:
+        '200':
+          description: Pago manual registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /invoices/{invoice_id}/send:
+    post:
+      tags: [Invoices]
+      summary: Enviar o reenviar factura existente
+      description: |
+        Actor: U-boss / Backoffice.
+
+        Cuándo usarlo:
+        - Reenviar una factura existente al cliente.
+        - Generar PDF si la factura todavía no tiene archivo asociado.
+
+        Flujo funcional:
+        1. Obtiene invoice, líneas y cliente.
+        2. Si la invoice está `PENDING`, asegura una sesión Stripe
+           vigente y reutiliza el mismo link mientras no expire.
+        3. Reutiliza `media_file` existente o genera PDF nuevo.
+        4. Envía email con attachment desde bucket `invoices`.
+
+        Impacto de datos:
+        - Tablas: `invoice`, `invoice_line`, `customer`, `media_library.media_files`, `payment`.
+        - Integraciones: storage adapter S3-compatible, servicio de notificaciones, Stripe Checkout.
+      parameters:
+        - $ref: '#/components/parameters/InvoiceId'
+        - name: force_regenerate_attachment
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: Si es `true`, regenera el PDF usando el template actual antes de enviarlo.
+      responses:
+        '200':
+          description: Factura enviada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/ippay/process:
+    post:
+      tags: [Payments, Deprecated]
+      deprecated: true
+      summary: Cobro IPPAY con tarjeta nueva (legacy)
+      description: |
+        Endpoint legado conservado por compatibilidad.
+
+        Para nuevas integraciones residenciales usar:
+        - Stripe Checkout / Setup / PaymentIntents
+        - InvoiceCloud tokenize-card / pay-invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IppayProcessRequest'
+      responses:
+        '200':
+          description: Pago procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/ippay/charge-existing:
+    post:
+      tags: [Payments, Deprecated]
+      deprecated: true
+      summary: Cobro IPPAY con tarjeta existente (legacy)
+      description: |
+        Endpoint legado conservado por compatibilidad.
+
+        El cobro sobre tarjeta guardada para operación actual debe resolverse con:
+        - `POST /payments/stripe/pay-invoice`
+        - `POST /payments/invoicecloud/pay-invoice`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IppayChargeExistingRequest'
+      responses:
+        '200':
+          description: Pago procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/invoicecloud/tokenize-card:
+    post:
+      tags: [Payments]
+      summary: Tokenizar tarjeta en InvoiceCloud
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Alta o actualización de método de pago en rail InvoiceCloud.
+
+        Flujo funcional:
+        1. Envía `storage_payload` a InvoiceCloud Storage API.
+        2. Guarda token/GUID en `credit_card`.
+        3. Opcionalmente marca la tarjeta como default.
+
+        Impacto de datos:
+        - Tablas: `credit_card`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceCloudTokenizeRequest'
+      responses:
+        '200':
+          description: Tarjeta tokenizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/invoicecloud/pay-invoice:
+    post:
+      tags: [Payments]
+      summary: Pagar invoice por InvoiceCloud
+      description: |
+        Actor: Portal / Backoffice (manual) o proceso interno (autopay).
+
+        Cuándo usarlo:
+        - Cobro de factura con método de pago InvoiceCloud.
+
+        Flujo funcional:
+        1. Obtiene invoice, customer y tarjeta default.
+        2. Ejecuta pago en InvoiceCloud InvoicePay API.
+        3. Inserta `payment` y marca invoice como `PAID`.
+
+        Impacto de datos:
+        - Tablas: `invoice`, `customer`, `credit_card`, `payment`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayInvoiceRequest'
+      responses:
+        '200':
+          description: Pago aprobado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/ippay/pay-invoice:
+    post:
+      tags: [Payments, Deprecated]
+      deprecated: true
+      summary: Pagar invoice por IPPAY (legacy)
+      description: |
+        Endpoint legado conservado por compatibilidad.
+
+        La ruta vigente para cobro de invoices residenciales es:
+        - Stripe cuando la resolución de pasarela sea `STRIPE`
+        - InvoiceCloud cuando la resolución de pasarela sea `INVOICECLOUD`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayInvoiceRequest'
+      responses:
+        '200':
+          description: Pago aprobado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/stripe/create-checkout-session:
+    post:
+      tags: [Payments]
+      summary: Crear o reutilizar checkout Stripe para invoice residencial
+      description: |
+        Actor: Portal / App móvil / Backoffice residencial.
+
+        Cuándo usarlo:
+        - Cuando una invoice residencial `PENDING` se pagará en línea.
+
+        Flujo funcional:
+        0. Resuelve la pasarela configurada para `usage_type=CHECKOUT` usando
+           `payment_gateway_assignment` y fallback multi-rail.
+        1. Valida que la invoice exista, tenga saldo positivo y que siga en estado `PENDING`.
+        2. Reutiliza la Checkout Session activa si sigue vigente.
+        3. Si no existe o expiró, crea una nueva Checkout Session en Stripe.
+        4. Inserta `payment` local en estado `PENDING`.
+        5. Guarda session/url/estado en `invoice.metadata_v3.stripe`.
+
+        Reglas de negocio:
+        - No acepta pagos parciales.
+        - Sólo residencial en esta fase.
+        - Stripe no reemplaza la invoice local como fuente de verdad.
+        - Si la pasarela resuelta para checkout no es `STRIPE`, este endpoint
+          responde error y devuelve la resolución encontrada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StripeCheckoutSessionRequest'
+      responses:
+        '200':
+          description: Checkout listo para redirección
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/stripe/create-setup-session:
+    post:
+      tags: [Payments]
+      summary: Crear checkout Stripe en modo save-card
+      description: |
+        Actor: Portal / App móvil / Backoffice residencial.
+
+        Cuándo usarlo:
+        - Guardar una tarjeta para cobros futuros sin usar Stripe Subscriptions.
+
+        Flujo funcional:
+        0. Resuelve la pasarela configurada para `usage_type=AUTOPAY`.
+        1. Resuelve o crea el `Customer` de Stripe.
+        2. Crea Checkout Session en `setup` mode.
+        3. El webhook persistirá la tarjeta en `credit_card` cuando el flujo termine.
+
+        Regla:
+        - Si la pasarela resuelta para autopay no es `STRIPE`, este endpoint
+          responde error y devuelve la resolución encontrada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StripeSetupSessionRequest'
+      responses:
+        '200':
+          description: Setup checkout creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/stripe/create-setup-intent:
+    post:
+      tags: [Payments]
+      summary: Crear SetupIntent Stripe para guardar tarjeta sin redirect
+      description: |
+        Actor: Portal / App móvil.
+
+        Cuándo usarlo:
+        - Cuando el frontend usará Stripe SDK / Payment Element para capturar
+          la tarjeta sin redirección.
+
+        Flujo funcional:
+        1. Resuelve la pasarela configurada para `usage_type=AUTOPAY`.
+        2. Resuelve o crea el `Customer` de Stripe.
+        3. Crea `SetupIntent` y retorna `client_secret`.
+        4. El frontend confirma el setup con Stripe.
+        5. El webhook `setup_intent.succeeded` persiste la tarjeta en `credit_card`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StripeSetupSessionRequest'
+      responses:
+        '200':
+          description: SetupIntent creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/stripe/pay-invoice:
+    post:
+      tags: [Payments]
+      summary: Cobrar invoice con Stripe usando payment method o tarjeta guardada
+      description: |
+        Actor: Portal / App móvil / procesos internos.
+
+        Cuándo usarlo:
+        - Cobro on-session usando un `stripe_payment_method_id` generado por Stripe SDK.
+        - Cobro con una tarjeta Stripe ya guardada (`credit_card_id`).
+        - Base para futuros cobros automáticos `off_session`.
+
+        Significado de los campos de pago:
+        - `stripe_payment_method_id`: id temporal/reciente de Stripe (`pm_...`) obtenido
+          en el frontend con Stripe SDK, Payment Element o Setup/Payment flow.
+          Úsalo cuando el usuario está capturando o confirmando una tarjeta en esa misma UX.
+        - `credit_card_id`: id interno de U-WiFi en la tabla `credit_card` que referencia
+          una tarjeta Stripe ya guardada previamente para el cliente.
+          Úsalo cuando el backend ya conoce la tarjeta persistida y no necesitas reenviar
+          un `pm_...` nuevo desde el frontend.
+
+        Regla práctica:
+        - Envía `stripe_payment_method_id` para cobro on-session con tarjeta recién seleccionada.
+        - Envía `credit_card_id` para cobro con tarjeta Stripe previamente guardada.
+        - No envíes PAN/CVV al backend.
+
+        Reglas:
+        - No acepta pagos parciales.
+        - Sólo invoices `PENDING` y `OVERDUE`.
+        - No recibe PAN/CVV en texto plano; el frontend debe tokenizar con Stripe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StripeDirectInvoicePaymentRequest'
+      responses:
+        '200':
+          description: Cobro procesado o pendiente de autenticación adicional
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/stripe/session/{session_id}:
+    get:
+      tags: [Payments]
+      summary: Consultar sesión Stripe y registrar retorno UX
+      description: |
+        Actor: Portal / App móvil.
+
+        Cuándo usarlo:
+        - Después del redirect de `success_url` o `cancel_url`.
+        - Para consultar el estado real de la sesión desde el frontend.
+
+        Flujo funcional:
+        1. Consulta la Checkout Session en Stripe.
+        2. Si viene `return_result=success|cancel`, agrega un evento UX
+           en `invoice.metadata_v3.stripe.return_events`.
+        3. Retorna estado Stripe y estado local de invoice/payment.
+
+        Nota:
+        - Este endpoint no marca la invoice como pagada.
+        - El webhook Stripe sigue siendo la fuente de verdad para `PAID`.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: return_result
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [success, cancel]
+      responses:
+        '200':
+          description: Estado de sesión consultado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/stripe/webhook:
+    post:
+      tags: [Payments]
+      summary: Recibir eventos Stripe
+      description: |
+        Actor: Stripe.
+
+        Qué hace:
+        - `checkout.session.completed` en modo `payment`:
+          marca la invoice local como `PAID`, completa `payment`,
+          cancela retries, regenera PDF y reenvía invoice pagada.
+        - `checkout.session.completed` en modo `setup`:
+          guarda la tarjeta en `credit_card`.
+        - `setup_intent.succeeded`:
+          guarda la tarjeta en `credit_card` para flujos sin redirect.
+        - `payment_intent.succeeded`:
+          finaliza el cobro directo por API y marca la invoice local como `PAID`.
+        - `payment_intent.payment_failed`:
+          marca el intento local como `FAILED`.
+        - `checkout.session.expired`:
+          marca el intento local como `EXPIRED`.
+
+        Notas:
+        - Si `STRIPE_WEBHOOK_SECRET` está configurado, valida `Stripe-Signature`.
+        - Sin webhook confirmado no debe asumirse pago exitoso.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Evento recibido y procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/gateways/resolve:
+    get:
+      tags: [Payments]
+      summary: Resolver pasarela efectiva para un alcance y uso
+      description: |
+        Actor: Backoffice / integraciones internas.
+
+        Qué hace:
+        - Consulta `payment_gateway_assignment` en orden de precedencia:
+          `billing_account` -> `customer` -> `organization`.
+        - Prefiere coincidencia exacta por `usage_type`.
+        - Si no existe asignación explícita, aplica fallback multi-rail del sistema.
+      parameters:
+        - name: invoice_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: billing_account_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: customer_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: organization_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: usage_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [PRIMARY, CHECKOUT, AUTOPAY, MANUAL_FALLBACK, INVOICE_SYNC, ENTERPRISE_MANUAL]
+            default: PRIMARY
+      responses:
+        '200':
+          description: Resolución calculada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/gateways/assignments:
+    get:
+      tags: [Payments]
+      summary: Listar asignaciones multi-pasarela
+      description: |
+        Actor: Backoffice / integraciones internas.
+
+        Qué hace:
+        - Lista registros de `payment_gateway_assignment`.
+        - Adjunta el catálogo de `payment_gateway_provider` ya resuelto para cada fila.
+      parameters:
+        - name: billing_account_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: customer_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: organization_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: usage_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [PRIMARY, CHECKOUT, AUTOPAY, MANUAL_FALLBACK, INVOICE_SYNC, ENTERPRISE_MANUAL]
+      responses:
+        '200':
+          description: Asignaciones encontradas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [Payments]
+      summary: Crear asignación multi-pasarela
+      description: |
+        Actor: Backoffice / integraciones internas.
+
+        Qué hace:
+        - Crea una asignación en `payment_gateway_assignment`.
+        - Requiere exactamente un scope:
+          `billing_account_id` o `customer_id` o `organization_id`.
+        - Si `replace_existing=true`, deshabilita la asignación activa previa para ese
+          mismo scope y `usage_type`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentGatewayAssignmentRequest'
+      responses:
+        '200':
+          description: Asignación creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/reactivate:
+    post:
+      tags: [Payments]
+      summary: Reactivar cliente vencido pagando invoice existente
+      description: |
+        Actor: Portal / App móvil / Backoffice.
+
+        Cuándo usarlo:
+        - Cliente `Expired` con una única invoice `PENDING`/`OVERDUE` que representa
+          el balance completo pendiente.
+
+        Flujo funcional:
+        1. Valida que el cliente esté `Expired`.
+        2. Obtiene el balance actual.
+        3. Busca una invoice pendiente/vencida que coincida con el balance total.
+        4. Resuelve la pasarela efectiva (`CHECKOUT` por default).
+        5. Si la pasarela es Stripe:
+           - con `stripe_payment_method_id` o `credit_card_id`, intenta cobro directo
+           - sin método, crea/reutiliza Checkout y retorna `checkout_url`
+        6. Si la pasarela es InvoiceCloud:
+           - cobra la invoice con la tarjeta InvoiceCloud indicada o default
+        7. Cuando la invoice queda `PAID`, cambia al cliente a `Active` y trata de
+           rehabilitar el servicio.
+
+        Restricción actual:
+        - Este flujo requiere que exista una sola invoice cobrable que represente
+          todo el balance pendiente del cliente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactivateRequest'
+      responses:
+        '200':
+          description: Cliente reactivado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/reactivate-expired:
+    post:
+      tags: [Payments]
+      summary: Alias de compatibilidad para reactivación residencial
+      description: |
+        Alias de compatibilidad para el mismo flujo de `/payments/reactivate`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactivateRequest'
+      responses:
+        '200':
+          description: Cliente reactivado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /payments/paypal/create-order:
+    post:
+      tags: [Payments, Deprecated]
+      deprecated: true
+      summary: PayPal create-order (deshabilitado)
+      description: Endpoint legado deshabilitado en runtime. Retorna `410 Gone`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '410':
+          $ref: '#/components/responses/Gone'
+
+  /payments/paypal/create-subscription:
+    post:
+      tags: [Payments, Deprecated]
+      deprecated: true
+      summary: PayPal create-subscription (deshabilitado)
+      description: Endpoint legado deshabilitado en runtime. Retorna `410 Gone`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '410':
+          $ref: '#/components/responses/Gone'
+
+  /payments/paypal/approve:
+    post:
+      tags: [Payments, Deprecated]
+      deprecated: true
+      summary: PayPal approve (deshabilitado)
+      description: Endpoint legado deshabilitado en runtime. Retorna `410 Gone`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '410':
+          $ref: '#/components/responses/Gone'
+
+  /payments/paypal/webhook:
+    post:
+      tags: [Payments, Deprecated]
+      deprecated: true
+      summary: PayPal webhook (deshabilitado)
+      description: Endpoint legado deshabilitado en runtime. Retorna `410 Gone`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '410':
+          $ref: '#/components/responses/Gone'
+
+  /customers/create:
+    post:
+      tags: [Customers]
+      summary: Crear cliente sin cobro
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Alta de cliente sin ejecutar cobro en el mismo request.
+
+        Flujo funcional:
+        1. Llama RPC de alta (`create_lead`).
+        2. Calcula monto estimado en base a servicios enviados.
+        3. Retorna `customer_id` y resumen.
+
+        Impacto de datos:
+        - Tablas: `customer`, `service` (lectura).
+        - RPC: `create_lead`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+      responses:
+        '200':
+          description: Cliente creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /customers/{customer_id}/activate:
+    post:
+      tags: [Customers]
+      summary: Activar cliente
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Activación manual de cliente después de validaciones/cobro.
+
+        Flujo funcional:
+        - Actualiza `customer.status=Active` y genera `shared_link_id`.
+
+        Impacto de datos:
+        - Tablas: `customer`.
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Cliente activado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /customers/{customer_id}/status:
+    get:
+      tags: [Customers]
+      summary: Consultar estatus de cliente
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Consulta rápida de estado operativo/comercial del cliente.
+
+        Flujo funcional:
+        - Lee y retorna estado actual del cliente.
+
+        Impacto de datos:
+        - Tablas: `customer` (solo lectura).
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Estatus consultado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /cards/register:
+    post:
+      tags: [Cards]
+      summary: Registrar tarjeta sin cobro
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Registrar método de pago tokenizado sin ejecutar cargo inmediato.
+
+        Flujo funcional:
+        - Tokeniza y guarda tarjeta en `credit_card`; puede establecerse como default.
+
+        Impacto de datos:
+        - Tablas: `credit_card`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterCardRequest'
+      responses:
+        '200':
+          description: Tarjeta registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /cards/{card_id}/delete:
+    delete:
+      tags: [Cards]
+      summary: Desactivar tarjeta
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Baja lógica de método de pago.
+
+        Flujo funcional:
+        - Marca tarjeta como inactiva.
+
+        Impacto de datos:
+        - Tablas: `credit_card`.
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Tarjeta desactivada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [Cards]
+      summary: Desactivar tarjeta (compatibilidad POST)
+      description: |
+        Misma función que `DELETE /cards/{card_id}/delete` para compatibilidad
+        con clientes legacy.
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Tarjeta desactivada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /cards/{card_id}/set-default:
+    post:
+      tags: [Cards]
+      summary: Establecer tarjeta por defecto
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Cambio de método de pago principal.
+
+        Flujo funcional:
+        - Limpia default previo y marca la tarjeta indicada como default.
+
+        Impacto de datos:
+        - Tablas: `credit_card`.
+      parameters:
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Tarjeta actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /cards/customer/{customer_id}:
+    get:
+      tags: [Cards]
+      summary: Listar tarjetas de cliente
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Visualización de wallets/tarjetas del cliente para cobro manual o autopay.
+
+        Flujo funcional:
+        - Lista tarjetas activas del cliente.
+
+        Impacto de datos:
+        - Tablas: `credit_card` (solo lectura).
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Lista de tarjetas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /billing/process-daily:
+    post:
+      tags: [Billing]
+      summary: Facturación masiva del día (legacy v3)
+      description: |
+        Actor: Portal / Backoffice / n8n.
+
+        Cuándo usarlo:
+        - Ejecución de corrida diaria de facturación por cliente (flujo legacy v3).
+
+        Flujo funcional:
+        - Procesa clientes facturables del día y crea cargos/facturas según configuración.
+        - Si `automatic_charge=true`, resuelve la pasarela efectiva con `usage_type=AUTOPAY`.
+        - El cobro automático residencial puede terminar en Stripe o InvoiceCloud.
+        - Si no hay método compatible o el cobro falla, la invoice queda pendiente para cobro manual/checkout.
+
+        Impacto de datos:
+        - Tablas: `billing_process`, `payment`, `invoice`, `customer_transaction`, `notification_schedule`.
+        - RPC: `get_customers_to_invoice` / `get_billable_customers`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillingProcessDailyRequest'
+      responses:
+        '200':
+          description: Proceso ejecutado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /billing/process-customer:
+    post:
+      tags: [Billing]
+      summary: Facturar cliente individual (legacy v3)
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Reprocesar o forzar facturación de un cliente específico.
+
+        Flujo funcional:
+        - Evalúa servicios activos, balance y genera invoice local.
+        - Si `automatic_charge=true`, resuelve `usage_type=AUTOPAY` y trata de cobrar con Stripe o InvoiceCloud.
+        - Si el cobro no se puede completar, la invoice se envía o queda disponible para pago posterior.
+
+        Impacto de datos:
+        - Tablas: `invoice`, `payment`, `customer_transaction`, `credit_card`.
+        - RPC: `get_customer_active_services`, `get_customer_balance`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillingProcessCustomerRequest'
+      responses:
+        '200':
+          description: Cliente procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /billing/send-invoice:
+    post:
+      tags: [Billing]
+      summary: Generar y enviar factura por payment_id
+      description: |
+        Actor: Portal / Backoffice.
+
+        Cuándo usarlo:
+        - Generar PDF y envío de invoice para un pago específico.
+
+        Flujo funcional:
+        - Construye invoice, guarda PDF y registra metadatos asociados.
+
+        Impacto de datos:
+        - Tablas: `invoice`, `payment`, `customer_statement`, `media_library.media_files`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillingSendInvoiceRequest'
+      responses:
+        '200':
+          description: Invoice generado/enviado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /billing/test-invoice:
+    post:
+      tags: [Billing]
+      summary: Generar invoice de prueba
+      description: |
+        Actor: QA / Backoffice.
+
+        Cuándo usarlo:
+        - Validación de plantilla/estructura de invoice sin afectar flujo productivo.
+
+        Flujo funcional:
+        - Genera preview/test invoice para un `customer_id`.
+
+        Impacto de datos:
+        - Lectura de datos de cliente y servicios; no debe crear cobro productivo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillingTestInvoiceRequest'
+      responses:
+        '200':
+          description: Invoice de prueba generado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /notifications/process-pending:
+    post:
+      tags: [Notifications, Deprecated]
+      deprecated: true
+      summary: Procesar notificaciones pendientes (público legacy)
+      description: |
+        Endpoint legado público. Se recomienda usar el endpoint interno autenticado:
+        `POST /internal/notifications/process-pending`.
+      responses:
+        '200':
+          description: Notificaciones procesadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /internal/billing/process-daily:
+    post:
+      tags: [Internal]
+      summary: Proceso diario de billing (n8n)
+      description: |
+        Actor: n8n (scheduler diario).
+
+        Cuándo usarlo:
+        - Ejecución diaria del ciclo de facturación Option B.
+
+        Flujo funcional:
+        1. Obtiene subscriptions a facturar.
+        2. Crea invoice por gateway.
+        3. Ejecuta autopay según proveedor.
+        4. Agenda retries en caso de fallo.
+
+        Impacto de datos:
+        - Tablas: `billing_process`, `invoice`, `billing_account`, `payment`, `credit_card`.
+        - RPC: `get_gateway_subscriptions_to_invoice`, `create_gateway_invoice`, `schedule_payment_retries`.
+      security:
+        - InternalApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalProcessDailyRequest'
+      responses:
+        '200':
+          description: Proceso ejecutado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/autopay/retry-failed:
+    post:
+      tags: [Internal]
+      summary: Reintento de cobros fallidos (n8n)
+      description: |
+        Actor: n8n (scheduler horario).
+
+        Cuándo usarlo:
+        - Reintentos de cobro pendientes en ventana 0h/+24h/+72h.
+
+        Flujo funcional:
+        - Toma entradas `PENDING` de retry, reintenta cobro y marca resultado.
+
+        Impacto de datos:
+        - Tablas: `payment_retry_schedule`, `invoice`, `payment`.
+      security:
+        - InternalApiKey: []
+      responses:
+        '200':
+          description: Retries ejecutados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/sync/pull-payments:
+    post:
+      tags: [Internal]
+      summary: Pull de pagos InvoiceCloud (n8n)
+      description: |
+        Actor: n8n (scheduler horario).
+
+        Cuándo usarlo:
+        - Reconciliación de pagos InvoiceCloud sin webhooks.
+
+        Flujo funcional:
+        1. Lee checkpoint de sync.
+        2. Consulta reporte de pagos IC.
+        3. Deduplica por `PaymentGUID`.
+        4. Marca invoice pagada idempotentemente.
+
+        Impacto de datos:
+        - Tablas: `invoicecloud_sync_checkpoint`, `invoicecloud_payment_event`, `payment`, `invoice`.
+        - RPC: `mark_invoice_paid_by_provider`.
+      security:
+        - InternalApiKey: []
+      responses:
+        '200':
+          description: Sync ejecutado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/billing/process-expirations:
+    post:
+      tags: [Internal]
+      summary: Expiraciones por impago (n8n)
+      description: |
+        Actor: n8n (ventana de corte).
+
+        Cuándo usarlo:
+        - Aplicar política de overdue y suspensión por impago.
+
+        Flujo funcional:
+        - Marca invoices vencidas como `OVERDUE` y suspende gateways asociados.
+
+        Impacto de datos:
+        - Tablas: `invoice`, `gateway_subscription`.
+        - RPC: `process_invoice_expirations`.
+      security:
+        - InternalApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalRunAtRequest'
+      responses:
+        '200':
+          description: Expiraciones procesadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/billing/charge-gateway-return:
+    post:
+      tags: [Internal]
+      summary: Política de no-retorno (n8n)
+      description: |
+        Actor: n8n (scheduler diario).
+
+        Cuándo usarlo:
+        - Evaluar casos de retorno vencidos.
+
+        Flujo funcional:
+        - Penaliza casos tardíos y puede aplicar shutoff global según policy.
+
+        Impacto de datos:
+        - Tablas: `gateway_return_case`, `gateway_subscription`, `billing_policy`.
+        - RPC: `apply_non_return_policy`.
+      security:
+        - InternalApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalRunAtRequest'
+      responses:
+        '200':
+          description: Política aplicada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/notifications/process-pending:
+    post:
+      tags: [Internal]
+      summary: Procesar notificaciones pendientes (n8n)
+      description: |
+        Actor: n8n (scheduler horario).
+
+        Cuándo usarlo:
+        - Envío de cola de notificaciones del día y acciones asociadas (shutoff).
+
+        Flujo funcional:
+        - Procesa `notification_schedule` pendientes por categoría.
+
+        Impacto de datos:
+        - Tablas: `notification_schedule`, `customer`, `customer_router_view`.
+      security:
+        - InternalApiKey: []
+      responses:
+        '200':
+          description: Notificaciones procesadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/gateways/zequenze/extract-traffic:
+    post:
+      tags: [Internal, Gateways]
+      summary: Extraer snapshot de tráfico de gateways billables
+      description: |
+        Reemplaza el workflow `uwifi_gateway_zequence_info_extraction`.
+
+        Flujo funcional:
+        - Invoca `get_billable_customers`.
+        - Resuelve el `serie_no` desde `customer_router_view`.
+        - Consulta Zequenze para `Tx`, `Rx` y `Total`.
+        - Inserta snapshot en `customer_traffic_information`.
+      security:
+        - InternalApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Extracción completada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/gateways/zequenze/sync-state:
+    post:
+      tags: [Internal, Gateways]
+      summary: Sincronizar estado de routers desde Zequenze
+      description: |
+        Reemplaza el workflow `uwifi_zequenze_get_gateway_state`.
+
+        Flujo funcional:
+        - Recorre `router_detail`.
+        - Consulta Zequenze por `serie_no`.
+        - Actualiza `power`, `2.4g`, `5g` y `updated_at`.
+      security:
+        - InternalApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Sincronización completada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/gateways/zequenze/import-metrics:
+    post:
+      tags: [Internal, Gateways]
+      summary: Importar CSV horario de métricas Zequenze
+      description: |
+        Reemplaza el workflow `uwifi_zequence_gateways_metrics`.
+
+        Flujo funcional:
+        - Descarga el CSV horario configurado.
+        - Agrupa filas por gateway.
+        - Inserta snapshots agregados en `gateway_information_daily`.
+      security:
+        - InternalApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Métricas importadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /internal/enterprise/billing/process-daily:
+    post:
+      tags: [Internal, Enterprise]
+      summary: Proceso diario de billing enterprise
+      description: |
+        Actor: n8n o scheduler interno.
+
+        Cuándo usarlo:
+        - Ejecutar billing enterprise individual o consolidado sin depender del workflow n8n.
+
+        Flujo funcional:
+        - Reusa `EnterpriseBilling` y permite seleccionar `billing_mode=individual|consolidated`.
+
+        Impacto de datos:
+        - Tablas: `billing_process`, `invoice`, `payment`, `organization`, `customer`.
+      security:
+        - InternalApiKey: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalProcessDailyRequest'
+      responses:
+        '200':
+          description: Billing enterprise ejecutado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /webhooks/uwifi_contactus_process:
+    post:
+      tags: [Webhooks]
+      summary: Compatibilidad del webhook contact us
+      description: |
+        Reemplaza el workflow `uwifi_contactus_process`.
+
+        Flujo funcional:
+        - Normaliza payload legacy de n8n.
+        - Crea o reutiliza lead en `customer`.
+        - Registra auditoría operativa en `recent_activity`.
+        - Envía correo operativo y acuse al usuario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Lead procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/contactus_process:
+    post:
+      tags: [Webhooks]
+      summary: Alias legacy del webhook contact us
+      description: |
+        Alias legacy del workflow `contactus_process`.
+        Reutiliza la implementacion vigente de `uwifi_contactus_process`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Lead procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_signup_process:
+    post:
+      tags: [Webhooks]
+      summary: Compatibilidad del webhook signup
+      description: |
+        Reemplaza el workflow `uwifi_signup_process`.
+
+        Flujo funcional:
+        - Normaliza payload legacy de n8n.
+        - Inserta o reutiliza un registro en `subscribers`.
+        - Envía correo de bienvenida.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Subscriber procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_new_enterprise_customer:
+    post:
+      tags: [Webhooks, Enterprise]
+      summary: Compatibilidad del alta enterprise legacy
+      description: |
+        Reemplaza el workflow `uwifi_new_enterprise_customer`.
+        Crea organization, customer principal, contacto, direcciones, bill cycle
+        y auth user usando los managers enterprise actuales.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Alta enterprise legacy procesada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_user_reset_password:
+    post:
+      tags: [Webhooks]
+      summary: Compatibilidad del reset password para usuarios internos
+      description: |
+        Reemplaza el workflow `uwifi_user_reset_password`.
+        Genera token en `token_users` y envia correo con el link configurado por entorno.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Correo de reset procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_customer_reset_password:
+    post:
+      tags: [Webhooks]
+      summary: Compatibilidad del reset password para customers
+      description: |
+        Reemplaza el workflow `uwifi_customer_reset_password`.
+        Genera token en `token_users` y envia correo con el link configurado por entorno.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Correo de reset procesado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_upload_enterprise_branches:
+    post:
+      tags: [Webhooks, Enterprise]
+      summary: Compatibilidad del upload de sucursales enterprise
+      description: |
+        Reemplaza el workflow `uwifi_upload_enterprise_branches`.
+
+        Soporta:
+        - `application/json` con `main_customer_id` y `rows`
+        - `multipart/form-data` con `main_customer_id` y archivo `.xlsx`
+
+        Flujo funcional:
+        - Normaliza filas del archivo o payload.
+        - Reutiliza managers enterprise para crear customer, contact y addresses por sucursal.
+        - Procesa cada fila en transacción independiente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Importación procesada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/upload_enterprise_branches:
+    post:
+      tags: [Webhooks, Enterprise]
+      summary: Alias legacy del upload de sucursales enterprise
+      description: |
+        Alias legacy del workflow `upload_enterprise_branches`.
+        Reutiliza la misma implementación que `uwifi_upload_enterprise_branches`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Importación procesada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_upload_files:
+    post:
+      tags: [Webhooks, Media]
+      summary: Compatibilidad del upload simple de archivos
+      description: |
+        Reemplaza el workflow `uwifi_upload_files`.
+
+        Soporta:
+        - `application/json` con metadata y archivo en base64
+        - `multipart/form-data` con metadata y un archivo binario
+
+        Flujo funcional:
+        - Sube el archivo al bucket solicitado usando storage.
+        - Registra metadata en `media_library.media_files`.
+        - Responde en texto plano con `media_file_id` para mantener compatibilidad legacy.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Media file creado; el body es el `media_file_id`
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /webhooks/upload_files:
+    post:
+      tags: [Webhooks, Media]
+      summary: Alias legacy del upload simple de archivos
+      description: |
+        Alias legacy del workflow `upload_files`.
+        Reutiliza la misma implementación que `uwifi_upload_files`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Media file creado; el body es el `media_file_id`
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /webhooks/uwifi_upload_files_vp:
+    post:
+      tags: [Webhooks, Media]
+      summary: Compatibilidad del upload dual video plus poster
+      description: |
+        Reemplaza el workflow `uwifi_upload_files_vp`.
+
+        Flujo funcional:
+        - Procesa `video` e `image`.
+        - Sube ambos archivos a storage.
+        - Registra ambos en `media_library.media_files`.
+        - Formaliza la relación poster/video en `media_library.media_posters`.
+        - Responde `Success` en texto plano para mantener compatibilidad legacy.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Carga VP procesada; el body es `Success`
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /webhooks/uwifi_shipping_bundle_init:
+    post:
+      tags: [Webhooks, Onboarding]
+      summary: Compatibilidad del init legacy para onboarding shipping bundle
+      description: |
+        Reemplaza el workflow `uwifi_shipping_bundle_init`.
+
+        Flujo de compatibilidad:
+        - Normaliza el payload legacy con `customer_data`, `services` y `payment`.
+        - Redirige al onboarding activo del gateway.
+        - Si `payment.type=ippay`, reutiliza el manager legacy aún disponible en la app.
+        - Si `payment.type=paypal`, responde error porque PayPal quedó fuera del alcance actual.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Init procesado y reenviado al onboarding vigente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/shipping_bundle_order_started:
+    post:
+      tags: [Webhooks, Shipping]
+      summary: Inicia la orden operativa de shipping bundle
+      description: |
+        Reemplaza el workflow `shipping_bundle_order_started`.
+
+        Flujo funcional:
+        - Busca el customer y su dirección física.
+        - Consulta cobertura por ZIP para inferir providers candidatos.
+        - Crea la orden en `public.order`.
+        - Registra providers en `public.order_provider`.
+        - Registra historial en `public.order_action`.
+        - Crea una asignación planeada en `public.gateway_hardware_assignment`.
+        - Envía correo de compra al cliente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Orden de shipping inicializada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_shipping_bundle_customer_creation:
+    post:
+      tags: [Webhooks, Shipping]
+      summary: Wrapper de compatibilidad para creación de customer shipping
+      description: |
+        Reemplaza el workflow `uwifi_shipping_bundle_customer_creation`.
+
+        Mantiene el contrato legacy, pero delega la creación real al init
+        vigente de shipping bundle dentro de la API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Customer creation procesado por compatibilidad
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_shipping_bundle_payment:
+    post:
+      tags: [Webhooks, Shipping]
+      summary: Wrapper no-op del pago legacy de shipping
+      description: |
+        Reemplaza el workflow `uwifi_shipping_bundle_payment`.
+
+        El workflow original ya no controla cobro real desde n8n.
+        La API responde compatibilidad positiva y conserva el payload de entrada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Wrapper de pago ejecutado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_shipping_bundle_bundle_assigned_v1:
+    post:
+      tags: [Webhooks, Shipping]
+      summary: Registra la asignación física del bundle
+      description: |
+        Reemplaza el workflow `uwifi_shipping_bundle_bundle_assigned_v1`.
+
+        Flujo funcional:
+        - Recibe `order_id` y normalmente el `gateway_serial_number` escaneado.
+        - Busca el bundle pre-registrado en `router_detail` + `router_sim_connection`.
+        - Soporta bundles con 1..3 SIMs ya relacionados.
+        - Relaciona gateway y SIMs a la orden mediante `order_product`.
+        - Si llega el payload legacy con `gateway` + `sim_1..sim_3`, mantiene compatibilidad y crea el bundle en ese momento.
+        - Cierra `Waiting for Equipment Assignment`.
+        - Abre `Waiting for Packaging`.
+        - Actualiza la asignación planeada en `gateway_hardware_assignment`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              order_id: 12345
+              gateway_serial_number: "GW-ABC-0001"
+      responses:
+        '200':
+          description: Bundle asignado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_shipping_bundle_bundle_packaged:
+    post:
+      tags: [Webhooks, Shipping]
+      summary: Avanza el bundle a empaque
+      description: |
+        Reemplaza el workflow `uwifi_shipping_bundle_bundle_packaged`.
+
+        Flujo funcional:
+        - Recibe la referencia operativa del bundle (`order_id` o `gateway_serial_number`).
+        - Permite persistir `shipping_carrier`, `tracking_number` y metadata de etiqueta.
+        - Avanza inventario, acciones de orden y acciones de producto desde
+          `Packaging` hacia `Waiting for Delivery`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              order_id: 12345
+              gateway_serial_number: "GW-ABC-0001"
+              shipping_carrier: "UPS"
+              tracking_number: "1Z999AA10123456784"
+              label_url: "https://carrier.example/labels/1Z999AA10123456784.pdf"
+              shipping_label_data:
+                box_type: "medium"
+                packed_by: "warehouse_user"
+      responses:
+        '200':
+          description: Bundle empaquetado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_shipping_bundle_bundle_sent:
+    post:
+      tags: [Webhooks, Shipping]
+      summary: Avanza el bundle a enviado
+      description: |
+        Reemplaza el workflow `uwifi_shipping_bundle_bundle_sent`.
+
+        Flujo funcional:
+        - Puede resolver la orden por `order_id`, `gateway_serial_number` o `tracking_number`.
+        - Avanza inventario y acciones al estado `Sent to Client`.
+        - Si llega metadata de envío, la persiste en `gateway_hardware_assignment`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              tracking_number: "1Z999AA10123456784"
+              shipping_carrier: "UPS"
+      responses:
+        '200':
+          description: Bundle enviado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_shipping_bundle_bundle_delivered:
+    post:
+      tags: [Webhooks, Shipping]
+      summary: Marca el bundle como entregado y operativo
+      description: |
+        Reemplaza el workflow `uwifi_shipping_bundle_bundle_delivered`.
+
+        Flujo funcional:
+        - Se conserva por compatibilidad con el cierre operativo/app.
+        - Mueve el inventario a `Waiting for Connection`.
+        - Cierra `Sent to Client` y termina la orden en `Order Finished`.
+        - Marca la asignación en `gateway_hardware_assignment` como `ACTIVE`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              gateway_serial_number: "GW-ABC-0001"
+      responses:
+        '200':
+          description: Bundle entregado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_gateway_status:
+    post:
+      tags: [Webhooks, Gateways]
+      summary: Compatibilidad del control remoto de gateway
+      description: |
+        Reemplaza el workflow `uwifi_gateway_status`.
+
+        Soporta acciones legacy:
+        - `all`
+        - `ethernet`
+        - `wifi`
+        - `2.4g`
+        - `5g`
+        - `reboot`
+        - `restart`
+
+        Además actualiza `router_detail` para mantener el estado reflejado en la base.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Acción ejecutada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_gateway_zequence_info:
+    post:
+      tags: [Webhooks, Gateways]
+      summary: Leer y refrescar estado de un gateway por serie
+      description: |
+        Reemplaza el workflow `uwifi_gateway_zequence_info`.
+
+        Consulta Zequenze para un `parent__serial_number`, extrae estado de
+        conexión y WiFi, actualiza `router_detail` y devuelve el payload crudo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Estado consultado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /webhooks/uwifi_gateway_zequence_info_usage:
+    post:
+      tags: [Webhooks, Gateways]
+      summary: Obtener consumo mensual estimado de un gateway/customer
+      description: |
+        Reemplaza el workflow `uwifi_gateway_zequence_info_usage`.
+
+        Flujo funcional:
+        - Busca el gateway asociado al `customer_id`.
+        - Consulta el snapshot más reciente en `customer_traffic_information`.
+        - Lee tráfico actual (`Tx`, `Rx`, `Total`) desde Zequenze.
+        - Devuelve el delta mensual calculado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Consumo calculado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+
+  /enterprise/create-customer:
+    servers:
+      - url: https://db.u-wifi.com/uapi
+        description: Production API root
+      - url: http://localhost:8080/uapi
+        description: Local API root
+    post:
+      tags: [Enterprise]
+      summary: Crear cliente enterprise con facturación por sucursal + summary invoice
+      description: |
+        Actor: U-boss / Backoffice enterprise.
+
+        Qué hace:
+        1. Crea la organización enterprise.
+        2. Crea el cliente principal y su contacto.
+        3. Crea cada sucursal como `customer` independiente.
+        4. Registra direcciones, servicios, transacciones y pago inicial por sucursal.
+        5. Genera una factura individual por branch y una summary invoice para el main customer.
+
+        Regla importante de email:
+        - `branch.email` es el email operativo del contacto.
+        - Si ese email ya existe en `customer.email`, el sistema crea un alias técnico
+          `@uwifi.internal` para el customer y conserva el email real en `contact.email`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseCreateCustomerRequest'
+      responses:
+        '200':
+          description: Cliente enterprise creado y facturado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseCreateCustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /enterprise/create-customer-consolidated:
+    servers:
+      - url: https://db.u-wifi.com/uapi
+        description: Production API root
+      - url: http://localhost:8080/uapi
+        description: Local API root
+    post:
+      tags: [Enterprise]
+      summary: Crear cliente enterprise con cobro y factura consolidada
+      description: |
+        Actor: U-boss / Backoffice enterprise.
+
+        Qué hace:
+        1. Crea organización, cliente principal y sucursales.
+        2. Registra servicios en cada branch.
+        3. Crea una transacción consolidada en el cliente principal.
+        4. Procesa un pago único consolidado.
+        5. Genera una sola invoice consolidada para todo el enterprise.
+
+        Regla importante de email:
+        - `branch.email` sigue siendo email de contacto y puede repetirse entre sucursales.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseCreateCustomerRequest'
+      responses:
+        '200':
+          description: Cliente enterprise creado con facturación consolidada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseCreateCustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /enterprise/billing:
+    servers:
+      - url: https://db.u-wifi.com/uapi
+        description: Production API root
+      - url: http://localhost:8080/uapi
+        description: Local API root
+    post:
+      tags: [Enterprise]
+      summary: Ejecutar billing enterprise mensual por sucursal
+      description: |
+        Actor: Scheduler / Backoffice.
+
+        Ejecuta el proceso de facturación enterprise en modo individual:
+        - cada branch puede generar su propia invoice
+        - el main customer recibe una summary invoice
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseBillingRunRequest'
+      responses:
+        '200':
+          description: Proceso de billing lanzado/completado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseBillingRunResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /enterprise/billing-consolidated:
+    servers:
+      - url: https://db.u-wifi.com/uapi
+        description: Production API root
+      - url: http://localhost:8080/uapi
+        description: Local API root
+    post:
+      tags: [Enterprise]
+      summary: Ejecutar billing enterprise consolidado
+      description: |
+        Actor: Scheduler / Backoffice.
+
+        Ejecuta el proceso de facturación enterprise en modo consolidado:
+        - una sola invoice por cliente principal
+        - sin facturas mensuales individuales por branch
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseBillingRunRequest'
+      responses:
+        '200':
+          description: Proceso de billing consolidado lanzado/completado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseBillingRunResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /enterprise/add-branch:
+    servers:
+      - url: https://db.u-wifi.com/uapi
+        description: Production API root
+      - url: http://localhost:8080/uapi
+        description: Local API root
+    post:
+      tags: [Enterprise]
+      summary: Agregar sucursal a un cliente enterprise existente
+      description: |
+        Actor: U-boss / Backoffice enterprise.
+
+        Qué hace:
+        1. Valida que el `main_customer_id` exista y sea enterprise.
+        2. Crea una nueva sucursal como customer independiente.
+        3. Registra el contacto y servicios iniciales.
+        4. Si se envía `payment`, procesa el cobro inicial y genera invoice.
+
+        Regla de email compartido:
+        - ya no falla por email repetido entre branches.
+        - la respuesta incluye `contact_email`, `customer_email` y
+          `uses_internal_customer_email` para troubleshooting/UI.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseAddBranchRequest'
+      responses:
+        '200':
+          description: Sucursal creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseAddBranchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /enterprise/add-branch-service:
+    servers:
+      - url: https://db.u-wifi.com/uapi
+        description: Production API root
+      - url: http://localhost:8080/uapi
+        description: Local API root
+    post:
+      tags: [Enterprise]
+      summary: Agregar gateways/servicios a una branch existente
+      description: |
+        Actor: U-boss / Backoffice enterprise.
+
+        Qué hace:
+        1. Verifica que el `branch_customer_id` exista y pertenezca a enterprise.
+        2. Incrementa la cantidad de servicios gateway/internet.
+        3. Calcula prorrateo cuando no coincide con el billing day.
+        4. Si se envía `payment`, cobra y genera invoice para los nuevos servicios.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseAddBranchServiceRequest'
+      responses:
+        '200':
+          description: Servicios agregados a la sucursal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseAddBranchServiceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /enterprise/test-invoice:
+    servers:
+      - url: https://db.u-wifi.com/uapi
+        description: Production API root
+      - url: http://localhost:8080/uapi
+        description: Local API root
+    post:
+      tags: [Enterprise]
+      summary: Generar PDF de prueba para invoice enterprise
+      description: |
+        Actor: Backoffice / QA.
+
+        Genera una invoice de prueba para un cliente enterprise existente.
+        Puede trabajar en modo:
+        - `summary`: genera referencias individuales por branch para el PDF
+        - `consolidated`: genera una sola vista consolidada
+
+        Uso recomendado:
+        - validar layout y datos de invoice antes de correr billing real
+        - probar shared contact email sin afectar cobro productivo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseTestInvoiceRequest'
+      responses:
+        '200':
+          description: Invoice de prueba generada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseTestInvoiceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    InternalApiKey:
+      type: apiKey
+      in: header
+      name: x-internal-key
+
+  parameters:
+    CustomerId:
+      name: customer_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    CardId:
+      name: card_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    BillingAccountId:
+      name: billing_account_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    GatewaySubscriptionId:
+      name: gateway_subscription_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    InvoiceId:
+      name: invoice_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    GenericSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation completed
+        data:
+          type: object
+          description: Contenedor opcional con datos de negocio.
+      additionalProperties: false
+
+    InvoiceListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        count:
+          type: integer
+        invoices:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+    InvoiceManualPaymentRequest:
+      type: object
+      required:
+        - method
+        - amount
+        - entered_by
+      properties:
+        method:
+          type: string
+          enum: [CHECK, WIRE, ACH, CASH, OTHER]
+          example: CHECK
+        amount:
+          type: number
+          format: double
+          example: 55.00
+        received_at:
+          type: string
+          format: date-time
+          example: 2026-04-29T18:30:00Z
+        reference:
+          type: string
+          example: CHK-20491
+        notes:
+          type: string
+          example: Received at front desk
+        entered_by:
+          type: string
+          example: uboss.admin@uwifi.com
+        details:
+          type: object
+          additionalProperties: true
+
+    StripeCheckoutSessionRequest:
+      type: object
+      required: [invoice_id]
+      properties:
+        invoice_id:
+          type: integer
+          example: 5812
+        customer_id:
+          type: integer
+          description: Opcional. Si no se envía, se infiere desde la invoice.
+          example: 848
+      additionalProperties: false
+
+    StripeSetupSessionRequest:
+      type: object
+      required: [customer_id]
+      properties:
+        customer_id:
+          type: integer
+          example: 848
+        set_as_default:
+          type: boolean
+          default: true
+        automatic:
+          type: boolean
+          default: false
+          description: |
+            Prepara la tarjeta para autopay futuro. En esta fase no dispara
+            cobros off-session por sí sola.
+      additionalProperties: false
+
+    StripeDirectInvoicePaymentRequest:
+      type: object
+      required: [invoice_id]
+      description: |
+        Request para cobrar una invoice por Stripe.
+
+        Debes enviar uno de estos identificadores de método de pago:
+        - `stripe_payment_method_id` para un método recién generado por Stripe en frontend.
+        - `credit_card_id` para una tarjeta Stripe ya guardada en U-WiFi.
+
+        Si envías ambos, el backend prioriza `stripe_payment_method_id` como método explícito
+        de cobro actual.
+      properties:
+        invoice_id:
+          type: integer
+          example: 5812
+        customer_id:
+          type: integer
+          nullable: true
+        stripe_payment_method_id:
+          type: string
+          nullable: true
+          description: |
+            Identificador Stripe `pm_...` generado por Stripe SDK / Payment Element.
+
+            Úsalo cuando el usuario selecciona o captura una tarjeta en el frontend
+            y deseas cobrar esa invoice en la misma sesión.
+
+            No es el id interno de la tabla `credit_card`.
+            No enviar número de tarjeta crudo al backend.
+          example: pm_1RvExample123
+        credit_card_id:
+          type: integer
+          nullable: true
+          description: |
+            Id interno de U-WiFi en la tabla `credit_card` para una tarjeta ya guardada.
+
+            Debe apuntar a una tarjeta activa del cliente con `payment_provider=STRIPE`.
+            Úsalo para cobros posteriores con método persistido, sin reenviar un `pm_...` nuevo.
+          example: 987
+        save_card:
+          type: boolean
+          default: true
+        set_as_default:
+          type: boolean
+          default: true
+        automatic:
+          type: boolean
+          default: false
+        off_session:
+          type: boolean
+          default: false
+      additionalProperties: false
+
+    PaymentGatewayAssignmentRequest:
+      type: object
+      required: [provider_code, usage_type]
+      properties:
+        provider_code:
+          type: string
+          example: STRIPE
+        usage_type:
+          type: string
+          enum: [PRIMARY, CHECKOUT, AUTOPAY, MANUAL_FALLBACK, INVOICE_SYNC, ENTERPRISE_MANUAL]
+          example: CHECKOUT
+        billing_account_id:
+          type: integer
+          nullable: true
+        customer_id:
+          type: integer
+          nullable: true
+        organization_id:
+          type: integer
+          nullable: true
+        priority:
+          type: integer
+          default: 1
+        is_enabled:
+          type: boolean
+          default: true
+        replace_existing:
+          type: boolean
+          default: true
+        metadata:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+
+    GatewayBundleRequest:
+      type: object
+      description: |
+        Se permite `customer_id` para cliente existente o datos de alta para crear uno nuevo.
+
+        Escenarios activos:
+        - Sin método de pago: genera invoice de onboarding y retorna `payment_url` de Stripe Checkout.
+        - Con `stripe_payment_method_id`: intenta cobro directo por Stripe usando un `pm_...`
+          recién generado por el frontend.
+        - Con `credit_card_id` Stripe: intenta cobro directo usando una tarjeta Stripe
+          ya guardada en `credit_card`.
+
+        La provisión final del bundle ocurre al confirmarse el pago del onboarding.
+      properties:
+        customer_id:
+          type: integer
+        gateway_count:
+          type: integer
+          minimum: 1
+          maximum: 3
+          default: 1
+        timezone:
+          type: string
+          example: America/Tijuana
+        trial_enabled:
+          type: boolean
+          description: |
+            Controlado por configuración del backend.
+            Para este flujo actualmente se usa `RESIDENTIAL_ONBOARDING_TRIAL_ENABLED=true`.
+        activation_date:
+          type: string
+          format: date
+          description: |
+            Opcional. Si no se envía, el backend usa la fecha/hora actual del servidor.
+        autopay:
+          type: boolean
+          default: true
+          description: |
+            Define si el customer queda preparado para autopay futuro con la tarjeta
+            tokenizada en InvoiceCloud.
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile_phone:
+          type: string
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInput'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceInput'
+        stripe_payment_method_id:
+          type: string
+          nullable: true
+          description: |
+            Id Stripe `pm_...` generado en frontend con Stripe SDK.
+
+            Si se envía, el onboarding intentará cobrar la invoice directamente
+            por Stripe sin redirección a Checkout.
+
+            Úsalo cuando el usuario acaba de capturar/confirmar su método de pago.
+        credit_card_id:
+          type: integer
+          nullable: true
+          description: |
+            Id interno de U-WiFi en `credit_card` para una tarjeta Stripe ya guardada.
+
+            Si se envía, el onboarding intentará cobrar la invoice directamente por API
+            usando ese método persistido.
+        save_card:
+          type: boolean
+          default: true
+        set_as_default:
+          type: boolean
+          default: true
+        automatic:
+          type: boolean
+          default: false
+      additionalProperties: false
+      example:
+        first_name: "Stripe"
+        last_name: "Test Customer"
+        email: "stripe.test.customer@example.com"
+        mobile_phone: "6195550101"
+        gateway_count: 1
+        timezone: America/Tijuana
+        activation_date: '2026-05-04'
+        autopay: true
+        addresses:
+          - address_1: "123 Main St"
+            city: "San Diego"
+            state_code: "CA"
+            zipcode: "92101"
+            type: "service"
+          - address_1: "123 Main St"
+            city: "San Diego"
+            state_code: "CA"
+            zipcode: "92101"
+            type: "billing"
+        services:
+          - service_id: 1
+            quantity: 1
+
+    OnboardingInvoiceCloudCardRequest:
+      type: object
+      required: [first_name, last_name, email, mobile_phone, credit_card]
+      description: |
+        Request de onboarding síncrono con captura de tarjeta directa para InvoiceCloud.
+        Si se envía `customer_id`, reusa el lead/customer existente.
+      properties:
+        customer_id:
+          type: integer
+        gateway_count:
+          type: integer
+          minimum: 1
+          maximum: 3
+          default: 1
+        timezone:
+          type: string
+          example: America/Tijuana
+        trial_enabled:
+          type: boolean
+          default: false
+        activation_date:
+          type: string
+          format: date
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile_phone:
+          type: string
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInput'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceInput'
+        set_as_default:
+          type: boolean
+          default: true
+        credit_card:
+          $ref: '#/components/schemas/CreditCardInput'
+      additionalProperties: false
+      example:
+        first_name: "InvoiceCloud"
+        last_name: "Direct Customer"
+        email: "invoicecloud.direct.customer@example.com"
+        mobile_phone: "6195550101"
+        gateway_count: 1
+        timezone: America/Tijuana
+        trial_enabled: true
+        activation_date: '2026-05-04'
+        addresses:
+          - address_1: "123 Main St"
+            city: "San Diego"
+            state_code: "CA"
+            zipcode: "92101"
+            type: "service"
+          - address_1: "123 Main St"
+            city: "San Diego"
+            state_code: "CA"
+            zipcode: "92101"
+            type: "billing"
+        services:
+          - service_id: 1
+            quantity: 1
+        credit_card:
+          card_number: "4111111111111111"
+          exp_month: "12"
+          exp_year: "2028"
+          cvv: "123"
+          card_holder: "InvoiceCloud Direct Customer"
+
+    AddGatewayRequest:
+      type: object
+      properties:
+        billing_account_id:
+          type: integer
+        customer_id:
+          type: integer
+        gateway_label:
+          type: string
+        gateway_identifier:
+          type: string
+        serial_number:
+          type: string
+        service_address_fk:
+          type: integer
+        activation_date:
+          type: string
+          format: date
+        trial_enabled:
+          type: boolean
+          default: false
+        monthly_rate:
+          type: number
+          format: double
+        create_onboarding_invoice:
+          type: boolean
+          default: true
+      additionalProperties: false
+      example:
+        billing_account_id: 890
+        gateway_label: "Gateway 2"
+        gateway_identifier: "GW-890-2"
+        serial_number: "SN-A1B2C3"
+        service_address_fk: 456
+        activation_date: '2026-04-01'
+        trial_enabled: false
+        monthly_rate: 55.0
+        create_onboarding_invoice: true
+
+    OnboardingIppayRequest:
+      type: object
+      deprecated: true
+      required: [first_name, last_name, email, mobile_phone, credit_card]
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile_phone:
+          type: string
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInput'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceInput'
+        credit_card:
+          $ref: '#/components/schemas/CreditCardInput'
+      additionalProperties: false
+      example:
+        first_name: "Jane"
+        last_name: "Doe"
+        email: "jane@example.com"
+        mobile_phone: "6195550101"
+        addresses:
+          - address_1: "123 Main St"
+            city: "San Diego"
+            state_code: "CA"
+            zipcode: "92101"
+            type: "service"
+        services:
+          - service_id: 1
+            quantity: 1
+        credit_card:
+          card_number: "4111111111111111"
+          exp_month: "12"
+          exp_year: "28"
+          cvv: "123"
+          card_holder: "Jane Doe"
+
+    CancelGatewayRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          example: customer_cancelled
+
+    ApplyWalletRequest:
+      type: object
+      required: [allocation_amount]
+      properties:
+        allocation_amount:
+          type: number
+          format: double
+          minimum: 0.01
+          description: Monto en USD a aplicar desde wallet.
+
+    InvoiceCloudTokenizeRequest:
+      type: object
+      required: [customer_id, storage_payload]
+      properties:
+        customer_id:
+          type: integer
+        set_as_default:
+          type: boolean
+          default: true
+        card_holder:
+          type: string
+        exp_month:
+          type: string
+        exp_year:
+          type: string
+        last_four_digits:
+          type: string
+        storage_payload:
+          $ref: '#/components/schemas/InvoiceCloudStoragePayload'
+      additionalProperties: false
+      example:
+        customer_id: 12345
+        set_as_default: true
+        card_holder: "Jane Doe"
+        exp_month: "12"
+        exp_year: "28"
+        last_four_digits: "1111"
+        storage_payload:
+          CustomerFirstName: "Jane"
+          CustomerLastName: "Doe"
+          CustomerEmailAddress: "jane@example.com"
+          BillingAddressLine1: "123 Main St"
+          BillingCity: "San Diego"
+          BillingState: "CA"
+          BillingZip: "92101"
+          CardNumber: "4111111111111111"
+          ExpirationMonth: "12"
+          ExpirationYear: "28"
+          CVV: "123"
+
+    InvoiceCloudStoragePayload:
+      type: object
+      description: |
+        Payload base para InvoiceCloud Storage API. Los nombres exactos de campo
+        pueden variar según configuración del biller, pero este formato cubre el caso esperado.
+      properties:
+        CustomerFirstName:
+          type: string
+        CustomerLastName:
+          type: string
+        CustomerEmailAddress:
+          type: string
+          format: email
+        BillingAddressLine1:
+          type: string
+        BillingCity:
+          type: string
+        BillingState:
+          type: string
+        BillingZip:
+          type: string
+        CardNumber:
+          type: string
+        ExpirationMonth:
+          type: string
+        ExpirationYear:
+          type: string
+        CVV:
+          type: string
+      additionalProperties: true
+      example:
+        CustomerFirstName: "Jane"
+        CustomerLastName: "Doe"
+        CustomerEmailAddress: "jane@example.com"
+        BillingAddressLine1: "123 Main St"
+        BillingCity: "San Diego"
+        BillingState: "CA"
+        BillingZip: "92101"
+        CardNumber: "4111111111111111"
+        ExpirationMonth: "12"
+        ExpirationYear: "28"
+        CVV: "123"
+
+    PayInvoiceRequest:
+      type: object
+      required: [invoice_id]
+      properties:
+        invoice_id:
+          type: integer
+        customer_id:
+          type: integer
+        credit_card_id:
+          type: integer
+          nullable: true
+          description: |
+            Opcional. Permite forzar el método InvoiceCloud a usar una tarjeta específica
+            ya almacenada para el cliente.
+        source:
+          type: string
+          example: MANUAL
+        payment_payload:
+          $ref: '#/components/schemas/InvoiceCloudPaymentPayloadOverride'
+      additionalProperties: false
+      example:
+        invoice_id: 1001
+        customer_id: 12345
+        source: MANUAL
+        payment_payload:
+          InvoiceNumber: "GS-99-202604"
+          TotalAmount: 55.0
+          BillerReference: "invoice-1001"
+
+    InvoiceCloudPaymentPayloadOverride:
+      type: object
+      description: |
+        Campos opcionales para sobrescribir el payload base de cobro en InvoiceCloud.
+        Se usa principalmente en pruebas o integraciones avanzadas.
+      properties:
+        InvoiceNumber:
+          type: string
+        TotalAmount:
+          type: number
+          format: double
+        ConvenienceFee:
+          type: number
+          format: double
+        CreditCardToken:
+          type: string
+        BillerReference:
+          type: string
+      additionalProperties: true
+      example:
+        InvoiceNumber: "GS-99-202604"
+        TotalAmount: 55.0
+        BillerReference: "invoice-1001"
+
+    IppayProcessRequest:
+      type: object
+      deprecated: true
+      required: [customer_id, amount, credit_card]
+      properties:
+        customer_id:
+          type: integer
+        amount:
+          type: integer
+          description: Monto en centavos.
+        set_as_default:
+          type: boolean
+          default: true
+        credit_card:
+          $ref: '#/components/schemas/CreditCardInput'
+      additionalProperties: false
+      example:
+        customer_id: 12345
+        amount: 5500
+        set_as_default: true
+        credit_card:
+          card_number: "4111111111111111"
+          exp_month: "12"
+          exp_year: "28"
+          cvv: "123"
+          card_holder: "Jane Doe"
+
+    IppayChargeExistingRequest:
+      type: object
+      deprecated: true
+      required: [customer_id, credit_card_id, amount]
+      properties:
+        customer_id:
+          type: integer
+        credit_card_id:
+          type: integer
+        amount:
+          type: integer
+          description: Monto en centavos.
+      additionalProperties: false
+      example:
+        customer_id: 12345
+        credit_card_id: 987
+        amount: 5500
+
+    ReactivateRequest:
+      type: object
+      required: [customer_id]
+      description: |
+        Request para reactivar un cliente `Expired` pagando una invoice existente.
+
+        Formas de uso:
+        - Stripe con método nuevo: `customer_id` + `stripe_payment_method_id`
+        - Stripe con tarjeta guardada: `customer_id` + `credit_card_id` (debe ser STRIPE)
+        - Stripe Checkout: sólo `customer_id` y opcionalmente `invoice_id`
+        - InvoiceCloud: `customer_id` y opcionalmente `credit_card_id` (debe ser INVOICECLOUD)
+
+        Si no se envía `invoice_id`, el backend intentará resolver automáticamente la
+        invoice pendiente/vencida que coincida con el balance total del cliente.
+      properties:
+        customer_id:
+          type: integer
+        invoice_id:
+          type: integer
+          nullable: true
+        usage_type:
+          type: string
+          nullable: true
+          enum: [CHECKOUT, AUTOPAY, PRIMARY, MANUAL_FALLBACK]
+          default: CHECKOUT
+        stripe_payment_method_id:
+          type: string
+          nullable: true
+          description: |
+            Id `pm_...` generado por Stripe SDK para cobro directo on-session.
+        credit_card_id:
+          type: integer
+          nullable: true
+          description: |
+            Id interno de `credit_card`.
+
+            Si la resolución da Stripe, debe apuntar a una tarjeta `STRIPE` guardada.
+            Si la resolución da InvoiceCloud, debe apuntar a una tarjeta `INVOICECLOUD` guardada.
+      additionalProperties: false
+      example:
+        customer_id: 12345
+        stripe_payment_method_id: pm_1RvExample123
+
+    CreateCustomerRequest:
+      type: object
+      required: [first_name, last_name, email, mobile_phone]
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile_phone:
+          type: string
+        payment_mode:
+          type: string
+          enum: [single, subscription]
+          default: single
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInput'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceInput'
+      additionalProperties: false
+      example:
+        first_name: "Jane"
+        last_name: "Doe"
+        email: "jane@example.com"
+        mobile_phone: "6195550101"
+        payment_mode: "subscription"
+        addresses:
+          - address_1: "123 Main St"
+            city: "San Diego"
+            state_code: "CA"
+            zipcode: "92101"
+            type: "service"
+        services:
+          - service_id: 1
+            quantity: 1
+
+    RegisterCardRequest:
+      type: object
+      required: [customer_id, credit_card]
+      properties:
+        customer_id:
+          type: integer
+        set_as_default:
+          type: boolean
+          default: true
+        credit_card:
+          $ref: '#/components/schemas/CreditCardInput'
+      additionalProperties: false
+      example:
+        customer_id: 12345
+        set_as_default: true
+        credit_card:
+          card_number: "4111111111111111"
+          exp_month: "12"
+          exp_year: "28"
+          cvv: "123"
+          card_holder: "Jane Doe"
+          billing_zip: "92101"
+
+    BillingProcessDailyRequest:
+      type: object
+      properties:
+        billing_date:
+          type: string
+          format: date
+        created_by:
+          type: string
+      additionalProperties: false
+      example:
+        billing_date: '2026-04-01'
+        created_by: 'N8N'
+
+    BillingProcessCustomerRequest:
+      type: object
+      required: [customer_id]
+      properties:
+        customer_id:
+          type: integer
+        billing_date:
+          type: string
+          format: date
+      additionalProperties: false
+      example:
+        customer_id: 12345
+        billing_date: '2026-04-01'
+
+    BillingSendInvoiceRequest:
+      type: object
+      required: [payment_id]
+      properties:
+        payment_id:
+          type: integer
+      additionalProperties: false
+      example:
+        payment_id: 4567
+
+    BillingTestInvoiceRequest:
+      type: object
+      required: [customer_id]
+      properties:
+        customer_id:
+          type: integer
+      additionalProperties: false
+      example:
+        customer_id: 12345
+
+    AddressInput:
+      type: object
+      properties:
+        address_1:
+          type: string
+        address_2:
+          type: string
+        city:
+          type: string
+        state_code:
+          type: string
+          example: CA
+        zipcode:
+          type: string
+        type:
+          type: string
+          enum: [service, billing]
+      additionalProperties: false
+
+    ServiceInput:
+      type: object
+      required: [service_id]
+      properties:
+        service_id:
+          type: integer
+          example: 1
+        quantity:
+          type: integer
+          minimum: 1
+          default: 1
+      additionalProperties: false
+
+    CreditCardInput:
+      type: object
+      required: [card_number, exp_month, exp_year, cvv, card_holder]
+      properties:
+        card_number:
+          type: string
+        exp_month:
+          type: string
+        exp_year:
+          type: string
+        cvv:
+          type: string
+        card_holder:
+          type: string
+        billing_zip:
+          type: string
+      additionalProperties: false
+
+    InternalProcessDailyRequest:
+      type: object
+      properties:
+        billing_date:
+          type: string
+          format: date
+        created_by:
+          type: string
+          example: N8N
+        mode:
+          type: string
+          enum: [option_b, legacy]
+          default: option_b
+        allow_legacy_fallback:
+          type: boolean
+          default: true
+
+    InternalRunAtRequest:
+      type: object
+      properties:
+        run_at:
+          type: string
+          format: date-time
+        tz_mode:
+          type: string
+          example: customer_local
+
+    EnterpriseBranchInput:
+      type: object
+      description: |
+        Datos de una sucursal enterprise. `email` representa el email operativo del contacto.
+        Puede repetirse entre sucursales; si colisiona con `customer.email`, el backend
+        generará un alias técnico interno para el customer.
+      required:
+        - name
+        - first_name
+        - last_name
+        - email
+        - phone
+        - address
+        - city
+        - state_id
+        - zip_code
+        - latitude
+        - longitude
+        - gateway_number
+      properties:
+        name:
+          type: string
+          example: Confie Branch San Diego
+        first_name:
+          type: string
+          example: Ronnie
+        last_name:
+          type: string
+          example: Shocks
+        email:
+          type: string
+          format: email
+          example: ronnie.shocks@confie.com
+        phone:
+          type: string
+          example: "6195550101"
+        title_position:
+          type: string
+          example: Branch Manager
+        address:
+          type: string
+          example: 123 Harbor Dr
+        city:
+          type: string
+          example: San Diego
+        state_id:
+          type: integer
+          example: 5
+        zip_code:
+          type: string
+          example: "92101"
+        latitude:
+          oneOf:
+            - type: string
+            - type: number
+          example: "32.7157"
+        longitude:
+          oneOf:
+            - type: string
+            - type: number
+          example: "-117.1611"
+        gateway_number:
+          type: integer
+          minimum: 1
+          example: 2
+      additionalProperties: false
+
+    EnterpriseCreateCustomerRequest:
+      type: object
+      required:
+        - first_name
+        - last_name
+        - company
+        - email
+        - mobile_phone
+        - business_type
+        - business_address
+        - business_city
+        - business_state_id
+        - business_zip_code
+        - business_latitude
+        - business_longitude
+        - billing_address
+        - billing_city
+        - billing_state_id
+        - billing_zip_code
+        - billing_latitude
+        - billing_longitude
+        - branches
+        - payment
+      properties:
+        first_name:
+          type: string
+          example: Ronnie
+        last_name:
+          type: string
+          example: Shocks
+        company:
+          type: string
+          example: Confie
+        email:
+          type: string
+          format: email
+          description: Email operativo del contacto principal enterprise.
+        mobile_phone:
+          type: string
+        title_position:
+          type: string
+          example: Owner
+        tin:
+          type: string
+          example: 12-3456789
+        business_type:
+          type: string
+          example: Insurance
+        business_address:
+          type: string
+        business_city:
+          type: string
+        business_state_id:
+          type: integer
+        business_zip_code:
+          type: string
+        business_latitude:
+          type: string
+        business_longitude:
+          type: string
+        billing_address:
+          type: string
+        billing_city:
+          type: string
+        billing_state_id:
+          type: integer
+        billing_zip_code:
+          type: string
+        billing_latitude:
+          type: string
+        billing_longitude:
+          type: string
+        use_same_address:
+          type: boolean
+          default: false
+        card_token:
+          type: string
+          description: Token de tarjeta previamente generado, si aplica.
+        exp_month:
+          type: string
+        exp_year:
+          type: string
+        payment:
+          $ref: '#/components/schemas/CreditCardInput'
+        branches:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/EnterpriseBranchInput'
+      additionalProperties: false
+
+    EnterpriseAddBranchRequest:
+      type: object
+      required:
+        - main_customer_id
+        - branch
+      properties:
+        main_customer_id:
+          type: integer
+          example: 1501
+        branch:
+          $ref: '#/components/schemas/EnterpriseBranchInput'
+        payment:
+          allOf:
+            - $ref: '#/components/schemas/CreditCardInput'
+          description: |
+            Opcional. Si se envía, el sistema procesa el cobro inicial y genera invoice
+            para la nueva sucursal.
+      additionalProperties: false
+
+    EnterpriseAddBranchServiceRequest:
+      type: object
+      required:
+        - branch_customer_id
+        - gateway_number
+      properties:
+        branch_customer_id:
+          type: integer
+          example: 1902
+        gateway_number:
+          type: integer
+          minimum: 1
+          example: 2
+        payment:
+          allOf:
+            - $ref: '#/components/schemas/CreditCardInput'
+          description: Opcional. Si se envía, el sistema cobra y genera invoice.
+      additionalProperties: false
+
+    EnterpriseBillingRunRequest:
+      type: object
+      properties:
+        created_by:
+          type: string
+          example: Server
+        billing_date:
+          type: string
+          format: date-time
+          example: 2026-04-29T00:00:00Z
+
+    EnterpriseTestInvoiceRequest:
+      type: object
+      required:
+        - main_customer_id
+        - type
+      properties:
+        main_customer_id:
+          type: integer
+          example: 1501
+        type:
+          type: string
+          enum: [summary, consolidated]
+          example: summary
+
+    EnterpriseBranchResult:
+      type: object
+      properties:
+        branch_index:
+          type: integer
+          example: 1
+        branch_name:
+          type: string
+        customer_id:
+          type: integer
+        contact_email:
+          type: string
+          format: email
+        customer_email:
+          type: string
+          format: email
+        uses_internal_customer_email:
+          type: boolean
+          description: Indica si `customer.email` quedó con alias técnico `@uwifi.internal`.
+        gateway_quantity:
+          type: integer
+        gateway_value:
+          type: number
+          format: double
+        internet_value:
+          type: number
+          format: double
+        gateway_amount:
+          type: number
+          format: double
+        internet_amount:
+          type: number
+          format: double
+        total_amount:
+          type: number
+          format: double
+        payment_success:
+          type: boolean
+        invoice_id:
+          type: integer
+        invoice_number:
+          type: string
+        success:
+          type: boolean
+        error:
+          type: string
+      additionalProperties: true
+
+    EnterpriseCreateCustomerResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Enterprise customer creation completed
+        data:
+          type: object
+          properties:
+            organization_id:
+              type: integer
+            main_customer_id:
+              type: integer
+            branches_total:
+              type: integer
+            branches_successful:
+              type: integer
+            branches_failed:
+              type: integer
+            branch_results:
+              type: array
+              items:
+                $ref: '#/components/schemas/EnterpriseBranchResult'
+          additionalProperties: true
+
+    EnterpriseAddBranchResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Branch added successfully to main customer
+        data:
+          type: object
+          properties:
+            main_customer_id:
+              type: integer
+            branch_customer_id:
+              type: integer
+            branch_name:
+              type: string
+            branch_email:
+              type: string
+              format: email
+            contact_email:
+              type: string
+              format: email
+            customer_email:
+              type: string
+              format: email
+            uses_internal_customer_email:
+              type: boolean
+            gateway_quantity:
+              type: integer
+            gateway_amount:
+              type: number
+              format: double
+            internet_amount:
+              type: number
+              format: double
+            internet_service_id:
+              type: integer
+            is_prorated:
+              type: boolean
+            days_until_billing:
+              type: integer
+            total_amount:
+              type: number
+              format: double
+            payment_processed:
+              type: boolean
+            billing_day:
+              type: integer
+            gateway_transaction_id:
+              type: integer
+            internet_transaction_id:
+              type: integer
+          additionalProperties: true
+
+    EnterpriseAddBranchServiceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Services added successfully to branch
+        data:
+          type: object
+          properties:
+            branch_customer_id:
+              type: integer
+            branch_name:
+              type: string
+            contact_email:
+              type: string
+              format: email
+            customer_email:
+              type: string
+              format: email
+            uses_internal_customer_email:
+              type: boolean
+            main_customer_id:
+              type: integer
+            gateway_quantity_added:
+              type: integer
+            gateway_amount:
+              type: number
+              format: double
+            internet_amount:
+              type: number
+              format: double
+            internet_service_id:
+              type: integer
+            is_prorated:
+              type: boolean
+            days_until_billing:
+              type: integer
+            total_amount:
+              type: number
+              format: double
+            payment_processed:
+              type: boolean
+            payment_id:
+              type: integer
+            billing_day:
+              type: integer
+            gateway_transaction_id:
+              type: integer
+            internet_transaction_id:
+              type: integer
+          additionalProperties: true
+
+    EnterpriseBillingRunResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Enterprise billing process completed
+        billing_date:
+          type: string
+          format: date-time
+        billing_mode:
+          type: string
+          example: consolidated
+      additionalProperties: true
+
+    EnterpriseTestInvoiceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        invoice_number:
+          type: string
+        main_customer_id:
+          type: integer
+        customer_name:
+          type: string
+        type:
+          type: string
+          enum: [summary, consolidated]
+        branches_count:
+          type: integer
+        total_gateway_amount:
+          type: number
+          format: double
+        total_internet_amount:
+          type: number
+          format: double
+        total_amount:
+          type: number
+          format: double
+        pdf_url:
+          type: string
+        storage_path:
+          type: string
+        message:
+          type: string
+        warning:
+          type: string
+        branches:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Error de validación o negocio
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: No autorizado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Gone:
+      description: Endpoint deshabilitado/deprecado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
