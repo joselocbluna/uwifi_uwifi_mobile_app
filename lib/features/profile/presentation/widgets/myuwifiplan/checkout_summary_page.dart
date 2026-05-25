@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:uwifiapp/core/constants/app_constants.dart';
 import 'package:uwifiapp/core/presentation/widgets/ad_banner_widget.dart';
 import 'package:uwifiapp/core/presentation/widgets/loading_view.dart';
 import 'package:uwifiapp/core/theme/app_theme.dart';
@@ -11,6 +12,7 @@ import 'package:uwifiapp/core/utils/app_logger.dart';
 import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:uwifiapp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:uwifiapp/features/customer/presentation/bloc/customer_details_bloc.dart';
 import 'package:uwifiapp/features/home/domain/entities/active_service.dart';
 import 'package:uwifiapp/features/home/presentation/bloc/billing_bloc.dart';
 import 'package:uwifiapp/features/home/presentation/bloc/billing_event.dart';
@@ -135,15 +137,41 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthAuthenticated && authState.user.customerId != null) {
       final customerId = authState.user.customerId!.toString();
+      final billingBloc = context.read<BillingBloc>();
 
-      // Enviar evento para obtener el balance del cliente
-      AppLogger.info('Solicitando balance para customerId: $customerId');
-      context.read<BillingBloc>().add(
-        GetCustomerBalanceEvent(customerId: customerId),
-      );
+      // Si ya tenemos el periodo cargado, sólo refrescamos el balance.
+      // Si no, cargamos el periodo para que el bloc pueda derivar el balance.
+      if (billingBloc.state is BillingLoaded) {
+        AppLogger.info('Solicitando balance para customerId: $customerId');
+        billingBloc.add(GetCustomerBalanceEvent(customerId: customerId));
+      } else {
+        AppLogger.info(
+          'BillingBloc sin BillingLoaded; solicitando periodo y balance para customerId: $customerId',
+        );
+        billingBloc.add(GetBillingPeriodEvent(customerId: customerId));
+      }
     } else {
       AppLogger.navError('Error: Usuario no autenticado o sin customerId');
     }
+  }
+
+  String _paymentTimeoutMessage() {
+    return AppLocalizations.of(
+      context,
+    ).translate('checkoutSummary.paymentTimeout');
+  }
+
+  String _normalizeBillingErrorMessage(String message) {
+    final trimmedMessage = message.trim();
+    final lowercaseMessage = trimmedMessage.toLowerCase();
+
+    if (lowercaseMessage.contains('timeout') ||
+        lowercaseMessage.contains('timed out') ||
+        lowercaseMessage.contains('tiempo de espera agotado')) {
+      return _paymentTimeoutMessage();
+    }
+
+    return trimmedMessage;
   }
 
   // Método para manejar el cambio de estado del switch de AutoPay
@@ -202,8 +230,7 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
     }
 
     // Mostrar diálogo de confirmación
-    final confirmed =
-        await showDialog<bool>(
+    final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             backgroundColor: AppTheme.getCardColor(context),
@@ -282,21 +309,69 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
     final now = DateTime.now();
     final billingDate = DateFormat('yyyy-MM-dd').format(now);
 
-    // Calcular el descuento basado en los puntos aplicados
-    final discount = totalPoints > 0 ? (totalPoints / 100) : 0.0;
+    // Obtener el status del cliente del CustomerDetailsBloc
+    final customerDetailsState = context.read<CustomerDetailsBloc>().state;
+    String customerStatus = 'Active'; // Default
 
-    // Enviar el evento al BillingBloc para crear la facturación manual
-    context.read<BillingBloc>().add(
-      CreateManualBillingEvent(
-        customerId: customerId,
-        billingDate: billingDate,
-        discount: discount,
-        autoPayment: _localAutoPay,
-      ),
-    );
+    if (customerDetailsState is CustomerDetailsLoaded) {
+      customerStatus = customerDetailsState.customerDetails.status;
+      AppLogger.info('Status del cliente: $customerStatus');
+    }
+
+    // Obtener el balance del cliente del BillingBloc
+    final billingState = context.read<BillingBloc>().state;
+    double amountToCharge = 0.0;
+
+    if (billingState is BillingLoaded && billingState.balance != null) {
+      amountToCharge = billingState.balance!;
+      AppLogger.info(
+        'Balance del cliente a cobrar: \$${amountToCharge.toStringAsFixed(2)}',
+      );
+    } else {
+      AppLogger.navError('No se pudo obtener el balance del cliente');
+      if (mounted) {
+        setState(() {
+          isProcessing = false;
+        });
+      }
+      return;
+    }
+
+    // Decidir qué endpoint usar según el status del cliente
+    final billingResultFuture = _listenForBillingState();
+
+    if (customerStatus == 'Expired') {
+      // Cliente Expired: usar endpoint de reactivación
+      AppLogger.info(
+        'Cliente Expired - Reactivando con tarjeta ID: ${selectedCard.id}',
+      );
+
+      context.read<BillingBloc>().add(
+            ReactivateExpiredCustomerEvent(
+              customerId: customerId,
+              cardId: selectedCard.id.toString(),
+            ),
+          );
+    } else {
+      // Cliente Active: usar endpoint de pago normal
+      AppLogger.info(
+        'Cliente Active - Cobrando con tarjeta existente - ID: ${selectedCard.id}, Monto: \$${amountToCharge.toStringAsFixed(2)}',
+      );
+
+      context.read<BillingBloc>().add(
+            ChargeExistingCardEvent(
+              customerId: customerId,
+              billingDate: billingDate,
+              discount: amountToCharge, // Monto a cobrar (balance del cliente)
+              autoPayment: _localAutoPay,
+              cardId: selectedCard.id
+                  .toString(), // Usar el ID de la tarjeta (no el token)
+            ),
+          );
+    }
 
     // Escuchar el estado del BillingBloc para mostrar el resultado
-    final billingState = await _listenForBillingState();
+    final finalBillingState = await billingResultFuture;
 
     // Desactivar el indicador de procesamiento
     if (mounted) {
@@ -305,10 +380,10 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
       });
     }
 
-    AppLogger.info('Estado de facturación recibido: $billingState');
+    AppLogger.info('Estado de facturación recibido: $finalBillingState');
 
     // Manejar el resultado según el estado del BillingBloc
-    if (billingState is BillingSuccess) {
+    if (finalBillingState is BillingSuccess) {
       // Aplicar los puntos acumulados si están disponibles
       if (totalPoints > 0) {
         AppLogger.info('Aplicando $totalPoints puntos al pago');
@@ -348,7 +423,7 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
       // Regresamos a la página principal
       if (!mounted) return;
       Navigator.of(context).pop(true); // Retornamos true para indicar éxito
-    } else if (billingState is BillingError) {
+    } else if (finalBillingState is BillingError) {
       // Mostrar mensaje de error
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -356,7 +431,10 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
           content: Text(
             AppLocalizations.of(context)
                 .translate('checkoutSummary.error')
-                .replaceAll('{message}', billingState.message),
+                .replaceAll(
+                  '{message}',
+                  _normalizeBillingErrorMessage(finalBillingState.message),
+                ),
           ),
         ),
       );
@@ -365,6 +443,11 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
 
   /// Escucha los cambios de estado del BillingBloc hasta que se complete el proceso
   Future<BillingState> _listenForBillingState() {
+    final currentState = context.read<BillingBloc>().state;
+    if (currentState is BillingSuccess || currentState is BillingError) {
+      return Future.value(currentState);
+    }
+
     final completer = Completer<BillingState>();
     late final StreamSubscription subscription;
 
@@ -375,15 +458,18 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
       }
     });
 
-    // Timeout después de 10 segundos
-    Future.delayed(const Duration(seconds: 10), () {
-      if (!completer.isCompleted) {
-        completer.complete(
-          const BillingError(message: 'Tiempo de espera agotado'),
-        );
-        subscription.cancel();
-      }
-    });
+    // Esperar un poco más que el timeout de red para evitar falsos negativos
+    Future.delayed(
+      const Duration(milliseconds: AppConstants.receiveTimeout + 5000),
+      () {
+        if (!completer.isCompleted) {
+          completer.complete(
+            BillingError(message: _paymentTimeoutMessage()),
+          );
+          subscription.cancel();
+        }
+      },
+    );
 
     return completer.future;
   }
@@ -848,8 +934,8 @@ class _CheckoutSummaryPageState extends State<CheckoutSummaryPage>
                                       style: TextStyle(
                                         color:
                                             AppTheme.getPrimaryTextButtonColor(
-                                              context,
-                                            ),
+                                          context,
+                                        ),
                                         fontSize: responsiveFontSizesScreen
                                             .buttonLarge(context),
                                         fontWeight: FontWeight.w500,

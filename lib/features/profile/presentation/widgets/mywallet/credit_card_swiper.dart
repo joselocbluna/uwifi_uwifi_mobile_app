@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 
+import '../../../../../core/utils/app_localizations.dart';
 import '../../../domain/entities/credit_card.dart';
 import 'credit_card_widget.dart';
 
@@ -22,7 +23,7 @@ class CreditCardSwiper extends StatefulWidget {
 
 class _CreditCardSwiperState extends State<CreditCardSwiper> {
   final CardSwiperController controller = CardSwiperController();
-  
+
   // Variable to track the current front card index
   int _currentFrontCardIndex = 0;
 
@@ -39,14 +40,13 @@ class _CreditCardSwiperState extends State<CreditCardSwiper> {
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
     if (widget.cards.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'You have no cards registered',
-          style: TextStyle(fontSize: 16, color: Colors.grey),
+          AppLocalizations.of(context).translate('wallet.noCardsRegistered'),
+          style: const TextStyle(fontSize: 16, color: Colors.grey),
         ),
       );
     }
@@ -59,13 +59,16 @@ class _CreditCardSwiperState extends State<CreditCardSwiper> {
         cardBuilder: (context, index, percentThresholdX, percentThresholdY) {
           // Determine if it's the front card based on the current position
           // The card is at the front when it's completely centered (percentThreshold close to 0)
-          final bool isFrontCard = (percentThresholdX.abs() < 0.1) && (_currentFrontCardIndex == index);
-          
+          final bool isFrontCard =
+              (percentThresholdX.abs() < 0.1) &&
+              (_currentFrontCardIndex == index);
+
           return CreditCardWidget(
             card: widget.cards[index],
             onSetDefault: widget.onSetDefault,
             onDelete: widget.onDelete,
-            isFrontCard: isFrontCard, // Pass the parameter to indicate if it's the front card
+            isFrontCard:
+                isFrontCard, // Pass the parameter to indicate if it's the front card
           );
         },
         // Show up to 3 cards in the deck (or fewer if there aren't enough)

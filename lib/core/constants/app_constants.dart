@@ -25,8 +25,7 @@ class AppConstants {
   static const int receiveTimeout = 30000;
 }
 
-
-/* DEVELOPMENT CONSTANTS */
+// /* DEVELOPMENT CONSTANTS */
 // class AppConstants {
 //   // Supabase Configuration - Actualiza estos valores con tu configuración real
 //   static const String baseUrl = 'https://db-dev.u-wifi.cbluna-dev.com';

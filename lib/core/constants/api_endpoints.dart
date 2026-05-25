@@ -7,6 +7,7 @@ class ApiEndpoints {
   static const String zequenceBaseUrl =
       '${AppConstants.zequencebaseUrl}/api/v1';
   static const String apiGatewayBaseUrl = '${AppConstants.baseUrl}/uapi';
+  static const String apiGatewayBaseUrlV2 = '${AppConstants.baseUrl}/uapi/v2';
   static const String inviteBaseUrl = '${AppConstants.ecombaseUrl}/paymentForm';
 
   // Auth endpoints
@@ -27,16 +28,22 @@ class ApiEndpoints {
   // Billing endpoints
   static const String updateAutomaticCharge =
       '$supabaseBaseUrl/update_automatic_charge';
-  static const String createManualBilling =
-      '$apiGatewayBaseUrl/create-manual-billing';
+  // static const String processPaymentNewCreditCard =
+  //     '$apiGatewayBaseUrlV2/payments/ippay/process'; // Solo para onboarding web
+  static const String chargeExistingCard =
+      '$apiGatewayBaseUrlV2/payments/ippay/charge-existing';
+  static const String reactivateExpiredCustomer =
+      '$apiGatewayBaseUrlV2/payments/reactivate-expired';
 
-  // Payment endpoints
-  static const String updateDefaultCreditCard =
-      '$apiGatewayBaseUrl/update-default-creditcard';
-  static const String deleteCreditCard =
-      '$apiGatewayBaseUrl/delete-credit-card';
+  // Cards endpoints (Gestión de tarjetas de crédito)
   static const String registerNewCreditCard =
-      '$apiGatewayBaseUrl/register-new-creditcard';
+      '$apiGatewayBaseUrlV2/cards/register';
+  static const String deleteCreditCard =
+      '$apiGatewayBaseUrlV2/cards'; // Se concatena /{cardId}/delete
+  static const String updateDefaultCreditCard =
+      '$apiGatewayBaseUrlV2/cards'; // Se concatena /{cardId}/set-default
+  static const String getCustomerCards =
+      '$apiGatewayBaseUrlV2/cards/customer'; // Se concatena /{customerId}
 
   // Support endpoints
   static const String ticketCategories =

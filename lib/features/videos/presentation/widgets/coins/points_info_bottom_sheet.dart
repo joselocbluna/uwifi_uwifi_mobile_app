@@ -21,6 +21,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
   final int principalPoints;
   final int affiliatePoints;
   final int totalPoints;
+  final double totalDollars;
   final bool isAffiliate;
 
   const PointsInfoBottomSheet({
@@ -28,6 +29,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
     required this.principalPoints,
     required this.affiliatePoints,
     required this.totalPoints,
+    required this.totalDollars,
     required this.isAffiliate,
     super.key,
   });
@@ -52,15 +54,17 @@ class PointsInfoBottomSheet extends StatelessWidget {
 
         return BlocBuilder<WalletBloc, WalletState>(
           builder: (context, state) {
-            // Get points from WalletBloc (solo del backend, sin puntos locales)
+            // Get points and dollars from WalletBloc (solo del backend, sin puntos locales)
             int principalPoints = 0;
             int affiliatePoints = 0;
             int totalPoints = 0;
+            double totalDollars = 0.0;
 
             if (state is WalletLoaded && state.customerPoints != null) {
               principalPoints = state.customerPoints!.principalPoints;
               affiliatePoints = state.customerPoints!.affiliatePoints;
               totalPoints = state.customerPoints!.totalPointsEarned;
+              totalDollars = state.customerPoints!.totalDollars;
             }
 
             return PointsInfoBottomSheet(
@@ -68,6 +72,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
               principalPoints: principalPoints,
               affiliatePoints: affiliatePoints,
               totalPoints: totalPoints,
+              totalDollars: totalDollars,
               isAffiliate: isAffiliate,
             );
           },
@@ -303,7 +308,7 @@ class PointsInfoBottomSheet extends StatelessWidget {
 
   // Widget to display the progress bar
   Widget _buildProgressBar(BuildContext context) {
-    // Calcular el progreso y estados de los círculos usando totalPoints
+    // Calcular el progreso y estados de los círculos usando totalDollars
     double progress = 0.0;
     bool isFirstActive = false;
     bool isSecondActive = false;
@@ -311,31 +316,31 @@ class PointsInfoBottomSheet extends StatelessWidget {
     bool isFourthActive = false;
     bool isFifthActive = false;
 
-    // Determinar qué círculos están activos basado en los puntos totales
-    isFirstActive = totalPoints >= 1000; // $10
-    isSecondActive = totalPoints >= 2000; // $20
-    isThirdActive = totalPoints >= 3000; // $30
-    isFourthActive = totalPoints >= 4000; // $40
-    isFifthActive = totalPoints >= 5500; // Precio máximo
+    // Determinar qué círculos están activos basado en los dólares
+    isFirstActive = totalDollars >= 10.0; // $10
+    isSecondActive = totalDollars >= 20.0; // $20
+    isThirdActive = totalDollars >= 30.0; // $30
+    isFourthActive = totalDollars >= 40.0; // $40
+    isFifthActive = totalDollars >= 55.0; // Precio máximo
 
     // Calcular el progreso para la línea (solo después de $20)
-    // ✅ NUEVO: La línea solo se muestra después de alcanzar $20 (2000 puntos)
-    if (totalPoints < 2000) {
+    // ✅ NUEVO: La línea solo se muestra después de alcanzar $20
+    if (totalDollars < 20.0) {
       progress = 0.0; // Sin progreso visible hasta $20
-    } else if (totalPoints >= 5500) {
+    } else if (totalDollars >= 55.0) {
       progress = 1.0; // 100% de progreso
-    } else if (totalPoints >= 4000) {
-      // Entre $40 y precio máximo (4000 a 5500 puntos)
+    } else if (totalDollars >= 40.0) {
+      // Entre $40 y precio máximo ($40 a $55)
       // Mapear de 0.88 a 1.0 (desde $30 hasta el final)
-      progress = 0.88 + ((totalPoints - 4000) / 1500) * 0.12;
-    } else if (totalPoints >= 3000) {
-      // Entre $30 y $40 (3000 a 4000 puntos)
+      progress = 0.88 + ((totalDollars - 40.0) / 15.0) * 0.12;
+    } else if (totalDollars >= 30.0) {
+      // Entre $30 y $40
       // Mapear de 0.66 a 0.88 (desde $20 hasta $30)
-      progress = 0.66 + ((totalPoints - 3000) / 1000) * 0.22;
-    } else if (totalPoints >= 2000) {
-      // Entre $20 y $30 (2000 a 3000 puntos)
+      progress = 0.66 + ((totalDollars - 30.0) / 10.0) * 0.22;
+    } else if (totalDollars >= 20.0) {
+      // Entre $20 y $30
       // Mapear de 0.0 a 0.66 (comienza en $20)
-      progress = ((totalPoints - 2000) / 1000) * 0.66;
+      progress = ((totalDollars - 20.0) / 10.0) * 0.66;
     }
 
     return Container(

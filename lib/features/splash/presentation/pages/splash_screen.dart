@@ -37,29 +37,27 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _initializeVideoPlayer() {
     _controller = VideoPlayerController.asset('assets/splash/splash.mp4')
-      ..initialize()
-          .then((_) {
-            // Una vez que el video está inicializado, lo reproducimos
-            setState(() {
-              _isVideoInitialized = true;
-            });
-            _controller.play();
+      ..initialize().then((_) {
+        // Una vez que el video está inicializado, lo reproducimos
+        setState(() {
+          _isVideoInitialized = true;
+        });
+        _controller.play();
 
-            // Configuramos un listener para cuando el video termine
-            _controller.addListener(() {
-              if (_controller.value.position >= _controller.value.duration) {
-                _navigateToAuthWrapper();
-              }
-            });
-          })
-          .catchError((error) {
-            AppLogger.navInfo('Error al inicializar el video: $error');
-            setState(() {
-              _isVideoError = true;
-            });
-            // Si hay un error, navegamos después de un breve retraso
-            Timer(const Duration(seconds: 2), _navigateToAuthWrapper);
-          });
+        // Configuramos un listener para cuando el video termine
+        _controller.addListener(() {
+          if (_controller.value.position >= _controller.value.duration) {
+            _navigateToAuthWrapper();
+          }
+        });
+      }).catchError((error) {
+        AppLogger.navInfo('Error al inicializar el video: $error');
+        setState(() {
+          _isVideoError = true;
+        });
+        // Si hay un error, navegamos después de un breve retraso
+        Timer(const Duration(seconds: 2), _navigateToAuthWrapper);
+      });
   }
 
   void _navigateToAuthWrapper() {
@@ -96,8 +94,8 @@ class _SplashScreenState extends State<SplashScreen> {
           _isVideoError
               ? _buildErrorWidget()
               : _isVideoInitialized
-              ? _buildVideoWidget()
-              : _buildLoadingWidget(),
+                  ? _buildVideoWidget()
+                  : _buildLoadingWidget(),
         ],
       ),
     );
@@ -150,7 +148,7 @@ class _SplashScreenState extends State<SplashScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset('assets/images/login/uwifi_logo.png', height: 120),
+          Image.asset('assets/images/homeimage/launcher.png', height: 120),
           const SizedBox(height: 20),
           const LoadingView(),
           const SizedBox(height: 16),

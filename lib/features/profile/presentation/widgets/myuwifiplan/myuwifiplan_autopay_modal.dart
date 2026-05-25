@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:uwifiapp/core/theme/app_theme.dart';
+import 'package:uwifiapp/core/utils/app_localizations.dart';
 
 enum AutoPayAction { activated, deactivated, cancel }
 
@@ -9,26 +11,43 @@ class MyUwifiPlanAutoPayModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: AppTheme.getCardColor(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       title: Text(
-        activating ? 'Activate Autopay?' : 'Deactivate Autopay?',
-        style: const TextStyle(fontWeight: FontWeight.bold),
+        activating
+            ? AppLocalizations.of(context).translate('autoPay.activateTitle')
+            : AppLocalizations.of(context).translate('autoPay.deactivateTitle'),
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          color: AppTheme.getPrimaryTextColor(context),
+        ),
       ),
       content: Text(
         activating
-            ? 'Are you sure you want to activate Autopay? Your payments will be processed automatically on the due date. You can disable this setting anytime.'
-            : 'Are you sure you want to deactivate Autopay? You will need to make payments manually before the due date. You can enable this setting anytime.',
+            ? AppLocalizations.of(context).translate('autoPay.activateMessage')
+            : AppLocalizations.of(
+                context,
+              ).translate('autoPay.deactivateMessage'),
+        style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(AutoPayAction.cancel),
-          child: const Text('Cancel'),
+          child: Text(
+            AppLocalizations.of(context).translate('autoPay.cancel'),
+            style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
+          ),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(
             activating ? AutoPayAction.activated : AutoPayAction.deactivated,
           ),
-          child: Text(activating ? 'Activate' : 'Deactivate'),
+          child: Text(
+            activating
+                ? AppLocalizations.of(context).translate('autoPay.activate')
+                : AppLocalizations.of(context).translate('autoPay.deactivate'),
+            style: TextStyle(color: AppTheme.getPrimaryColor(context)),
+          ),
         ),
       ],
     );
@@ -45,20 +64,38 @@ class MyUwifiPlanAutoPayConfirmationModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: AppTheme.getCardColor(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       title: Text(
-        activated ? 'Auto Payment Activated' : 'Auto Payment Turned Off',
-        style: const TextStyle(fontWeight: FontWeight.bold),
+        activated
+            ? AppLocalizations.of(
+                context,
+              ).translate('autoPay.activatedConfirmTitle')
+            : AppLocalizations.of(
+                context,
+              ).translate('autoPay.deactivatedConfirmTitle'),
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          color: AppTheme.getPrimaryTextColor(context),
+        ),
       ),
       content: Text(
         activated
-            ? 'Your auto payment is now active. Monthly charges will be made automatically using your saved payment method. Thanks for staying up to date!'
-            : 'You\'ve successfully turned off auto payment. Future charges will need to be made manually to keep your plan active.',
+            ? AppLocalizations.of(
+                context,
+              ).translate('autoPay.activatedConfirmMessage')
+            : AppLocalizations.of(
+                context,
+              ).translate('autoPay.deactivatedConfirmMessage'),
+        style: TextStyle(color: AppTheme.getSecondaryTextColor(context)),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Ok'),
+          child: Text(
+            AppLocalizations.of(context).translate('autoPay.ok'),
+            style: TextStyle(color: AppTheme.getPrimaryColor(context)),
+          ),
         ),
       ],
     );

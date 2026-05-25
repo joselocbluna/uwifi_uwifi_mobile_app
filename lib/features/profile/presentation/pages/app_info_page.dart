@@ -547,6 +547,6 @@ class _AppInfoPageState extends State<AppInfoPage>
 
   String _getBuildDate() {
     // Colocamos manualmente la fecha/date de build
-    return '02/09/2026';
+    return '05/04/2026';
   }
 }

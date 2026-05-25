@@ -70,8 +70,10 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
     String? categoryName,
   }) async {
     return _retryRequest(() async {
-      debugPrint('🔎 Cargando videos paginados - Página: $page, Categoría: ${categoryName ?? "All"}');
-      
+      debugPrint(
+        '🔎 Cargando videos paginados - Página: $page, Categoría: ${categoryName ?? "All"}',
+      );
+
       // Obtener todos los videos de tipo video
       final offset = (page - 1) * limit;
       final response = await _mediaLibraryClient
@@ -81,11 +83,17 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
           .order('media_created_at', ascending: false)
           .range(offset, offset + limit - 1);
 
-      final allVideos = (response as List).map((json) => AdModel.fromJson(json)).toList();
-      
+      final allVideos = (response as List)
+          .map((json) => AdModel.fromJson(json))
+          .toList();
+
       // Si se especifica una categoría, filtrar localmente por el array categories
-      if (categoryName != null && categoryName.isNotEmpty && categoryName != 'All') {
-        debugPrint('🔍 Filtrando videos que contengan la categoría: "$categoryName"');
+      if (categoryName != null &&
+          categoryName.isNotEmpty &&
+          categoryName != 'All') {
+        debugPrint(
+          '🔍 Filtrando videos que contengan la categoría: "$categoryName"',
+        );
         final filteredVideos = allVideos.where((video) {
           if (video.categories == null || video.categories!.isEmpty) {
             return false;
@@ -93,12 +101,16 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
           // Verificar si el array categories contiene el categoryName
           final hasCategory = video.categories!.contains(categoryName);
           if (hasCategory) {
-            debugPrint('✅ Video "${video.title}" contiene categoría "$categoryName"');
+            debugPrint(
+              '✅ Video "${video.title}" contiene categoría "$categoryName"',
+            );
           }
           return hasCategory;
         }).toList();
-        
-        debugPrint('📊 Videos filtrados: ${filteredVideos.length} de ${allVideos.length}');
+
+        debugPrint(
+          '📊 Videos filtrados: ${filteredVideos.length} de ${allVideos.length}',
+        );
         return filteredVideos;
       }
 
@@ -201,13 +213,13 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
         // Obtener el array de categorías del video
         final categoriesArray = video['categories'] as List<dynamic>?;
         final videoTitle = video['media_title'] ?? 'Sin título';
-        
+
         if (categoriesArray != null && categoriesArray.isNotEmpty) {
           // El video pertenece a múltiples categorías
           debugPrint(
             '📹 Video "$videoTitle" pertenece a ${categoriesArray.length} categorías: ${categoriesArray.join(", ")}',
           );
-          
+
           for (var categoryName in categoriesArray) {
             final categoryNameStr = categoryName.toString();
             if (!videosByCategory.containsKey(categoryNameStr)) {
@@ -222,14 +234,14 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
           debugPrint(
             '⚠️ Video "$videoTitle" no tiene array categories, usando category_name: $categoryName',
           );
-          
+
           if (!videosByCategory.containsKey(categoryName)) {
             videosByCategory[categoryName] = [];
           }
           videosByCategory[categoryName]!.add(video);
         }
       }
-      
+
       // Log resumen de agrupación
       debugPrint('📊 Resumen de agrupación de videos:');
       videosByCategory.forEach((categoryName, videos) {
@@ -249,7 +261,7 @@ class VideosRemoteDataSourceImpl implements VideosRemoteDataSource {
             'name': genreName,
             'description': null,
             'poster_img':
-                '${AppConstants.supabaseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
+                '${AppConstants.baseUrl}/storage/v1/object/public/assets/placeholder_no_image.jpg',
           },
         );
 

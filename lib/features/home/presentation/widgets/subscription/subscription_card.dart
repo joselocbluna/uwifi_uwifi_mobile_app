@@ -98,8 +98,9 @@ class _SubscriptionCardState extends State<SubscriptionCard>
           'Cargando período de facturación para customerAfiliateId: ${user.customerAfiliateId}',
         );
         context.read<BillingBloc>().add(
-          GetBillingPeriodEvent(customerId: user.customerAfiliateId.toString()),
-        );
+              GetBillingPeriodEvent(
+                  customerId: user.customerAfiliateId.toString()),
+            );
       } else {
         AppLogger.navInfo(
           'Error: El usuario no tiene customerAfiliateId asignado',
@@ -130,10 +131,10 @@ class _SubscriptionCardState extends State<SubscriptionCard>
           'Cargando servicios activos para customerAfiliateId: ${user.customerAfiliateId}',
         );
         context.read<ServiceBloc>().add(
-          GetCustomerActiveServicesEvent(
-            customerId: user.customerAfiliateId.toString(),
-          ),
-        );
+              GetCustomerActiveServicesEvent(
+                customerId: user.customerAfiliateId.toString(),
+              ),
+            );
       } else {
         AppLogger.navInfo(
           'Error: El usuario no tiene customerAfiliateId asignado',
@@ -185,6 +186,7 @@ class _SubscriptionCardState extends State<SubscriptionCard>
           ],
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Encabezado con icono y texto - Animated
             FadeTransition(
@@ -192,159 +194,160 @@ class _SubscriptionCardState extends State<SubscriptionCard>
               child: SlideTransition(
                 position: _slideAnimations[0],
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppTheme.getSuccessColor(context),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/homeimage/launcher.png',
-                            fit: BoxFit.cover,
-                            width: 40,
-                            height: 40,
-                          ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppTheme.getSuccessColor(context),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          'assets/images/homeimage/launcher.png',
+                          fit: BoxFit.cover,
+                          width: 40,
+                          height: 40,
                         ),
                       ),
                     ),
-                    BlocBuilder<ServiceBloc, ServiceState>(
-                      builder: (context, state) {
-                        if (state is ServiceLoading) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('home.subscription.loadingService'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: BlocBuilder<ServiceBloc, ServiceState>(
+                        builder: (context, state) {
+                          if (state is ServiceLoading) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context).translate(
+                                    'home.subscription.loadingService',
                                   ),
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('home.subscription.pleaseWait'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
+                                    ),
+                                    color:
+                                        AppTheme.getPrimaryTextColor(context),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                        } else if (state is ServiceLoaded &&
-                            state.services.isNotEmpty) {
-                          final service = state
-                              .services
-                              .first; // Tomamos el primer servicio
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Nombre del servicio
-                              Text(
-                                service.name,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                                Text(
+                                  AppLocalizations.of(
                                     context,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              // Row con tipo y badge
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    service.description,
-                                    style: TextStyle(
-                                      color: AppTheme.getPrimaryTextColor(
-                                        context,
-                                      ),
-                                      fontSize: responsiveFontSizesScreen
-                                          .bodySmall(context),
+                                  ).translate('home.subscription.pleaseWait'),
+                                  style: TextStyle(
+                                    color: AppTheme.getSecondaryTextColor(
+                                      context,
+                                    ),
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ],
-                          );
-                        } else if (state is ServiceError) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('home.subscription.error'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
+                                ),
+                              ],
+                            );
+                          } else if (state is ServiceLoaded &&
+                              state.services.isNotEmpty) {
+                            final service = state.services.first;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  service.name,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                state.message,
-                                style: TextStyle(
-                                  color: AppTheme.getErrorColor(context),
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
+                                const SizedBox(height: 4),
+                                Text(
+                                  service.description,
+                                  style: TextStyle(
+                                    color:
+                                        AppTheme.getPrimaryTextColor(context),
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                        } else {
-                          // Estado inicial o sin servicios
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('home.subscription.defaultService'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
+                              ],
+                            );
+                          } else if (state is ServiceError) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(
                                     context,
-                                  ),
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              Text(
-                                AppLocalizations.of(context).translate(
-                                  'home.subscription.recurringCharge',
-                                ),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen.bodySmall(
-                                    context,
+                                  ).translate('home.subscription.error'),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                        }
-                      },
+                                Text(
+                                  state.message,
+                                  style: TextStyle(
+                                    color: AppTheme.getErrorColor(context),
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          } else {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context).translate(
+                                    'home.subscription.defaultService',
+                                  ),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
+                                    ),
+                                    color:
+                                        AppTheme.getPrimaryTextColor(context),
+                                  ),
+                                ),
+                                Text(
+                                  AppLocalizations.of(context).translate(
+                                    'home.subscription.recurringCharge',
+                                  ),
+                                  style: TextStyle(
+                                    color: AppTheme.getSecondaryTextColor(
+                                      context,
+                                    ),
+                                    fontSize:
+                                        responsiveFontSizesScreen.bodySmall(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
+                        },
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 12),
                     BlocBuilder<ServiceBloc, ServiceState>(
                       builder: (context, state) {
                         if (state is ServiceLoading) {
@@ -381,8 +384,10 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                           final isActive = service.isActive;
 
                           return Container(
-                            width:
-                                115, // Ancho fijo para el indicador de estado
+                            constraints: const BoxConstraints(
+                              minWidth: 90,
+                              maxWidth: 115,
+                            ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,
                               vertical: 6,
@@ -396,6 +401,7 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                               borderRadius: BorderRadius.circular(25),
                             ),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment
                                   .center, // Centrar el contenido
                               children: [
@@ -760,8 +766,8 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor:
                                     AppTheme.getBackgroundSecondaryColor(
-                                      context,
-                                    ),
+                                  context,
+                                ),
                                 elevation: 5,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 8,
@@ -793,9 +799,8 @@ class _SubscriptionCardState extends State<SubscriptionCard>
                                 // Obtener el valor del servicio actual
                                 List<ActiveService> activeServices =
                                     []; // Valor por defecto
-                                final serviceState = context
-                                    .read<ServiceBloc>()
-                                    .state;
+                                final serviceState =
+                                    context.read<ServiceBloc>().state;
                                 if (serviceState is ServiceLoaded &&
                                     serviceState.services.isNotEmpty) {
                                   activeServices = serviceState.services;

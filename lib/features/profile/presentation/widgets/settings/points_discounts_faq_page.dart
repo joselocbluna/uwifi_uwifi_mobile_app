@@ -173,16 +173,20 @@ class _PointsDiscountsFaqPageState extends State<PointsDiscountsFaqPage>
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
                         const SizedBox(width: 12),
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          ).translate('pointsDiscountsFaq.title'),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: responsiveFontSizesScreen.headingMedium(
+                        Expanded(
+                          child: Text(
+                            AppLocalizations.of(
                               context,
+                            ).translate('pointsDiscountsFaq.title'),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: responsiveFontSizesScreen.headingMedium(
+                                context,
+                              ),
+                              color: AppTheme.getPrimaryTextColor(context),
                             ),
-                            color: AppTheme.getPrimaryTextColor(context),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
                           ),
                         ),
                       ],

@@ -39,6 +39,170 @@ class _SettingsModalState extends State<SettingsModal> {
     });
   }
 
+  void _toggleTheme(bool value) {
+    final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
+    themeProvider.setThemeMode(value);
+    AppLogger.navInfo(
+      AppLocalizations.of(context)
+          .translate('settings.themeChanged')
+          .replaceAll(
+            '{theme}',
+            value
+                ? AppLocalizations.of(context).translate('settings.dark')
+                : AppLocalizations.of(context).translate('settings.light'),
+          ),
+    );
+  }
+
+  Future<void> _showLanguageSelector() async {
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppTheme.getCardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(
+                    context,
+                  ).translate('settings.language'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: responsiveFontSizesScreen.bodyLarge(context),
+                    color: AppTheme.getPrimaryTextColor(context),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    AppLocalizations.of(context).translate('settings.english'),
+                  ),
+                  trailing: language == 'English'
+                      ? Icon(
+                          Icons.check,
+                          color: AppTheme.getPrimaryColor(context),
+                        )
+                      : null,
+                  onTap: () => Navigator.of(sheetContext).pop('English'),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    AppLocalizations.of(context).translate('settings.spanish'),
+                  ),
+                  trailing: language == 'Español'
+                      ? Icon(
+                          Icons.check,
+                          color: AppTheme.getPrimaryColor(context),
+                        )
+                      : null,
+                  onTap: () => Navigator.of(sheetContext).pop('Español'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (!mounted || selected == null) return;
+
+    setState(() => language = selected);
+    final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+    await localeProvider.setLanguageFromDropdown(selected);
+    AppLogger.navInfo('Language changed to: $selected');
+  }
+
+  Future<void> _toggleBiometric(bool value) async {
+    final biometricProvider = Provider.of<BiometricProvider>(
+      context,
+      listen: false,
+    );
+    final authState = context.read<AuthBloc>().state;
+
+    if (value && authState is AuthAuthenticated) {
+      final userEmail = authState.user.email;
+      AppLogger.authInfo(
+        'Habilitando biometría para el usuario: $userEmail',
+      );
+      await biometricProvider.toggleBiometric(value, userEmail: userEmail);
+      return;
+    }
+
+    AppLogger.authWarning(
+      'No se puede habilitar biometría: ${value ? 'usuario no autenticado' : 'deshabilitando'}',
+    );
+    await biometricProvider.toggleBiometric(value);
+  }
+
+  Future<void> _navigateToUpdatePassword() async {
+    final biometricProvider = Provider.of<BiometricProvider>(
+      context,
+      listen: false,
+    );
+
+    if (biometricProvider.isAvailable && biometricProvider.isEnabled) {
+      AppLogger.authInfo(
+        'Biometric authentication required for password update',
+      );
+
+      final authenticated = await biometricProvider.authenticate(
+        context: context,
+      );
+
+      if (!authenticated) {
+        AppLogger.authWarning(
+          'Biometric authentication failed for password update',
+        );
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(
+                  context,
+                ).translate('settings.biometricAuthRequired'),
+              ),
+              backgroundColor: AppTheme.getErrorColor(context),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        return;
+      }
+
+      AppLogger.authInfo(
+        'Biometric authentication successful for password update',
+      );
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    Navigator.of(context).pushNamed('/update-password');
+  }
+
+  void _navigateToHelpCenter() {
+    Navigator.of(context).pop();
+    final authBloc = BlocProvider.of<AuthBloc>(context);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: authBloc,
+          child: const HelpCenterPage(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
@@ -85,170 +249,150 @@ class _SettingsModalState extends State<SettingsModal> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.getBackgroundColor(context),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.wb_sunny_outlined,
-                          color: AppTheme.getSecondaryTextColor(context),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.theme'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(
-                                    context,
-                                  ),
-                                  color: AppTheme.getPrimaryTextColor(context),
+                  Consumer<ThemeProvider>(
+                    builder: (context, themeProvider, child) {
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => _toggleTheme(!themeProvider.isDarkMode),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                              horizontal: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.getBackgroundColor(context),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.wb_sunny_outlined,
+                                  color:
+                                      AppTheme.getSecondaryTextColor(context),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.enableDarkMode'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('settings.theme'),
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodyLarge(context),
+                                          color: AppTheme.getPrimaryTextColor(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        AppLocalizations.of(context).translate(
+                                          'settings.enableDarkMode',
+                                        ),
+                                        style: TextStyle(
+                                          color: AppTheme.getSecondaryTextColor(
+                                            context,
+                                          ),
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodyMedium(context),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  fontSize: responsiveFontSizesScreen
-                                      .bodyMedium(context),
                                 ),
-                              ),
-                            ],
+                                Switch(
+                                  value: themeProvider.isDarkMode,
+                                  onChanged: _toggleTheme,
+                                  activeThumbColor:
+                                      AppTheme.getPrimaryColor(context),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        Consumer<ThemeProvider>(
-                          builder: (context, themeProvider, child) {
-                            return Switch(
-                              value: themeProvider.isDarkMode,
-                              onChanged: (val) {
-                                themeProvider.setThemeMode(val);
-                                AppLogger.navInfo(
-                                  AppLocalizations.of(context)
-                                      .translate('settings.themeChanged')
-                                      .replaceAll(
-                                        '{theme}',
-                                        val
-                                            ? AppLocalizations.of(
-                                                context,
-                                              ).translate('settings.dark')
-                                            : AppLocalizations.of(
-                                                context,
-                                              ).translate('settings.light'),
-                                      ),
-                                );
-                              },
-                              activeThumbColor: AppTheme.getPrimaryColor(context),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.getBackgroundColor(context),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.language,
-                          color: AppTheme.getSecondaryTextColor(context),
+                      onTap: _showLanguageSelector,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                          horizontal: 12,
                         ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.language'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(
-                                    context,
-                                  ),
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.setLanguage'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen
-                                      .bodyMedium(context),
-                                ),
-                              ),
-                            ],
-                          ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.getBackgroundColor(context),
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        DropdownButton<String>(
-                          value: language,
-                          underline: const SizedBox(),
-                          items: [
-                            DropdownMenuItem(
-                              value: 'English',
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.english'),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.language,
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('settings.language'),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyLarge(context),
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('settings.setLanguage'),
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyMedium(context),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            DropdownMenuItem(
-                              value: 'Español',
-                              child: Text(
-                                AppLocalizations.of(
+                            Text(
+                              language,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: responsiveFontSizesScreen.bodyLarge(
                                   context,
-                                ).translate('settings.spanish'),
+                                ),
+                                color: AppTheme.getPrimaryTextColor(context),
                               ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.arrow_drop_down,
+                              color: AppTheme.getSecondaryTextColor(context),
                             ),
                           ],
-                          onChanged: (val) async {
-                            if (val != null) {
-                              setState(() => language = val);
-                              final localeProvider =
-                                  Provider.of<LocaleProvider>(
-                                    context,
-                                    listen: false,
-                                  );
-                              await localeProvider.setLanguageFromDropdown(val);
-                              AppLogger.navInfo('Language changed to: $val');
-
-                              // Cerrar el modal después de cambiar el idioma
-                              if (!context.mounted) return;
-                              Navigator.of(context).pop();
-                            }
-                          },
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -281,7 +425,88 @@ class _SettingsModalState extends State<SettingsModal> {
                       }
 
                       // Mostrar la opción de biometría
-                      return Container(
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => _toggleBiometric(
+                            !biometricProvider.isEnabled,
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                              horizontal: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.getBackgroundColor(context),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  biometricProvider.biometricType.contains(
+                                    'Face',
+                                  )
+                                      ? Icons.face_outlined
+                                      : Icons.fingerprint,
+                                  color: AppTheme.getSecondaryTextColor(
+                                    context,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        biometricProvider.biometricType,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodyLarge(context),
+                                          color: AppTheme.getPrimaryTextColor(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).translate('settings.enableBiometric'),
+                                        style: TextStyle(
+                                          color: AppTheme.getSecondaryTextColor(
+                                            context,
+                                          ),
+                                          fontSize: responsiveFontSizesScreen
+                                              .bodyMedium(context),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Switch(
+                                  value: biometricProvider.isEnabled,
+                                  onChanged: _toggleBiometric,
+                                  activeThumbColor:
+                                      AppTheme.getPrimaryColor(context),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  // Update Password Option
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: _navigateToUpdatePassword,
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
                           vertical: 14,
                           horizontal: 12,
@@ -293,9 +518,7 @@ class _SettingsModalState extends State<SettingsModal> {
                         child: Row(
                           children: [
                             Icon(
-                              biometricProvider.biometricType.contains('Face')
-                                  ? Icons.face_outlined
-                                  : Icons.fingerprint,
+                              Icons.lock_outline,
                               color: AppTheme.getSecondaryTextColor(context),
                             ),
                             const SizedBox(width: 16),
@@ -304,7 +527,74 @@ class _SettingsModalState extends State<SettingsModal> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    biometricProvider.biometricType,
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('settings.updatePassword'),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyLarge(context),
+                                      color: AppTheme.getPrimaryTextColor(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    AppLocalizations.of(context).translate(
+                                      'settings.changeYourPassword',
+                                    ),
+                                    style: TextStyle(
+                                      color: AppTheme.getSecondaryTextColor(
+                                        context,
+                                      ),
+                                      fontSize: responsiveFontSizesScreen
+                                          .bodyMedium(context),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 18,
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: _navigateToHelpCenter,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                          horizontal: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.getBackgroundColor(context),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.help_outline,
+                              color: AppTheme.getSecondaryTextColor(context),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('settings.helpCenter'),
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       fontSize: responsiveFontSizesScreen
@@ -318,7 +608,7 @@ class _SettingsModalState extends State<SettingsModal> {
                                   Text(
                                     AppLocalizations.of(
                                       context,
-                                    ).translate('settings.enableBiometric'),
+                                    ).translate('settings.getSupport'),
                                     style: TextStyle(
                                       color: AppTheme.getSecondaryTextColor(
                                         context,
@@ -330,229 +620,14 @@ class _SettingsModalState extends State<SettingsModal> {
                                 ],
                               ),
                             ),
-                            Switch(
-                              value: biometricProvider.isEnabled,
-                              onChanged: (value) {
-                                // Obtener el estado actual del AuthBloc
-                                final authState = context
-                                    .read<AuthBloc>()
-                                    .state;
-
-                                // Si está habilitando biometría y el usuario está autenticado
-                                if (value && authState is AuthAuthenticated) {
-                                  final userEmail = authState.user.email;
-                                  AppLogger.authInfo(
-                                    'Habilitando biometría para el usuario: $userEmail',
-                                  );
-
-                                  // Pasar el email del usuario al habilitar la biometría
-                                  biometricProvider.toggleBiometric(
-                                    value,
-                                    userEmail: userEmail,
-                                  );
-                                } else {
-                                  // Si está deshabilitando o no hay usuario autenticado
-                                  AppLogger.authWarning(
-                                    'No se puede habilitar biometría: ${value ? 'usuario no autenticado' : 'deshabilitando'}',
-                                  );
-                                  biometricProvider.toggleBiometric(value);
-                                }
-                              },
-                              activeThumbColor: AppTheme.getPrimaryColor(context),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 18,
+                              color: AppTheme.getSecondaryTextColor(context),
                             ),
                           ],
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  // Update Password Option
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.getBackgroundColor(context),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.lock_outline,
-                          color: AppTheme.getSecondaryTextColor(context),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.updatePassword'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(
-                                    context,
-                                  ),
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.changeYourPassword'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen
-                                      .bodyMedium(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(
-                            Icons.arrow_forward_ios,
-                            size: 18,
-                            color: AppTheme.getSecondaryTextColor(context),
-                          ),
-                          onPressed: () async {
-                            // ✅ Verificar si la biometría está habilitada
-                            final biometricProvider =
-                                Provider.of<BiometricProvider>(
-                                  context,
-                                  listen: false,
-                                );
-
-                            // Si la biometría está disponible y habilitada, requerir autenticación
-                            if (biometricProvider.isAvailable &&
-                                biometricProvider.isEnabled) {
-                              AppLogger.authInfo(
-                                'Biometric authentication required for password update',
-                              );
-
-                              // Solicitar autenticación biométrica
-                              final authenticated = await biometricProvider
-                                  .authenticate(context: context);
-
-                              if (!authenticated) {
-                                // Si la autenticación falla, mostrar mensaje y no continuar
-                                AppLogger.authWarning(
-                                  'Biometric authentication failed for password update',
-                                );
-
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        AppLocalizations.of(context).translate(
-                                          'settings.biometricAuthRequired',
-                                        ),
-                                      ),
-                                      backgroundColor: AppTheme.getErrorColor(
-                                        context,
-                                      ),
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
-                                }
-                                return; // No continuar si la autenticación falla
-                              }
-
-                              AppLogger.authInfo(
-                                'Biometric authentication successful for password update',
-                              );
-                            }
-
-                            // Si la autenticación fue exitosa o no se requiere, continuar
-                            if (context.mounted) {
-                              Navigator.of(context).pop();
-                              Navigator.of(
-                                context,
-                              ).pushNamed('/update-password');
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.getBackgroundColor(context),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.help_outline,
-                          color: AppTheme.getSecondaryTextColor(context),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.helpCenter'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: responsiveFontSizesScreen.bodyLarge(
-                                    context,
-                                  ),
-                                  color: AppTheme.getPrimaryTextColor(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).translate('settings.getSupport'),
-                                style: TextStyle(
-                                  color: AppTheme.getSecondaryTextColor(
-                                    context,
-                                  ),
-                                  fontSize: responsiveFontSizesScreen
-                                      .bodyMedium(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.arrow_forward_ios,
-                            size: 18,
-                            color: Colors.grey,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).pop();
-
-                            // Obtenemos el AuthBloc del contexto actual
-                            final authBloc = BlocProvider.of<AuthBloc>(context);
-
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => BlocProvider.value(
-                                  value: authBloc,
-                                  child: const HelpCenterPage(),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 18),

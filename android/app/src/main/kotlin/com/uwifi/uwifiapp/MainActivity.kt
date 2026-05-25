@@ -1,4 +1,4 @@
-package com.example.uwifiapp
+package com.uwifi.uwifiapp
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

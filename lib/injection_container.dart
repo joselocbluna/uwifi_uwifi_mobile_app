@@ -6,10 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uwifiapp/core/utils/app_logger.dart';
 
+import 'core/network/network_info.dart';
 import 'core/providers/biometric_provider.dart';
 import 'core/services/biometric_preferences_service.dart';
-
-import 'core/network/network_info.dart';
 import 'core/services/secure_storage_service.dart';
 import 'features/auth/data/datasources/auth_local_data_source.dart';
 import 'features/auth/data/datasources/auth_remote_data_source.dart';
@@ -23,32 +22,20 @@ import 'features/auth/domain/usecases/reset_password.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/reset_password_bloc.dart';
 import 'features/customer/data/datasources/customer_local_data_source.dart';
-// Customer Details imports
-import 'features/customer/data/datasources/customer_remote_data_source.dart';
-import 'features/customer/data/repositories/customer_repository_impl.dart';
-import 'features/customer/domain/entities/customer_details.dart';
-import 'features/customer/domain/repositories/customer_repository.dart';
-import 'features/customer/domain/usecases/get_customer_details.dart';
-import 'features/customer/presentation/bloc/customer_details_bloc.dart';
 // Customer Referrals imports
 import 'features/customer/data/datasources/customer_referral_remote_data_source.dart';
+// Customer Details imports
+import 'features/customer/data/datasources/customer_remote_data_source.dart';
 import 'features/customer/data/repositories/customer_referral_repository_impl.dart';
+import 'features/customer/data/repositories/customer_repository_impl.dart';
+import 'features/customer/domain/entities/customer_details.dart';
 import 'features/customer/domain/repositories/customer_referral_repository.dart';
+import 'features/customer/domain/repositories/customer_repository.dart';
+import 'features/customer/domain/usecases/get_customer_details.dart';
 import 'features/customer/domain/usecases/get_referral_log.dart';
 import 'features/customer/domain/usecases/get_referral_summary.dart';
+import 'features/customer/presentation/bloc/customer_details_bloc.dart';
 import 'features/customer/presentation/bloc/customer_referral_bloc.dart';
-// Notifications feature imports
-import 'features/notifications/data/datasources/notification_remote_data_source.dart';
-import 'features/notifications/data/datasources/notification_remote_data_source_impl.dart';
-import 'features/notifications/data/repositories/notification_repository_impl.dart';
-import 'features/notifications/domain/repositories/notification_repository.dart';
-import 'features/notifications/domain/usecases/delete_notification.dart';
-import 'features/notifications/domain/usecases/get_notifications.dart';
-import 'features/notifications/domain/usecases/get_unread_count.dart';
-import 'features/notifications/domain/usecases/mark_all_as_read.dart';
-import 'features/notifications/domain/usecases/mark_notification_as_read.dart';
-import 'features/notifications/domain/usecases/subscribe_to_notifications.dart';
-import 'features/notifications/presentation/bloc/notification_bloc.dart';
 // Billing feature imports
 import 'features/home/data/datasources/billing_remote_data_source.dart';
 import 'features/home/data/datasources/billing_remote_data_source_impl.dart';
@@ -98,6 +85,7 @@ import 'features/home/domain/usecases/get_gateway_info.dart';
 import 'features/home/domain/usecases/get_traffic_information.dart';
 import 'features/home/domain/usecases/get_traffic_information_with_fallback.dart';
 import 'features/home/domain/usecases/get_transaction_history.dart';
+import 'features/home/domain/usecases/reactivate_expired_customer.dart';
 import 'features/home/domain/usecases/reboot_gateway.dart';
 import 'features/home/domain/usecases/restart_gateway.dart';
 import 'features/home/domain/usecases/update_automatic_charge.dart';
@@ -120,13 +108,32 @@ import 'features/invite/domain/usecases/generate_qr_code.dart';
 import 'features/invite/domain/usecases/get_user_referral.dart';
 import 'features/invite/domain/usecases/share_referral_link.dart';
 import 'features/invite/presentation/bloc/invite_bloc.dart';
+// Notifications feature imports
+import 'features/notifications/data/datasources/notification_remote_data_source.dart';
+import 'features/notifications/data/datasources/notification_remote_data_source_impl.dart';
+import 'features/notifications/data/repositories/notification_repository_impl.dart';
+import 'features/notifications/domain/repositories/notification_repository.dart';
+import 'features/notifications/domain/usecases/delete_notification.dart';
+import 'features/notifications/domain/usecases/get_notifications.dart';
+import 'features/notifications/domain/usecases/get_unread_count.dart';
+import 'features/notifications/domain/usecases/mark_all_as_read.dart';
+import 'features/notifications/domain/usecases/mark_notification_as_read.dart';
+import 'features/notifications/domain/usecases/subscribe_to_notifications.dart';
+import 'features/notifications/presentation/bloc/notification_bloc.dart';
+// Affiliate feature imports
+import 'features/profile/data/datasources/affiliate_remote_data_source.dart';
+import 'features/profile/data/datasources/affiliate_remote_data_source_impl.dart';
 // Wallet feature imports
 import 'features/profile/data/datasources/payment_remote_data_source.dart';
 import 'features/profile/data/datasources/payment_remote_data_source_impl.dart';
 import 'features/profile/data/datasources/wallet_remote_data_source.dart';
 import 'features/profile/data/datasources/wallet_remote_data_source_impl.dart';
+import 'features/profile/data/repositories/affiliate_repository_impl.dart';
 import 'features/profile/data/repositories/payment_repository_impl.dart';
 import 'features/profile/data/repositories/wallet_repository_impl.dart';
+// Chatbot feature imports
+import 'features/profile/di/chatbot_injection.dart';
+import 'features/profile/domain/repositories/affiliate_repository.dart';
 import 'features/profile/domain/repositories/payment_repository.dart';
 import 'features/profile/domain/repositories/wallet_repository.dart';
 import 'features/profile/domain/usecases/delete_credit_card.dart';
@@ -134,73 +141,63 @@ import 'features/profile/domain/usecases/get_affiliated_users.dart';
 import 'features/profile/domain/usecases/get_credit_cards.dart';
 import 'features/profile/domain/usecases/get_customer_points.dart';
 import 'features/profile/domain/usecases/register_new_credit_card.dart';
+import 'features/profile/domain/usecases/send_affiliate_invitation.dart';
 import 'features/profile/domain/usecases/set_default_card.dart';
+import 'features/profile/presentation/bloc/affiliate_bloc.dart';
 import 'features/profile/presentation/bloc/payment_bloc.dart';
 import 'features/profile/presentation/bloc/wallet_bloc.dart';
-import 'features/videos/data/datasources/videos_remote_data_source.dart';
-import 'features/videos/data/datasources/videos_remote_data_source_impl.dart';
-import 'features/videos/di/media_visualization_injection.dart';
-import 'features/videos/data/datasources/videos_local_data_source.dart';
-import 'features/videos/data/datasources/videos_local_data_source_impl.dart';
-import 'features/videos/data/datasources/video_likes_remote_data_source.dart';
-import 'features/videos/data/datasources/video_likes_remote_data_source_impl.dart';
+import 'features/support/data/datasources/support_remote_data_source.dart';
+import 'features/support/data/datasources/support_ticket_remote_data_source.dart';
+import 'features/support/data/datasources/support_ticket_remote_data_source_impl.dart';
+// Support feature imports
+import 'features/support/data/datasources/ticket_category_remote_data_source.dart';
+import 'features/support/data/repositories/support_repository_impl.dart';
+import 'features/support/data/repositories/support_ticket_repository_impl.dart';
+import 'features/support/data/repositories/ticket_category_repository_impl.dart';
+import 'features/support/domain/repositories/support_repository.dart';
+import 'features/support/domain/repositories/support_ticket_repository.dart';
+import 'features/support/domain/repositories/ticket_category_repository.dart';
+import 'features/support/domain/usecases/create_support_ticket.dart';
+import 'features/support/domain/usecases/get_customer_tickets.dart';
+import 'features/support/domain/usecases/get_ticket_categories.dart';
+import 'features/support/domain/usecases/upload_ticket_files.dart';
+import 'features/support/presentation/bloc/support_ticket_bloc.dart';
+import 'features/support/presentation/bloc/ticket_category_bloc.dart';
+import 'features/support/presentation/bloc/tickets_list_bloc.dart';
 import 'features/videos/data/datasources/genres_remote_data_source.dart';
 import 'features/videos/data/datasources/genres_remote_data_source_impl.dart';
+import 'features/videos/data/datasources/video_likes_remote_data_source.dart';
+import 'features/videos/data/datasources/video_likes_remote_data_source_impl.dart';
+import 'features/videos/data/datasources/videos_local_data_source.dart';
+import 'features/videos/data/datasources/videos_local_data_source_impl.dart';
+import 'features/videos/data/datasources/videos_remote_data_source.dart';
+import 'features/videos/data/datasources/videos_remote_data_source_impl.dart';
 import 'features/videos/data/repositories/genres_repository_impl.dart';
-import 'features/videos/data/repositories/videos_repository_impl.dart';
 import 'features/videos/data/repositories/video_likes_repository_impl.dart';
+import 'features/videos/data/repositories/videos_repository_impl.dart';
+import 'features/videos/di/media_visualization_injection.dart';
 import 'features/videos/domain/repositories/genres_repository.dart';
-import 'features/videos/domain/repositories/videos_repository.dart';
 import 'features/videos/domain/repositories/video_likes_repository.dart';
+import 'features/videos/domain/repositories/videos_repository.dart';
 import 'features/videos/domain/usecases/get_ads.dart';
 import 'features/videos/domain/usecases/get_ads_with_params.dart';
 import 'features/videos/domain/usecases/get_genres.dart';
 import 'features/videos/domain/usecases/get_genres_with_videos.dart';
-import 'features/videos/domain/usecases/get_video.dart';
 import 'features/videos/domain/usecases/get_random_videos.dart';
+import 'features/videos/domain/usecases/get_video.dart';
 import 'features/videos/domain/usecases/get_videos.dart';
 import 'features/videos/domain/usecases/get_videos_by_genre.dart';
 import 'features/videos/domain/usecases/get_videos_paginated.dart';
+import 'features/videos/domain/usecases/has_user_liked_video.dart';
 import 'features/videos/domain/usecases/like_video.dart';
+import 'features/videos/domain/usecases/like_video_with_customer.dart';
 import 'features/videos/domain/usecases/mark_video_as_viewed.dart';
 import 'features/videos/domain/usecases/unlike_video.dart';
-import 'features/videos/domain/usecases/like_video_with_customer.dart';
 import 'features/videos/domain/usecases/unlike_video_with_customer.dart';
-import 'features/videos/domain/usecases/has_user_liked_video.dart';
 import 'features/videos/presentation/bloc/genres_bloc.dart';
 import 'features/videos/presentation/bloc/video_explorer_bloc.dart';
 import 'features/videos/presentation/bloc/video_likes_bloc.dart';
 import 'features/videos/presentation/bloc/videos_bloc.dart';
-
-// Support feature imports
-import 'features/support/data/datasources/ticket_category_remote_data_source.dart';
-import 'features/support/data/datasources/support_ticket_remote_data_source.dart';
-import 'features/support/data/datasources/support_ticket_remote_data_source_impl.dart';
-import 'features/support/data/datasources/support_remote_data_source.dart';
-import 'features/support/data/repositories/ticket_category_repository_impl.dart';
-import 'features/support/data/repositories/support_ticket_repository_impl.dart';
-import 'features/support/data/repositories/support_repository_impl.dart';
-import 'features/support/domain/repositories/ticket_category_repository.dart';
-import 'features/support/domain/repositories/support_ticket_repository.dart';
-import 'features/support/domain/repositories/support_repository.dart';
-import 'features/support/domain/usecases/get_ticket_categories.dart';
-import 'features/support/domain/usecases/create_support_ticket.dart';
-import 'features/support/domain/usecases/upload_ticket_files.dart';
-import 'features/support/domain/usecases/get_customer_tickets.dart';
-import 'features/support/presentation/bloc/ticket_category_bloc.dart';
-import 'features/support/presentation/bloc/support_ticket_bloc.dart';
-import 'features/support/presentation/bloc/tickets_list_bloc.dart';
-
-// Affiliate feature imports
-import 'features/profile/data/datasources/affiliate_remote_data_source.dart';
-import 'features/profile/data/datasources/affiliate_remote_data_source_impl.dart';
-import 'features/profile/data/repositories/affiliate_repository_impl.dart';
-import 'features/profile/domain/repositories/affiliate_repository.dart';
-import 'features/profile/domain/usecases/send_affiliate_invitation.dart';
-import 'features/profile/presentation/bloc/affiliate_bloc.dart';
-
-// Chatbot feature imports
-import 'features/profile/di/chatbot_injection.dart';
 
 final getIt = GetIt.instance;
 
@@ -215,7 +212,7 @@ Future<void> init() async {
       videoSearchService: getIt(),
     ),
   );
-  
+
   // Videos Bloc
   getIt.registerFactory(
     () => VideosBloc(
@@ -241,16 +238,8 @@ Future<void> init() async {
 
   //! Features - Support
   // Bloc
-  getIt.registerFactory(
-    () => TicketCategoryBloc(
-      getTicketCategories: getIt(),
-    ),
-  );
-  getIt.registerFactory(
-    () => TicketsListBloc(
-      getCustomerTickets: getIt(),
-    ),
-  );
+  getIt.registerFactory(() => TicketCategoryBloc(getTicketCategories: getIt()));
+  getIt.registerFactory(() => TicketsListBloc(getCustomerTickets: getIt()));
   getIt.registerLazySingleton(() => GetTicketCategories(getIt()));
   getIt.registerLazySingleton(() => GetCustomerTickets(getIt()));
   getIt.registerLazySingleton<TicketCategoryRepository>(
@@ -277,10 +266,8 @@ Future<void> init() async {
     ),
   );
   getIt.registerLazySingleton<SupportRepository>(
-    () => SupportRepositoryImpl(
-      remoteDataSource: getIt(),
-      networkInfo: getIt(),
-    ),
+    () =>
+        SupportRepositoryImpl(remoteDataSource: getIt(), networkInfo: getIt()),
   );
   getIt.registerLazySingleton<SupportTicketRemoteDataSource>(
     () => SupportTicketRemoteDataSourceImpl(supabaseClient: getIt()),
@@ -304,7 +291,7 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => MarkVideoAsViewed(getIt()));
   getIt.registerLazySingleton(() => LikeVideo(getIt()));
   getIt.registerLazySingleton(() => UnlikeVideo(getIt()));
-  
+
   // Video Likes Use Cases (nueva implementación con customerId)
   getIt.registerLazySingleton(() => LikeVideoWithCustomer(getIt()));
   getIt.registerLazySingleton(() => UnlikeVideoWithCustomer(getIt()));
@@ -349,7 +336,7 @@ Future<void> init() async {
   getIt.registerLazySingleton<VideosLocalDataSource>(
     () => VideosLocalDataSourceImpl(sharedPreferences: getIt()),
   );
-  
+
   // Video Likes Data Sources
   getIt.registerLazySingleton<VideoLikesRemoteDataSource>(
     () => VideoLikesRemoteDataSourceImpl(supabaseClient: getIt()),
@@ -438,7 +425,9 @@ Future<void> init() async {
       getCurrentBillingPeriod: getIt(),
       getCustomerBalance: getIt(),
       updateAutomaticCharge: getIt(),
-      createManualBilling: getIt(),
+      // processPaymentNewCard: getIt(), // Solo onboarding web
+      chargeExistingCard: getIt(),
+      reactivateExpiredCustomer: getIt(),
     ),
   );
 
@@ -446,7 +435,9 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => GetCurrentBillingPeriod(getIt()));
   getIt.registerLazySingleton(() => GetCustomerBalance(getIt()));
   getIt.registerLazySingleton(() => UpdateAutomaticCharge(getIt()));
-  getIt.registerLazySingleton(() => CreateManualBilling(getIt()));
+  // getIt.registerLazySingleton(() => ProcessPaymentNewCard(getIt())); // Solo onboarding web
+  getIt.registerLazySingleton(() => ChargeExistingCard(getIt()));
+  getIt.registerLazySingleton(() => ReactivateExpiredCustomer(getIt()));
 
   // Repository
   getIt.registerLazySingleton<BillingRepository>(
@@ -519,15 +510,17 @@ Future<void> init() async {
 
   //! Features - Data Usage
   // Blocs
-  getIt.registerFactory(() => DataUsageBloc(
-        getDataUsage: getIt(),
-        getDataUsageWithFallback: getIt(),
-      ));
+  getIt.registerFactory(
+    () =>
+        DataUsageBloc(getDataUsage: getIt(), getDataUsageWithFallback: getIt()),
+  );
 
-  getIt.registerFactory(() => TrafficBloc(
-        getTrafficInformation: getIt(),
-        getTrafficInformationWithFallback: getIt(),
-      ));
+  getIt.registerFactory(
+    () => TrafficBloc(
+      getTrafficInformation: getIt(),
+      getTrafficInformationWithFallback: getIt(),
+    ),
+  );
 
   // Use cases
   getIt.registerLazySingleton(() => GetDataUsage(getIt()));
@@ -550,7 +543,8 @@ Future<void> init() async {
   getIt.registerLazySingleton<GatewayRemoteDataSource>(
     () => GatewayRemoteDataSourceImpl(
       client: getIt(),
-      supabaseClient: getIt<SupabaseClient>(), // Cliente principal (public schema)
+      supabaseClient:
+          getIt<SupabaseClient>(), // Cliente principal (public schema)
     ),
   );
 
@@ -700,7 +694,7 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => LogoutUser(getIt()));
   getIt.registerLazySingleton(() => GetCurrentUser(getIt()));
   getIt.registerLazySingleton(() => ResetPassword(getIt()));
-  
+
   // El servicio de autenticación biométrica ya está registrado arriba
 
   // Repository
@@ -723,15 +717,11 @@ Future<void> init() async {
 
   //! Features - Affiliate
   // Bloc
-  getIt.registerFactory(
-    () => AffiliateBloc(
-      sendAffiliateInvitation: getIt(),
-    ),
-  );
-  
+  getIt.registerFactory(() => AffiliateBloc(sendAffiliateInvitation: getIt()));
+
   // Use cases
   getIt.registerLazySingleton(() => SendAffiliateInvitation(getIt()));
-  
+
   // Repository
   getIt.registerLazySingleton<AffiliateRepository>(
     () => AffiliateRepositoryImpl(
@@ -739,7 +729,7 @@ Future<void> init() async {
       networkInfo: getIt(),
     ),
   );
-  
+
   // Data sources
   getIt.registerLazySingleton<AffiliateRemoteDataSource>(
     () => AffiliateRemoteDataSourceImpl(client: getIt()),
@@ -760,28 +750,34 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => LocalAuthentication());
 
   // Registrar servicios de biometría
-  getIt.registerLazySingleton(() => BiometricPreferencesService(preferences: getIt<SharedPreferences>()));
-  getIt.registerFactory(() => BiometricProvider(preferences: getIt<SharedPreferences>()));
+  getIt.registerLazySingleton(
+    () => BiometricPreferencesService(preferences: getIt<SharedPreferences>()),
+  );
+  getIt.registerFactory(
+    () => BiometricProvider(preferences: getIt<SharedPreferences>()),
+  );
 
   // Register http.Client for HTTP calls
   getIt.registerLazySingleton(() => http.Client());
 
   // Registrar dependencias de visualización de medios
   registerMediaVisualizationDependencies(getIt);
-  
+
   // Registrar dependencias del chatbot
   registerChatbotDependencies(getIt);
 
   //! Features - Notifications
   // Bloc
-  getIt.registerFactory(() => NotificationBloc(
-        getNotifications: getIt(),
-        getUnreadCount: getIt(),
-        markNotificationAsRead: getIt(),
-        markAllAsRead: getIt(),
-        deleteNotification: getIt(),
-        subscribeToNotifications: getIt(),
-      ));
+  getIt.registerFactory(
+    () => NotificationBloc(
+      getNotifications: getIt(),
+      getUnreadCount: getIt(),
+      markNotificationAsRead: getIt(),
+      markAllAsRead: getIt(),
+      deleteNotification: getIt(),
+      subscribeToNotifications: getIt(),
+    ),
+  );
 
   // Use cases
   getIt.registerLazySingleton(() => GetNotifications(getIt()));

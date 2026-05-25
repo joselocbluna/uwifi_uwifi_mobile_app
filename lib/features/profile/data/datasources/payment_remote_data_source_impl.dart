@@ -64,16 +64,17 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
       final cardIdInt = int.parse(cardId);
 
       AppLogger.navInfo(
-        'Enviando request con customer_fk: $customerIdInt, credit_card_id: $cardIdInt',
+        'Enviando request para establecer tarjeta $cardIdInt como default para customer $customerIdInt',
       );
 
+      // Construir URL con cardId en el path: /cards/{cardId}/set-default
+      final url =
+          '${ApiEndpoints.updateDefaultCreditCard}/$cardIdInt/set-default';
+
       final response = await client.post(
-        Uri.parse(ApiEndpoints.updateDefaultCreditCard),
+        Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'customer_fk': customerIdInt,
-          'credit_card_id': cardIdInt,
-        }),
+        body: jsonEncode({'customer_id': customerIdInt}),
       );
 
       if (response.statusCode != 200) {
@@ -103,15 +104,21 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
         'Eliminando tarjeta $cardId para customerId: $customerId',
       );
 
-      // Convertir cardId a entero
+      // Convertir IDs a enteros
       final cardIdInt = int.parse(cardId);
+      final customerIdInt = int.parse(customerId);
 
-      AppLogger.navInfo('Enviando request con credit_card_id: $cardIdInt');
+      AppLogger.navInfo(
+        'Enviando request para eliminar tarjeta $cardIdInt del customer $customerIdInt',
+      );
+
+      // Construir URL con cardId en el path: /cards/{cardId}/delete
+      final url = '${ApiEndpoints.deleteCreditCard}/$cardIdInt/delete';
 
       final response = await client.post(
-        Uri.parse(ApiEndpoints.deleteCreditCard),
+        Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'credit_card_id': cardIdInt}),
+        body: jsonEncode({'customer_id': customerIdInt}),
       );
 
       if (response.statusCode != 200) {
@@ -162,6 +169,7 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
             'cvv': cvv,
             'card_holder': cardHolder,
           },
+          'set_as_default': false, // Establecer como tarjeta por defecto
         }),
       );
 

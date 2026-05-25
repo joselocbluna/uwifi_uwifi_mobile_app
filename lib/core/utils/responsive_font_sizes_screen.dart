@@ -238,6 +238,14 @@ class ResponsiveFontSizesScreen {
   double onboardingDescription(BuildContext context) {
     return getResponsiveFontSize(context, minSize: 16.0, maxSize: 18.0);
   }
+
+  double iconBadge(BuildContext context) {
+    return getResponsiveFontSize(context, minSize: 32.0, maxSize: 40.0);
+  }
+
+  double badgeNumber(BuildContext context) {
+    return getResponsiveFontSize(context, minSize: 6.0, maxSize: 8.0);
+  }
 }
 
 /// Acceso global a la instancia de ResponsiveFontSizesScreen

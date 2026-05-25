@@ -315,6 +315,10 @@
       "deleteMessage": "¿Estás seguro de que quieres eliminar la tarjeta terminada en {last4}?",
       "deletingCard": "Eliminando tarjeta...",
       "delete": "Eliminar",
+      "default": "Predeterminada",
+      "setDefault": "Establecer",
+      "validThru": "VÁLIDA HASTA",
+      "noCardsRegistered": "No tienes tarjetas registradas",
       "operationSuccess": "Operación completada exitosamente",
       "accumulatedPointsInfoTitle": "¡Gana Puntos, Obtén Descuentos o Servicio Gratis!",
       "accumulatedPointsInfoMessage": "Puedes acumular hasta $10, $20, $30, $40 o incluso {priceMax} en Puntos U GRATIS. Ten en cuenta que los puntos se reinician al comienzo de cada mes. Si alcanzas cualquiera de estos objetivos, el monto correspondiente se deducirá de tu pago. ¡Y si alcanzas el objetivo máximo, tu servicio será completamente gratis!",
@@ -757,6 +761,7 @@
       "updatingPassword": "Actualizando contraseña de red {network}...",
       "passwordNotMatch": "La confirmación de la contraseña no coincide",
       "password": "Contraseña",
+      "noPasswordSet": "Sin contraseña configurada",
       "network24G": "Red 2.4 GHz",
       "network5G": "Red 5 GHz",
       "network24GInfo": "Esta red cubre un área más grande y atraviesa mejor las paredes, pero es un poco más lenta. Es ideal para dispositivos antiguos o cuando estás lejos del router.",
@@ -811,6 +816,20 @@
       "noPaymentMethods": "No hay métodos de pago disponibles",
       "continueToCheckout": "Continuar al Pago"
     },
+    "autoPay": {
+      "activateTitle": "¿Activar AutoPago?",
+      "deactivateTitle": "¿Desactivar AutoPago?",
+      "activateMessage": "¿Estás seguro que deseas activar el AutoPago? Tus pagos se procesarán automáticamente en la fecha de vencimiento. Puedes desactivar esta opción en cualquier momento.",
+      "deactivateMessage": "¿Estás seguro que deseas desactivar el AutoPago? Necesitarás realizar los pagos manualmente antes de la fecha de vencimiento. Puedes activar esta opción en cualquier momento.",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "cancel": "Cancelar",
+      "activatedConfirmTitle": "Pago Automático Activado",
+      "deactivatedConfirmTitle": "Pago Automático Desactivado",
+      "activatedConfirmMessage": "Tu pago automático está ahora activo. Los cargos mensuales se realizarán automáticamente usando tu método de pago guardado. ¡Gracias por mantenerte al día!",
+      "deactivatedConfirmMessage": "Has desactivado exitosamente el pago automático. Los cargos futuros deberán realizarse manualmente para mantener tu plan activo.",
+      "ok": "OK"
+    },
     "checkoutSummary": {
       "title": "Resumen del Pago",
       "yourInvoice": "Tu Factura",
@@ -839,6 +858,7 @@
       "invalidCustomerId": "ID de cliente inválido",
       "paymentSuccess": "¡Pago exitoso!",
       "paymentProcessed": "Tu pago ha sido procesado correctamente.",
+      "paymentTimeout": "El pago está tardando más de lo esperado. Revisa tu historial de pagos antes de intentarlo de nuevo.",
       "ok": "OK",
       "error": "Error: {message}"
     },

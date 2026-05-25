@@ -12,6 +12,64 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
 
   TransactionRemoteDataSourceImpl({required this.supabaseClient});
 
+  double? _toDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      return double.tryParse(value.replaceAll(',', '').trim());
+    }
+    return null;
+  }
+
+  double? _extractFirstNumeric(
+    Map<String, dynamic>? source,
+    List<String> keys,
+  ) {
+    if (source == null) return null;
+
+    for (final key in keys) {
+      final value = _toDouble(source[key]);
+      if (value != null) {
+        return value;
+      }
+    }
+
+    return null;
+  }
+
+  double _extractServicesAmount(List<Map<String, dynamic>> services) {
+    double total = 0;
+
+    for (final service in services) {
+      final directAmount = _extractFirstNumeric(service, [
+        'amount',
+        'price',
+        'total',
+        'total_amount',
+        'monthly_charge',
+        'charge',
+      ]);
+
+      final unitPrice = _extractFirstNumeric(service, [
+        'unit_price',
+        'price',
+        'amount',
+      ]);
+      final quantity = _extractFirstNumeric(service, ['quantity', 'qty']);
+
+      if (unitPrice != null && quantity != null && quantity > 0) {
+        total += unitPrice * quantity;
+        continue;
+      }
+
+      if (directAmount != null) {
+        total += directAmount;
+      }
+    }
+
+    return total;
+  }
+
   @override
   Future<Either<Failure, List<TransactionModel>>> getTransactionHistory(
     String customerId,
@@ -29,9 +87,9 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
           .order('created_at', ascending: false);
 
       // Convertir la respuesta a una lista de modelos de Invoice
-      final invoices = (response as List)
-          .map((item) => InvoiceModel.fromJson(item as Map<String, dynamic>))
-          .toList();
+      final responseList = List<Map<String, dynamic>>.from(response);
+      final invoices =
+          responseList.map((item) => InvoiceModel.fromJson(item)).toList();
 
       // Convertir invoices a transactions para mantener compatibilidad
       final transactions = invoices.map((invoice) {
@@ -39,61 +97,76 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
           'Procesando invoice ${invoice.invoiceNumber}: services=${invoice.services.length}, metadata=${invoice.metadataJson}, balance=${invoice.balance}',
         );
 
-        // Calcular el monto total de los servicios
-        double totalAmount = 0;
-        for (var service in invoice.services) {
-          final amount = service['amount'];
+        double displayAmount = 0;
+
+        final paymentAmount = _extractFirstNumeric(invoice.metadataJson, [
+          'payment_received',
+          'paymentReceived',
+          'paid_amount',
+          'amount_paid',
+          'payment_amount',
+          'amount_charged',
+          'amountCharged',
+        ]);
+
+        if (paymentAmount != null && paymentAmount != 0) {
+          displayAmount = paymentAmount.abs();
           AppLogger.navInfo(
-            'Service amount: $amount (type: ${amount.runtimeType})',
+            'Usando monto de pago desde metadata para ${invoice.invoiceNumber}: $displayAmount',
           );
-          if (amount != null) {
-            if (amount is int) {
-              totalAmount += amount.toDouble();
-            } else if (amount is double) {
-              totalAmount += amount;
-            } else if (amount is num) {
-              totalAmount += amount.toDouble();
-            }
-          }
         }
 
-        AppLogger.navInfo('Total de servicios: $totalAmount');
-
-        // Si no hay servicios o el total es 0, intentar obtener de metadata_json
-        if (totalAmount == 0 && invoice.metadataJson != null) {
-          final metadataAmount = invoice.metadataJson!['total_amount'];
+        if (displayAmount == 0) {
+          displayAmount = _extractServicesAmount(invoice.services);
           AppLogger.navInfo(
-            'Usando metadata_json.total_amount: $metadataAmount (type: ${metadataAmount?.runtimeType})',
+            'Monto calculado desde servicios para ${invoice.invoiceNumber}: $displayAmount',
           );
+        }
+
+        if (displayAmount == 0) {
+          final metadataAmount = _extractFirstNumeric(invoice.metadataJson, [
+            'total_amount',
+            'amount',
+            'invoice_amount',
+            'service_amount',
+            'subtotal',
+            'regular_monthly_charges',
+            'previous_balance',
+          ]);
+
           if (metadataAmount != null) {
-            if (metadataAmount is int) {
-              totalAmount = metadataAmount.toDouble();
-            } else if (metadataAmount is double) {
-              totalAmount = metadataAmount;
-            } else if (metadataAmount is num) {
-              totalAmount = metadataAmount.toDouble();
-            }
+            displayAmount = metadataAmount.abs();
+            AppLogger.navInfo(
+              'Usando metadata_json para ${invoice.invoiceNumber}: $displayAmount',
+            );
           }
         }
 
-        // Si aún es 0, usar el balance de la factura como último recurso
-        if (totalAmount == 0) {
-          AppLogger.navInfo('Usando balance: ${invoice.balance}');
-          totalAmount = invoice.balance;
+        if (displayAmount == 0 && invoice.balance != 0) {
+          displayAmount = invoice.balance.abs();
+          AppLogger.navInfo(
+            'Usando balance para ${invoice.invoiceNumber}: $displayAmount',
+          );
+        }
+
+        if (displayAmount == 0 && invoice.closingBalance != 0) {
+          displayAmount = invoice.closingBalance.abs();
+          AppLogger.navInfo(
+            'Usando closing_balance para ${invoice.invoiceNumber}: $displayAmount',
+          );
         }
 
         AppLogger.navInfo(
-          'Monto final para invoice ${invoice.invoiceNumber}: $totalAmount',
+          'Monto final para invoice ${invoice.invoiceNumber}: $displayAmount',
         );
 
         return TransactionModel(
           transactionId: invoice.invoiceId,
           customerId: invoice.customerId,
           createdAt: invoice.createdAt,
-          transactionTypeFk: invoice.paymentId != null
-              ? 1
-              : 2, // 1=Payment, 2=Pending
-          amount: totalAmount,
+          transactionTypeFk:
+              invoice.paymentId != null ? 1 : 2, // 1=Payment, 2=Pending
+          amount: displayAmount,
           // Campos adicionales para invoice
           invoiceNumber: invoice.invoiceNumber,
           invoiceData: invoice,

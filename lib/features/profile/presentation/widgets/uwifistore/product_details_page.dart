@@ -242,6 +242,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             const SizedBox(height: 24),
             // Selector de cantidad y botón agregar al carrito
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               color: AppTheme.getCardColor(context),
               child: Consumer<CartProvider>(
@@ -249,7 +250,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   final isInCart = cart.isInCart(name);
                   final cartQuantity = cart.getItemQuantity(name);
 
-                  return Row(
+                  return Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.center,
                     children: [
                       Text(
                         '\$${price.toStringAsFixed(2)}',
@@ -259,7 +264,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           color: AppTheme.getPrimaryTextColor(context),
                         ),
                       ),
-                      const SizedBox(width: 18),
                       Container(
                         decoration: BoxDecoration(
                           color: AppTheme.getBackgroundColor(context),
@@ -269,6 +273,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           ),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               icon: const Icon(Icons.remove),
@@ -295,45 +300,53 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           ],
                         ),
                       ),
-                      const Spacer(),
                       if (isInCart)
-                        GestureDetector(
-                          onTap: () =>
-                              Navigator.of(context).pushNamed('/shoppingcart'),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.getSuccessColor(
-                                context,
-                              ).withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: AppTheme.getSuccessColor(context),
+                        Flexible(
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(
+                              context,
+                            ).pushNamed('/shoppingcart'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
                               ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.shopping_cart,
+                              decoration: BoxDecoration(
+                                color: AppTheme.getSuccessColor(
+                                  context,
+                                ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(
                                   color: AppTheme.getSuccessColor(context),
-                                  size: 20,
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${AppLocalizations.of(context).translate('uwifiStore.inCart')} ($cartQuantity)',
-                                  style: TextStyle(
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.shopping_cart,
                                     color: AppTheme.getSuccessColor(context),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: responsiveFontSize.bodyLarge(
-                                      context,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      '${AppLocalizations.of(context).translate('uwifiStore.inCart')} ($cartQuantity)',
+                                      style: TextStyle(
+                                        color: AppTheme.getSuccessColor(
+                                          context,
+                                        ),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: responsiveFontSize.bodyLarge(
+                                          context,
+                                        ),
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         )

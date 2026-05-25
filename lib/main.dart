@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,6 +43,21 @@ void main() async {
   // Inicializar lo mínimo necesario para mostrar la UI
   WidgetsFlutterBinding.ensureInitialized();
 
+  FlutterError.onError = (details) {
+    AppLogger.error(
+      'Flutter framework error during app startup',
+      details.exception,
+      details.stack,
+    );
+    FlutterError.presentError(details);
+  };
+
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    AppLogger.error(
+        'Unhandled platform error during app startup', error, stackTrace);
+    return true;
+  };
+
   // Configurar el modo inmersivo para ocultar la barra de navegación del sistema
   SystemChrome.setEnabledSystemUIMode(
     SystemUiMode.edgeToEdge,
@@ -52,15 +70,8 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Inicializar servicios críticos antes de mostrar cualquier UI que los necesite
-  // Esto es necesario para evitar errores de dependencias no registradas
-  await AppBootstrapper.initialize();
-
-  // Iniciar la app con los servicios críticos ya inicializados
-  runApp(const MyApp());
-
-  // Inicializar servicios no críticos en segundo plano
-  _initializeNonCriticalServicesAsync();
+  // Iniciar la app de inmediato y resolver la inicialización crítica dentro de la UI
+  runApp(const BootstrapApp());
 
   // Configurar el color de la barra de estado
   SystemChrome.setSystemUIOverlayStyle(
@@ -72,6 +83,186 @@ void main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
+}
+
+class BootstrapApp extends StatefulWidget {
+  const BootstrapApp({super.key});
+
+  @override
+  State<BootstrapApp> createState() => _BootstrapAppState();
+}
+
+class _BootstrapAppState extends State<BootstrapApp> {
+  late Future<void> _bootstrapFuture;
+  bool _nonCriticalServicesStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bootstrapFuture = _initializeCriticalServices();
+  }
+
+  Future<void> _initializeCriticalServices() async {
+    await AppBootstrapper.initialize();
+
+    if (!_nonCriticalServicesStarted) {
+      _nonCriticalServicesStarted = true;
+      unawaited(_initializeNonCriticalServicesAsync());
+    }
+  }
+
+  void _retryInitialization() {
+    setState(() {
+      _bootstrapFuture = _initializeCriticalServices();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _bootstrapFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const BootstrapLoadingApp();
+        }
+
+        if (snapshot.hasError) {
+          AppLogger.error(
+            'Critical bootstrap failed',
+            snapshot.error,
+            snapshot.stackTrace,
+          );
+          return BootstrapFailureApp(
+            error: snapshot.error,
+            onRetry: _retryInitialization,
+          );
+        }
+
+        return const MyApp();
+      },
+    );
+  }
+}
+
+class BootstrapLoadingApp extends StatelessWidget {
+  const BootstrapLoadingApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: _BootstrapStatusScreen(),
+    );
+  }
+}
+
+class BootstrapFailureApp extends StatelessWidget {
+  final Object? error;
+  final VoidCallback onRetry;
+
+  const BootstrapFailureApp({
+    required this.error,
+    required this.onRetry,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: _BootstrapStatusScreen(
+        title: 'We could not start the app',
+        message:
+            'Please verify your internet connection and try again. If the issue continues, reinstall the latest build from Google Play.',
+        errorDetails: error?.toString(),
+        buttonLabel: 'Retry',
+        onPressed: onRetry,
+      ),
+    );
+  }
+}
+
+class _BootstrapStatusScreen extends StatelessWidget {
+  final String title;
+  final String message;
+  final String? errorDetails;
+  final String? buttonLabel;
+  final VoidCallback? onPressed;
+
+  const _BootstrapStatusScreen({
+    this.title = 'Starting U-wifi',
+    this.message = 'Preparing the app securely...',
+    this.errorDetails,
+    this.buttonLabel,
+    this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset('assets/images/homeimage/launcher.png',
+                    height: 112),
+                const SizedBox(height: 24),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF4B00D1),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Color(0xFF4A4A4A),
+                  ),
+                ),
+                if (buttonLabel == null) ...[
+                  const SizedBox(height: 24),
+                  const CircularProgressIndicator(),
+                ],
+                if (buttonLabel != null) ...[
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: onPressed,
+                      child: Text(buttonLabel!),
+                    ),
+                  ),
+                ],
+                if (errorDetails != null && errorDetails!.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    errorDetails!,
+                    textAlign: TextAlign.center,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Inicializa los servicios no críticos en segundo plano sin bloquear la UI

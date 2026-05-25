@@ -36,15 +36,13 @@ class _AccountSecurityFaqPageState extends State<AccountSecurityFaqPage>
       ),
     );
 
-    _titleSlideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
-      ),
-    );
+    _titleSlideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.3, curve: Curves.easeOutCubic),
+          ),
+        );
 
     // Animaciones escalonadas para 4 FAQs
     _faqFadeAnimations = List.generate(4, (index) {
@@ -157,14 +155,20 @@ class _AccountSecurityFaqPageState extends State<AccountSecurityFaqPage>
                       color: AppTheme.getPrimaryTextColor(context),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      ).translate('accountSecurityFaq.title'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: responsiveFontSizesScreen.headingMedium(context),
-                        color: AppTheme.getPrimaryTextColor(context),
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('accountSecurityFaq.title'),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: responsiveFontSizesScreen.headingMedium(
+                            context,
+                          ),
+                          color: AppTheme.getPrimaryTextColor(context),
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
                       ),
                     ),
                   ],

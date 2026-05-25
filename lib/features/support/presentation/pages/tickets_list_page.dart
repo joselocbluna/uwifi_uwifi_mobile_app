@@ -49,6 +49,10 @@ class _TicketsListPageState extends State<TicketsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: Text(
           AppLocalizations.of(
             context,
@@ -216,17 +220,17 @@ class _TicketsListPageState extends State<TicketsListPage> {
 
             Navigator.of(context)
                 .push(
-                  MaterialPageRoute(
-                    builder: (context) => BlocProvider.value(
-                      value: authBloc,
-                      child: const SubmitTicketPageProvider(),
-                    ),
-                  ),
-                )
+              MaterialPageRoute(
+                builder: (context) => BlocProvider.value(
+                  value: authBloc,
+                  child: const SubmitTicketPageProvider(),
+                ),
+              ),
+            )
                 .then((_) {
-                  // Recargar la lista de tickets cuando regresemos
-                  _loadTickets();
-                });
+              // Recargar la lista de tickets cuando regresemos
+              _loadTickets();
+            });
           } catch (e) {
             AppLogger.navError(
               'Error al obtener AuthBloc en TicketsListPage: $e',
@@ -347,12 +351,10 @@ class _TicketsListPageState extends State<TicketsListPage> {
     final sortedTickets = List<SupportTicket>.from(tickets);
     sortedTickets.sort((a, b) {
       // Convertir las fechas de string a DateTime para comparar
-      final dateA = a.createdAt != null
-          ? DateTime.parse(a.createdAt!)
-          : DateTime(1970);
-      final dateB = b.createdAt != null
-          ? DateTime.parse(b.createdAt!)
-          : DateTime(1970);
+      final dateA =
+          a.createdAt != null ? DateTime.parse(a.createdAt!) : DateTime(1970);
+      final dateB =
+          b.createdAt != null ? DateTime.parse(b.createdAt!) : DateTime(1970);
 
       // Si _newestFirst es true, ordenar de más reciente a más antiguo (b comparado con a)
       // Si _newestFirst es false, ordenar de más antiguo a más reciente (a comparado con b)
@@ -523,10 +525,10 @@ class _TicketCard extends StatelessWidget {
                             ticket.assignedTo != null &&
                                     ticket.assignedTo!.isNotEmpty
                                 ? AppLocalizations.of(context)
-                                      .translate(
-                                        'helpCenter.contact.tickets.ticket.assignment.assigned',
-                                      )
-                                      .replaceAll('{name}', ticket.assignedTo!)
+                                    .translate(
+                                      'helpCenter.contact.tickets.ticket.assignment.assigned',
+                                    )
+                                    .replaceAll('{name}', ticket.assignedTo!)
                                 : AppLocalizations.of(context).translate(
                                     'helpCenter.contact.tickets.ticket.assignment.waiting',
                                   ),
