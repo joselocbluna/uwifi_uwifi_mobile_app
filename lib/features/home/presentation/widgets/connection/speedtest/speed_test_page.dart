@@ -954,7 +954,6 @@ class _SpeedTestPageState extends State<SpeedTestPage>
 
               return isWide
                   ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: children,
                     )
                   : Column(
