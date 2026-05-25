@@ -1,0 +1,580 @@
+openapi: 3.0.3
+info:
+  title: Postgres-Go API
+  version: 1.0.0
+  description: |
+    Especificacion OpenAPI generada a partir de `docs/Postgres-Go-README.md`.
+
+    Este servidor expone automaticamente tablas, vistas y funciones de PostgreSQL
+    como endpoints REST genericos.
+
+    Notas importantes:
+    - Los contratos de `/{table}` y `/rpc/{function}` son genericos y dependen
+      de la estructura real de la base de datos.
+    - Esta especificacion documenta el comportamiento comun descrito en el README,
+      no un catalogo exhaustivo de tablas, vistas o funciones concretas.
+servers:
+  - url: https://u-wifi-dev.cbluna-dev.com/postgrest/api
+    description: Development
+tags:
+  - name: Health
+  - name: Auth
+  - name: Metadata
+  - name: Generic CRUD
+  - name: RPC
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWE
+  parameters:
+    TableName:
+      name: table
+      in: path
+      required: true
+      description: Nombre de la tabla o vista PostgreSQL.
+      schema:
+        type: string
+      example: users
+    FunctionName:
+      name: function
+      in: path
+      required: true
+      description: Nombre de la funcion PostgreSQL a ejecutar.
+      schema:
+        type: string
+      example: get_customer_active_services
+    Select:
+      name: select
+      in: query
+      required: false
+      description: |
+        Columnas o expresiones a seleccionar. Soporta funciones agregadas simples
+        como `count(id)`.
+      schema:
+        type: string
+      example: id,name,email
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Numero de pagina para paginacion.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Tamano de pagina o limite de filas.
+      schema:
+        type: integer
+        minimum: 1
+        default: 20
+    SortBy:
+      name: sort_by
+      in: query
+      required: false
+      description: Columna por la cual ordenar.
+      schema:
+        type: string
+      example: created_at
+    Order:
+      name: order
+      in: query
+      required: false
+      description: Direccion de ordenamiento.
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: asc
+    GenericFilter:
+      name: filter
+      in: query
+      required: false
+      description: |
+        Marcador generico para filtros por query string. El servidor acepta pares
+        arbitrarios `campo=valor` para filtrar registros.
+      schema:
+        type: string
+      style: form
+      explode: true
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: true
+      example:
+        status: ok
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: admin@example.com
+        password:
+          type: string
+          format: password
+          example: password123
+    LoginResponse:
+      type: object
+      required: [access_token, refresh_token, expires_in]
+      properties:
+        access_token:
+          type: string
+          description: Token de acceso de corta duracion.
+        refresh_token:
+          type: string
+          description: Token de refresco de larga duracion.
+        expires_in:
+          type: integer
+          description: Duracion del access token en segundos.
+          example: 3600
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+    RefreshResponse:
+      type: object
+      required: [access_token, expires_in]
+      properties:
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+          example: 3600
+    LogoutRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+    MessageResponse:
+      type: object
+      additionalProperties: true
+      example:
+        message: Logged out successfully
+    SignupRequest:
+      type: object
+      description: |
+        Payload generico para alta de usuarios. La estructura exacta depende de
+        la implementacion del servidor y del modelo de datos.
+      additionalProperties: true
+      example:
+        first_name: John
+        last_name: Doe
+        email: john@example.com
+        password: Secret123!
+    TableMetadata:
+      type: object
+      additionalProperties: true
+      description: Entrada generica para tablas o vistas listadas por el servidor.
+      example:
+        name: users
+        type: table
+    TablesResponse:
+      type: array
+      items:
+        $ref: '#/components/schemas/TableMetadata'
+    GenericRow:
+      type: object
+      additionalProperties: true
+      description: Registro generico de una tabla o vista.
+    GenericRowsResponse:
+      type: array
+      items:
+        $ref: '#/components/schemas/GenericRow'
+    GenericMutationBody:
+      description: |
+        Registro generico o lista de registros para insercion/actualizacion.
+      oneOf:
+        - type: object
+          additionalProperties: true
+        - type: array
+          items:
+            type: object
+            additionalProperties: true
+    GenericRpcRequest:
+      type: object
+      additionalProperties: true
+      description: Parametros de entrada para una funcion PostgreSQL.
+      example:
+        customer_id: 848
+    GenericRpcResponse:
+      description: Respuesta generica de una funcion PostgreSQL.
+      oneOf:
+        - type: object
+          additionalProperties: true
+        - type: array
+          items:
+            type: object
+            additionalProperties: true
+        - type: string
+        - type: number
+        - type: boolean
+        - type: 'null'
+    ErrorResponse:
+      type: object
+      additionalProperties: true
+      example:
+        error: Invalid credentials
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      description: Verifica el estado del servidor.
+      responses:
+        '200':
+          description: Servidor disponible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesion
+      description: Obtiene `access_token` y `refresh_token`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login exitoso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Credenciales invalidas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refrescar access token
+      description: Renueva el access token usando un refresh token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Token renovado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshResponse'
+        '401':
+          description: Refresh token invalido o expirado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Cerrar sesion
+      description: Revoca el refresh token actual.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+      responses:
+        '200':
+          description: Logout exitoso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/signup:
+    post:
+      tags: [Auth]
+      summary: Crear usuario
+      description: Crea un nuevo usuario. Solo accesible para rol `admin`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '200':
+          description: Usuario creado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericRow'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Rol insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tables:
+    get:
+      tags: [Metadata]
+      summary: Listar tablas y vistas
+      description: Lista todas las tablas y vistas expuestas por el servidor.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de tablas y vistas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TablesResponse'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /{table}:
+    get:
+      tags: [Generic CRUD]
+      summary: Consultar tabla o vista
+      description: |
+        Obtiene registros de una tabla o vista.
+
+        Soporta:
+        - filtros por query string `campo=valor`
+        - `select`
+        - `page`
+        - `limit`
+        - `sort_by`
+        - `order`
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TableName'
+        - $ref: '#/components/parameters/Select'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/SortBy'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: Lista de registros.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericRowsResponse'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags: [Generic CRUD]
+      summary: Insertar registro(s)
+      description: Inserta uno o varios registros en una tabla.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TableName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericMutationBody'
+      responses:
+        '200':
+          description: Insercion exitosa.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/GenericRow'
+                  - $ref: '#/components/schemas/GenericRowsResponse'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Rol insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags: [Generic CRUD]
+      summary: Reemplazar registro(s)
+      description: |
+        Actualiza completamente un registro identificado por query params.
+        El identificador exacto depende de la combinacion de campos enviada en
+        la URL.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TableName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Actualizacion exitosa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericRow'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Rol insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags: [Generic CRUD]
+      summary: Actualizar parcialmente registro(s)
+      description: |
+        Actualiza parcialmente un registro identificado por query params.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TableName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Actualizacion parcial exitosa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericRow'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Rol insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags: [Generic CRUD]
+      summary: Eliminar registro(s)
+      description: Elimina un registro identificado por query params.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TableName'
+      responses:
+        '200':
+          description: Eliminacion exitosa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Rol insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /rpc/{function}:
+    post:
+      tags: [RPC]
+      summary: Ejecutar funcion PostgreSQL
+      description: |
+        Ejecuta una funcion PostgreSQL expuesta por el servidor.
+        El payload y la respuesta dependen de la firma de la funcion.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FunctionName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericRpcRequest'
+      responses:
+        '200':
+          description: Resultado de la funcion.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericRpcResponse'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Rol insuficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

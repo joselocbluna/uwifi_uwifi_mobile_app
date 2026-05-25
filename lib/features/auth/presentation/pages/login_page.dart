@@ -124,11 +124,11 @@ class _LoginPageState extends State<LoginPage> {
       AppLogger.authInfo('Login form validated, attempting login');
 
       context.read<AuthBloc>().add(
-        LoginRequested(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-        ),
-      );
+            LoginRequested(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+            ),
+          );
     } else {
       AppLogger.authWarning('Login form validation failed');
     }
@@ -529,9 +529,8 @@ class _LoginPageState extends State<LoginPage> {
                             width: double.infinity,
                             height: 50,
                             child: ElevatedButton(
-                              onPressed: state is AuthLoading
-                                  ? null
-                                  : _handleLogin,
+                              onPressed:
+                                  state is AuthLoading ? null : _handleLogin,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.getPrimaryColor(
                                   context,
@@ -626,8 +625,8 @@ class _LoginPageState extends State<LoginPage> {
                                                   Icons.fingerprint,
                                                   color:
                                                       AppTheme.getSuccessColor(
-                                                        context,
-                                                      ),
+                                                    context,
+                                                  ),
                                                   size: 24,
                                                 ),
                                         ],
