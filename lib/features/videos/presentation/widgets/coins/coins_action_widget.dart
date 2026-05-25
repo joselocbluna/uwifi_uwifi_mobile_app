@@ -7,8 +7,8 @@ import 'points_info_bottom_sheet.dart';
 /// Widget que maneja la funcionalidad de puntos/monedas con animaciones de gaming
 class CoinsActionWidget extends StatefulWidget {
   // Clave global para acceder al estado del widget desde fuera
-  static final GlobalKey<_CoinsActionWidgetState> globalKey =
-      GlobalKey<_CoinsActionWidgetState>();
+  static final GlobalKey<CoinsActionWidgetState> globalKey =
+      GlobalKey<CoinsActionWidgetState>();
   final Ad video;
   final VoidCallback? onCoinsEarned;
   final VoidCallback? onDialogOpened;
@@ -43,10 +43,10 @@ class CoinsActionWidget extends StatefulWidget {
   }
 
   @override
-  State<CoinsActionWidget> createState() => _CoinsActionWidgetState();
+  State<CoinsActionWidget> createState() => CoinsActionWidgetState();
 }
 
-class _CoinsActionWidgetState extends State<CoinsActionWidget>
+class CoinsActionWidgetState extends State<CoinsActionWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;

@@ -21,8 +21,8 @@ class RouterLocationService {
   RouterLocationService({
     required PostgrestApiClient apiClient,
     BuildContext? context,
-  })  : _apiClient = apiClient,
-        _context = context;
+  }) : _apiClient = apiClient,
+       _context = context;
 
   /// Verifica si el usuario está conectado a su gateway y actualiza la ubicación
   /// si es necesario. Retorna true si se actualizó la ubicación.
@@ -34,7 +34,8 @@ class RouterLocationService {
       // Verificar si han pasado 7 días desde la última actualización
       if (!await _shouldUpdate()) {
         AppLogger.navInfo(
-            'No es necesario actualizar la ubicación del router todavía');
+          'No es necesario actualizar la ubicación del router todavía',
+        );
         return false;
       }
       AppLogger.navInfo('Es momento de actualizar la ubicación del router');
@@ -50,9 +51,7 @@ class RouterLocationService {
 
       // 3. Comparar el SSID actual con los SSIDs del gateway
       final String normalizedCurrentSsid = _normalizeSSID(currentSsid);
-      final String normalized24GSsid = _normalizeSSID(
-        gatewayInfo.wifi24GName,
-      );
+      final String normalized24GSsid = _normalizeSSID(gatewayInfo.wifi24GName);
       final String normalized5GSsid = _normalizeSSID(gatewayInfo.wifi5GName);
 
       AppLogger.navInfo(
@@ -63,7 +62,7 @@ class RouterLocationService {
       // Verificar si el usuario está conectado a su gateway
       final bool isConnectedToGateway =
           normalizedCurrentSsid == normalized24GSsid ||
-              normalizedCurrentSsid == normalized5GSsid;
+          normalizedCurrentSsid == normalized5GSsid;
 
       if (!isConnectedToGateway) {
         AppLogger.navInfo(
@@ -147,7 +146,8 @@ class RouterLocationService {
     // Si no hay última actualización, permitir actualizar
     if (lastUpdate == null) {
       AppLogger.navInfo(
-          'No hay registro de última actualización, permitiendo actualizar');
+        'No hay registro de última actualización, permitiendo actualizar',
+      );
       return true;
     }
 
@@ -161,10 +161,12 @@ class RouterLocationService {
 
     if (shouldUpdate) {
       AppLogger.navInfo(
-          'Han pasado ${difference.inDays} días desde la última actualización, permitiendo actualizar');
+        'Han pasado ${difference.inDays} días desde la última actualización, permitiendo actualizar',
+      );
     } else {
       AppLogger.navInfo(
-          'Solo han pasado ${difference.inDays} días desde la última actualización, no es necesario actualizar aún');
+        'Solo han pasado ${difference.inDays} días desde la última actualización, no es necesario actualizar aún',
+      );
     }
 
     return shouldUpdate;
@@ -184,7 +186,7 @@ class RouterLocationService {
         AppLogger.navInfo(
           '_checkLocationPermission - Usando LocationPermissionHandler para solicitar permisos',
         );
-        return await LocationPermissionHandler.requestPermission(_context!);
+        return await LocationPermissionHandler.requestPermission(_context);
       }
 
       // Fallback al método original si no hay contexto disponible

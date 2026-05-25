@@ -21,26 +21,26 @@ Quiero que me apoyes en aplicar arquitectura clean en este proyecto que tiene la
 
 ### Credecenciales de supabase
 
-https://db.u-wifi.com/
+<https://db.u-wifi.com/>
 
 user: supabase
 password: uwifi202405091721
 
 ### Administrador de contenido
 
-https://u-wifi.virtalus.cbluna-dev.com/uwifi%20web/loqin
+<https://u-wifi.virtalus.cbluna-dev.com/uwifi%20web/loqin>
 
-user: admin@uwifi.com
+user: `admin@uwifi.com`
 password: default
 
 ### Credenciales de usuario
 
-user: hectorslop1@gmail.com
+user: `hectorslop1@gmail.com`
 password: Cbluna2025$
 
 ### Ruta de documentacion de API y tablas de Supabase
 
-https://docs.google.com/presentation/d/1om9ScIUfZXX6tCHlqEV3GTZcnKNP7ZrLkltewrU2Fks/edit?slide=id.g369d34fb402_0_0#slide=id.g369d34fb402_0_0
+<https://docs.google.com/presentation/d/1om9ScIUfZXX6tCHlqEV3GTZcnKNP7ZrLkltewrU2Fks/edit?slide=id.g369d34fb402_0_0#slide=id.g369d34fb402_0_0>
 
 ### Query
 

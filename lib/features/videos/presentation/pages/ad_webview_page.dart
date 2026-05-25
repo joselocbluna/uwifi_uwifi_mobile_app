@@ -69,8 +69,12 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: _handleBackPress,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _handleBackPress();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -87,7 +91,7 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
                 await _controller.goBack();
               } else {
                 // Si no hay historial en el WebView, salir de la página
-                if (context.mounted) {
+                if (mounted) {
                   _processRewardAndExit();
                 }
               }
@@ -149,21 +153,24 @@ class _AdWebViewPageState extends State<AdWebViewPage> {
         '🎬 Iniciando proceso de mostrar animación personalizada de monedas',
       );
 
-      if (context.mounted) {
+      if (mounted) {
         AppLogger.videoInfo(
           '🎬 Contexto válido, llamando a UrlRewardAnimation.show',
         );
 
+        final navigator = Navigator.of(context);
+
         // Pequeño retraso para asegurar que la animación se muestre después de cerrar el WebView
         await Future.delayed(const Duration(milliseconds: 100));
 
-        // Mostrar la animación
-        Navigator.of(context).pop(); // Cerrar el WebView primero
+        if (!mounted) return true;
+        navigator.pop(); // Cerrar el WebView primero
 
         // Pequeño retraso adicional para asegurar que la navegación se complete
         await Future.delayed(const Duration(milliseconds: 300));
 
-        if (context.mounted) {
+        if (mounted) {
+          // ignore: use_build_context_synchronously
           await UrlRewardAnimation.show(
             context,
             widget.rewardPoints,

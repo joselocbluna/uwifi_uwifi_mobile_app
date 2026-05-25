@@ -4,8 +4,8 @@ import 'package:equatable/equatable.dart';
 import '../errors/failures.dart';
 
 /// Base interface for all use cases
-abstract class UseCase<Type, Params> {
-  Future<Either<Failure, Type>> call(Params params);
+abstract class UseCase<T, Params> {
+  Future<Either<Failure, T>> call(Params params);
 }
 
 /// Class that represents empty parameters

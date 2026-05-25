@@ -9,8 +9,6 @@ import 'package:uwifiapp/core/utils/responsive_font_sizes_screen.dart';
 
 import '../../../../core/providers/biometric_provider.dart';
 import '../../../../core/utils/app_logger.dart';
-import '../../../../injection_container.dart' as di;
-import '../../domain/services/biometric_auth_service.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -29,13 +27,11 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
   final _scrollController = ScrollController();
   bool _isPasswordVisible = false;
-  late final BiometricAuthService _biometricAuthService;
 
   @override
   void initState() {
     super.initState();
     AppLogger.navInfo('LoginPage initialized');
-    _biometricAuthService = di.getIt<BiometricAuthService>();
 
     // Configurar listeners para los campos de texto
     _emailController.addListener(_scrollToBottomOnFocus);
@@ -44,58 +40,6 @@ class _LoginPageState extends State<LoginPage> {
     // ❌ DESHABILITADO: Login automático con biometría (intrusivo)
     // El usuario debe hacer clic en el botón "Login with biometrics" manualmente
     // _attemptBiometricLoginOnStart();
-  }
-
-  /// Intenta realizar login biométrico automáticamente al iniciar la app
-  Future<void> _attemptBiometricLoginOnStart() async {
-    // Esperar a que el widget esté completamente montado
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-
-      try {
-        // ✅ Usar el BiometricProvider para verificar si está habilitado
-        final biometricProvider = context.read<BiometricProvider>();
-
-        // Verificar si la biometría está disponible y habilitada
-        if (!biometricProvider.isAvailable || !biometricProvider.isEnabled) {
-          AppLogger.authInfo(
-            'Biometric authentication not enabled, skipping auto-login',
-          );
-          return;
-        }
-
-        // Verificar si hay un email guardado para biometría
-        final savedEmail = await _biometricAuthService.getSavedBiometricEmail();
-
-        if (savedEmail == null || savedEmail.isEmpty) {
-          AppLogger.authWarning('No saved email for biometric authentication');
-          return;
-        }
-
-        AppLogger.authInfo(
-          'Attempting automatic biometric login for: $savedEmail',
-        );
-
-        // Mostrar diálogo de autenticación biométrica automáticamente
-        if (!mounted) return;
-
-        final authenticated = await biometricProvider.authenticate(
-          context: context,
-        );
-
-        if (authenticated && mounted) {
-          AppLogger.authInfo('Automatic biometric authentication successful');
-          // Disparar el evento de login biométrico
-          context.read<AuthBloc>().add(BiometricLoginRequested());
-        } else {
-          AppLogger.authWarning(
-            'Automatic biometric authentication failed or cancelled',
-          );
-        }
-      } catch (e) {
-        AppLogger.authError('Error during automatic biometric login: $e');
-      }
-    });
   }
 
   void _scrollToBottomOnFocus() {

@@ -134,7 +134,9 @@ class _ChangeCardSheetState extends State<ChangeCardSheet> {
                   ),
                   trailing: Radio<CreditCard>(
                     value: card,
+                    // ignore: deprecated_member_use
                     groupValue: selectedCard,
+                    // ignore: deprecated_member_use
                     onChanged: (value) => setState(() => selectedCard = value),
                   ),
                   onTap: () => setState(() => selectedCard = card),

@@ -43,7 +43,7 @@ class TikTokVideoFeedPage extends StatefulWidget {
   const TikTokVideoFeedPage({super.key});
 
   // Método estático para acceder al estado actual
-  static _TikTokVideoFeedPageState? of(BuildContext context) {
+  static State<TikTokVideoFeedPage>? of(BuildContext context) {
     return context.findAncestorStateOfType<_TikTokVideoFeedPageState>();
   }
 
@@ -586,6 +586,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                       scrollDirection: Axis.vertical,
                       itemCount: videos.length,
                       onPageChanged: (index) async {
+                        final videosBloc = context.read<VideosBloc>();
                         // ✅ NUEVO: Resetear contador si es swipe manual
                         if (!_isAutoAdvancing) {
                           AppLogger.videoInfo(
@@ -653,7 +654,7 @@ class _TikTokVideoFeedPageState extends State<TikTokVideoFeedPage> {
                           AppLogger.videoInfo(
                             '🔄 [LAZY LOADING] Loading more videos',
                           );
-                          context.read<VideosBloc>().add(
+                          videosBloc.add(
                             LoadVideosPaginatedEvent(
                               page: state.currentPage + 1,
                               categoryName: state.currentCategory,

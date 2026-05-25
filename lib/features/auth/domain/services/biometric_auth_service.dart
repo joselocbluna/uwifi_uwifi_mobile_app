@@ -24,7 +24,7 @@ class BiometricAuthService {
     try {
       // Si tenemos acceso al BiometricProvider, usarlo para verificar la disponibilidad
       if (_biometricProvider != null) {
-        return _biometricProvider!.isAvailable;
+        return _biometricProvider.isAvailable;
       }
 
       // Verificación tradicional si no tenemos el provider
@@ -99,7 +99,13 @@ class BiometricAuthService {
 
       // Si tenemos acceso al BiometricProvider, usarlo para autenticar
       if (_biometricProvider != null) {
-        final authenticated = await _biometricProvider!.authenticate(
+        if (context != null && !context.mounted) {
+          AppLogger.authWarning(
+            'Biometric authentication cancelled: BuildContext is no longer mounted',
+          );
+          return false;
+        }
+        final authenticated = await _biometricProvider.authenticate(
           context: context,
         );
 
